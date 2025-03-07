@@ -55,7 +55,11 @@ const PollChoice = ({
   if (rateMedias[index] !== 0) {
     return (
       <View>
-        <View
+        <Pressable
+          disabled={isVoted}
+          onPress={() => {
+            removeMedia && removeMedia(rateMedias[index]);
+          }}
           style={[
             styles.smallMediaContainer,
             {
@@ -63,20 +67,13 @@ const PollChoice = ({
             },
           ]}
         >
-          <Pressable
-            disabled={isVoted}
-            onPress={() => {
-              removeMedia && removeMedia(rateMedias[index]);
-            }}
-          >
-            {isVoted ? null : (
-              <View style={styles.removeContainer}>
-                <Text style={styles.removeText}>-</Text>
-              </View>
-            )}
-            <SmallMediaItem media={rateMedias[index]} isVisible={isVisible} />
-          </Pressable>
-        </View>
+          {isVoted ? null : (
+            <View style={styles.removeContainer}>
+              <Text style={styles.removeText}>-</Text>
+            </View>
+          )}
+          <SmallMediaItem media={rateMedias[index]} isVisible={isVisible} />
+        </Pressable>
         {isVoted ? (
           <AnimatedTextInput
             style={[styles.pollChoicePercentage, { color: text }]}
@@ -88,28 +85,28 @@ const PollChoice = ({
     );
   } else {
     return (
-      <Animated.View
-        style={[
-          styles.smallMediaContainer,
-          {
-            borderWidth: orderIndex === index ? 1 : 0,
-            borderColor:
-              orderIndex === index ? competitionBorderColor : "default",
-            backgroundColor: competitionLayoutColor,
-            transform: [{ translateX: shakeAnim }],
-          },
-        ]}
+      <Pressable
+        onPress={() => {
+          setOrderIndex && setOrderIndex(index);
+        }}
       >
-        <Pressable
-          onPress={() => {
-            setOrderIndex && setOrderIndex(index);
-          }}
+        <Animated.View
+          style={[
+            styles.smallMediaContainer,
+            {
+              borderWidth: orderIndex === index ? 1 : 0,
+              borderColor:
+                orderIndex === index ? competitionBorderColor : "default",
+              backgroundColor: competitionLayoutColor,
+              transform: [{ translateX: shakeAnim }],
+            },
+          ]}
         >
           <Text style={[styles.pollChoiceNumber, { color: buttonText }]}>
             {index + 1}
           </Text>
-        </Pressable>
-      </Animated.View>
+        </Animated.View>
+      </Pressable>
     );
   }
 };

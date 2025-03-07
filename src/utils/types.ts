@@ -205,7 +205,7 @@ export interface CompetitionPollChoiceProps {
   isVoted: boolean;
   percentage: number;
   isVisible: boolean;
-  rateMedias: MediaItemType[];
+  rateMedias: any[];
   removeMedia?: (selectedMedia: MediaItemType) => void;
   orderIndex?: number;
   setOrderIndex?: Dispatch<SetStateAction<number>>;
