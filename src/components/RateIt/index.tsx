@@ -1,0 +1,132 @@
+import { View, Text, Animated, Platform, useColorScheme } from "react-native";
+import RateItIcon from "@/assets/icons/rate-it.svg";
+import RateItDarkIcon from "@/assets/icons/rate-it.svg";
+import GenderSelection from "@/components/GenderSelection";
+import { useState, useRef, useCallback, useMemo, useLayoutEffect } from "react";
+import ProgressChart from "../ProgressChart";
+import { Genders, RateItProps } from "@/utils/types";
+import { styles } from "./RateIt.styles";
+import TitleContainer from "@/components/TitleContainer";
+import VoteButton from "@/components/VoteButton";
+import Stars from "./Stars";
+import * as Haptics from "expo-haptics";
+import MediaContainer from "@/components/MediaContainer";
+import React from "react";
+import { useThemeColor } from "@/hooks/useThemeColor";
+
+const RateIt = ({ item, isVisible }: RateItProps) => {
+  const [selectedGender, setSelectedGender] = useState<string[]>([]);
+  const [selectedStars, setSelectedStars] = useState(0);
+  const [isVoted, setIsVoted] = useState(false);
+  const [score, setScore] = useState(0);
+
+  const overlayOpacity = useRef(new Animated.Value(0)).current;
+  const borderColor = useThemeColor("borderColor");
+  const text = useThemeColor("text");
+  const isDarkMode = useColorScheme() === "dark";
+
+  const handlePress = useCallback((index: number) => {
+    if (Platform.OS === "ios") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    setSelectedStars(index + 1);
+  }, []);
+
+  const calculateVotes = useCallback(
+    (gender: string[]) => {
+      const newScore =
+        gender[0] === Genders.All
+          ? item.votes.all.totalScore / item.votes.all.totalVotes
+          : gender.reduce(
+              (acc, genderItem) =>
+                acc +
+                item.votes[genderItem].totalScore /
+                  item.votes[genderItem].totalVotes,
+              0
+            );
+
+      setScore(newScore);
+    },
+    [item.votes]
+  );
+
+  const genderSelectionHandler = useCallback(
+    (gender: string[]) => {
+      setSelectedGender(gender);
+      calculateVotes(gender);
+    },
+    [calculateVotes]
+  );
+
+  useLayoutEffect(() => {
+    Animated.timing(overlayOpacity, {
+      toValue: isVoted || !selectedStars ? 0 : 0.6,
+      duration: 600,
+      useNativeDriver: true,
+    }).start();
+  }, [isVoted, selectedStars, overlayOpacity]);
+
+  const handleVote = useCallback(() => {
+    if (Platform.OS === "ios") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    setIsVoted(true);
+    setSelectedGender([Genders.All]);
+    calculateVotes([Genders.All]);
+  }, [calculateVotes]);
+
+  const memoizedProgressChart = useMemo(
+    () => <ProgressChart score={score} isVoted={isVoted} />,
+    [score, isVoted]
+  );
+
+  return (
+    <View style={[styles.pollContainer, { borderColor }]}>
+      <TitleContainer
+        icon={isDarkMode ? RateItDarkIcon : RateItIcon}
+        title={item.title}
+        hasThreeDot={true}
+      />
+      <MediaContainer
+        isVoted={isVoted}
+        isVisible={isVisible}
+        medias={item.medias}
+        selectedStars={selectedStars}
+        setSelectedStars={setSelectedStars}
+        overlayOpacity={overlayOpacity}
+      />
+      <Stars
+        isVoted={isVoted}
+        handlePress={handlePress}
+        selectedStars={selectedStars}
+      />
+
+      <View style={styles.belowStars}>
+        {!isVoted ? (
+          <VoteButton
+            disabled={!selectedStars}
+            isVoted={isVoted}
+            handleVote={handleVote}
+            containerStyle={styles.voteContainer}
+            textStyle={styles.voteText}
+            hasArrow
+          />
+        ) : (
+          <GenderSelection
+            containerStyle={{ marginLeft: 0, marginTop: 0 }}
+            selectedGender={selectedGender}
+            setSelectedGender={genderSelectionHandler}
+            isVoted={isVoted}
+          />
+        )}
+
+        <View style={styles.scoreContainer}>
+          <Text style={[styles.scoreText, { color: text }]}>Score</Text>
+          {memoizedProgressChart}
+        </View>
+      </View>
+    </View>
+  );
+};
+
+export default React.memo(RateIt);

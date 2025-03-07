@@ -1,0 +1,135 @@
+import { useCallback, useState } from "react";
+import { View, Platform } from "react-native";
+import CompetitionIcon from "@/assets/icons/competition.svg";
+import GenderSelection from "@/components/GenderSelection";
+import TitleContainer from "../TitleContainer";
+import VoteButton from "../VoteButton";
+import { styles } from "./Competition.styles";
+import { CompetitionProps, Genders, MediaItemType } from "@/utils/types";
+import * as Haptics from "expo-haptics";
+import MediaContainer from "../MediaContainer";
+import { useThemeColor } from "@/hooks/useThemeColor";
+import PollChoice from "./PollChoice";
+
+const Competition = ({ item, isVisible }: CompetitionProps) => {
+  const borderColor = useThemeColor("borderColor");
+  const [isVoted, setIsVoted] = useState(false);
+  const [selectedGender, setSelectedGender] = useState<string[]>([]);
+  const [voteData, setVoteData] = useState(Array(4).fill("0"));
+  const [rateMedias, setRateMedias] = useState<MediaItemType[]>([]);
+
+  const calculateVotes = useCallback(
+    (gender: Array<string>) => {
+      const totalVotes =
+        gender[0] === Genders.All
+          ? item.votes.all
+          : gender.reduce(
+              (acc, gen) => {
+                acc.first += item.votes[gen].first;
+                acc.second += item.votes[gen].second;
+                acc.third += item.votes[gen].third;
+                acc.fourth += item.votes[gen].fourth;
+                return acc;
+              },
+              { first: 0, second: 0, third: 0, fourth: 0 }
+            );
+
+      const percentages = [
+        totalVotes.first / item.votes.all.total,
+        totalVotes.second / item.votes.all.total,
+        totalVotes.third / item.votes.all.total,
+        totalVotes.fourth / item.votes.all.total,
+      ].map((p) => (p * 100).toFixed(0));
+      setVoteData(percentages);
+    },
+    [item.votes]
+  );
+
+  const handleVote = useCallback(() => {
+    if (Platform.OS === "ios" && !isVoted) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    setIsVoted(true);
+    setSelectedGender([Genders.All]);
+    calculateVotes([Genders.All]);
+  }, [calculateVotes]);
+
+  const handleSelectMedia = (selectedMedia: MediaItemType) => {
+    const shallowCopy = [...rateMedias];
+    const isExists = shallowCopy.some(
+      (media) => media.uri === selectedMedia.uri
+    );
+    if (!isExists) {
+      shallowCopy.push(selectedMedia);
+      setRateMedias(shallowCopy);
+    } else {
+      removeMedia(selectedMedia);
+    }
+  };
+
+  const removeMedia = (selectedMedia: MediaItemType) => {
+    const shallowCopy = [...rateMedias];
+    const removeItemByUri = (arr: any, uri: string) => {
+      return arr.filter((item: any) => item.uri !== uri);
+    };
+    const newArray: MediaItemType[] = removeItemByUri(
+      shallowCopy,
+      selectedMedia.uri
+    );
+
+    setRateMedias(newArray);
+  };
+
+  return (
+    <View style={[styles.pollContainer, { borderColor }]}>
+      <TitleContainer
+        icon={CompetitionIcon}
+        title="Rank styles!"
+        hasThreeDot={true}
+      />
+      <MediaContainer
+        isVoted={isVoted}
+        isVisible={isVisible}
+        medias={item.medias}
+        selectMedia={handleSelectMedia}
+        selectedMedia={rateMedias}
+      />
+      <View style={styles.pollChoiceContainer}>
+        {voteData.map((_, index) => {
+          return (
+            <PollChoice
+              key={index}
+              index={index}
+              isVoted={isVoted}
+              percentage={voteData[index]}
+              isVisible={isVisible}
+              rateMedias={rateMedias}
+              removeMedia={removeMedia}
+            />
+          );
+        })}
+      </View>
+      {isVoted ? (
+        <GenderSelection
+          containerStyle={{ marginTop: 4 }}
+          selectedGender={selectedGender}
+          setSelectedGender={(gender) => {
+            setSelectedGender(gender);
+            calculateVotes(gender);
+          }}
+          isVoted={isVoted}
+        />
+      ) : (
+        <VoteButton
+          disabled={rateMedias.length !== 4}
+          isVoted={isVoted}
+          handleVote={handleVote}
+          containerStyle={styles.voteContainer}
+          textStyle={styles.voteText}
+        />
+      )}
+    </View>
+  );
+};
+
+export default Competition;

@@ -1,0 +1,76 @@
+import React from 'react';
+import { View, StyleSheet, Text, useColorScheme, Pressable } from 'react-native';
+import RightArrow from '@/assets/icons/right-arrow.svg';
+import LogOutIcon from '@/assets/icons/log-out.svg';
+import DeleteAccountIcon from '@/assets/icons/delete-account.svg';
+import TermsPolicy from '@/assets/icons/terms-policy.svg';
+import TermsPolicyDark from '@/assets/icons/terms-policy-dark.svg';
+import LanguageIcon from '@/assets/icons/language.svg';
+import ChangePasswordIcon from '@/assets/icons/change-password.svg';
+import { useThemeColor } from '@/hooks/useThemeColor';
+
+const Profile = () => {
+  const background = useThemeColor('background');
+  const textColor = useThemeColor('text');
+  const borderColor = useThemeColor('borderColor');
+  const isDarkMode = useColorScheme() === 'dark';
+
+  const items = [
+    {
+      onPress: () => { console.log("asd") },
+      title: 'My Polls', icon: <View style={styles.rightArrowContainer}>
+        <RightArrow color={textColor} />
+      </View>
+    },
+    { onPress: () => { console.log("asd1") }, title: 'Change Password', icon: <ChangePasswordIcon color={textColor} /> },
+    { onPress: () => { console.log("asd2") }, title: 'Change Language', icon: <LanguageIcon color={textColor} /> },
+    {
+      onPress: () => { console.log("asd3") },
+      title: 'Terms and Policy',
+      icon: isDarkMode ? <TermsPolicyDark /> : <TermsPolicy />,
+    },
+    { onPress: () => { console.log("asd4") }, title: 'Log out', icon: <LogOutIcon color={textColor} /> },
+    { onPress: () => { console.log("asd5") }, title: 'Delete Account', icon: <DeleteAccountIcon color={textColor} />, containerStyle: { paddingLeft: 38, marginLeft: 0 } },
+  ];
+
+
+
+  return (
+    <View style={[styles.container, { backgroundColor: background }]}>
+      {items.map(({ onPress, title, icon, containerStyle }, index) => (
+        <Pressable onPress={onPress} key={index} style={[styles.row, { borderColor: borderColor }, containerStyle]}>
+          <Text style={[styles.containerTitle, { color: textColor }]}>{title}</Text>
+          {icon}
+        </Pressable>
+      ))}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  row: {
+    height: 70,
+    borderBottomWidth: 1,
+    marginLeft: 38,
+    paddingRight: 40,
+    display: 'flex',
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  containerTitle: {
+    fontFamily: 'SenBold',
+    fontSize: 20,
+  },
+  rightArrowContainer: {
+    display: "flex",
+    width: 20,
+    height: 20,
+    justifyContent: "center"
+  }
+});
+
+export default Profile;

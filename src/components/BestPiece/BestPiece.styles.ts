@@ -1,0 +1,57 @@
+import { StyleSheet } from 'react-native';
+
+export const styles = StyleSheet.create({
+    pollContainer: {
+        marginBottom: 16
+    },
+    choiceContainer: {
+        marginHorizontal: 8,
+        display: "flex",
+        flexDirection: "row",
+        justifyContent: "space-between"
+    },
+    pollChoiceContainerLeft: {
+        marginLeft: 8,
+        marginRight: 8
+    },
+    pollChoiceContainerRight: {
+        marginLeft: 8,
+        marginRight: 8
+    },
+    choiceContainerTop: {
+        marginTop: 16
+    },
+    choiceContainerBottom: {
+        marginTop: 12
+    },
+    pollChoiceContainer: {
+        height: 40,
+        flexDirection: "row",
+        alignItems: "center",
+        backgroundColor: "#EBECEC",
+        borderRadius: 10,
+        paddingLeft: 8,
+        paddingRight: 8,
+        justifyContent: "space-between",
+    },
+    pollChoiceText: {
+        fontSize: 14,
+        fontWeight: "bold",
+        fontFamily: "IBMPlexSansBold",
+        marginLeft: 5,
+    },
+    percentageText: {
+        fontSize: 14,
+        fontWeight: "bold",
+        fontFamily: "IBMPlexSansBold",
+        marginRight: 5,
+    },
+    layoutHot: {
+        backgroundColor: "rgba(46, 46, 46, 0.2)",
+        height: 40,
+        position: "absolute",
+        left: 0,
+        borderTopLeftRadius: 10,
+        borderBottomLeftRadius: 10,
+    }
+});

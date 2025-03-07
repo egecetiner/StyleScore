@@ -1,0 +1,250 @@
+import React, { Dispatch, FC, SetStateAction } from "react";
+import {
+  Animated,
+  ImageSourcePropType,
+  StyleProp,
+  TextStyle,
+  ViewStyle,
+} from "react-native";
+import { SvgProps } from "react-native-svg";
+
+// Enums
+export enum PollType {
+  HotOrNot = "hot-or-not",
+  BestPiece = "best-piece",
+  RateIt = "rate-it",
+  Competition = "competition",
+}
+
+export enum Genders {
+  All = "all",
+  Men = "men",
+  Women = "women",
+  More = "more",
+}
+
+export enum HotOrNotEnums {
+  HOT = "Hot",
+  NOT = "Not",
+}
+
+// Base Interfaces
+export interface PollBase {
+  pollType: PollType;
+  medias: MediaItemType[];
+  id: number;
+  createdAt: string;
+}
+
+export interface MediaItemType {
+  uri: string;
+  type: "image" | "video";
+}
+
+// Poll Types
+export type Poll = BestPiecePoll | RateItPoll | CompetitionPoll | HotOrNotPoll;
+
+export interface BestPiecePoll extends PollBase {
+  title: string;
+  pollType: PollType.BestPiece;
+  votes: {
+    all: number;
+    first: Record<string, number>;
+    second: Record<string, number>;
+    third: Record<string, number>;
+    fourth: Record<string, number>;
+  };
+}
+
+export interface RateItPoll extends PollBase {
+  title: string;
+  pollType: PollType.RateIt;
+  votes: {
+    all: {
+      totalVotes: number;
+      totalScore: number;
+    };
+    [key: string]: {
+      totalVotes: number;
+      totalScore: number;
+    };
+  };
+}
+
+export interface CompetitionPoll extends PollBase {
+  pollType: PollType.Competition;
+  isReady: boolean;
+  participants: string[];
+  votes: {
+    all: {
+      first: number;
+      second: number;
+      third: number;
+      fourth: number;
+      total: number;
+      count: number;
+    };
+    [gender: string]: {
+      first: number;
+      second: number;
+      third: number;
+      fourth: number;
+      count: number;
+    };
+  };
+}
+
+export interface HotOrNotPoll extends PollBase {
+  title: string;
+  pollType: PollType.HotOrNot;
+  votes: {
+    all: number;
+    hot: Record<string, number>;
+    not: Record<string, number>;
+  };
+}
+
+// Component Props
+export type MediaContainerProps = {
+  medias: MediaItemType[];
+  selectedStars?: number;
+  overlayOpacity?: Animated.Value;
+  setSelectedStars?: Dispatch<SetStateAction<number>>;
+  isVoted?: boolean;
+  isVisible: boolean;
+  selectMedia?: (selectedMedia: MediaItemType) => void;
+  selectedMedia?: MediaItemType[]
+};
+
+export interface MediaItemProps {
+  media: MediaItemType;
+  overlayStyle?: any;
+  selectedStars?: number;
+  currentIndex?: number;
+  itemIndex?: number;
+  isVisible: boolean;
+}
+
+export interface VideoItemProps extends Omit<MediaItemProps, 'media'> {
+  uri: string;
+  isSmall?: boolean;
+}
+
+export type HotOrNotPollChoiceTypes = {
+  type: HotOrNotEnums.HOT | HotOrNotEnums.NOT;
+  icon: React.FC<SvgProps>;
+  positionAnim: Animated.Value;
+  percentage: string;
+  isVoted: boolean;
+  handleVote: () => void;
+};
+
+export type VoteButtonTypes = {
+  disabled: boolean;
+  isVoted: boolean;
+  handleVote: () => void;
+  containerStyle: StyleProp<ViewStyle>;
+  textStyle: StyleProp<TextStyle>;
+  hasArrow?: boolean;
+};
+
+export type TitleContainerProps = {
+  title: string;
+  icon: React.FC<SvgProps>;
+  hasThreeDot: boolean;
+};
+
+export type GenderSelectionProps = {
+  selectedGender: string[];
+  setSelectedGender: (gender: string[]) => void;
+  isVoted: boolean;
+  containerStyle?: StyleProp<ViewStyle>;
+};
+
+export interface BestPiecePollChoiceProps {
+  positionAnim: Animated.Value;
+  percentage: string;
+  isVoted: boolean;
+  handleVote: () => void;
+  style?: StyleProp<ViewStyle>;
+  text: string;
+  index: number;
+}
+
+export interface FavCompetitionProps {
+  item: CompetitionPoll;
+  isVisible: boolean;
+}
+
+export interface BestPieceProps {
+  item: BestPiecePoll;
+  isVisible: boolean;
+  isVoteRequired: boolean;
+}
+
+export interface HotOrNotProps {
+  item: HotOrNotPoll;
+  isVisible: boolean;
+  isVoteRequired: boolean;
+}
+
+export interface CompetitionProps {
+  item: CompetitionPoll;
+  setScrollEnabled: Dispatch<SetStateAction<boolean>>;
+  isVisible: boolean;
+}
+
+export type StarsTypes = {
+  isVoted: boolean;
+  handlePress: (index: number) => void;
+  selectedStars: number;
+};
+
+export interface CompetitionPollChoiceProps {
+  index: number;
+  isVoted: boolean;
+  percentage: number;
+  isVisible: boolean;
+  rateMedias: MediaItemType[];
+  removeMedia: (selectedMedia: MediaItemType) => void
+}
+
+export type MediaTypes = {
+  image: ImageSourcePropType;
+  style: StyleProp<ViewStyle>;
+};
+
+export type FavBoxTypes = {
+  type: PollType;
+};
+
+export interface OpenProgressBarContentProps {
+  progress: number;
+  targetProgress: number;
+  progressPercentage: number;
+  toggleProgressBar: () => void;
+}
+
+export interface CloseProgressBarProps {
+  progressPercentage: number;
+  toggleProgressBar: () => void;
+}
+
+export interface FavRateItProps {
+  item: RateItPoll;
+  isVisible: boolean;
+}
+
+export interface RateItProps {
+  item: RateItPoll;
+  isVisible: boolean;
+}
+
+export type TabIconTypes = {
+  color: string;
+  isDarkMode: boolean;
+  ActiveIcon: FC<SvgProps>;
+  InactiveIcon: FC<SvgProps>;
+  DarkIcon?: FC<SvgProps>;
+  textColor: string;
+};

@@ -1,0 +1,25 @@
+<svg width="19" height="24" viewBox="0 0 19 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M7.30371 14.1327L9.71355 15.524L4.81993 24L3.41536 20.8675L7.30371 14.1327Z" fill="#CE4444"/>
+<path d="M7.30371 14.1327L4.89387 12.7414L0.000245757 21.2174L3.41536 20.8675L7.30371 14.1327Z" fill="#983535"/>
+<path d="M10.7402 14.1327L8.33039 15.524L13.224 24L14.6286 20.8675L10.7402 14.1327Z" fill="#983535"/>
+<path d="M10.7402 14.1327L13.1501 12.7414L18.0437 21.2174L14.6286 20.8675L10.7402 14.1327Z" fill="#CE4444"/>
+<ellipse cx="8.94799" cy="8.29662" rx="8.29662" ry="8.29662" fill="url(#paint0_linear_411_4176)"/>
+<circle cx="8.94794" cy="8.29658" r="6.47626" fill="#A88300"/>
+<mask id="mask0_411_4176" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="2" y="2" width="14" height="14">
+<ellipse cx="9.29309" cy="8.98804" rx="6.49134" ry="6.49134" fill="#C28B37"/>
+</mask>
+<g mask="url(#mask0_411_4176)">
+<ellipse cx="8.94641" cy="8.29688" rx="6.49134" ry="6.49134" fill="#C09525"/>
+</g>
+<path d="M8.98305 3.78064L10.3833 6.58119L13.1839 6.93125L11.2608 9.08767L11.7836 12.1823L8.98305 10.782L6.1825 12.1823L6.70994 9.08767L4.78223 6.93125L7.58277 6.58119L8.98305 3.78064Z" fill="url(#paint1_linear_411_4176)"/>
+<defs>
+<linearGradient id="paint0_linear_411_4176" x1="8.94799" y1="0" x2="8.94799" y2="16.5932" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFC600"/>
+<stop offset="1" stop-color="#FFDE69"/>
+</linearGradient>
+<linearGradient id="paint1_linear_411_4176" x1="8.98305" y1="3.78064" x2="8.98305" y2="12.1823" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFFCDD"/>
+<stop offset="1" stop-color="#FFE896"/>
+</linearGradient>
+</defs>
+</svg>

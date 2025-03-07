@@ -2,15 +2,15 @@
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
     "strict": true,
+    "baseUrl": "./src", // Set baseUrl to 'src' so paths start from there
     "paths": {
-      "@/*": [
-        "./*"
-      ]
-    }
+      "@/*": ["*"] // This maps '@/*' to 'src/*', allowing you to access components, app, etc.
+    },
+    "jsx": "react-jsx" // Ensure JSX is supported
   },
   "include": [
-    "**/*.ts",
-    "**/*.tsx",
+    "src/**/*.ts",      // Include TypeScript files in src
+    "src/**/*.tsx",     // Include TSX files in src
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
   ]
