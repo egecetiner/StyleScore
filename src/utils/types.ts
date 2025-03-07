@@ -113,7 +113,7 @@ export type MediaContainerProps = {
   isVoted?: boolean;
   isVisible: boolean;
   selectMedia?: (selectedMedia: MediaItemType) => void;
-  selectedMedia?: MediaItemType[]
+  orderIndex?: number
 };
 
 export interface MediaItemProps {
@@ -206,7 +206,9 @@ export interface CompetitionPollChoiceProps {
   percentage: number;
   isVisible: boolean;
   rateMedias: MediaItemType[];
-  removeMedia?: (selectedMedia: MediaItemType) => void
+  removeMedia?: (selectedMedia: MediaItemType) => void;
+  orderIndex?: number;
+  setOrderIndex?: Dispatch<SetStateAction<number>>;
 }
 
 export type MediaTypes = {

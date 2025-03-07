@@ -16,7 +16,8 @@ const Competition = ({ item, isVisible }: CompetitionProps) => {
   const [isVoted, setIsVoted] = useState(false);
   const [selectedGender, setSelectedGender] = useState<string[]>([]);
   const [voteData, setVoteData] = useState(Array(4).fill("0"));
-  const [rateMedias, setRateMedias] = useState<MediaItemType[]>([]);
+  const [rateMedias, setRateMedias] = useState<any[]>(Array(4).fill(0));
+  const [orderIndex, setOrderIndex] = useState(0);
 
   const calculateVotes = useCallback(
     (gender: Array<string>) => {
@@ -56,27 +57,33 @@ const Competition = ({ item, isVisible }: CompetitionProps) => {
 
   const handleSelectMedia = (selectedMedia: MediaItemType) => {
     const shallowCopy = [...rateMedias];
-    const isExists = shallowCopy.some(
-      (media) => media.uri === selectedMedia.uri
+    const mediaIndex = shallowCopy.findIndex(
+      (media) => media === selectedMedia
     );
-    if (!isExists) {
-      shallowCopy.push(selectedMedia);
-      setRateMedias(shallowCopy);
+    if (mediaIndex !== -1 && orderIndex !== -1) {
+      shallowCopy[mediaIndex] = 0;
+      shallowCopy[orderIndex] = selectedMedia;
     } else {
-      removeMedia(selectedMedia);
+      shallowCopy[orderIndex] = selectedMedia;
     }
+
+    setRateMedias(shallowCopy);
+    const firstZeroIndex = shallowCopy.indexOf(0);
+    setOrderIndex(firstZeroIndex);
   };
 
   const removeMedia = (selectedMedia: MediaItemType) => {
     const shallowCopy = [...rateMedias];
     const removeItemByUri = (arr: any, uri: string) => {
-      return arr.filter((item: any) => item.uri !== uri);
+      return arr.map((item: any) => {
+        if (item.uri !== uri) return item;
+        else return 0;
+      });
     };
-    const newArray: MediaItemType[] = removeItemByUri(
-      shallowCopy,
-      selectedMedia.uri
-    );
+    const newArray = removeItemByUri(shallowCopy, selectedMedia.uri);
 
+    const firstZeroIndex = newArray.indexOf(0);
+    setOrderIndex(firstZeroIndex);
     setRateMedias(newArray);
   };
 
@@ -92,7 +99,7 @@ const Competition = ({ item, isVisible }: CompetitionProps) => {
         isVisible={isVisible}
         medias={item.medias}
         selectMedia={handleSelectMedia}
-        selectedMedia={rateMedias}
+        orderIndex={orderIndex}
       />
       <View style={styles.pollChoiceContainer}>
         {voteData.map((_, index) => {
@@ -105,6 +112,8 @@ const Competition = ({ item, isVisible }: CompetitionProps) => {
               isVisible={isVisible}
               rateMedias={rateMedias}
               removeMedia={removeMedia}
+              orderIndex={orderIndex}
+              setOrderIndex={setOrderIndex}
             />
           );
         })}
@@ -121,7 +130,7 @@ const Competition = ({ item, isVisible }: CompetitionProps) => {
         />
       ) : (
         <VoteButton
-          disabled={rateMedias.length !== 4}
+          disabled={orderIndex !== -1}
           isVoted={isVoted}
           handleVote={handleVote}
           containerStyle={styles.voteContainer}

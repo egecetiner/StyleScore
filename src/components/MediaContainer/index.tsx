@@ -16,7 +16,7 @@ function MediaContainer({
   isVoted,
   isVisible,
   selectMedia,
-  selectedMedia
+  orderIndex
 }: MediaContainerProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -34,7 +34,6 @@ function MediaContainer({
   const tintCondition =
     selectedStars && !isVoted ? "light" : "systemChromeMaterialDark";
 
-  const selectCondition =  selectedMedia && selectedMedia.some(media => media.uri === medias[currentIndex].uri);
   return (
     <View style={styles.carouselContainer}>
       {medias.length > 1 && (
@@ -49,7 +48,7 @@ function MediaContainer({
         </BlurView>
       )}
 
-      {selectMedia && !isVoted && (
+      {selectMedia && !isVoted && orderIndex !== -1 && (
         <View style={styles.selectWrapper}>
           <BlurView
             intensity={100}
@@ -60,7 +59,7 @@ function MediaContainer({
               onPress={() => selectMedia(medias[currentIndex])}
               style={styles.selectPressable}
             >
-              <Text style={styles.selectText}>{selectCondition ? "Deselect" : "Select"}</Text>
+              <Text style={styles.selectText}>Select</Text>
             </Pressable>
           </BlurView>
         </View>
