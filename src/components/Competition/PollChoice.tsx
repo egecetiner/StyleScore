@@ -1,13 +1,15 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, Pressable } from "react-native";
 import SmallMediaItem from "../MediaContainer/SmallMediaItem";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { CompetitionPollChoiceProps } from "@/utils/types";
 import { styles } from "./Competition.styles";
-import Animated, { 
-  useSharedValue, 
-  useAnimatedProps, 
-  withTiming 
+import Animated, {
+  useSharedValue,
+  useAnimatedProps,
+  withTiming,
+  Easing,
+  withSequence,
 } from "react-native-reanimated";
 import { TextInput } from "react-native";
 
@@ -27,20 +29,31 @@ const PollChoice = ({
   const competitionBorderColor = useThemeColor("competitionBorderColor");
 
   const animatedPercentage = useSharedValue(0);
+  const shakeAnim = useSharedValue(0);
 
   useEffect(() => {
     if (isVoted) {
       animatedPercentage.value = withTiming(percentage, { duration: 1000 });
     }
-  }, [isVoted, percentage]);
 
-  const animatedProps:any = useAnimatedProps(() => ({
+    if (rateMedias.length === index + 1) {
+      shakeAnim.value = withSequence(
+        withTiming(-10, { duration: 100, easing: Easing.ease }),
+        withTiming(10, { duration: 100, easing: Easing.ease }),
+        withTiming(-5, { duration: 100, easing: Easing.ease }),
+        withTiming(5, { duration: 100, easing: Easing.ease }),
+        withTiming(0, { duration: 100, easing: Easing.ease })
+      );
+    }
+  }, [isVoted, percentage, rateMedias.length]);
+
+  const animatedProps: any = useAnimatedProps(() => ({
     text: `${Math.round(animatedPercentage.value)}%`,
   }));
 
   return (
     <View>
-      <View
+      <Animated.View
         style={[
           styles.smallMediaContainer,
           {
@@ -48,6 +61,7 @@ const PollChoice = ({
             borderColor:
               rateMedias.length === index ? competitionBorderColor : "default",
             backgroundColor: competitionLayoutColor,
+            transform: [{ translateX: shakeAnim }],
           },
         ]}
       >
@@ -70,11 +84,11 @@ const PollChoice = ({
             {index + 1}
           </Text>
         )}
-      </View>
+      </Animated.View>
       {isVoted ? (
         <AnimatedTextInput
           style={[styles.pollChoicePercentage, { color: text }]}
-          editable={false} 
+          editable={false}
           animatedProps={animatedProps}
         />
       ) : null}
