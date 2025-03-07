@@ -206,7 +206,7 @@ export interface CompetitionPollChoiceProps {
   percentage: number;
   isVisible: boolean;
   rateMedias: MediaItemType[];
-  removeMedia: (selectedMedia: MediaItemType) => void
+  removeMedia?: (selectedMedia: MediaItemType) => void
 }
 
 export type MediaTypes = {

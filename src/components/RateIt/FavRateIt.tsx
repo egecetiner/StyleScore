@@ -8,12 +8,12 @@ import { styles } from './RateIt.styles';
 import TitleContainer from '@/components/TitleContainer';
 import MediaContainer from '@/components/MediaContainer';
 import React from 'react';
+import { useThemeColor } from '@/hooks/useThemeColor';
 
 const FavRateIt = ({ item, isVisible }: FavRateItProps) => {
     const [selectedGender, setSelectedGender] = useState<string[]>([Genders.All]);
     const [score, setScore] = useState(0);
-    const overlayOpacity = useRef(new Animated.Value(0)).current;
-
+ const text = useThemeColor("text");
     const calculateVotes = useCallback(
         (gender: string[]) => {
             const totalScore = gender.includes(Genders.All)
@@ -58,9 +58,6 @@ const FavRateIt = ({ item, isVisible }: FavRateItProps) => {
                 isVoted={true}
                 isVisible={isVisible}
                 medias={item.medias}
-                selectedStars={3}
-                setSelectedStars={() => { }}
-                overlayOpacity={overlayOpacity}
             />
 
             <View style={styles.rowContainer}>
@@ -70,7 +67,7 @@ const FavRateIt = ({ item, isVisible }: FavRateItProps) => {
                     isVoted={true}
                 />
                 <View style={[styles.scoreContainer, { marginTop: 16 }]}>
-                    <Text style={styles.scoreText}>Score</Text>
+        <Text style={[styles.scoreText, { color: text }]}>Score</Text>
                     {memoizedProgressChart}
                 </View>
             </View>

@@ -36,7 +36,7 @@ const PollChoice = ({
       animatedPercentage.value = withTiming(percentage, { duration: 1000 });
     }
 
-    if (rateMedias.length === index + 1) {
+    if (rateMedias.length === index + 1 && !isVoted) {
       shakeAnim.value = withSequence(
         withTiming(-10, { duration: 100, easing: Easing.ease }),
         withTiming(10, { duration: 100, easing: Easing.ease }),
@@ -69,7 +69,7 @@ const PollChoice = ({
           <Pressable
             disabled={isVoted}
             onPress={() => {
-              removeMedia(rateMedias[index]);
+              removeMedia && removeMedia(rateMedias[index]);
             }}
           >
             {isVoted ? null : (
