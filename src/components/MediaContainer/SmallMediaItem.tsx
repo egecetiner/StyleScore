@@ -1,17 +1,17 @@
-import React, { memo } from "react";
-import { View, Image, Text, Animated } from "react-native";
+import { memo } from "react";
+import { Image} from "react-native";
 import VideoItem from "./VideoItem";
 import { styles } from "./MediaContainer.styles";
 import { MediaItemProps } from "@/utils/types";
 
-function SmallMediaItem({ media, isVisible }: MediaItemProps) {
+function SmallMediaItem({ media, isVisible, size }: MediaItemProps) {
   if (media.type === "video") {
-    return <VideoItem uri={media.uri} isVisible={isVisible} isSmall={true} />;
+    return <VideoItem uri={media.uri} isVisible={isVisible} isSmall={true} size={size} />;
   }
 
   return (
     <Image
-      style={styles.smallImage}
+      style={[styles.smallImage, {width: size, height: size}]}
       source={typeof media.uri === "number" ? media.uri : { uri: media.uri }}
     />
   );

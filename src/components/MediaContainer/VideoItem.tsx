@@ -1,4 +1,4 @@
-import { useEffect, memo, useRef } from "react";
+import { useEffect, memo, useRef, useState } from "react";
 import { View, Text, Dimensions, Animated, DimensionValue } from "react-native";
 import { styles } from "./MediaContainer.styles";
 import { VideoItemProps } from "@/utils/types";
@@ -15,9 +15,11 @@ function VideoItem({
   itemIndex,
   isVisible,
   isSmall,
+  size,
 }: VideoItemProps) {
-  const video = useRef<Video | null>(null); 
+  const video = useRef<Video | null>(null);
   const pathname = usePathname();
+  const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
     video.current?.pauseAsync();
@@ -26,11 +28,13 @@ function VideoItem({
   useEffect(() => {
     const action =
       isVisible && itemIndex === currentIndex ? "playAsync" : "pauseAsync";
-    video.current?.[action]?.();
-  }, [isVisible, itemIndex, currentIndex]);
+    if (isLoaded) {
+      video.current?.[action]?.();
+    }
+  }, [isVisible, itemIndex, currentIndex, isLoaded]);
 
   const styleCondition = isSmall
-    ? { width: 75, borderRadius: 10, height: 75 }
+    ? { width: size, borderRadius: 10, height: size }
     : { width, borderRadius: 0, height: "100%" as DimensionValue };
 
   return (
@@ -43,8 +47,10 @@ function VideoItem({
         resizeMode={ResizeMode.COVER}
         isLooping
         isMuted={isSmall}
+        onLoad={() => setIsLoaded(true)} 
       />
-      { selectedStars as number > 0 && (
+
+      {(selectedStars as number) > 0 && (
         <Animated.View style={overlayStyle}>
           <Text style={styles.text}>{String(selectedStars)}</Text>
         </Animated.View>

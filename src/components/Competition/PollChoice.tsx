@@ -72,7 +72,7 @@ const PollChoice = ({
               <Text style={styles.removeText}>-</Text>
             </View>
           )}
-          <SmallMediaItem media={rateMedias[index]} isVisible={isVisible} />
+          <SmallMediaItem media={rateMedias[index]} isVisible={isVisible} size={75}/>
         </Pressable>
         {isVoted ? (
           <AnimatedTextInput

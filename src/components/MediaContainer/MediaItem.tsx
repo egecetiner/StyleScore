@@ -24,7 +24,6 @@ function MediaItem({
       />
     );
   }
-
   return (
     <View style={styles.container}>
       <Image

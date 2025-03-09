@@ -129,7 +129,7 @@ const BestPiece = ({ item, isVisible, isVoteRequired }: BestPieceProps) => {
 
     return (
         <View style={[styles.pollContainer, { borderColor }]}>
-            <TitleContainer title={item.title} icon={BestPieceIcon} hasThreeDot={isVoteRequired} />
+            <TitleContainer title={item.title} icon={BestPieceIcon} />
             <MediaContainer isVisible={isVisible} medias={item.medias} />
             {chunkedIndices.map((chunk, chunkIndex) => (
                 <View

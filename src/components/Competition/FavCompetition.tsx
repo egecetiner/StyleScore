@@ -46,13 +46,11 @@ const FavCompetition = ({ item, isVisible }: FavCompetitionProps) => {
     calculateVotes([Genders.All]);
 }, [calculateVotes]);
 
-
   return (
     <View style={[styles.pollContainer, { borderColor }]}>
       <TitleContainer
         icon={CompetitionIcon}
         title="Rank styles!"
-        hasThreeDot={true}
       />
       <MediaContainer
         isVoted={true}

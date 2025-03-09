@@ -125,7 +125,7 @@ const HotOrNot = ({ item, isVisible, isVoteRequired }: HotOrNotProps) => {
 
     return (
         <View style={[styles.pollContainer, { borderColor }]}>
-            <TitleContainer title={item.title} icon={HotorNot} hasThreeDot={isVoteRequired} />
+            <TitleContainer title={item.title} icon={HotorNot}/>
             <MediaContainer isVisible={isVisible} medias={item.medias} />
             {memoizedPollChoiceHot}
             {memoizedPollChoiceNot}

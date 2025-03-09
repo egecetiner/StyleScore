@@ -92,7 +92,6 @@ const Competition = ({ item, isVisible }: CompetitionProps) => {
       <TitleContainer
         icon={CompetitionIcon}
         title="Rank styles!"
-        hasThreeDot={true}
       />
       <MediaContainer
         isVoted={isVoted}

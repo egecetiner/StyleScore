@@ -53,7 +53,7 @@ const FavRateIt = ({ item, isVisible }: FavRateItProps) => {
 
     return (
         <View style={styles.pollContainer}>
-            <TitleContainer icon={RateItIcon} title={item.title} hasThreeDot={false} />
+            <TitleContainer icon={RateItIcon} title={item.title}/>
             <MediaContainer
                 isVoted={true}
                 isVisible={isVisible}

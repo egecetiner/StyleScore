@@ -4,14 +4,14 @@ import { StyleSheet } from 'react-native';
 import { TitleContainerProps } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
 
-const TitleContainer = ({ title, icon: Icon, hasThreeDot }: TitleContainerProps) => {
+const TitleContainer = ({ title, icon: Icon }: TitleContainerProps) => {
     const text = useThemeColor('text');
     const titleBackground = useThemeColor('titleBackground');
     return (
         <View style={[styles.titleContainer, { backgroundColor: titleBackground }]}>
             <Icon width={24} height={24} color={text} />
             <Text style={[styles.title, { color: text }]}>{title}</Text>
-            {hasThreeDot ? <ThreeDot color={text} /> : null}
+           <ThreeDot color={text} /> 
         </View>
     )
 }

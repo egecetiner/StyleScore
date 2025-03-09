@@ -38,7 +38,8 @@
     <string>12.0</string>
     <key>LSRequiresIPhoneOS</key>
     <true/>
-    <key>NSAppTransportSecurity</key>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>Uygulamanızın galerideki medyalara erişmesine izin verin.</string>
     <dict>
       <key>NSAllowsArbitraryLoads</key>
       <false/>

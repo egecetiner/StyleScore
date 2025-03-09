@@ -19,6 +19,7 @@ export const pollData = [
         pollType: PollType.HotOrNot,
         title: "Is it good party outfit?",
         medias: [
+            { type: "video", uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" },
             { type: "image", uri: "https://oyster.ignimgs.com/mediawiki/apis.ign.com/the-legend-of-zelda-breath-of-the-wild-2/3/38/Link2.png" },
             { type: "image", uri: "https://preview.redd.it/i-might-get-criticized-for…o=webp&s=e76ad0d290d6c1309f2cadd5349e17766d110e7e" },
             { type: "image", uri: Person3 }

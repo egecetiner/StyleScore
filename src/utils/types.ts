@@ -123,6 +123,7 @@ export interface MediaItemProps {
   currentIndex?: number;
   itemIndex?: number;
   isVisible: boolean;
+  size?: number
 }
 
 export interface VideoItemProps extends Omit<MediaItemProps, 'media'> {
@@ -146,12 +147,12 @@ export type VoteButtonTypes = {
   containerStyle: StyleProp<ViewStyle>;
   textStyle: StyleProp<TextStyle>;
   hasArrow?: boolean;
+  text?: string
 };
 
 export type TitleContainerProps = {
   title: string;
   icon: React.FC<SvgProps>;
-  hasThreeDot: boolean;
 };
 
 export type GenderSelectionProps = {
@@ -190,7 +191,6 @@ export interface HotOrNotProps {
 
 export interface CompetitionProps {
   item: CompetitionPoll;
-  setScrollEnabled: Dispatch<SetStateAction<boolean>>;
   isVisible: boolean;
 }
 

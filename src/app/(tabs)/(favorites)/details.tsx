@@ -10,95 +10,106 @@ import FavCompetition from "@/components/Competition/FavCompetition";
 import { useThemeColor } from "@/hooks/useThemeColor";
 
 export default function Details() {
-    const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
-    const [favoriteData, setFavoriteData] = useState<any[]>([]);
-    const background = useThemeColor('background');
+  const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
+  const [favoriteData, setFavoriteData] = useState<any[]>([]);
+  const background = useThemeColor("background");
 
-    const params = useLocalSearchParams();
+  const params = useLocalSearchParams();
 
-    useEffect(() => {
-        fetchDataType()
-    }, []);
+  useEffect(() => {
+    fetchDataType();
+  }, []);
 
-    const fetchDataType = () => {
-        //burada datayı fetchleyip array haline getircek
-        switch (params.type) {
-            case PollType.HotOrNot:
-                setFavoriteData(pollData.filter(poll => poll.pollType === PollType.HotOrNot))
-                break;
-            case PollType.BestPiece:
-                setFavoriteData(pollData.filter(poll => poll.pollType === PollType.BestPiece))
-                break
-            case PollType.RateIt:
-                setFavoriteData(pollData.filter(poll => poll.pollType === PollType.RateIt))
-                break
-            case PollType.Competition:
-                setFavoriteData(pollData.filter(poll => poll.pollType === PollType.Competition))
-                break
-            default:
-                break
-        }
+  const fetchDataType = () => {
+    //burada datayı fetchleyip array haline getircek
+    switch (params.type) {
+      case PollType.HotOrNot:
+        setFavoriteData(
+          pollData.filter((poll) => poll.pollType === PollType.HotOrNot)
+        );
+        break;
+      case PollType.BestPiece:
+        setFavoriteData(
+          pollData.filter((poll) => poll.pollType === PollType.BestPiece)
+        );
+        break;
+      case PollType.RateIt:
+        setFavoriteData(
+          pollData.filter((poll) => poll.pollType === PollType.RateIt)
+        );
+        break;
+      case PollType.Competition:
+        setFavoriteData(
+          pollData.filter((poll) => poll.pollType === PollType.Competition)
+        );
+        break;
+      default:
+        break;
     }
+  };
 
-    const viewabilityConfig = useRef({
-        itemVisiblePercentThreshold: 50,
-    }).current;
+  const viewabilityConfig = useRef({
+    itemVisiblePercentThreshold: 50,
+  }).current;
 
-    const onViewableItemsChanged = useRef(({ viewableItems }: {
-        viewableItems: Array<ViewToken>;
-    }) => {
-        const currentlyVisibleIds = viewableItems.map((viewableItem) => {
-            return viewableItem.item.id;
-        });
-        setVisibleItemIds(currentlyVisibleIds);
-    }).current;
+  const onViewableItemsChanged = useRef(
+    ({ viewableItems }: { viewableItems: Array<ViewToken> }) => {
+      const currentlyVisibleIds = viewableItems.map((viewableItem) => {
+        return viewableItem.item.id;
+      });
+      setVisibleItemIds(currentlyVisibleIds);
+    }
+  ).current;
 
+  const renderPollItem = useCallback(
+    ({ item }: { item: Poll }) => {
+      const isVisible = visibleItemIds.includes(item.id);
 
-
-    const renderPollItem = useCallback(
-        ({ item, index }: { item: Poll, index: number }) => {
-            const isVisible = visibleItemIds.includes(item.id);
-
-            switch (item.pollType) {
-                case PollType.HotOrNot:
-                    return <HotOrNot item={item} isVisible={isVisible} isVoteRequired={false} indexPoll={index} />;
-                case PollType.BestPiece:
-                    return <BestPiece item={item} isVisible={isVisible} isVoteRequired={false} indexPoll={index} />;
-                case PollType.RateIt:
-                    return <FavRateIt item={item} isVisible={isVisible} isVoteRequired={false}
-                        indexPoll={index} />;
-                case PollType.Competition:
-                    return (
-                        <FavCompetition
-                            item={item} isVisible={isVisible} isVoteRequired={false}
-                            indexPoll={index}
-                        />
-                    );
-                default:
-                    return null;
-            }
-        },
-        [visibleItemIds]
-    );
-
-
-    return (
-        <View style={[styles.container, { backgroundColor: background }]}>
-            <FlatList
-                showsVerticalScrollIndicator={false}
-                data={favoriteData}
-                renderItem={renderPollItem}
-                keyExtractor={(item) => item.id.toString()}
-                disableScrollViewPanResponder={true}
-                nestedScrollEnabled={true}
-                onViewableItemsChanged={onViewableItemsChanged}
-                viewabilityConfig={viewabilityConfig}
+      switch (item.pollType) {
+        case PollType.HotOrNot:
+          return (
+            <HotOrNot
+              item={item}
+              isVisible={isVisible}
+              isVoteRequired={false}
             />
-        </View>
-    );
+          );
+        case PollType.BestPiece:
+          return (
+            <BestPiece
+              item={item}
+              isVisible={isVisible}
+              isVoteRequired={false}
+            />
+          );
+        case PollType.RateIt:
+          return <FavRateIt item={item} isVisible={isVisible} />;
+        case PollType.Competition:
+          return <FavCompetition item={item} isVisible={isVisible} />;
+        default:
+          return null;
+      }
+    },
+    [visibleItemIds]
+  );
+
+  return (
+    <View style={[styles.container, { backgroundColor: background }]}>
+      <FlatList
+        showsVerticalScrollIndicator={false}
+        data={favoriteData}
+        renderItem={renderPollItem}
+        keyExtractor={(item) => item.id.toString()}
+        disableScrollViewPanResponder={true}
+        nestedScrollEnabled={true}
+        onViewableItemsChanged={onViewableItemsChanged}
+        viewabilityConfig={viewabilityConfig}
+      />
+    </View>
+  );
 }
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-    },
+  container: {
+    flex: 1,
+  },
 });

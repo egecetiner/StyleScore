@@ -19,7 +19,6 @@ function MediaContainer({
   orderIndex
 }: MediaContainerProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
-
   const handleMomentumScrollEnd = useCallback((event: any) => {
     const newIndex = Math.round(event.nativeEvent.contentOffset.x / width);
     setCurrentIndex(newIndex);

@@ -10,19 +10,20 @@ const VoteButton = ({
   textStyle,
   disabled,
   hasArrow,
+  text
 }: VoteButtonTypes) => {
   const buttonText = useThemeColor("buttonText");
   const buttonDisabledText = useThemeColor("buttonDisabledText");
   const buttonBackground = useThemeColor("buttonBackground");
   const buttonDisabledBackground = useThemeColor("buttonDisabledBackground");
 
-  if (isVoted || disabled) {
+  if (disabled) {
     return (
       <View
         style={[containerStyle, { backgroundColor: buttonDisabledBackground }]}
       >
         <Text style={[textStyle, { color: buttonDisabledText }]}>
-          {disabled ? "Vote " : "Voted"}
+        {text ? text : "Vote"}
         </Text>
       </View>
     );
@@ -33,7 +34,7 @@ const VoteButton = ({
       onPress={handleVote}
       style={[containerStyle, { backgroundColor: buttonBackground }]}
     >
-      <Text style={[textStyle, { color: buttonText }]}>Vote</Text>
+      <Text style={[textStyle, { color: buttonText }]}>{text ? text : "Vote"}</Text>
       {hasArrow ? (
         <RightArrow
           style={{ marginRight: -45, marginLeft: 33 }}

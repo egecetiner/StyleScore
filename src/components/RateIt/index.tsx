@@ -85,7 +85,6 @@ const RateIt = ({ item, isVisible }: RateItProps) => {
       <TitleContainer
         icon={isDarkMode ? RateItDarkIcon : RateItIcon}
         title={item.title}
-        hasThreeDot={true}
       />
       <MediaContainer
         isVoted={isVoted}
