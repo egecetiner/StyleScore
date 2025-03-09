@@ -1,6 +1,6 @@
 import { StyleSheet, View, FlatList, ViewToken } from "react-native";
 import { useState, useCallback, useRef, useEffect } from "react";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, usePathname } from "expo-router";
 import HotOrNot from "@/components/HotOrNot";
 import BestPiece from "@/components/BestPiece";
 import { pollData } from "@/utils/mockData";
@@ -13,9 +13,8 @@ export default function Details() {
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
   const [favoriteData, setFavoriteData] = useState<any[]>([]);
   const background = useThemeColor("background");
-
+  const pathname = usePathname();
   const params = useLocalSearchParams();
-
   useEffect(() => {
     fetchDataType();
   }, []);
@@ -63,8 +62,8 @@ export default function Details() {
 
   const renderPollItem = useCallback(
     ({ item }: { item: Poll }) => {
-      const isVisible = visibleItemIds.includes(item.id);
-
+      const isVisible = visibleItemIds.includes(item.id) && pathname=== "/details";
+      
       switch (item.pollType) {
         case PollType.HotOrNot:
           return (
@@ -83,14 +82,24 @@ export default function Details() {
             />
           );
         case PollType.RateIt:
-          return <FavRateIt item={item} isVisible={isVisible} />;
+          return (
+            <FavRateIt
+              item={item}
+              isVisible={isVisible}
+            />
+          );
         case PollType.Competition:
-          return <FavCompetition item={item} isVisible={isVisible} />;
+          return (
+            <FavCompetition
+              item={item}
+              isVisible={isVisible}
+            />
+          );
         default:
           return null;
       }
     },
-    [visibleItemIds]
+    [visibleItemIds, pathname]
   );
 
   return (

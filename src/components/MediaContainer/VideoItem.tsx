@@ -18,12 +18,7 @@ function VideoItem({
   size,
 }: VideoItemProps) {
   const video = useRef<Video | null>(null);
-  const pathname = usePathname();
   const [isLoaded, setIsLoaded] = useState(false);
-
-  useEffect(() => {
-    video.current?.pauseAsync();
-  }, [pathname]);
 
   useEffect(() => {
     const action =

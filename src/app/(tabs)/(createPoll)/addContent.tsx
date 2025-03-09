@@ -1,6 +1,6 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { PollType } from "@/utils/types";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, usePathname, useRouter } from "expo-router";
 import { useState } from "react";
 import {
   View,
@@ -29,7 +29,8 @@ export default function AddContent() {
   const router = useRouter();
   const [pollTitle, setPollTitle] = useState<string>("");
   const [media, setMedia] = useState<any[]>([]);
-
+  const pathname = usePathname();
+  
   const checkMediaConstraints = (result: any) => {
     const { type, duration, fileSize } = result.assets[0];
 
@@ -169,7 +170,7 @@ export default function AddContent() {
                 </View>
                 <SmallMediaItem
                   media={{ uri: item.uri, type: item.type }}
-                  isVisible={true}
+                  isVisible={pathname === "/addContent"}
                   size={110}
                 />
               </TouchableOpacity>

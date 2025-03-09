@@ -3,7 +3,7 @@ import FavRateIt from "@/components/RateIt/FavRateIt";
 import TitleContainer from "@/components/TitleContainer";
 import { PollType } from "@/utils/types";
 import { useEvent } from "expo";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, usePathname } from "expo-router";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { StyleSheet, View, Button, Pressable, Text } from "react-native";
 import BestPieceIcon from "@/assets/icons/best-piece-add.svg";
@@ -15,13 +15,14 @@ import { styles } from "./addContent.styles";
 
 export default function Preview() {
   const params = useLocalSearchParams();
+  const pathname = usePathname();
+
   const media = JSON.parse(params.media as string).map((mediaItem: any) => {
     return {
       uri: mediaItem.uri,
       type: mediaItem.type,
     };
   });
-console.log(media)
   let icon;
   switch (params.type) {
     case PollType.HotOrNot:
@@ -41,13 +42,17 @@ console.log(media)
   }
 
   const handlePress = () => {
-    console.log("asd")
-  }
+    console.log("asd");
+  };
 
   return (
     <View>
       <TitleContainer title={params.title as string} icon={icon} />
-      <MediaContainer isVisible={true} medias={media} isVoted={true} />
+      <MediaContainer
+        isVisible={pathname === "/preview"}
+        medias={media}
+        isVoted={true}
+      />
       <VoteButton
         isVoted={false}
         handleVote={handlePress}
@@ -59,4 +64,3 @@ console.log(media)
     </View>
   );
 }
-

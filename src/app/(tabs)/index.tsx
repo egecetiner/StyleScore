@@ -10,10 +10,12 @@ import Competition from "@/components/Competition";
 import { pollData } from "@/utils/mockData";
 import { PollType, Poll } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { usePathname } from "expo-router";
 
 export default function Polls() {
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
   const backgroundColor = useThemeColor("background");
+   const pathname = usePathname();
 
   const viewabilityConfig = useRef({
     itemVisiblePercentThreshold: 50,
@@ -27,10 +29,9 @@ export default function Polls() {
       setVisibleItemIds(currentlyVisibleIds);
     }
   ).current;
-
   const renderPollItem = useCallback(
     ({ item }: { item: Poll }) => {
-      const isVisible = visibleItemIds.includes(item.id);
+      const isVisible = visibleItemIds.includes(item.id) && pathname === "/" ;
 
       switch (item.pollType) {
         case PollType.HotOrNot:
@@ -53,7 +54,7 @@ export default function Polls() {
           return null;
       }
     },
-    [visibleItemIds]
+    [visibleItemIds, pathname]
   );
 
   const memoizedPollData = useMemo(() => pollData as Poll[], []);
