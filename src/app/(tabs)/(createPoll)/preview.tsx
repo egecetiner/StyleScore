@@ -1,17 +1,14 @@
 import MediaContainer from "@/components/MediaContainer";
-import FavRateIt from "@/components/RateIt/FavRateIt";
 import TitleContainer from "@/components/TitleContainer";
 import { PollType } from "@/utils/types";
-import { useEvent } from "expo";
 import { useLocalSearchParams, usePathname } from "expo-router";
-import { useVideoPlayer, VideoView } from "expo-video";
-import { StyleSheet, View, Button, Pressable, Text } from "react-native";
+import { View } from "react-native";
 import BestPieceIcon from "@/assets/icons/best-piece-add.svg";
 import HotOrNotIcon from "@/assets/icons/hot-or-not.svg";
 import TopRatedIcon from "@/assets/icons/rate-it-add.svg";
 import CompetitionIcon from "@/assets/icons/competition-add.svg";
 import VoteButton from "@/components/VoteButton";
-import { styles } from "./addContent.styles";
+import { styles } from "@/components/AddContent/AddContent.styles";
 
 export default function Preview() {
   const params = useLocalSearchParams();
@@ -23,6 +20,7 @@ export default function Preview() {
       type: mediaItem.type,
     };
   });
+  
   let icon;
   switch (params.type) {
     case PollType.HotOrNot:
@@ -43,6 +41,7 @@ export default function Preview() {
 
   const handlePress = () => {
     console.log("asd");
+    //mypollsa navigation ekle
   };
 
   return (

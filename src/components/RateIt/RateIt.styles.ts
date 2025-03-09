@@ -36,6 +36,11 @@ export const styles = StyleSheet.create({
         fontFamily: "IBMPlexSansRegular",
         fontWeight: "medium",
     },
+    voteNumber: {
+        fontSize: 14,
+        fontFamily: "SenBold",
+        marginTop: 10
+    },
     belowStars: {
         marginTop: 4,
         display: "flex",

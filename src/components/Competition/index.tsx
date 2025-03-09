@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { View, Platform } from "react-native";
+import { View, Platform, Text } from "react-native";
 import CompetitionIcon from "@/assets/icons/competition.svg";
 import GenderSelection from "@/components/GenderSelection";
 import TitleContainer from "../TitleContainer";
@@ -10,9 +10,11 @@ import * as Haptics from "expo-haptics";
 import MediaContainer from "../MediaContainer";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import PollChoice from "./PollChoice";
+import { voteNumberCompetition } from "@/utils/scripts/voteNumber";
 
 const Competition = ({ item, isVisible }: CompetitionProps) => {
   const borderColor = useThemeColor("borderColor");
+  const text = useThemeColor("text");
   const [isVoted, setIsVoted] = useState(false);
   const [selectedGender, setSelectedGender] = useState<string[]>([]);
   const [voteData, setVoteData] = useState(Array(4).fill("0"));
@@ -89,10 +91,7 @@ const Competition = ({ item, isVisible }: CompetitionProps) => {
 
   return (
     <View style={[styles.pollContainer, { borderColor }]}>
-      <TitleContainer
-        icon={CompetitionIcon}
-        title="Rank styles!"
-      />
+      <TitleContainer icon={CompetitionIcon} title="Rank styles!" />
       <MediaContainer
         isVoted={isVoted}
         isVisible={isVisible}
@@ -118,15 +117,22 @@ const Competition = ({ item, isVisible }: CompetitionProps) => {
         })}
       </View>
       {isVoted ? (
-        <GenderSelection
-          containerStyle={{ marginTop: 4 }}
-          selectedGender={selectedGender}
-          setSelectedGender={(gender) => {
-            setSelectedGender(gender);
-            calculateVotes(gender);
-          }}
-          isVoted={isVoted}
-        />
+        <View style={styles.genderSelectionContainer}>
+          <GenderSelection
+            containerStyle={{ marginTop: 4 }}
+            selectedGender={selectedGender}
+            setSelectedGender={(gender) => {
+              setSelectedGender(gender);
+              calculateVotes(gender);
+            }}
+            isVoted={isVoted}
+          />
+          {isVoted && item.votes.all.count > 0 ? (
+            <Text style={[styles.voteNumber, { color: text }]}>
+              {voteNumberCompetition(item, selectedGender[0])} responses
+            </Text>
+          ) : null}
+        </View>
       ) : (
         <VoteButton
           disabled={orderIndex !== -1}

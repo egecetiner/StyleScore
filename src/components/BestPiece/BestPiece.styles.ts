@@ -53,5 +53,17 @@ export const styles = StyleSheet.create({
         left: 0,
         borderTopLeftRadius: 10,
         borderBottomLeftRadius: 10,
-    }
+    },
+    voteNumber: {
+        fontSize: 14,
+        fontFamily: "SenBold",
+        marginTop: 10,
+      },
+      genderSelectionContainer: {
+        flexDirection: "row",
+        display: "flex",
+        justifyContent: "space-between",
+        marginRight: 16,
+        alignItems: "center",
+      },
 });

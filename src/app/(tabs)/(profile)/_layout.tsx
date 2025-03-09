@@ -40,21 +40,21 @@ export default function FavoritesRouter() {
             <Stack.Screen name="myPolls" options={{
                 header: (props) => {
                     return (
-                        <DetailsHeader title={props?.route?.params?.title} />
+                        <DetailsHeader title="My Polls" />
                     )
                 },
             }} />
-            <Stack.Screen name="changePassword" options={{
+            {/* <Stack.Screen name="changePassword" options={{
                 header: (props) => {
                     return (
-                        <DetailsHeader title={props?.route?.params?.title} />
+                        <DetailsHeader title="Change Password"/>
                     )
                 },
-            }} />
+            }} /> */}
             <Stack.Screen name="changeLanguage" options={{
                 header: (props) => {
                     return (
-                        <DetailsHeader title={props?.route?.params?.title} />
+                        <DetailsHeader title="Change Language" />
                     )
                 },
             }} />

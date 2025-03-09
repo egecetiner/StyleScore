@@ -13,6 +13,7 @@ import * as Haptics from "expo-haptics";
 import MediaContainer from "@/components/MediaContainer";
 import React from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { voteNumberRateIt } from "@/utils/scripts/voteNumber";
 
 const RateIt = ({ item, isVisible }: RateItProps) => {
   const [selectedGender, setSelectedGender] = useState<string[]>([]);
@@ -111,12 +112,19 @@ const RateIt = ({ item, isVisible }: RateItProps) => {
             hasArrow
           />
         ) : (
-          <GenderSelection
-            containerStyle={{ marginLeft: 0, marginTop: 0 }}
-            selectedGender={selectedGender}
-            setSelectedGender={genderSelectionHandler}
-            isVoted={isVoted}
-          />
+          <View>
+            <GenderSelection
+              containerStyle={{ marginLeft: 0, marginTop: 0 }}
+              selectedGender={selectedGender}
+              setSelectedGender={genderSelectionHandler}
+              isVoted={isVoted}
+            />
+            {item.votes.all.totalVotes > 0 ? (
+              <Text style={[styles.voteNumber, { color: text }]}>
+                {voteNumberRateIt(item, selectedGender[0])} responses
+              </Text>
+            ) : null}
+          </View>
         )}
 
         <View style={styles.scoreContainer}>

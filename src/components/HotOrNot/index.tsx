@@ -1,9 +1,13 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { Animated, View, Dimensions, Platform } from "react-native";
+import { Animated, View, Dimensions, Platform, Text } from "react-native";
 import Hot from "@/assets/icons/hot.svg";
 import Not from "@/assets/icons/not.svg";
 import GenderSelection from "@/components/GenderSelection";
-import { Genders, HotOrNotEnums, HotOrNotProps } from "../../utils/types";
+import {
+  Genders,
+  HotOrNotEnums,
+  HotOrNotProps,
+} from "../../utils/types";
 import { styles } from "./HotOrNot.styles";
 import HotorNot from "@/assets/icons/hot-or-not.svg";
 import TitleContainer from "@/components/TitleContainer";
@@ -11,12 +15,14 @@ import PollChoice from "./PollChoice";
 import { updatePosition } from "@/utils/scripts/updatePosition";
 import * as Haptics from "expo-haptics";
 import MediaContainer from "@/components/MediaContainer";
-import React from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import React from "react";
+import { voteNumberHotorNot } from "@/utils/scripts/voteNumber";
 
 const HotOrNot = ({ item, isVisible, isVoteRequired }: HotOrNotProps) => {
   const { width } = Dimensions.get("window");
   const borderColor = useThemeColor("borderColor");
+  const text = useThemeColor("text");
   const componentWidth = useMemo(() => width - 32, [width]);
   const [isVoted, setIsVoted] = useState(false);
 
@@ -132,11 +138,18 @@ const HotOrNot = ({ item, isVisible, isVoteRequired }: HotOrNotProps) => {
       <MediaContainer isVisible={isVisible} medias={item.medias} />
       {memoizedPollChoiceHot}
       {memoizedPollChoiceNot}
-      <GenderSelection
-        selectedGender={selectedGender}
-        setSelectedGender={handleGenderSelection}
-        isVoted={isVoted}
-      />
+      <View style={styles.genderSelectionContainer}>
+        <GenderSelection
+          selectedGender={selectedGender}
+          setSelectedGender={handleGenderSelection}
+          isVoted={isVoted}
+        />
+        {isVoted && item.votes.all > 0 ? (
+          <Text style={[styles.voteNumber, { color: text }]}>
+            {voteNumberHotorNot(item, selectedGender[0])} responses
+          </Text>
+        ) : null}
+      </View>
     </View>
   );
 };
