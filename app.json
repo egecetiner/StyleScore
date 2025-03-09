@@ -21,10 +21,7 @@
         "backgroundColor": "#F2F9FB"
       },
       "package": "com.anonymous.StyleScore",
-      "permissions": [
-        "READ_EXTERNAL_STORAGE",
-        "WRITE_EXTERNAL_STORAGE"
-      ]
+      "permissions": ["READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"]
     },
     "web": {
       "bundler": "metro",

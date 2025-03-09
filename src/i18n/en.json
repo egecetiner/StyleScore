@@ -1,5 +1,4 @@
 {
-  "ege": "egeen",
   "vote": "Vote",
   "all": "All",
   "men": "Men",
@@ -46,5 +45,6 @@
   "rateIt": "Rate It!",
   "competition": "Competition",
   "hot": "Hot",
-  "not": "Not"
+  "not": "Not",
+  "change": "Change"
 }

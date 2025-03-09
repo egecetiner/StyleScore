@@ -38,7 +38,7 @@ export const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: "IBMPlexSansRegular",
     fontWeight: "medium",
-    color: "white",
+    color: "white"
   },
   pollChoiceContainer: {
     marginBottom: 8,

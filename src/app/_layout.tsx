@@ -9,6 +9,7 @@ import { Alert, useColorScheme } from 'react-native';
 import * as Network from 'expo-network';
 import '@/i18n';
 import { useTranslation } from 'react-i18next';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -68,7 +69,7 @@ export default function RootLayout() {
   }
 
   return (
-    // @ts-ignore: Unreachable code error
+    <GestureHandlerRootView>
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -76,5 +77,6 @@ export default function RootLayout() {
       </Stack>
       <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
     </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }

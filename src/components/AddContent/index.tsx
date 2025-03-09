@@ -12,7 +12,6 @@ import {
   Alert,
 } from "react-native";
 import ImagesIcon from "@/assets/icons/images.svg";
-
 import * as ImagePicker from "expo-image-picker";
 import SmallMediaItem from "@/components/MediaContainer/SmallMediaItem";
 import AddIcon from "@/assets/icons/circle-plus.svg";

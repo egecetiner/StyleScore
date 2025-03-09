@@ -27,7 +27,8 @@ export const Colors = {
     hotLayoutColor: "rgba(114, 56, 61, 0.3)",
     competitionLayoutColor: "#D9D9D9",
     competitionBorderColor: "black",
-    competitionColor: "rgba(193, 184, 129, 0.3)"
+    competitionColor: "rgba(193, 184, 129, 0.3)",
+    bottomSheetBackground: '#FAFAFA',
 
   },
   dark: {
@@ -57,6 +58,7 @@ export const Colors = {
     competitionLayoutColor: "#333333",
     competitionColor: "rgba(193, 184, 129, 0.3)",
     competitionBorderColor: "#D1D5DB",
+  bottomSheetBackground:"#3A3D40"
   },
 };
 

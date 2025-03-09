@@ -40,7 +40,7 @@ const VoteButton = ({
       </Text>
       {hasArrow ? (
         <RightArrow
-          style={{ marginRight: -45, marginLeft: 33 }}
+          style={{  marginRight: 16 }}
           color={buttonText}
         />
       ) : null}

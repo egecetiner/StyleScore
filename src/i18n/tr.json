@@ -1,5 +1,4 @@
 {
-  "ege": "egetr",
   "vote": "Oy Ver",
   "all": "Tümü",
   "men": "Erkekler",
@@ -46,5 +45,6 @@
   "rateIt": "Puanla!",
   "competition": "Yarışma",
    "hot": "Çekici",
-  "not": "İtici"
+  "not": "İtici",
+  "change": "Değiştir"
 }

@@ -38,6 +38,25 @@ export default function FavoritesRouter() {
     </View>
   );
 
+  const DetailsHeaderNoFilter = ({ title }: { title: string }) => (
+    <View
+      style={[
+        styles.header,
+        styles.detailsHeader,
+        { borderColor: borderColor },
+      ]}
+    >
+      <View style={styles.detailsHeaderLeft}>
+        <Pressable onPress={() => router.back()} style={styles.backButton}>
+          <BackIcon color={textColor} />
+        </Pressable>
+        <Text style={[styles.semiHeaderText, { color: textColor }]}>
+          {title}
+        </Text>
+      </View>
+    </View>
+  );
+
   return (
     <Stack>
       <Stack.Screen
@@ -59,7 +78,7 @@ export default function FavoritesRouter() {
       {/* <Stack.Screen name="changePassword" options={{
                 header: (props) => {
                     return (
-                        <DetailsHeader title="Change Password"/>
+                        <DetailsHeaderNoFilter title="Change Password"/>
                     )
                 },
             }} /> */}
@@ -67,7 +86,7 @@ export default function FavoritesRouter() {
         name="changeLanguage"
         options={{
           header: (props) => {
-            return <DetailsHeader title={t("changeLanguage")} />;
+            return <DetailsHeaderNoFilter title={t("changeLanguage")} />;
           },
         }}
       />
