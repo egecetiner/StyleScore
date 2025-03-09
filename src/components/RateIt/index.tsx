@@ -14,6 +14,7 @@ import MediaContainer from "@/components/MediaContainer";
 import React from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { voteNumberRateIt } from "@/utils/scripts/voteNumber";
+import { useTranslation } from "react-i18next";
 
 const RateIt = ({ item, isVisible }: RateItProps) => {
   const [selectedGender, setSelectedGender] = useState<string[]>([]);
@@ -21,6 +22,7 @@ const RateIt = ({ item, isVisible }: RateItProps) => {
   const [isVoted, setIsVoted] = useState(false);
   const [score, setScore] = useState(0);
 
+  const { t } = useTranslation();
   const overlayOpacity = useRef(new Animated.Value(0)).current;
   const borderColor = useThemeColor("borderColor");
   const text = useThemeColor("text");
@@ -121,14 +123,14 @@ const RateIt = ({ item, isVisible }: RateItProps) => {
             />
             {item.votes.all.totalVotes > 0 ? (
               <Text style={[styles.voteNumber, { color: text }]}>
-                {voteNumberRateIt(item, selectedGender[0])} responses
+                {voteNumberRateIt(item, selectedGender[0])} {t("responses")}
               </Text>
             ) : null}
           </View>
         )}
 
         <View style={styles.scoreContainer}>
-          <Text style={[styles.scoreText, { color: text }]}>Score</Text>
+          <Text style={[styles.scoreText, { color: text }]}>{t("score")}</Text>
           {memoizedProgressChart}
         </View>
       </View>

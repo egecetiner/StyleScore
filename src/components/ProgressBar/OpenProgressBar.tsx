@@ -4,6 +4,7 @@ import ArrowUp from '@/assets/icons/arrow-up.svg';
 import { styles } from "./ProgressBar.styles";
 import { OpenProgressBarContentProps } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { useTranslation } from "react-i18next";
 
 const OpenProgressBarContent: React.FC<OpenProgressBarContentProps> = ({
     progress,
@@ -11,13 +12,14 @@ const OpenProgressBarContent: React.FC<OpenProgressBarContentProps> = ({
     progressPercentage,
     toggleProgressBar,
 }) => {
+    const { t } = useTranslation();
     const text = useThemeColor('text');
     const progressBar = useThemeColor('progressBar');
     return (
         <Pressable onPress={toggleProgressBar} style={styles.openProgressBarContent}>
             <View style={styles.openProgressBarTextContainer}>
                 <Text style={[styles.openProgressBarText, { color: text }]}>
-                    You must vote on {targetProgress} surveys to create one.
+{                   t('mustVoteTarget', { targetProgress })}
                 </Text>
                 <View style={styles.arrow} >
                     <ArrowUp color={text} />

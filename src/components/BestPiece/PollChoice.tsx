@@ -4,52 +4,77 @@ import { useCallback, useMemo, useState } from "react";
 import { Text, Pressable, Animated } from "react-native";
 import { styles } from "./BestPiece.styles";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import i18n from "@/i18n";
 
+const PollChoice = ({
+  positionAnim,
+  percentage,
+  isVoted,
+  handleVote,
+  style,
+  text,
+  index,
+}: BestPiecePollChoiceProps) => {
+  const [pressChoice, setPressChoice] = useState<undefined | number>(undefined);
+  const [isPressing, setIsPressing] = useState(false);
+  const currentLanguage = i18n.language;
+  const layoutCondition = useMemo(() => {
+    const borderRadius = percentage === "100" ? 10 : 0;
+    return {
+      height: pressChoice === index ? 38 : 40,
+      right: positionAnim,
+      borderTopRightRadius: borderRadius,
+      borderBottomRightRadius: borderRadius,
+    };
+  }, [positionAnim, percentage]);
 
-const PollChoice = ({ positionAnim, percentage, isVoted, handleVote, style, text, index }: BestPiecePollChoiceProps) => {
-    const [pressChoice, setPressChoice] = useState<undefined | number>(undefined)
-    const [isPressing, setIsPressing] = useState(false)
-    const layoutCondition = useMemo(() => {
-        const borderRadius = percentage === "100" ? 10 : 0;
-        return {
-            height: pressChoice === index ? 38 : 40,
-            right: positionAnim,
-            borderTopRightRadius: borderRadius,
-            borderBottomRightRadius: borderRadius,
-        };
-    }, [positionAnim, percentage]);
+  const textColor = useThemeColor("text");
+  const pollChoiceBackground = useThemeColor("pollChoiceBackground");
+  const bestLayout = useThemeColor("bestLayoutColor");
 
-    const textColor = useThemeColor('text');
-    const pollChoiceBackground = useThemeColor('pollChoiceBackground');
-    const bestLayout = useThemeColor('bestLayoutColor');
+  const handleVoteAgain = useCallback(() => {
+    setPressChoice(index);
+    handleVote();
+  }, [handleVote]);
 
-    const handleVoteAgain = useCallback(() => {
-        setPressChoice(index)
-        handleVote()
-    }, [handleVote]);
+  const containerStyleCondition = useMemo(
+    () => ({
+      borderWidth: pressChoice === index || isPressing ? 1 : 0,
+      borderColor: textColor,
+    }),
+    [index, isPressing, pressChoice]
+  );
 
-    const containerStyleCondition = useMemo(() => ({
-        borderWidth: pressChoice === index || isPressing ? 1 : 0,
-        borderColor: textColor,
-    }), [index, isPressing, pressChoice]);
-
-    return (
-        <Pressable
-            onPressIn={() => setIsPressing(true)}
-            onPressOut={() => setIsPressing(false)}
-            onPress={handleVoteAgain}
-            disabled={isVoted}
-            style={[styles.pollChoiceContainer, style, containerStyleCondition, { backgroundColor: pollChoiceBackground }]}
-        >
-            {isVoted && (
-                <Animated.View
-                    style={[styles.layoutHot, { backgroundColor: bestLayout }, layoutCondition]}
-                />
-            )}
-            <Text style={[styles.pollChoiceText, { color: textColor }]}>{text}</Text>
-            {isVoted && <Text style={[styles.percentageText, { color: textColor }]}>{`${percentage}%`}</Text>}
-        </Pressable>
-    );
+  return (
+    <Pressable
+      onPressIn={() => setIsPressing(true)}
+      onPressOut={() => setIsPressing(false)}
+      onPress={handleVoteAgain}
+      disabled={isVoted}
+      style={[
+        styles.pollChoiceContainer,
+        style,
+        containerStyleCondition,
+        { backgroundColor: pollChoiceBackground },
+      ]}
+    >
+      {isVoted && (
+        <Animated.View
+          style={[
+            styles.layoutHot,
+            { backgroundColor: bestLayout },
+            layoutCondition,
+          ]}
+        />
+      )}
+      <Text style={[styles.pollChoiceText, { color: textColor }]}>{text}</Text>
+      {isVoted && (
+        <Text style={[styles.percentageText, { color: textColor }]}>
+          {currentLanguage === "tr-TR" ? `%${percentage}` : `${percentage}%`}
+        </Text>
+      )}
+    </Pressable>
+  );
 };
 
 export default React.memo(PollChoice);

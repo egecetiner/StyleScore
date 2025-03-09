@@ -9,10 +9,12 @@ import TopRatedIcon from "@/assets/icons/rate-it-add.svg";
 import CompetitionIcon from "@/assets/icons/competition-add.svg";
 import VoteButton from "@/components/VoteButton";
 import { styles } from "@/components/AddContent/AddContent.styles";
+import { useTranslation } from "react-i18next";
 
 export default function Preview() {
   const params = useLocalSearchParams();
   const pathname = usePathname();
+  const { t } = useTranslation();
 
   const media = JSON.parse(params.media as string).map((mediaItem: any) => {
     return {
@@ -20,7 +22,7 @@ export default function Preview() {
       type: mediaItem.type,
     };
   });
-  
+
   let icon;
   switch (params.type) {
     case PollType.HotOrNot:
@@ -57,7 +59,7 @@ export default function Preview() {
         handleVote={handlePress}
         containerStyle={styles.buttonContainer}
         textStyle={styles.buttonText}
-        text="Create the poll"
+        text={t("createThePoll")}
         disabled={false}
       />
     </View>

@@ -4,14 +4,16 @@ import BackIcon from "@/assets/icons/back.svg";
 import { router } from "expo-router";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { styles } from "@/components/CreatePoll/CreatePoll.styles";
+import { useTranslation } from "react-i18next";
 
 export default function CreatePollRouter() {
   const textColor = useThemeColor("text");
   const borderColor = useThemeColor("borderColor");
+  const { t } = useTranslation();
   const Header = () => (
     <View style={[styles.header, { borderColor: borderColor }]}>
       <Text style={[styles.headerText, { color: textColor }]}>
-        Create a poll
+        {t("createPoll")}
       </Text>
     </View>
   );
@@ -54,7 +56,7 @@ export default function CreatePollRouter() {
         name="preview"
         options={{
           header: (props) => {
-            return <DetailsHeader title={"Preview"} />;
+            return <DetailsHeader title={t("preview")} />;
           },
         }}
       />

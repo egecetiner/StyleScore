@@ -18,11 +18,13 @@ import MediaContainer from "@/components/MediaContainer";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import React from "react";
 import { voteNumberHotorNot } from "@/utils/scripts/voteNumber";
+import { useTranslation } from "react-i18next";
 
 const HotOrNot = ({ item, isVisible, isVoteRequired }: HotOrNotProps) => {
   const { width } = Dimensions.get("window");
   const borderColor = useThemeColor("borderColor");
   const text = useThemeColor("text");
+  const { t } = useTranslation();
   const componentWidth = useMemo(() => width - 32, [width]);
   const [isVoted, setIsVoted] = useState(false);
 
@@ -146,7 +148,7 @@ const HotOrNot = ({ item, isVisible, isVoteRequired }: HotOrNotProps) => {
         />
         {isVoted && item.votes.all > 0 ? (
           <Text style={[styles.voteNumber, { color: text }]}>
-            {voteNumberHotorNot(item, selectedGender[0])} responses
+            {voteNumberHotorNot(item, selectedGender[0])} {t("responses")}
           </Text>
         ) : null}
       </View>

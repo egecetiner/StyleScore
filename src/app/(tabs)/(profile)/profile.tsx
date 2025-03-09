@@ -9,31 +9,32 @@ import LanguageIcon from '@/assets/icons/language.svg';
 import ChangePasswordIcon from '@/assets/icons/change-password.svg';
 import { useThemeColor } from '@/hooks/useThemeColor';
 import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 
 const Profile = () => {
   const background = useThemeColor('background');
   const textColor = useThemeColor('text');
   const borderColor = useThemeColor('borderColor');
   const isDarkMode = useColorScheme() === 'dark';
-
+  const { t } = useTranslation();
   const items = [
     {
       onPress: () => {   router.push({
         pathname: "/(tabs)/(profile)/myPolls",
       }); },
-      title: 'My Polls', icon: <View style={styles.rightArrowContainer}>
+      title: t("myPolls"), icon: <View style={styles.rightArrowContainer}>
         <RightArrow color={textColor} />
       </View>
     },
     // { onPress: () => { console.log("asd1") }, title: 'Change Password', icon: <ChangePasswordIcon color={textColor} /> },
-    { onPress: () => { console.log("asd2") }, title: 'Change Language', icon: <LanguageIcon color={textColor} /> },
+    { onPress: () => { console.log("asd2") }, title: t("changeLanguage"), icon: <LanguageIcon color={textColor} /> },
     {
       onPress: () => { console.log("asd3") },
-      title: 'Terms and Policy',
+      title: t("termsPolicy"),
       icon: isDarkMode ? <TermsPolicyDark /> : <TermsPolicy />,
     },
     // { onPress: () => { console.log("asd4") }, title: 'Log out', icon: <LogOutIcon color={textColor} /> },
-    { onPress: () => { console.log("asd5") }, title: 'Delete Account', icon: <DeleteAccountIcon color={textColor} />, containerStyle: { paddingLeft: 38, marginLeft: 0 } },
+    { onPress: () => { console.log("asd5") }, title: t("deleteAccount"), icon: <DeleteAccountIcon color={textColor} />, containerStyle: { paddingLeft: 38, marginLeft: 0 } },
   ];
 
 

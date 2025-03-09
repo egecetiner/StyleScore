@@ -11,9 +11,11 @@ import MediaContainer from "../MediaContainer";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import PollChoice from "./PollChoice";
 import { voteNumberCompetition } from "@/utils/scripts/voteNumber";
+import { useTranslation } from "react-i18next";
 
 const Competition = ({ item, isVisible }: CompetitionProps) => {
   const borderColor = useThemeColor("borderColor");
+  const { t } = useTranslation();
   const text = useThemeColor("text");
   const [isVoted, setIsVoted] = useState(false);
   const [selectedGender, setSelectedGender] = useState<string[]>([]);
@@ -91,7 +93,7 @@ const Competition = ({ item, isVisible }: CompetitionProps) => {
 
   return (
     <View style={[styles.pollContainer, { borderColor }]}>
-      <TitleContainer icon={CompetitionIcon} title="Rank styles!" />
+      <TitleContainer icon={CompetitionIcon} title={t("rankStyles")} />
       <MediaContainer
         isVoted={isVoted}
         isVisible={isVisible}
@@ -129,7 +131,7 @@ const Competition = ({ item, isVisible }: CompetitionProps) => {
           />
           {isVoted && item.votes.all.count > 0 ? (
             <Text style={[styles.voteNumber, { color: text }]}>
-              {voteNumberCompetition(item, selectedGender[0])} responses
+              {voteNumberCompetition(item, selectedGender[0])} {t("responses")}
             </Text>
           ) : null}
         </View>

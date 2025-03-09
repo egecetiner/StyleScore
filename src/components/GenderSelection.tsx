@@ -2,12 +2,14 @@ import { Genders, GenderSelectionProps } from '@/utils/types';
 import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
 import { useMemo, useCallback } from 'react';
 import { useThemeColor } from '@/hooks/useThemeColor';
+import { useTranslation } from 'react-i18next';
 
 const GenderSelection = ({ selectedGender, setSelectedGender, isVoted, containerStyle }: GenderSelectionProps) => {
     const text = useThemeColor('text');
     const background = useThemeColor('background');
     const genderBorder = useThemeColor('genderBorder');
-
+    const { t } = useTranslation();
+    
     const getButtonStyle = useCallback(
         (gender: string) => {
             const isSelected = selectedGender[0] === gender && selectedGender.length === 1;
@@ -48,9 +50,9 @@ const GenderSelection = ({ selectedGender, setSelectedGender, isVoted, container
 
     return (
         <View style={[styles.container, containerStyle]}>
-            {createButton(Genders.All, 'All', 'all', selectedGender[0] === Genders.All)}
-            {createButton(Genders.Men, 'Men', 'men', selectedGender[0] === Genders.Men && selectedGender.length == 1)}
-            {createButton(Genders.Women, 'Women', 'women', selectedGender[0] === Genders.Women && selectedGender.length == 1)}
+            {createButton(Genders.All, t("all"), 'all', selectedGender[0] === Genders.All)}
+            {createButton(Genders.Men, t("men"), 'men', selectedGender[0] === Genders.Men && selectedGender.length == 1)}
+            {createButton(Genders.Women, t("women"), 'women', selectedGender[0] === Genders.Women && selectedGender.length == 1)}
         </View>
     );
 };
@@ -58,7 +60,6 @@ const GenderSelection = ({ selectedGender, setSelectedGender, isVoted, container
 const styles = StyleSheet.create({
     container: {
         marginLeft: 16,
-        marginTop: 12,
         flexDirection: 'row',
         width: 220,
     },

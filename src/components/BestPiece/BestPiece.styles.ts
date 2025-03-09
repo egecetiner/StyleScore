@@ -65,5 +65,6 @@ export const styles = StyleSheet.create({
         justifyContent: "space-between",
         marginRight: 16,
         alignItems: "center",
+        marginTop: 12
       },
 });

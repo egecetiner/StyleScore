@@ -1,5 +1,6 @@
 import { PollType } from '@/utils/types';
 import { styles } from './FavBox.styles';
+import { useTranslation } from 'react-i18next';
 
 export function getBoxConfig({
     hotFav,
@@ -12,11 +13,12 @@ export function getBoxConfig({
     rateFav: string;
     competitionFav: string;
 }) {
+    const { t } = useTranslation();
     return {
         [PollType.HotOrNot]: {
             image: require('@/assets/images/best-hot.png'),
-            title: 'Best of\nHot or Not',
-            headerTitle: 'Best of Hot or Not',
+            title: t("bestOfHotOrNotWrapped"),
+            headerTitle: t("bestOfHotOrNot"),
             styles: {
                 box: {
                     ...styles.boxHot,
@@ -27,8 +29,8 @@ export function getBoxConfig({
         },
         [PollType.BestPiece]: {
             image: require('@/assets/images/star-pieces.png'),
-            title: 'Star Pieces',
-            headerTitle: 'Star Pieces',
+            title: t("starPieces"),
+            headerTitle: t("starPieces"),
             styles: {
                 box: {
                     ...styles.boxPiece,
@@ -39,8 +41,8 @@ export function getBoxConfig({
         },
         [PollType.RateIt]: {
             image: require('@/assets/images/top-rated.png'),
-            title: 'Top Rated',
-            headerTitle: 'Top Rated',
+            title: t("topRated"),
+            headerTitle:  t("topRated"),
             styles: {
                 box: {
                     ...styles.boxRate,
@@ -51,8 +53,8 @@ export function getBoxConfig({
         },
         [PollType.Competition]: {
             image: require('@/assets/images/competition-winners.png'),
-            title: 'Competition\nWinners',
-            headerTitle: 'Competition Winners',
+            title: t("competitionWinnersWrapped"),
+            headerTitle: t("competitionWinners"),
             styles: {
                 box: {
                     ...styles.boxCompetition,

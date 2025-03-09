@@ -1,27 +1,6 @@
 import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
-    pollContainer: {
-        marginBottom: 16
-    },
-    countContainer: {
-        height: 25,
-        width: 40,
-        backgroundColor: "#BFA5A8",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        borderRadius: 20,
-        position: "absolute",
-        zIndex: 100,
-        right: 16,
-        top: 16
-    },
-    count: {
-        fontSize: 12,
-        fontFamily: "IBMPlexSansRegular",
-        fontWeight: "regular"
-    },
     voteContainer: {
         flexDirection: "row",
         width: 150,
@@ -46,9 +25,10 @@ export const styles = StyleSheet.create({
         display: "flex",
         flexDirection: "row",
         marginLeft: 16,
-        marginRight: 24,
+        marginRight: 16,
         justifyContent: "space-between",
-        alignItems: "center"
+        alignItems: "center",
+        marginBottom: 16,
     },
     scoreContainer: {
         display: "flex",
@@ -74,6 +54,8 @@ export const styles = StyleSheet.create({
         flexDirection: "row",
         marginRight: 16,
         alignItems: "center",
-        justifyContent: "space-between"
+        justifyContent: "space-between",
+        marginTop: 16,
+        marginBottom: 16
     }
 });

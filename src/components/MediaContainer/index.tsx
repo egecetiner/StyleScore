@@ -5,6 +5,7 @@ import Cross from "@/assets/icons/cross.svg";
 import MediaItem from "./MediaItem";
 import { styles } from "./MediaContainer.styles";
 import { MediaContainerProps } from "@/utils/types";
+import { useTranslation } from "react-i18next";
 
 const { width } = Dimensions.get("window");
 
@@ -18,6 +19,7 @@ function MediaContainer({
   selectMedia,
   orderIndex
 }: MediaContainerProps) {
+  const { t } = useTranslation();
   const [currentIndex, setCurrentIndex] = useState(0);
   const handleMomentumScrollEnd = useCallback((event: any) => {
     const newIndex = Math.round(event.nativeEvent.contentOffset.x / width);
@@ -58,7 +60,7 @@ function MediaContainer({
               onPress={() => selectMedia(medias[currentIndex])}
               style={styles.selectPressable}
             >
-              <Text style={styles.selectText}>Select</Text>
+              <Text style={styles.selectText}>{t("select")}</Text>
             </Pressable>
           </BlurView>
         </View>

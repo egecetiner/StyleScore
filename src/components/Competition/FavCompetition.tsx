@@ -10,10 +10,12 @@ import React from "react";
 import PollChoice from "./PollChoice";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { voteNumberCompetition } from "@/utils/scripts/voteNumber";
+import { useTranslation } from "react-i18next";
 
 const FavCompetition = ({ item, isVisible }: FavCompetitionProps) => {
   const borderColor = useThemeColor("borderColor");
   const text = useThemeColor("text");
+  const { t } = useTranslation();
   const [selectedGender, setSelectedGender] = useState<string[]>(["all"]);
   const [voteData, setVoteData] = useState(Array(4).fill("0"));
   const calculateVotes = useCallback(
@@ -49,7 +51,7 @@ const FavCompetition = ({ item, isVisible }: FavCompetitionProps) => {
 
   return (
     <View style={[styles.pollContainer, { borderColor }]}>
-      <TitleContainer icon={CompetitionIcon} title="Rank styles!" />
+      <TitleContainer icon={CompetitionIcon} title={t("rankStyles")} />
       <MediaContainer
         isVoted={true}
         isVisible={isVisible}
@@ -82,7 +84,7 @@ const FavCompetition = ({ item, isVisible }: FavCompetitionProps) => {
         />
         {item.votes.all.count > 0 ? (
           <Text style={[styles.voteNumber, { color: text }]}>
-            {voteNumberCompetition(item, selectedGender[0])} responses
+            {voteNumberCompetition(item, selectedGender[0])} {t("responses")}
           </Text>
         ) : null}
       </View>

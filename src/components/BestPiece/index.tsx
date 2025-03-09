@@ -11,11 +11,13 @@ import * as Haptics from "expo-haptics";
 import MediaContainer from "@/components/MediaContainer";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { voteNumberBestPiece } from "@/utils/scripts/voteNumber";
+import { useTranslation } from "react-i18next";
 
 const BestPiece = ({ item, isVisible, isVoteRequired }: BestPieceProps) => {
   const { width } = Dimensions.get("window");
   const borderColor = useThemeColor("borderColor");
   const text = useThemeColor("text");
+  const { t } = useTranslation();
   const componentWidth = useMemo(() => (width - 48) / 2, [width]);
   const pollChoiceCount = item.medias.length;
 
@@ -107,7 +109,7 @@ const BestPiece = ({ item, isVisible, isVoteRequired }: BestPieceProps) => {
         key={index}
         percentage={voteData.percentages[index]}
         positionAnim={positionAnims[index]}
-        text={`Picture#${index + 1}`}
+        text={`${t("media")}#${index + 1}`}
         isVoted={isVoted}
         handleVote={handleVote}
         style={[
@@ -155,7 +157,7 @@ const BestPiece = ({ item, isVisible, isVoteRequired }: BestPieceProps) => {
         />
         {isVoted && item.votes.all > 0 ? (
           <Text style={[styles.voteNumber, { color: text }]}>
-            {voteNumberBestPiece(item, selectedGender[0])} responses
+            {voteNumberBestPiece(item, selectedGender[0])} {t("responses")}
           </Text>
         ) : null}
       </View>

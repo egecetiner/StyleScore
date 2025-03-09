@@ -10,11 +10,13 @@ import MediaContainer from "@/components/MediaContainer";
 import React from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { voteNumberRateIt } from "@/utils/scripts/voteNumber";
+import { useTranslation } from "react-i18next";
 
 const FavRateIt = ({ item, isVisible }: FavRateItProps) => {
   const [selectedGender, setSelectedGender] = useState<string[]>([Genders.All]);
   const [score, setScore] = useState(0);
   const text = useThemeColor("text");
+  const { t } = useTranslation();
   const calculateVotes = useCallback(
     (gender: string[]) => {
       const totalScore = gender.includes(Genders.All)
@@ -54,7 +56,7 @@ const FavRateIt = ({ item, isVisible }: FavRateItProps) => {
   );
 
   return (
-    <View style={styles.pollContainer}>
+    <View>
       <TitleContainer icon={RateItIcon} title={item.title} />
       <MediaContainer
         isVoted={true}
@@ -71,13 +73,13 @@ const FavRateIt = ({ item, isVisible }: FavRateItProps) => {
           />
           {item.votes.all.totalVotes > 0 ? (
             <Text style={[styles.voteNumber, { color: text, marginLeft: 16 }]}>
-              {voteNumberRateIt(item, selectedGender[0])} responses
+              {voteNumberRateIt(item, selectedGender[0])} {t("responses")}
             </Text>
           ) : null}
         </View>
 
-        <View style={[styles.scoreContainer, { marginTop: 16 }]}>
-          <Text style={[styles.scoreText, { color: text }]}>Score</Text>
+        <View style={styles.scoreContainer}>
+          <Text style={[styles.scoreText, { color: text }]}>{t("score")}</Text>
           {memoizedProgressChart}
         </View>
       </View>

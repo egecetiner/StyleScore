@@ -86,7 +86,7 @@ export const styles = StyleSheet.create({
   voteNumber: {
     fontSize: 14,
     fontFamily: "SenBold",
-    marginTop: 10,
+    marginTop: 14
   },
   genderSelectionContainer: {
     flexDirection: "row",

@@ -18,6 +18,7 @@ import SmallMediaItem from "@/components/MediaContainer/SmallMediaItem";
 import AddIcon from "@/assets/icons/circle-plus.svg";
 import VoteButton from "@/components/VoteButton";
 import { styles } from "./AddContent.styles";
+import { useTranslation } from "react-i18next";
 
 export default function AddContentComponent() {
   const background = useThemeColor("background");
@@ -28,26 +29,28 @@ export default function AddContentComponent() {
   const borderColor = useThemeColor("borderColor");
   const params = useLocalSearchParams();
   const router = useRouter();
+  const pathname = usePathname();
+  const { t } = useTranslation();
+
   const [pollTitle, setPollTitle] = useState<string>("");
   const [media, setMedia] = useState<any[]>([]);
-  const pathname = usePathname();
-  
+
   const checkMediaConstraints = (result: any) => {
     const { type, duration, fileSize } = result.assets[0];
 
     if (type === "video") {
       if (duration! > 10000) {
-        Alert.alert("Error", "The video cannot be longer than 10 seconds.");
+        Alert.alert(t("error"), t("videoTimeLimitError"));
         return false;
       }
       if (fileSize! > 20000000) {
-        Alert.alert("Error", "The video file size cannot exceed 20 MB.");
+        Alert.alert(t("error"), t("videoSizeLimitError"));
         return false;
       }
     }
 
     if (type === "image" && fileSize! > 5000000) {
-      Alert.alert("Error", "The photo file size cannot exceed 5 MB.");
+      Alert.alert(t("error"), t("photoSizeLimitError"));
       return false;
     }
 
@@ -58,10 +61,7 @@ export default function AddContentComponent() {
     const { granted } = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (!granted) {
-      Alert.alert(
-        "Error",
-        "You've refused to allow this app to access your photos!"
-      );
+      Alert.alert(t("error"), t("galleryAccessError"));
       return;
     }
 
@@ -84,7 +84,7 @@ export default function AddContentComponent() {
     }
 
     if (media.some((item: any) => item.assetId === result.assets[0].assetId)) {
-      Alert.alert("Error", "The media already exists.");
+      Alert.alert(t("error"), t("mediaExistError"));
       return;
     }
 
@@ -98,7 +98,11 @@ export default function AddContentComponent() {
   const handlePress = () => {
     router.push({
       pathname: "/(tabs)/(createPoll)/preview",
-      params: { type: params.type, title: pollTitle, media: JSON.stringify(media) },
+      params: {
+        type: params.type,
+        title: pollTitle,
+        media: JSON.stringify(media),
+      },
     });
   };
 
@@ -114,9 +118,11 @@ export default function AddContentComponent() {
     >
       {params.type !== PollType.Competition && (
         <View style={styles.pollTitleContainer}>
-          <Text style={[styles.pollTitle, { color: textColor }]}>Title</Text>
+          <Text style={[styles.pollTitle, { color: textColor }]}>
+            {t("title")}
+          </Text>
           <TextInput
-            placeholder="Set a poll title..."
+            placeholder={t("setPollTitle")}
             maxLength={50}
             onChangeText={setPollTitle}
             value={pollTitle}
@@ -131,9 +137,10 @@ export default function AddContentComponent() {
           />
         </View>
       )}
-
       <View style={styles.mediaContainer}>
-        <Text style={[styles.mediaTitle, { color: textColor }]}>Media</Text>
+        <Text style={[styles.mediaTitle, { color: textColor }]}>
+          {t("media")}
+        </Text>
 
         {media.length > 0 ? (
           <ScrollView
@@ -186,17 +193,11 @@ export default function AddContentComponent() {
             ]}
           >
             <ImagesIcon />
-            <Text style={styles.uploadText}>Touch to upload</Text>
+            <Text style={styles.uploadText}>{t("touchUpload")}</Text>
             <View style={{ marginTop: 8 }}>
-              <Text style={styles.mediaText}>
-                - Video cannot be longer than 10 seconds.
-              </Text>
-              <Text style={styles.mediaText}>
-                - Video size cannot exceed 20 MB.
-              </Text>
-              <Text style={styles.mediaText}>
-                - Photo size cannot exceed 5 MB.
-              </Text>
+              <Text style={styles.mediaText}>{t("videoTimeLimit")}</Text>
+              <Text style={styles.mediaText}>{t("videoSizeLimit")}</Text>
+              <Text style={styles.mediaText}>{t("photoSizeLimit")}</Text>
             </View>
           </TouchableOpacity>
         )}
@@ -208,7 +209,7 @@ export default function AddContentComponent() {
         containerStyle={styles.buttonContainer}
         textStyle={styles.buttonText}
         disabled={buttonDisabledCondition}
-        text="Continue to Preview"
+        text={t("continueToPreview")}
       />
     </ScrollView>
   );
