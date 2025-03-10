@@ -7,9 +7,9 @@ import BestPieceIcon from "@/assets/icons/best-piece-add.svg";
 import HotOrNotIcon from "@/assets/icons/hot-or-not.svg";
 import TopRatedIcon from "@/assets/icons/rate-it-add.svg";
 import CompetitionIcon from "@/assets/icons/competition-add.svg";
-import VoteButton from "@/components/VoteButton";
 import { styles } from "@/components/AddContent/AddContent.styles";
 import { useTranslation } from "react-i18next";
+import GenericButton from "@/components/GenericButton";
 
 export default function Preview() {
   const params = useLocalSearchParams();
@@ -54,13 +54,9 @@ export default function Preview() {
         medias={media}
         isVoted={true}
       />
-      <VoteButton
-        isVoted={false}
-        handleVote={handlePress}
-        containerStyle={styles.buttonContainer}
-        textStyle={styles.buttonText}
+      <GenericButton
+        handlePress={handlePress}
         text={t("createThePoll")}
-        disabled={false}
       />
     </View>
   );

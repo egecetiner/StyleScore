@@ -140,14 +140,14 @@ export type HotOrNotPollChoiceTypes = {
   handleVote: () => void;
 };
 
-export type VoteButtonTypes = {
-  disabled: boolean;
-  isVoted: boolean;
-  handleVote: () => void;
-  containerStyle: StyleProp<ViewStyle>;
-  textStyle: StyleProp<TextStyle>;
+export type GenericButtonTypes = {
+  disabled?: boolean;
+  isVoted?: boolean;
+  handlePress: () => void;
+  containerStyle?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
   hasArrow?: boolean;
-  text?: string
+  text: string
 };
 
 export type TitleContainerProps = {

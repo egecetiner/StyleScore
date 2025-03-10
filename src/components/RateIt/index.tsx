@@ -7,7 +7,6 @@ import ProgressChart from "../ProgressChart";
 import { Genders, RateItProps } from "@/utils/types";
 import { styles } from "./RateIt.styles";
 import TitleContainer from "@/components/TitleContainer";
-import VoteButton from "@/components/VoteButton";
 import Stars from "./Stars";
 import * as Haptics from "expo-haptics";
 import MediaContainer from "@/components/MediaContainer";
@@ -15,6 +14,7 @@ import React from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { voteNumberRateIt } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
+import GenericButton from "@/components/GenericButton";
 
 const RateIt = ({ item, isVisible }: RateItProps) => {
   const [selectedGender, setSelectedGender] = useState<string[]>([]);
@@ -24,7 +24,6 @@ const RateIt = ({ item, isVisible }: RateItProps) => {
 
   const { t } = useTranslation();
   const overlayOpacity = useRef(new Animated.Value(0)).current;
-  const borderColor = useThemeColor("borderColor");
   const text = useThemeColor("text");
   const isDarkMode = useColorScheme() === "dark";
 
@@ -84,7 +83,7 @@ const RateIt = ({ item, isVisible }: RateItProps) => {
   );
 
   return (
-    <View style={[styles.pollContainer, { borderColor }]}>
+    <View>
       <TitleContainer
         icon={isDarkMode ? RateItDarkIcon : RateItIcon}
         title={item.title}
@@ -105,13 +104,14 @@ const RateIt = ({ item, isVisible }: RateItProps) => {
 
       <View style={styles.belowStars}>
         {!isVoted ? (
-          <VoteButton
+          <GenericButton
             disabled={!selectedStars}
             isVoted={isVoted}
-            handleVote={handleVote}
+            handlePress={handleVote}
             containerStyle={styles.voteContainer}
             textStyle={styles.voteText}
             hasArrow
+            text={t("vote")}
           />
         ) : (
           <View>

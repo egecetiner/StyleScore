@@ -1,24 +1,39 @@
-import { StyleSheet, View, FlatList, ViewToken } from "react-native";
+import { StyleSheet, View, FlatList, ViewToken, Text } from "react-native";
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
-
 import ProgressBar from "@/components/ProgressBar";
 import HotOrNot from "@/components/HotOrNot";
 import BestPiece from "@/components/BestPiece";
 import RateIt from "@/components/RateIt";
 import Competition from "@/components/Competition";
-
 import { pollData } from "@/utils/mockData";
 import { PollType, Poll } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import {  usePathname } from "expo-router";
+import { usePathname } from "expo-router";
 import { useAppContext } from "@/context/AppContext";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import BottomSheet, {
+  BottomSheetBackdrop,
+  BottomSheetScrollView,
+} from "@gorhom/bottom-sheet";
+import GenericButton from "@/components/GenericButton";
 
 export default function Polls() {
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
   const backgroundColor = useThemeColor("background");
-   const pathname = usePathname();
-   const { openFilters, setOpenFilters } = useAppContext();
- console.log(openFilters)
+  const bottomSheetBackground = useThemeColor("bottomSheetBackground");
+  const pathname = usePathname();
+  const { openFilters, setOpenFilters } = useAppContext();
+
+  const sheetRef = useRef<BottomSheet>(null);
+  const snapPoints = useMemo(() => [400, 400], []);
+
+  useEffect(() => {
+    if (openFilters === "index") {
+      sheetRef.current?.snapToIndex(0);
+    }
+  }, [openFilters]);
+
+  console.log(openFilters);
   const viewabilityConfig = useRef({
     itemVisiblePercentThreshold: 50,
   }).current;
@@ -33,7 +48,7 @@ export default function Polls() {
   ).current;
   const renderPollItem = useCallback(
     ({ item }: { item: Poll }) => {
-      const isVisible = visibleItemIds.includes(item.id) && pathname === "/" ;
+      const isVisible = visibleItemIds.includes(item.id) && pathname === "/";
 
       switch (item.pollType) {
         case PollType.HotOrNot:
@@ -61,8 +76,21 @@ export default function Polls() {
 
   const memoizedPollData = useMemo(() => pollData as Poll[], []);
 
+  const renderBackdrop = useCallback(
+    (props: any) => (
+      <BottomSheetBackdrop
+        {...props}
+        disappearsOnIndex={-1}
+        appearsOnIndex={0}
+        pressBehavior="close"
+      />
+    ),
+    []
+  );
   return (
-    <View style={[styles.container, { backgroundColor: backgroundColor }]}>
+    <GestureHandlerRootView
+      style={[styles.container, { backgroundColor: backgroundColor }]}
+    >
       <FlatList
         ListHeaderComponent={<ProgressBar />}
         showsVerticalScrollIndicator={false}
@@ -73,12 +101,44 @@ export default function Polls() {
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
       />
-    </View>
+
+      <BottomSheet
+        backdropComponent={renderBackdrop}
+        ref={sheetRef}
+        index={-1}
+        onClose={() => setOpenFilters("")}
+        snapPoints={snapPoints}
+        enableDynamicSizing={false}
+        backgroundStyle={{ backgroundColor: bottomSheetBackground }}
+        enableContentPanningGesture={true}
+        enablePanDownToClose={true}
+      >
+        <BottomSheetScrollView
+          keyboardShouldPersistTaps="handled"
+          nestedScrollEnabled={true}
+          contentContainerStyle={[
+            styles.contentContainer,
+            { backgroundColor: bottomSheetBackground },
+          ]}
+        >
+          <GenericButton
+            handlePress={() => {
+              console.log("asd");
+            }}
+            text={"Filtrele"}
+          />
+        </BottomSheetScrollView>
+      </BottomSheet>
+    </GestureHandlerRootView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  contentContainer: {
+    marginTop: 20,
+    paddingBottom: 10,
   },
 });

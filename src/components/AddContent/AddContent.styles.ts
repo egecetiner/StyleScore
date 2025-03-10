@@ -65,19 +65,6 @@ export const styles = StyleSheet.create({
     mediaContainer: {
       marginTop: 16,
     },
-    buttonText: {
-      fontFamily: "Sen",
-      fontSize: 14,
-    },
-    buttonContainer: {
-      marginTop: 24,
-      marginHorizontal: 24,
-      height: 48,
-      borderRadius: 10,
-      display: "flex",
-      justifyContent: "center",
-      alignItems: "center",
-    },
     addMedia: {
       marginLeft: 16,
       width: 110,

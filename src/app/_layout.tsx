@@ -5,18 +5,17 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { Alert, useColorScheme } from "react-native";
-import * as Network from "expo-network";
+import { useColorScheme } from "react-native";
 import "@/i18n";
-import { useTranslation } from "react-i18next";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AppProvider } from "@/context/AppContext";
+import { checkNetwork } from "@/utils/scripts/checkNetwork";
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
-  const { t } = useTranslation();
+
   const [loaded] = useFonts({
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
     IBMPlexSans: require("../assets/fonts/IBMPlexSans-Regular.ttf"),
@@ -36,32 +35,7 @@ export default function RootLayout() {
   }, [loaded]);
 
   useEffect(() => {
-    const checkNetwork = async () => {
-      try {
-        const networkState = await Network.getNetworkStateAsync();
-
-        if (!networkState.isConnected || !networkState.isInternetReachable) {
-          Alert.alert(
-            t("internetConnectivityProblem"),
-            t("internetConnectivityProblemMessage", {
-              type: networkState.type,
-              isConnected:
-                networkState?.isConnected &&
-                networkState?.isConnected.toString(),
-              isInternetReachable:
-                networkState?.isInternetReachable &&
-                networkState?.isInternetReachable.toString(),
-            }),
-            [{ text: t("okay"), onPress: () => {} }]
-          );
-        }
-      } catch (error) {
-        console.error("Error checking network:", error);
-      }
-    };
-
     checkNetwork();
-
     const intervalId = setInterval(checkNetwork, 10000);
 
     return () => clearInterval(intervalId);

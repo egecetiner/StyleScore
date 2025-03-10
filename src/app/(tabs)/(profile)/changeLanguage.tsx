@@ -1,7 +1,6 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import VoteButton from "@/components/VoteButton";
 import { useTranslation } from "react-i18next";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import BottomSheet, {
@@ -12,6 +11,7 @@ import ArrowDown from "@/assets/icons/arrow-down.svg";
 import { langKeyToLangLabel, languages } from "@/utils/scripts/localization";
 import i18n from "@/i18n";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import GenericButton from "@/components/GenericButton";
 
 export default function ChangeLanguage() {
   const background = useThemeColor("background");
@@ -101,11 +101,8 @@ export default function ChangeLanguage() {
         </View>
       </TouchableOpacity>
 
-      <VoteButton
-        isVoted={false}
-        handleVote={handlePress}
-        containerStyle={styles.buttonContainer}
-        textStyle={styles.buttonText}
+      <GenericButton
+        handlePress={handlePress}
         disabled={langLabel === selectedValue.label}
         text={t("change")}
       />
@@ -137,19 +134,6 @@ export default function ChangeLanguage() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  buttonText: {
-    fontFamily: "Sen",
-    fontSize: 14,
-  },
-  buttonContainer: {
-    marginTop: 24,
-    marginHorizontal: 24,
-    height: 48,
-    borderRadius: 10,
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
   },
   contentContainer: {
     marginTop: 20,

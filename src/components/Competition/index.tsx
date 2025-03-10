@@ -3,7 +3,7 @@ import { View, Platform, Text } from "react-native";
 import CompetitionIcon from "@/assets/icons/competition.svg";
 import GenderSelection from "@/components/GenderSelection";
 import TitleContainer from "../TitleContainer";
-import VoteButton from "../VoteButton";
+import VoteButton from "../GenericButton";
 import { styles } from "./Competition.styles";
 import { CompetitionProps, Genders, MediaItemType } from "@/utils/types";
 import * as Haptics from "expo-haptics";
@@ -12,6 +12,7 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import PollChoice from "./PollChoice";
 import { voteNumberCompetition } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
+import GenericButton from "../GenericButton";
 
 const Competition = ({ item, isVisible }: CompetitionProps) => {
   const borderColor = useThemeColor("borderColor");
@@ -136,12 +137,13 @@ const Competition = ({ item, isVisible }: CompetitionProps) => {
           ) : null}
         </View>
       ) : (
-        <VoteButton
+        <GenericButton
           disabled={orderIndex !== -1}
           isVoted={isVoted}
-          handleVote={handleVote}
+          handlePress={handleVote}
           containerStyle={styles.voteContainer}
           textStyle={styles.voteText}
+          text={t("vote")}
         />
       )}
     </View>

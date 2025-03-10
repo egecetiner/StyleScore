@@ -14,9 +14,6 @@ export const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: "IBMPlexSansRegular",
     fontWeight: "medium",
-    flex: 1,
-    textAlign: "center",
-    marginLeft: 16,
   },
   voteNumber: {
     fontSize: 14,

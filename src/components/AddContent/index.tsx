@@ -15,9 +15,9 @@ import ImagesIcon from "@/assets/icons/images.svg";
 import * as ImagePicker from "expo-image-picker";
 import SmallMediaItem from "@/components/MediaContainer/SmallMediaItem";
 import AddIcon from "@/assets/icons/circle-plus.svg";
-import VoteButton from "@/components/VoteButton";
 import { styles } from "./AddContent.styles";
 import { useTranslation } from "react-i18next";
+import GenericButton from "@/components/GenericButton";
 
 export default function AddContentComponent() {
   const background = useThemeColor("background");
@@ -202,11 +202,8 @@ export default function AddContentComponent() {
         )}
       </View>
 
-      <VoteButton
-        isVoted={false}
-        handleVote={handlePress}
-        containerStyle={styles.buttonContainer}
-        textStyle={styles.buttonText}
+      <GenericButton
+        handlePress={handlePress}
         disabled={buttonDisabledCondition}
         text={t("continueToPreview")}
       />
