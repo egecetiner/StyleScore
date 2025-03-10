@@ -1,36 +1,25 @@
-import { Tabs, } from 'expo-router';
-import { View, StyleSheet, useColorScheme } from 'react-native';
-import Logo from '@/assets/icons/logo.svg';
-import Filter from '@/assets/icons/filter.svg';
-import { useThemeColor } from '@/hooks/useThemeColor';
-import TabIcon from '@/components/TabIcon';
-
-//Icons
-import AddNew from '@/assets/icons/add-new.svg';
-import Badge from '@/assets/icons/badge.svg';
-import Home from '@/assets/icons/home.svg';
-import ActiveHome from '@/assets/icons/active-home.svg';
-import Profile from '@/assets/icons/profile.svg';
-import ActiveAddNew from '@/assets/icons/active-add-new.svg';
-import ActiveBadge from '@/assets/icons/active-badge.svg';
-import ActiveProfile from '@/assets/icons/active-profile.svg';
-import ActiveDarkAddNew from '@/assets/icons/active-add-new-dark.svg';
-import ActiveDarkBadge from '@/assets/icons/active-badge-dark.svg';
-import ActiveDarkProfile from '@/assets/icons/active-profile-dark.svg';
-
-
-const Header = ({ textColor, borderColor }: { textColor: string, borderColor: string }) => (
-  <View style={[styles.header, { borderColor: borderColor }]}>
-    <Logo color={textColor} />
-    <Filter color={textColor} />
-  </View>
-);
+import { Tabs } from "expo-router";
+import { useColorScheme } from "react-native";
+import { useThemeColor } from "@/hooks/useThemeColor";
+import TabIcon from "@/components/TabIcon";
+import AddNew from "@/assets/icons/add-new.svg";
+import Badge from "@/assets/icons/badge.svg";
+import Home from "@/assets/icons/home.svg";
+import ActiveHome from "@/assets/icons/active-home.svg";
+import Profile from "@/assets/icons/profile.svg";
+import ActiveAddNew from "@/assets/icons/active-add-new.svg";
+import ActiveBadge from "@/assets/icons/active-badge.svg";
+import ActiveProfile from "@/assets/icons/active-profile.svg";
+import ActiveDarkAddNew from "@/assets/icons/active-add-new-dark.svg";
+import ActiveDarkBadge from "@/assets/icons/active-badge-dark.svg";
+import ActiveDarkProfile from "@/assets/icons/active-profile-dark.svg";
+import Header from "@/components/Headers/Header";
 
 export default function TabLayout() {
-  const textColor = useThemeColor('text');
-  const backgroundColor = useThemeColor('background');
-  const borderColor = useThemeColor('borderColor');
-  const isDarkMode = useColorScheme() === 'dark';
+  const textColor = useThemeColor("text");
+  const backgroundColor = useThemeColor("background");
+  const borderColor = useThemeColor("borderColor");
+  const isDarkMode = useColorScheme() === "dark";
 
   const tabBarStyle = {
     borderColor,
@@ -39,14 +28,18 @@ export default function TabLayout() {
     backgroundColor,
   };
 
-  const screenOptions = { tabBarActiveTintColor: 'black', tabBarStyle, tabBarShowLabel: false }
+  const screenOptions = {
+    tabBarActiveTintColor: "black",
+    tabBarStyle,
+    tabBarShowLabel: false,
+  };
 
   return (
     <Tabs screenOptions={screenOptions}>
       <Tabs.Screen
         name="index"
         options={{
-          header: () => <Header textColor={textColor} borderColor={borderColor} />,
+          header: ({ route }) => <Header pathname={route.name} />,
           tabBarIcon: ({ color }) => (
             <TabIcon
               color={color}
@@ -109,16 +102,3 @@ export default function TabLayout() {
     </Tabs>
   );
 }
-
-const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    marginTop: 50,
-    paddingLeft: 21,
-    paddingBottom: 15,
-    paddingRight: 12,
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    borderBottomWidth: 1,
-  },
-});

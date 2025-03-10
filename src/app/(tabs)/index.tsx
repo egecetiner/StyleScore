@@ -1,5 +1,5 @@
 import { StyleSheet, View, FlatList, ViewToken } from "react-native";
-import { useState, useMemo, useCallback, useRef } from "react";
+import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 
 import ProgressBar from "@/components/ProgressBar";
 import HotOrNot from "@/components/HotOrNot";
@@ -10,13 +10,15 @@ import Competition from "@/components/Competition";
 import { pollData } from "@/utils/mockData";
 import { PollType, Poll } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { usePathname } from "expo-router";
+import {  usePathname } from "expo-router";
+import { useAppContext } from "@/context/AppContext";
 
 export default function Polls() {
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
   const backgroundColor = useThemeColor("background");
    const pathname = usePathname();
-
+   const { openFilters, setOpenFilters } = useAppContext();
+ console.log(openFilters)
   const viewabilityConfig = useRef({
     itemVisiblePercentThreshold: 50,
   }).current;
