@@ -14,15 +14,6 @@ export const styles = StyleSheet.create({
     marginHorizontal: 24,
     marginBottom: 10,
   },
-  itemContainer: {
-    marginLeft: 32,
-    marginRight: 32,
-    paddingBottom: 15,
-    paddingTop: 15,
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
   buttonContainer: {
     marginTop: 10,
     marginHorizontal: 24,
@@ -31,20 +22,6 @@ export const styles = StyleSheet.create({
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
-  },
-  iconContainer: {
-    marginRight: 16,
-  },
-  row: {
-    flexDirection: "row",
-  },
-  text: {
-    fontSize: 16,
-    lineHeight: 20,
-    fontFamily: "IBMPlexSansRegular",
-  },
-  borderBottom: {
-    borderBottomWidth: 1,
   },
   filterContainer: {
     display: "flex",

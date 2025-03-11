@@ -9,7 +9,7 @@ import {
 } from "@/utils/constants/BasicConstants";
 import { styles } from "./Polls.styles";
 import FilterSection from "./FilterSection";
-import { FilterContentProps } from "@/utils/types";
+import { FilterContentProps} from "@/utils/types";
 import { FC } from "react";
 
 const FilterContent: FC<FilterContentProps> = ({

@@ -1,18 +1,9 @@
 import { useCallback } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, View, StyleSheet } from "react-native";
 import { Entypo } from "@expo/vector-icons";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { styles } from "./Polls.styles";
-import PollIcon from "./PollIcon";
-import { PollType } from "@/utils/types";
-
-interface SelectableListProps<T> {
-  items: T[];
-  selectedItems: T[];
-  toggleSelection: (item: T) => void;
-  label: any;
-  hasIcons?: boolean;
-}
+import PollIcon from "./Polls/PollIcon";
+import { PollType, SelectableListProps } from "@/utils/types";
 
 export const SelectableList = <T,>({
   items,
@@ -22,10 +13,11 @@ export const SelectableList = <T,>({
   hasIcons,
 }: SelectableListProps<T>) => {
   const renderItem = useCallback(
-    (item: T, index: number) => {
+    (item: any, index: number) => {
       const borderColor = useThemeColor("borderColor");
       const textColor = useThemeColor("text");
-      const isSelected = selectedItems.includes(item);
+      //selectedItems undefined değilse multi bu component
+      const isSelected = selectedItems && selectedItems.includes(item);
 
       return (
         <Pressable
@@ -45,7 +37,9 @@ export const SelectableList = <T,>({
                 <PollIcon pollType={item as PollType} />
               </View>
             )}
-            <Text style={[styles.text, { color: textColor }]}>{label[item]}</Text>
+            <Text style={[styles.text, { color: textColor }]}>
+              {item.label ? item.label : label[item]}
+            </Text>
           </View>
 
           {isSelected && <Entypo name="check" size={20} color="black" />}
@@ -57,3 +51,29 @@ export const SelectableList = <T,>({
 
   return <>{items.map(renderItem)}</>;
 };
+
+const styles = StyleSheet.create({
+  itemContainer: {
+    marginLeft: 32,
+    marginRight: 32,
+    paddingBottom: 15,
+    paddingTop: 15,
+    display: "flex",
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  iconContainer: {
+    marginRight: 16,
+  },
+  row: {
+    flexDirection: "row",
+  },
+  text: {
+    fontSize: 16,
+    lineHeight: 20,
+    fontFamily: "IBMPlexSansRegular",
+  },
+  borderBottom: {
+    borderBottomWidth: 1,
+  },
+});

@@ -265,8 +265,8 @@ export interface FilterSectionProps {
   isOpen: boolean;
   toggle: () => void;
   items: any[];
-  selectedItems: string[];
-  toggleSelection: (item: string) => void;
+  selectedItems: any[];
+  toggleSelection: (item: PollType & Genders) => void;
   labels: any;
   hasIcons?: boolean;
 }
@@ -293,4 +293,12 @@ export interface PollItemProps {
   visibleItemIds: number[];
   isVoteRequired?: boolean;
   pathname: string
+}
+export interface SelectableListProps<T> {
+  items: any[];
+  selectedItems?: any[];
+  toggleSelection: (item: T) => void;
+  label?: any;
+  hasIcons?: boolean;
+  isMulti?: boolean
 }

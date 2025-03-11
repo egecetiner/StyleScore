@@ -10,6 +10,7 @@ import i18n from "@/i18n";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import GenericButton from "@/components/GenericButton";
 import CustomBottomSheet from "@/components/CustomBottomSheet";
+import { SelectableList } from "@/components/SelectableList";
 
 export default function ChangeLanguage() {
   const background = useThemeColor("background");
@@ -40,30 +41,10 @@ export default function ChangeLanguage() {
     bottomSheetModalRef.current?.present();
   }, []);
 
-  const renderItem = useCallback(
-    (item: { label: string; value: string }, index: number) => (
-      <TouchableOpacity
-        onPress={() => {
-          setSelectedValue(item);
-          bottomSheetModalRef.current?.dismiss();
-        }}
-        key={index}
-        style={[
-          styles.itemContainer,
-          index !== languages.length - 1 && {
-            borderBottomWidth: 1,
-            borderBottomColor: borderColor,
-          },
-        ]}
-      >
-        <Text style={[styles.itemText, { color: textColor }]}>{item.label}</Text>
-      </TouchableOpacity>
-    ),
-    [borderColor, textColor]
-  );
-
   return (
-    <GestureHandlerRootView style={[styles.container, { backgroundColor: background }]}>
+    <GestureHandlerRootView
+      style={[styles.container, { backgroundColor: background }]}
+    >
       <TouchableOpacity
         style={[
           styles.menuText,
@@ -82,8 +63,18 @@ export default function ChangeLanguage() {
         disabled={langLabel === selectedValue.label}
         text={t("change")}
       />
-      <CustomBottomSheet ref={bottomSheetModalRef} containerStyle={styles.contentContainer} snapPoints={snapPoints}>
-        {languages.map(renderItem)}
+      <CustomBottomSheet
+        ref={bottomSheetModalRef}
+        containerStyle={styles.contentContainer}
+        snapPoints={snapPoints}
+      >
+        <SelectableList
+          items={languages}
+          toggleSelection={(item: any) => {
+            setSelectedValue(item);
+            bottomSheetModalRef.current?.dismiss();
+          }}
+        />
       </CustomBottomSheet>
     </GestureHandlerRootView>
   );
