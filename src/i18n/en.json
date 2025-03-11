@@ -3,6 +3,9 @@
   "all": "All",
   "men": "Men",
   "women": "Women",
+  "others": "Others",
+  "nonbinarys": "Nonbinary people",
+  "preferNotSay": "Those who prefer not to say",
   "score": "Score",
   "responses": "responses",
   "mustVoteTarget": "You must vote on {{targetProgress}} surveys to create one.",
@@ -46,5 +49,8 @@
   "competition": "Competition",
   "hot": "Hot",
   "not": "Not",
-  "change": "Change"
+  "change": "Change",
+  "pollType": "Poll Type",
+  "resultGender": "Results by Gender",
+"surveyGender": "Surveys by Gender"
 }

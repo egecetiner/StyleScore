@@ -20,7 +20,9 @@ export enum Genders {
   All = "all",
   Men = "men",
   Women = "women",
-  More = "more",
+  Nonbinary = "nonbinary",
+  PreferNotToSay = "undefined",
+  Others="others"
 }
 
 export enum HotOrNotEnums {

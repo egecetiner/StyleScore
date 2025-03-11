@@ -1,4 +1,9 @@
-import { Tabs } from "expo-router";
+import {
+  Tabs,
+  useGlobalSearchParams,
+  useLocalSearchParams,
+  usePathname,
+} from "expo-router";
 import { useColorScheme } from "react-native";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import TabIcon from "@/components/TabIcon";
@@ -25,9 +30,8 @@ export default function TabLayout() {
     borderColor,
     borderTopWidth: 1,
     paddingTop: 5,
-    backgroundColor,
+    backgroundColor
   };
-
   const screenOptions = {
     tabBarActiveTintColor: "black",
     tabBarStyle,

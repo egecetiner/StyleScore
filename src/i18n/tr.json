@@ -3,6 +3,9 @@
   "all": "Tümü",
   "men": "Erkekler",
   "women": "Kadınlar",
+  "others": "Diğer kimlikler",
+  "nonbinarys": "Nonbinary kişiler",
+  "preferNotSay": "Belirtmek istemeyenler",
   "score": "Puan",
   "responses": "yanıt",
   "mustVoteTarget": "Anket oluşturmak için {{targetProgress}} oylamaya katılmalısın.",
@@ -44,7 +47,10 @@
   "bestPiece": "En iyi Kombin",
   "rateIt": "Puanla!",
   "competition": "Yarışma",
-   "hot": "Çekici",
+  "hot": "Çekici",
   "not": "İtici",
-  "change": "Değiştir"
+  "change": "Değiştir",
+  "pollType": "Anket Tipi",
+  "resultGender": "Cinsiyete Göre Sonuçlar",
+  "surveyGender": "Cinsiyete Göre Anketler"
 }

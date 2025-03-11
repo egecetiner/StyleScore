@@ -23,6 +23,7 @@ export const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: "IBMPlexSansBold",
     marginLeft: 15,
+    lineHeight: 20
   },
   layoutHot: {
     height: 40,

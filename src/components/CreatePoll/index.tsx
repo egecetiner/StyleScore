@@ -10,6 +10,7 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { CreateBox } from "../CreateBox";
 import { styles } from "./CreatePoll.styles";
 import { useTranslation } from "react-i18next";
+import { pollTitles } from "@/utils/constants/BasicConstants";
 
 const { width } = Dimensions.get("window");
 const SHORT_COMPONENT_WIDTH = width / 2 - 8;
@@ -24,13 +25,8 @@ const CreatePollComponent = memo(() => {
   const rateAddNew = useThemeColor("rateColor");
   const competitionAddNew = useThemeColor("competitionColor");
 
-  const titles = {
-    [PollType.HotOrNot]: t("hotOrNot"),
-    [PollType.BestPiece]: t("bestPiece"),
-    [PollType.RateIt]: t("rateIt"),
-    [PollType.Competition]: t("competition"),
-  };
 
+  const titles = pollTitles();
   const pollItemsTop = [
     {
       pollType: PollType.HotOrNot,

@@ -10,6 +10,7 @@ import "@/i18n";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AppProvider } from "@/context/AppContext";
 import { checkNetwork } from "@/utils/scripts/checkNetwork";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -48,6 +49,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView>
       <AppProvider>
+              <BottomSheetModalProvider>
         <ThemeProvider
           value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
         >
@@ -57,6 +59,7 @@ export default function RootLayout() {
           </Stack>
           <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
         </ThemeProvider>
+        </BottomSheetModalProvider>
       </AppProvider>
     </GestureHandlerRootView>
   );

@@ -7,17 +7,11 @@ export const styles = StyleSheet.create({
     },
     pollTitleContainer: {
       marginTop: 16,
-
     },
-    pollTitle: {
+    label: {
       fontFamily: "SenBold",
       fontSize: 16,
       marginHorizontal: 24,
-    },
-    mediaTitle: {
-      fontFamily: "SenBold",
-      fontSize: 16,
-      marginHorizontal: 24
     },
     textInput: {
       marginTop: 10,

@@ -5,6 +5,7 @@ import { Asset } from 'expo-asset';
 import { PollType } from '@/utils/types';
 import FavBox from '@/components/FavBox';
 import { useThemeColor } from '@/hooks/useThemeColor';
+import { pollTypes } from '@/utils/constants/BasicConstants';
 
 const Favorites = () => {
   const [loading, setLoading] = useState(true);
@@ -38,13 +39,6 @@ const Favorites = () => {
       </View>
     );
   }
-
-  const pollTypes = [
-    PollType.HotOrNot,
-    PollType.BestPiece,
-    PollType.RateIt,
-    PollType.Competition,
-  ];
 
   return (
     <ScrollView showsVerticalScrollIndicator={false} style={[styles.container, { backgroundColor: background }]}>

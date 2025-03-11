@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import BottomSheet, {
   BottomSheetBackdrop,
+  BottomSheetModal,
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
 import ArrowDown from "@/assets/icons/arrow-down.svg";
@@ -33,11 +34,11 @@ export default function ChangeLanguage() {
     i18n.changeLanguage(selectedValue.value);
   };
 
-  const sheetRef = useRef<BottomSheet>(null);
-  const snapPoints = useMemo(() => [400, 400], []);
+  const bottomSheetModalRef = useRef<BottomSheetModal>(null);
+  const snapPoints = useMemo(() => [520, 520], []);
 
   const handleSnapPress = useCallback((index: number) => {
-    sheetRef.current?.snapToIndex(index);
+    bottomSheetModalRef.current?.present();
   }, []);
 
   // render
@@ -46,7 +47,7 @@ export default function ChangeLanguage() {
       <TouchableOpacity
         onPress={() => {
           setSelectedValue(item);
-          sheetRef.current?.close();
+          bottomSheetModalRef.current?.dismiss();
         }}
         key={index}
         style={[
@@ -96,9 +97,7 @@ export default function ChangeLanguage() {
         >
           {selectedValue.label}
         </Text>
-        <View>
           <ArrowDown color={textColor} />
-        </View>
       </TouchableOpacity>
 
       <GenericButton
@@ -107,10 +106,10 @@ export default function ChangeLanguage() {
         text={t("change")}
       />
 
-      <BottomSheet
+      <BottomSheetModal
         backdropComponent={renderBackdrop}
-        ref={sheetRef}
-        index={-1}
+        ref={bottomSheetModalRef}
+        index={0}
         snapPoints={snapPoints}
         enableDynamicSizing={false}
         backgroundStyle={{ backgroundColor: bottomSheetBackground }}
@@ -127,7 +126,7 @@ export default function ChangeLanguage() {
         >
           {languages.map(renderItem)}
         </BottomSheetScrollView>
-      </BottomSheet>
+      </BottomSheetModal>
     </GestureHandlerRootView>
   );
 }
@@ -136,8 +135,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
-    marginTop: 20,
-    paddingBottom: 10,
+    marginTop: 10,
+    paddingBottom: 20,
   },
   itemContainer: {
     marginLeft: 32,

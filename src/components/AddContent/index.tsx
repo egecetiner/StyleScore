@@ -117,7 +117,7 @@ export default function AddContentComponent() {
     >
       {params.type !== PollType.Competition && (
         <View style={styles.pollTitleContainer}>
-          <Text style={[styles.pollTitle, { color: textColor }]}>
+          <Text style={[styles.label, { color: textColor }]}>
             {t("title")}
           </Text>
           <TextInput
@@ -137,7 +137,7 @@ export default function AddContentComponent() {
         </View>
       )}
       <View style={styles.mediaContainer}>
-        <Text style={[styles.mediaTitle, { color: textColor }]}>
+        <Text style={[styles.label, { color: textColor }]}>
           {t("media")}
         </Text>
 
