@@ -1,33 +1,32 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import BottomSheet, {
-  BottomSheetBackdrop,
-  BottomSheetModal,
-  BottomSheetScrollView,
-} from "@gorhom/bottom-sheet";
+import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import ArrowDown from "@/assets/icons/arrow-down.svg";
 import { langKeyToLangLabel, languages } from "@/utils/scripts/localization";
 import i18n from "@/i18n";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import GenericButton from "@/components/GenericButton";
+import CustomBottomSheet from "@/components/CustomBottomSheet";
 
 export default function ChangeLanguage() {
   const background = useThemeColor("background");
-  const bottomSheetBackground = useThemeColor("bottomSheetBackground");
   const textColor = useThemeColor("text");
   const inputBackground = useThemeColor("inputBackground");
   const borderColor = useThemeColor("borderColor");
   const { t } = useTranslation();
   const currentLanguage = i18n.language;
   const langLabel = langKeyToLangLabel(currentLanguage.slice(0, 2));
-  const [selectedValue, setSelectedValue] = useState({label: "🇹🇷    Türkçe", value: "tr-Tr"});
+  const [selectedValue, setSelectedValue] = useState({
+    label: "🇹🇷    Türkçe",
+    value: "tr-Tr",
+  });
 
   useEffect(() => {
-    setSelectedValue({label: langLabel, value: currentLanguage});
-  }, []);
+    setSelectedValue({ label: langLabel, value: currentLanguage });
+  }, [currentLanguage, langLabel]);
 
   const handlePress = async () => {
     await AsyncStorage.setItem("language", selectedValue.value);
@@ -35,15 +34,14 @@ export default function ChangeLanguage() {
   };
 
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
-  const snapPoints = useMemo(() => [520, 520], []);
+  const snapPoints = useMemo(() => [620, 620], []);
 
-  const handleSnapPress = useCallback((index: number) => {
+  const handleSnapPress = useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
 
-  // render
   const renderItem = useCallback(
-    (item: {label: string, value: string}, index: number) => (
+    (item: { label: string; value: string }, index: number) => (
       <TouchableOpacity
         onPress={() => {
           setSelectedValue(item);
@@ -58,46 +56,25 @@ export default function ChangeLanguage() {
           },
         ]}
       >
-        <Text style={{ color: textColor, fontSize: 16 }}>{item.label}</Text>
+        <Text style={[styles.itemText, { color: textColor }]}>{item.label}</Text>
       </TouchableOpacity>
     ),
-    []
+    [borderColor, textColor]
   );
 
-  const renderBackdrop = useCallback(
-    (props: any) => (
-      <BottomSheetBackdrop
-        {...props}
-        disappearsOnIndex={-1}
-        appearsOnIndex={0}
-        pressBehavior="close"
-      />
-    ),
-    []
-  );
   return (
-    <GestureHandlerRootView
-      style={[styles.container, { backgroundColor: background }]}
-    >
+    <GestureHandlerRootView style={[styles.container, { backgroundColor: background }]}>
       <TouchableOpacity
         style={[
           styles.menuText,
           { backgroundColor: inputBackground, borderColor: borderColor },
         ]}
-        onPress={() => handleSnapPress(0)}
+        onPress={handleSnapPress}
       >
-        <Text
-          style={[
-            {
-              color: textColor,
-              fontSize: 14,
-              fontFamily: "Sen",
-            },
-          ]}
-        >
+        <Text style={[styles.menuTextLabel, { color: textColor }]}>
           {selectedValue.label}
         </Text>
-          <ArrowDown color={textColor} />
+        <ArrowDown color={textColor} />
       </TouchableOpacity>
 
       <GenericButton
@@ -105,31 +82,13 @@ export default function ChangeLanguage() {
         disabled={langLabel === selectedValue.label}
         text={t("change")}
       />
-
-      <BottomSheetModal
-        backdropComponent={renderBackdrop}
-        ref={bottomSheetModalRef}
-        index={0}
-        snapPoints={snapPoints}
-        enableDynamicSizing={false}
-        backgroundStyle={{ backgroundColor: bottomSheetBackground }}
-        enableContentPanningGesture={true}
-        enablePanDownToClose={true}
-      >
-        <BottomSheetScrollView
-          keyboardShouldPersistTaps="handled"
-          nestedScrollEnabled={true}
-          contentContainerStyle={[
-            styles.contentContainer,
-            { backgroundColor: bottomSheetBackground },
-          ]}
-        >
-          {languages.map(renderItem)}
-        </BottomSheetScrollView>
-      </BottomSheetModal>
+      <CustomBottomSheet ref={bottomSheetModalRef} containerStyle={styles.contentContainer} snapPoints={snapPoints}>
+        {languages.map(renderItem)}
+      </CustomBottomSheet>
     </GestureHandlerRootView>
   );
 }
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -144,6 +103,9 @@ const styles = StyleSheet.create({
     paddingBottom: 15,
     paddingTop: 15,
   },
+  itemText: {
+    fontSize: 16,
+  },
   menuText: {
     paddingLeft: 24,
     paddingRight: 24,
@@ -156,5 +118,9 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     flexDirection: "row",
+  },
+  menuTextLabel: {
+    fontSize: 14,
+    fontFamily: "Sen",
   },
 });

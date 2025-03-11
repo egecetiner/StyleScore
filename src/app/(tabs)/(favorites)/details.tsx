@@ -1,13 +1,10 @@
 import { StyleSheet, View, FlatList, ViewToken } from "react-native";
 import { useState, useCallback, useRef, useEffect } from "react";
 import { useLocalSearchParams, usePathname } from "expo-router";
-import HotOrNot from "@/components/HotOrNot";
-import BestPiece from "@/components/BestPiece";
 import { pollData } from "@/utils/mockData";
 import { PollType, Poll } from "@/utils/types";
-import FavRateIt from "@/components/RateIt/FavRateIt";
-import FavCompetition from "@/components/Competition/FavCompetition";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import PollItem from "@/components/Polls/PollItem";
 
 export default function Details() {
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
@@ -62,42 +59,14 @@ export default function Details() {
 
   const renderPollItem = useCallback(
     ({ item }: { item: Poll }) => {
-      const isVisible = visibleItemIds.includes(item.id) && pathname=== "/details";
-      
-      switch (item.pollType) {
-        case PollType.HotOrNot:
-          return (
-            <HotOrNot
-              item={item}
-              isVisible={isVisible}
-              isVoteRequired={false}
-            />
-          );
-        case PollType.BestPiece:
-          return (
-            <BestPiece
-              item={item}
-              isVisible={isVisible}
-              isVoteRequired={false}
-            />
-          );
-        case PollType.RateIt:
-          return (
-            <FavRateIt
-              item={item}
-              isVisible={isVisible}
-            />
-          );
-        case PollType.Competition:
-          return (
-            <FavCompetition
-              item={item}
-              isVisible={isVisible}
-            />
-          );
-        default:
-          return null;
-      }
+      return (
+        <PollItem
+          visibleItemIds={visibleItemIds}
+          item={item}
+          pathname={pathname}
+          isVoteRequired={false}
+        />
+      );
     },
     [visibleItemIds, pathname]
   );

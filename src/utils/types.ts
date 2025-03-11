@@ -16,13 +16,22 @@ export enum PollType {
   Competition = "competition",
 }
 
+export interface CustomBottomSheetProps {
+  children: React.ReactNode;
+  snapPoints: (string | number)[];
+  onDismiss?: () => void;
+  scrollable?: boolean;
+  backgroundColor?: string;
+  containerStyle?: StyleProp<ViewStyle>;
+}
+
 export enum Genders {
   All = "all",
   Men = "men",
   Women = "women",
   Nonbinary = "nonbinary",
   PreferNotToSay = "undefined",
-  Others="others"
+  Others = "others",
 }
 
 export enum HotOrNotEnums {
@@ -115,7 +124,7 @@ export type MediaContainerProps = {
   isVoted?: boolean;
   isVisible: boolean;
   selectMedia?: (selectedMedia: MediaItemType) => void;
-  orderIndex?: number
+  orderIndex?: number;
 };
 
 export interface MediaItemProps {
@@ -125,10 +134,10 @@ export interface MediaItemProps {
   currentIndex?: number;
   itemIndex?: number;
   isVisible: boolean;
-  size?: number
+  size?: number;
 }
 
-export interface VideoItemProps extends Omit<MediaItemProps, 'media'> {
+export interface VideoItemProps extends Omit<MediaItemProps, "media"> {
   uri: string;
   isSmall?: boolean;
 }
@@ -149,7 +158,7 @@ export type GenericButtonTypes = {
   containerStyle?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
   hasArrow?: boolean;
-  text: string
+  text: string;
 };
 
 export type TitleContainerProps = {
@@ -252,3 +261,36 @@ export type TabIconTypes = {
   DarkIcon?: FC<SvgProps>;
   textColor: string;
 };
+export interface FilterSectionProps {
+  label: string;
+  isOpen: boolean;
+  toggle: () => void;
+  items: any[];
+  selectedItems: string[];
+  toggleSelection: (item: string) => void;
+  labels: any;
+  hasIcons?: boolean;
+}
+export interface FilterContentProps {
+  filters: {
+    pollTypes: string[];
+    pollGender: string[];
+    resultGender: string[];
+  };
+  toggleSelection: (
+    key: "resultGender" | "pollGender" | "pollTypes",
+    value: string
+  ) => void;
+  openStates: {
+    pollType: boolean;
+    resultGender: boolean;
+    pollGender: boolean;
+  };
+  toggleState: (key: "pollType" | "resultGender" | "pollGender") => void;
+}
+export interface PollItemProps {
+  item: Poll;
+  visibleItemIds: number[];
+  pathname: string;
+  isVoteRequired: boolean
+}

@@ -1,13 +1,10 @@
 import { StyleSheet, View, FlatList, ViewToken } from "react-native";
 import { useState, useCallback, useRef, useEffect } from "react";
 import { usePathname } from "expo-router";
-import HotOrNot from "@/components/HotOrNot";
-import BestPiece from "@/components/BestPiece";
 import { pollData } from "@/utils/mockData";
-import { PollType, Poll } from "@/utils/types";
-import FavRateIt from "@/components/RateIt/FavRateIt";
-import FavCompetition from "@/components/Competition/FavCompetition";
+import { Poll } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import PollItem from "@/components/Polls/PollItem";
 
 export default function MyPolls() {
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
@@ -19,9 +16,7 @@ export default function MyPolls() {
   }, []);
 
   const fetchDataType = () => {
-    setMyPollsData(
-        pollData
-      );
+    setMyPollsData(pollData);
   };
 
   const viewabilityConfig = useRef({
@@ -39,42 +34,14 @@ export default function MyPolls() {
 
   const renderPollItem = useCallback(
     ({ item }: { item: Poll }) => {
-      const isVisible = visibleItemIds.includes(item.id) && pathname=== "/myPolls";
-      
-      switch (item.pollType) {
-        case PollType.HotOrNot:
-          return (
-            <HotOrNot
-              item={item}
-              isVisible={isVisible}
-              isVoteRequired={false}
-            />
-          );
-        case PollType.BestPiece:
-          return (
-            <BestPiece
-              item={item}
-              isVisible={isVisible}
-              isVoteRequired={false}
-            />
-          );
-        case PollType.RateIt:
-          return (
-            <FavRateIt
-              item={item}
-              isVisible={isVisible}
-            />
-          );
-        case PollType.Competition:
-          return (
-            <FavCompetition
-              item={item}
-              isVisible={isVisible}
-            />
-          );
-        default:
-          return null;
-      }
+      return (
+        <PollItem
+          visibleItemIds={visibleItemIds}
+          item={item}
+          pathname={pathname}
+          isVoteRequired={false}
+        />
+      );
     },
     [visibleItemIds, pathname]
   );

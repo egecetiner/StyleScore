@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Genders, PollType } from "../types";
+import { useMemo } from "react";
 
 export const pollTypes = [
   PollType.HotOrNot,
@@ -12,29 +13,36 @@ export const genderTypes = [
   Genders.Men,
   Genders.Women,
   Genders.Nonbinary,
+  Genders.Others,
   Genders.PreferNotToSay,
-  Genders.Others
 ];
 
 export const pollTitles = () => {
   const { t } = useTranslation();
-  return {
-    [PollType.HotOrNot]: t("hotOrNot"),
-    [PollType.BestPiece]: t("bestPiece"),
-    [PollType.RateIt]: t("rateIt"),
-    [PollType.Competition]: t("competition"),
-  };
+
+  return useMemo(
+    () => ({
+      [PollType.HotOrNot]: t("hotOrNot"),
+      [PollType.BestPiece]: t("bestPiece"),
+      [PollType.RateIt]: t("rateIt"),
+      [PollType.Competition]: t("competition"),
+    }),
+    [t]
+  );
 };
 
-
-export const  genderLabels = () => {
+export const genderLabels = () => {
   const { t } = useTranslation();
-  return {
-    [Genders.All]: t("all"),
-    [Genders.Men]: t("men"),
-    [Genders.Women]: t("women"),
-    [Genders.Nonbinary]: t("nonbinarys"),
-    [Genders.PreferNotToSay]: t("preferNotSay"),
-    [Genders.Others]: t("others"),
-  };
+
+  return useMemo(
+    () => ({
+      [Genders.All]: t("all"),
+      [Genders.Men]: t("men"),
+      [Genders.Women]: t("women"),
+      [Genders.Nonbinary]: t("nonbinarys"),
+      [Genders.PreferNotToSay]: t("preferNotSay"),
+      [Genders.Others]: t("others"),
+    }),
+    [t] // `t` değişirse nesne yeniden oluşturulur
+  );
 };

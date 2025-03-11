@@ -52,5 +52,6 @@
   "change": "Change",
   "pollType": "Poll Type",
   "resultGender": "Results by Gender",
-"surveyGender": "Surveys by Gender"
+  "pollGender": "Polls by Gender",
+  "filter": "Filter"
 }

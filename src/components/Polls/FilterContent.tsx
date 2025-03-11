@@ -1,0 +1,70 @@
+import { View } from "react-native";
+import GenericButton from "@/components/GenericButton";
+import { useTranslation } from "react-i18next";
+import {
+  genderLabels,
+  genderTypes,
+  pollTitles,
+  pollTypes,
+} from "@/utils/constants/BasicConstants";
+import { styles } from "./Polls.styles";
+import FilterSection from "./FilterSection";
+import { FilterContentProps } from "@/utils/types";
+import { FC } from "react";
+
+const FilterContent: FC<FilterContentProps> = ({
+  filters,
+  toggleSelection,
+  openStates,
+  toggleState,
+}) => {
+  const titles = pollTitles();
+  const genders = genderLabels();
+  const { t } = useTranslation();
+
+  return (
+    <View style={styles.filterContainer}>
+      <View style={styles.filterTop}>
+        <FilterSection
+          label={t("pollType")}
+          isOpen={openStates.pollType}
+          toggle={() => toggleState("pollType")}
+          items={pollTypes}
+          selectedItems={filters.pollTypes}
+          toggleSelection={(item) => toggleSelection("pollTypes", item)}
+          labels={titles}
+          hasIcons={true}
+        />
+
+        <FilterSection
+          label={t("resultGender")}
+          isOpen={openStates.resultGender}
+          toggle={() => toggleState("resultGender")}
+          items={genderTypes}
+          selectedItems={filters.resultGender}
+          toggleSelection={(item) => toggleSelection("resultGender", item)}
+          labels={genders}
+        />
+
+        <FilterSection
+          label={t("pollGender")}
+          isOpen={openStates.pollGender}
+          toggle={() => toggleState("pollGender")}
+          items={genderTypes}
+          selectedItems={filters.pollGender}
+          toggleSelection={(item) => toggleSelection("pollGender", item)}
+          labels={genders}
+        />
+      </View>
+      <GenericButton
+        containerStyle={styles.buttonContainer}
+        handlePress={() => {
+          console.log("asd");
+        }}
+        text={t("filter")}
+      />
+    </View>
+  );
+};
+
+export default FilterContent;
