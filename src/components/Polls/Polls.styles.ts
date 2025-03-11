@@ -5,7 +5,6 @@ export const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
-    marginTop: 20,
     paddingBottom: 30,
     flexGrow: 1,
   },
@@ -53,10 +52,11 @@ export const styles = StyleSheet.create({
     flexGrow: 1,
   },
   filterTop: { height: 360 },
-  filterSectionContainer :{
+  filterSectionContainer: {
     display: "flex",
     flexDirection: "row",
     justifyContent: "space-between",
     marginRight: 24,
-  }
+    marginTop: 20,
+  },
 });

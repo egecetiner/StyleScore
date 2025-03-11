@@ -24,9 +24,8 @@ export default function PollsComponent({
   pollType?: PollType;
   pathname: string
 }) {
-  const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
   const backgroundColor = useThemeColor("background");
-
+  const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
   const { openFilters, setOpenFilters } = useAppContext();
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const snapPoints = useMemo(() => [520, 520], []);
@@ -40,6 +39,7 @@ export default function PollsComponent({
     pollGender: genderTypes,
     resultGender: genderTypes,
   });
+
   useEffect(() => {
     if (openFilters === pathname) {
       bottomSheetModalRef.current?.present();

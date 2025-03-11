@@ -18,15 +18,9 @@ const FilterSection: FC<FilterSectionProps> = ({
   hasIcons = false,
 }) => {
   const textColor = useThemeColor("text");
-  const containerStyle = [
-    styles.filterSectionContainer,
-    {
-      marginTop: hasIcons ? 0 : 20,
-    },
-  ];
   return (
     <>
-      <TouchableOpacity onPress={toggle} style={containerStyle}>
+      <TouchableOpacity onPress={toggle} style={styles.filterSectionContainer}>
         <Text style={[styles.label, { color: textColor }]}>{label}</Text>
         {isOpen ? (
           <ArrowUp color={textColor} />
