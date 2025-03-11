@@ -22,7 +22,7 @@ export default function ProfileRouter() {
           header: ({ route }) => {
             return (
               <DetailsHeader
-                pathname={route.name}
+                pathname="/myPolls"
                 title={t("myPolls")}
                 hasFilter={true}
               />
@@ -41,9 +41,7 @@ export default function ProfileRouter() {
         name="changeLanguage"
         options={{
           header: () => {
-            return (
-              <DetailsHeader hasFilter={true} title={t("changeLanguage")} />
-            );
+            return <DetailsHeader title={t("changeLanguage")} />;
           },
         }}
       />

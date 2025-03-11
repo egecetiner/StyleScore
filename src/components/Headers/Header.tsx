@@ -8,7 +8,6 @@ const Header = ({pathname}: {pathname: string}) => {
   const { setOpenFilters } = useAppContext();
   const textColor = useThemeColor("text");
   const borderColor = useThemeColor("borderColor");
-
   return (
     <View style={[styles.header, { borderColor: borderColor }]}>
       <Logo color={textColor} />

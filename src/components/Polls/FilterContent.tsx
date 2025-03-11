@@ -17,6 +17,7 @@ const FilterContent: FC<FilterContentProps> = ({
   toggleSelection,
   openStates,
   toggleState,
+  hasPollTypeFilter,
 }) => {
   const titles = pollTitles();
   const genders = genderLabels();
@@ -25,16 +26,18 @@ const FilterContent: FC<FilterContentProps> = ({
   return (
     <View style={styles.filterContainer}>
       <View style={styles.filterTop}>
-        <FilterSection
-          label={t("pollType")}
-          isOpen={openStates.pollType}
-          toggle={() => toggleState("pollType")}
-          items={pollTypes}
-          selectedItems={filters.pollTypes}
-          toggleSelection={(item) => toggleSelection("pollTypes", item)}
-          labels={titles}
-          hasIcons={true}
-        />
+        {hasPollTypeFilter ? (
+          <FilterSection
+            label={t("pollType")}
+            isOpen={openStates.pollType}
+            toggle={() => toggleState("pollType")}
+            items={pollTypes}
+            selectedItems={filters.pollTypes}
+            toggleSelection={(item) => toggleSelection("pollTypes", item)}
+            labels={titles}
+            hasIcons={true}
+          />
+        ) : null}
 
         <FilterSection
           label={t("resultGender")}

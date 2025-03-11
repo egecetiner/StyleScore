@@ -22,7 +22,7 @@ export default function FavoritesRouter() {
           header: ({ route }) => {
             return (
               <DetailsHeader
-                pathname={route.name}
+                pathname="/details"
                 title={route?.params?.title}
                 hasFilter={true}
               />

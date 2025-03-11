@@ -33,7 +33,7 @@ const CustomBottomSheet = forwardRef<BottomSheetModal, CustomBottomSheetProps>(
         snapPoints={snapPoints}
         enableDynamicSizing={false}
         backgroundStyle={{ backgroundColor: bottomSheetBackground }}
-        enableContentPanningGesture={true}
+        enableContentPanningGesture={false}
         enablePanDownToClose={true}
         onDismiss={onDismiss}
       >

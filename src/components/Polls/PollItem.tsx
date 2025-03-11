@@ -13,14 +13,16 @@ import RateIt from "../RateIt";
 import Competition from "../Competition";
 import FavRateIt from "../RateIt/FavRateIt";
 import FavCompetition from "../Competition/FavCompetition";
+import { usePathname } from "expo-router";
 
 const PollItem: FC<PollItemProps> = ({
   item,
   visibleItemIds,
-  pathname,
   isVoteRequired,
+  pathname
 }) => {
-  const isVisible = visibleItemIds.includes(item.id) && pathname === "/";
+  const actualPathName = usePathname()
+  const isVisible = visibleItemIds.includes(item.id) && pathname === actualPathName
 
   switch (item.pollType) {
     case PollType.HotOrNot:

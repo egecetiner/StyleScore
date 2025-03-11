@@ -1,9 +1,4 @@
-import {
-  Tabs,
-  useGlobalSearchParams,
-  useLocalSearchParams,
-  usePathname,
-} from "expo-router";
+import { Tabs } from "expo-router";
 import { useColorScheme } from "react-native";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import TabIcon from "@/components/TabIcon";
@@ -30,7 +25,7 @@ export default function TabLayout() {
     borderColor,
     borderTopWidth: 1,
     paddingTop: 5,
-    backgroundColor
+    backgroundColor,
   };
   const screenOptions = {
     tabBarActiveTintColor: "black",
@@ -43,7 +38,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          header: ({ route }) => <Header pathname={route.name} />,
+          header: () => <Header pathname="/" />,
           tabBarIcon: ({ color }) => (
             <TabIcon
               color={color}

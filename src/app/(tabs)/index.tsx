@@ -1,5 +1,5 @@
 import PollsComponent from "@/components/Polls";
 
 export default function Polls() {
-  return <PollsComponent />;
+  return <PollsComponent isVoteRequired pathname="/"/>;
 }

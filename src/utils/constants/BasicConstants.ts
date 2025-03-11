@@ -14,7 +14,6 @@ export const genderTypes = [
   Genders.Women,
   Genders.Nonbinary,
   Genders.Others,
-  Genders.PreferNotToSay,
 ];
 
 export const pollTitles = () => {
@@ -40,7 +39,6 @@ export const genderLabels = () => {
       [Genders.Men]: t("men"),
       [Genders.Women]: t("women"),
       [Genders.Nonbinary]: t("nonbinarys"),
-      [Genders.PreferNotToSay]: t("preferNotSay"),
       [Genders.Others]: t("others"),
     }),
     [t] // `t` değişirse nesne yeniden oluşturulur

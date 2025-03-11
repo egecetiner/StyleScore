@@ -3,9 +3,8 @@ import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import ProgressBar from "@/components/ProgressBar";
 
 import { pollData } from "@/utils/mockData";
-import { Poll } from "@/utils/types";
+import { Genders, Poll, PollType } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { usePathname } from "expo-router";
 import { useAppContext } from "@/context/AppContext";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
@@ -14,11 +13,20 @@ import CustomBottomSheet from "@/components/CustomBottomSheet";
 import PollItem from "./PollItem";
 import { styles } from "./Polls.styles";
 import FilterContent from "./FilterContent";
+import { genderTypes, pollTypes } from "@/utils/constants/BasicConstants";
 
-export default function PollsComponent() {
+export default function PollsComponent({
+  isVoteRequired,
+  pollType,
+  pathname
+}: {
+  isVoteRequired?: boolean;
+  pollType?: PollType;
+  pathname: string
+}) {
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
   const backgroundColor = useThemeColor("background");
-  const pathname = usePathname();
+
   const { openFilters, setOpenFilters } = useAppContext();
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const snapPoints = useMemo(() => [520, 520], []);
@@ -28,12 +36,12 @@ export default function PollsComponent() {
     pollGender: false,
   });
   const [filters, setFilters] = useState({
-    pollTypes: [] as string[],
-    pollGender: [] as string[],
-    resultGender: [] as string[],
+    pollTypes: pollType ? [pollType] : pollTypes,
+    pollGender: genderTypes,
+    resultGender: genderTypes,
   });
   useEffect(() => {
-    if (openFilters === "index") {
+    if (openFilters === pathname) {
       bottomSheetModalRef.current?.present();
     }
   }, [openFilters]);
@@ -66,17 +74,17 @@ export default function PollsComponent() {
         <PollItem
           visibleItemIds={visibleItemIds}
           item={item}
+          isVoteRequired={isVoteRequired}
           pathname={pathname}
-          isVoteRequired={true}
         />
       );
     },
-    [visibleItemIds, pathname]
+    [visibleItemIds]
   );
 
   const memoizedPollData = useMemo(() => pollData as Poll[], []);
 
-  const toggleSelection = (key: keyof typeof filters, value: string) => {
+  const toggleSelection = (key: keyof typeof filters, value: PollType & Genders) => {
     setFilters((prev) => ({
       ...prev,
       [key]: prev[key].includes(value)
@@ -99,7 +107,7 @@ export default function PollsComponent() {
       style={[styles.container, { backgroundColor: backgroundColor }]}
     >
       <FlatList
-        ListHeaderComponent={<ProgressBar />}
+        ListHeaderComponent={isVoteRequired ? <ProgressBar /> : null}
         showsVerticalScrollIndicator={false}
         data={memoizedPollData}
         renderItem={renderPollItem}
@@ -116,6 +124,7 @@ export default function PollsComponent() {
         onDismiss={handleDismiss}
       >
         <FilterContent
+          hasPollTypeFilter={!!pollType ? false : true}
           filters={filters}
           toggleSelection={toggleSelection}
           openStates={openStates}

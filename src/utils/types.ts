@@ -30,7 +30,6 @@ export enum Genders {
   Men = "men",
   Women = "women",
   Nonbinary = "nonbinary",
-  PreferNotToSay = "undefined",
   Others = "others",
 }
 
@@ -191,13 +190,13 @@ export interface FavCompetitionProps {
 export interface BestPieceProps {
   item: BestPiecePoll;
   isVisible: boolean;
-  isVoteRequired: boolean;
+  isVoteRequired?: boolean;
 }
 
 export interface HotOrNotProps {
   item: HotOrNotPoll;
   isVisible: boolean;
-  isVoteRequired: boolean;
+  isVoteRequired?: boolean;
 }
 
 export interface CompetitionProps {
@@ -277,9 +276,10 @@ export interface FilterContentProps {
     pollGender: string[];
     resultGender: string[];
   };
+  hasPollTypeFilter: boolean;
   toggleSelection: (
     key: "resultGender" | "pollGender" | "pollTypes",
-    value: string
+    value: PollType & Genders
   ) => void;
   openStates: {
     pollType: boolean;
@@ -291,6 +291,6 @@ export interface FilterContentProps {
 export interface PollItemProps {
   item: Poll;
   visibleItemIds: number[];
-  pathname: string;
-  isVoteRequired: boolean
+  isVoteRequired?: boolean;
+  pathname: string
 }
