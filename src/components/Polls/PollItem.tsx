@@ -41,15 +41,15 @@ const PollItem: FC<PollItemProps> = ({
       );
     case PollType.RateIt:
       return isVoteRequired ? (
-        <FavRateIt item={item} isVisible={isVisible} />
-      ) : (
         <RateIt item={item as RateItPoll} isVisible={isVisible} />
+      ) : (
+        <FavRateIt item={item} isVisible={isVisible} />
       );
     case PollType.Competition:
       return isVoteRequired ? (
-        <FavCompetition item={item} isVisible={isVisible} />
-      ) : (
         <Competition item={item as CompetitionPoll} isVisible={isVisible} />
+      ) : (
+        <FavCompetition item={item} isVisible={isVisible} />
       );
     default:
       return null;
