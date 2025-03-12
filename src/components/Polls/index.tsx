@@ -125,6 +125,7 @@ export default function PollsComponent({
       >
         <FilterContent
           hasPollTypeFilter={!!pollType ? false : true}
+          hasPollbyGenderFilter={!pollType && !isVoteRequired ? false : true}
           filters={filters}
           toggleSelection={toggleSelection}
           openStates={openStates}

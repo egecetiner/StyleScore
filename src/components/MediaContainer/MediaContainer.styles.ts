@@ -104,5 +104,5 @@ export const styles = StyleSheet.create({
     video: {
         height: 378,
         backgroundColor: "black",
-    },
+    }
 });

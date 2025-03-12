@@ -9,7 +9,7 @@ import {
 } from "@/utils/constants/BasicConstants";
 import { styles } from "./Polls.styles";
 import FilterSection from "./FilterSection";
-import { FilterContentProps} from "@/utils/types";
+import { FilterContentProps } from "@/utils/types";
 import { FC } from "react";
 
 const FilterContent: FC<FilterContentProps> = ({
@@ -18,6 +18,7 @@ const FilterContent: FC<FilterContentProps> = ({
   openStates,
   toggleState,
   hasPollTypeFilter,
+  hasPollbyGenderFilter,
 }) => {
   const titles = pollTitles();
   const genders = genderLabels();
@@ -48,16 +49,17 @@ const FilterContent: FC<FilterContentProps> = ({
           toggleSelection={(item) => toggleSelection("resultGender", item)}
           labels={genders}
         />
-
-        <FilterSection
-          label={t("pollGender")}
-          isOpen={openStates.pollGender}
-          toggle={() => toggleState("pollGender")}
-          items={genderTypes}
-          selectedItems={filters.pollGender}
-          toggleSelection={(item) => toggleSelection("pollGender", item)}
-          labels={genders}
-        />
+        {hasPollbyGenderFilter ? (
+          <FilterSection
+            label={t("pollGender")}
+            isOpen={openStates.pollGender}
+            toggle={() => toggleState("pollGender")}
+            items={genderTypes}
+            selectedItems={filters.pollGender}
+            toggleSelection={(item) => toggleSelection("pollGender", item)}
+            labels={genders}
+          />
+        ) : null}
       </View>
       <GenericButton
         containerStyle={styles.buttonContainer}

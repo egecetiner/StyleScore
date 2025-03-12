@@ -33,7 +33,7 @@ function MediaContainer({
   );
   const isSingleMedia = medias.length === 1;
   const tintCondition =
-    selectedStars && !isVoted ? "light" : "systemChromeMaterialDark";
+    selectedStars ? "light" : "systemChromeMaterialDark";
 
   return (
     <View style={styles.carouselContainer}>
@@ -48,6 +48,18 @@ function MediaContainer({
           </Text>
         </BlurView>
       )}
+
+{/* {medias[currentIndex].type === "video" && (
+        <BlurView
+          intensity={100}
+          tint={tintCondition}
+          style={styles.muteContainer}
+        >
+          <Text style={styles.count}>
+            {`${currentIndex + 1}/${medias.length}`}
+          </Text>
+        </BlurView>
+      )} */}
 
       {selectMedia && !isVoted && orderIndex !== -1 && (
         <View style={styles.selectWrapper}>

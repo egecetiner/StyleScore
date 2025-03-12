@@ -2,7 +2,6 @@ import { useEffect, memo, useRef, useState } from "react";
 import { View, Text, Dimensions, Animated, DimensionValue } from "react-native";
 import { styles } from "./MediaContainer.styles";
 import { VideoItemProps } from "@/utils/types";
-import { usePathname } from "expo-router";
 import { ResizeMode, Video } from "expo-av";
 
 const { width } = Dimensions.get("window");
