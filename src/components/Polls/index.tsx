@@ -1,11 +1,10 @@
-import { FlatList, ViewToken } from "react-native";
+import { Animated, ViewToken } from "react-native";
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import ProgressBar from "@/components/ProgressBar";
 
 import { pollData } from "@/utils/mockData";
 import { Genders, Poll, PollType } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { useAppContext } from "@/context/AppContext";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 
@@ -14,19 +13,20 @@ import PollItem from "./PollItem";
 import { styles } from "./Polls.styles";
 import FilterContent from "./FilterContent";
 import { genderTypes, pollTypes } from "@/utils/constants/BasicConstants";
+import AnimatedHeader from "../Headers/AnimatedHeader";
 
 export default function PollsComponent({
   isVoteRequired,
   pollType,
-  pathname
+  pathname,
 }: {
   isVoteRequired?: boolean;
   pollType?: PollType;
-  pathname: string
+  pathname: string;
 }) {
   const backgroundColor = useThemeColor("background");
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
-  const { openFilters, setOpenFilters } = useAppContext();
+  const [openFilters, setOpenFilters] = useState("");
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const snapPoints = useMemo(() => [520, 520], []);
   const [openStates, setOpenStates] = useState({
@@ -38,6 +38,12 @@ export default function PollsComponent({
     pollTypes: pollType ? [pollType] : pollTypes,
     pollGender: genderTypes,
     resultGender: genderTypes,
+  });
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const translateY = scrollY.interpolate({
+    inputRange: [0, 45],
+    outputRange: [0, -45],
+    extrapolate: "clamp",
   });
 
   useEffect(() => {
@@ -84,7 +90,10 @@ export default function PollsComponent({
 
   const memoizedPollData = useMemo(() => pollData as Poll[], []);
 
-  const toggleSelection = (key: keyof typeof filters, value: PollType & Genders) => {
+  const toggleSelection = (
+    key: keyof typeof filters,
+    value: PollType & Genders
+  ) => {
     setFilters((prev) => ({
       ...prev,
       [key]: prev[key].includes(value)
@@ -101,12 +110,21 @@ export default function PollsComponent({
       pollGender: false,
     });
   };
+  const onScroll = Animated.event(
+    [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+    { useNativeDriver: true }
+  );
 
   return (
-    <GestureHandlerRootView
-      style={[styles.container, { backgroundColor: backgroundColor }]}
-    >
-      <FlatList
+    <GestureHandlerRootView style={[styles.container, { backgroundColor }]}>
+      <AnimatedHeader
+        pathname={pathname}
+        setOpenFilters={setOpenFilters}
+        translateY={translateY}
+      />
+      <Animated.FlatList
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         ListHeaderComponent={isVoteRequired ? <ProgressBar /> : null}
         showsVerticalScrollIndicator={false}
         data={memoizedPollData}
@@ -115,6 +133,7 @@ export default function PollsComponent({
         disableScrollViewPanResponder={true}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
+        style={styles.listStyle}
       />
 
       <CustomBottomSheet

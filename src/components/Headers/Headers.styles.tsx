@@ -1,0 +1,73 @@
+import {
+    StyleSheet,
+  } from "react-native";
+
+export const styles = StyleSheet.create({
+  animatedHeader: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    left: 0,
+    elevation: 4,
+    zIndex: 1,
+    flex: 1,
+    flexDirection: "row",
+    paddingBottom: 15,
+    paddingRight: 12,
+    justifyContent: "space-between",
+    borderBottomWidth: 1,
+    height: 45,
+    overflow: "hidden",
+  },
+  basicHeader:{
+    display: "flex",
+    flexDirection: "row",
+    height: 45,
+    paddingLeft: 21,
+    paddingBottom: 10,
+    paddingRight: 12,
+    justifyContent: "space-between",
+    alignItems: "center",
+    borderBottomWidth: 1,
+  },
+  detailsHeader: {
+    display: "flex",
+    flexDirection: "row",
+    height: 45,
+    paddingBottom: 10,
+    paddingRight: 12,
+    justifyContent: "space-between",
+    alignItems: "center",
+    borderBottomWidth: 1,
+  },
+  basicHeaderText: {
+    paddingTop: 5,
+    fontSize: 30,
+    lineHeight: 30,
+    fontFamily: "IBMPlexSansSemiBold",
+  },
+  filterIconContainer: {
+    height: 30,
+    width: 30,
+    alignItems: "flex-end",
+    justifyContent: "flex-end",
+  },
+  semiHeaderText: {
+    fontSize: 25,
+    lineHeight: 30,
+    fontFamily: "IBMPlexSansSemiBold",
+  },
+  detailsHeaderLeft: {
+    height: 34,
+    flexDirection: "row",
+    display: "flex",
+    alignItems: "flex-end",
+  },
+  backButton: {
+    width: 55,
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    height: 30,
+  },
+});

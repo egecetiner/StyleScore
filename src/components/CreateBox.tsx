@@ -1,4 +1,4 @@
-import { CreateBoxProps, PollType } from "@/utils/types";
+import { CreateBoxProps } from "@/utils/types";
 import { Link } from "expo-router";
 import { Pressable, Text } from "react-native";
 import PollIcon from "./Polls/PollIcon";

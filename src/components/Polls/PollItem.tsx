@@ -22,7 +22,7 @@ const PollItem: FC<PollItemProps> = ({
   pathname
 }) => {
   const actualPathName = usePathname()
-  const isVisible = visibleItemIds.includes(item.id) && pathname === actualPathName
+  const isVisible = visibleItemIds?.includes(item.id) && pathname === actualPathName
 
   switch (item.pollType) {
     case PollType.HotOrNot:

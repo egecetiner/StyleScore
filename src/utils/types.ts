@@ -1,5 +1,6 @@
 import React, { Dispatch, FC, SetStateAction } from "react";
 import {
+  AnimatableNumericValue,
   Animated,
   ImageSourcePropType,
   StyleProp,
@@ -311,4 +312,10 @@ export interface CreateBoxProps {
     titleStyle: any;
     backgroundColor: string;
     textColor: string;
+}
+
+export interface AnimatedHeaderTypes {
+    setOpenFilters: (item: string) => void;
+    pathname: string;
+    translateY: AnimatableNumericValue | `${number}%`
 }

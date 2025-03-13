@@ -19,15 +19,7 @@ export default function FavoritesRouter() {
       <Stack.Screen
         name="details"
         options={{
-          header: ({ route }) => {
-            return (
-              <DetailsHeader
-                pathname="/details"
-                title={route?.params?.title}
-                hasFilter={true}
-              />
-            );
-          },
+         headerShown: false
         }}
       />
     </Stack>

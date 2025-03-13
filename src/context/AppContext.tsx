@@ -1,20 +1,11 @@
-import { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useContext, ReactNode } from "react";
 
-interface AppContextType {
-  openFilters: string;
-  setOpenFilters: (value: string) => void;
-}
+interface AppContextType {}
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
-  const [openFilters, setOpenFilters] = useState("");
-
-  return (
-    <AppContext.Provider value={{ openFilters, setOpenFilters }}>
-      {children}
-    </AppContext.Provider>
-  );
+  return <AppContext.Provider value={{}}>{children}</AppContext.Provider>;
 };
 
 export const useAppContext = () => {

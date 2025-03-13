@@ -19,15 +19,7 @@ export default function ProfileRouter() {
       <Stack.Screen
         name="myPolls"
         options={{
-          header: ({ route }) => {
-            return (
-              <DetailsHeader
-                pathname="/myPolls"
-                title={t("myPolls")}
-                hasFilter={true}
-              />
-            );
-          },
+          headerShown: false
         }}
       />
       {/* <Stack.Screen name="changePassword" options={{

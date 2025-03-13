@@ -28,6 +28,7 @@ const Profile = () => {
       onPress: () => {
         router.push({
           pathname: "/(tabs)/(profile)/myPolls",
+          params: { title: t("myPolls") },
         });
       },
       title: t("myPolls"),
