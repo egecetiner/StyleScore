@@ -1,7 +1,6 @@
-import BestPieceIcon from "@/assets/icons/best-piece.svg";
 import GenderSelection from "@/components/GenderSelection";
 import TitleContainer from "@/components/TitleContainer";
-import { BestPieceProps, Genders } from "@/utils/types";
+import { BestPieceProps, Genders, PollType } from "@/utils/types";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { View, Animated, Dimensions, Platform, Text } from "react-native";
 import { styles } from "./BestPiece.styles";
@@ -134,7 +133,7 @@ const BestPiece = ({ item, isVisible, isVoteRequired }: BestPieceProps) => {
 
   return (
     <View style={[styles.pollContainer, { borderColor }]}>
-      <TitleContainer title={item.title} icon={BestPieceIcon} />
+      <TitleContainer title={item.title} pollType={PollType.BestPiece} />
       <MediaContainer isVisible={isVisible} medias={item.medias} />
       {chunkedIndices.map((chunk, chunkIndex) => (
         <View

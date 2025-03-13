@@ -3,10 +3,6 @@ import TitleContainer from "@/components/TitleContainer";
 import { PollType } from "@/utils/types";
 import { useLocalSearchParams, usePathname } from "expo-router";
 import { View } from "react-native";
-import BestPieceIcon from "@/assets/icons/best-piece-add.svg";
-import HotOrNotIcon from "@/assets/icons/hot-or-not.svg";
-import TopRatedIcon from "@/assets/icons/rate-it-add.svg";
-import CompetitionIcon from "@/assets/icons/competition-add.svg";
 import { useTranslation } from "react-i18next";
 import GenericButton from "@/components/GenericButton";
 
@@ -22,24 +18,6 @@ export default function Preview() {
     };
   });
 
-  let icon;
-  switch (params.type) {
-    case PollType.HotOrNot:
-      icon = HotOrNotIcon;
-      break;
-    case PollType.BestPiece:
-      icon = BestPieceIcon;
-      break;
-    case PollType.RateIt:
-      icon = TopRatedIcon;
-      break;
-    case PollType.Competition:
-      icon = CompetitionIcon;
-      break;
-    default:
-      icon = HotOrNotIcon;
-  }
-
   const handlePress = () => {
     console.log("asd");
     //mypollsa navigation ekle
@@ -47,7 +25,7 @@ export default function Preview() {
 
   return (
     <View>
-      <TitleContainer title={params.title as string} icon={icon} />
+      <TitleContainer title={params.title as string} pollType={params.type as PollType} />
       <MediaContainer
         isVisible={pathname === "/preview"}
         medias={media}

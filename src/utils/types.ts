@@ -162,7 +162,7 @@ export type GenericButtonTypes = {
 
 export type TitleContainerProps = {
   title: string;
-  icon: React.FC<SvgProps>;
+  pollType: PollType
 };
 
 export type GenderSelectionProps = {
@@ -302,4 +302,13 @@ export interface SelectableListProps<T> {
   label?: any;
   hasIcons?: boolean;
   isMulti?: boolean
+}
+
+export interface CreateBoxProps {
+    pollType: PollType;
+    title: string;
+    containerStyle: any;
+    titleStyle: any;
+    backgroundColor: string;
+    textColor: string;
 }

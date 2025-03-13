@@ -5,7 +5,7 @@ import Star from '@/assets/icons/star.svg';
 import DarkStar from '@/assets/icons/star-dark.svg';
 import { useThemeColor } from "@/hooks/useThemeColor";
 
-const Stars = ({ isVoted, handlePress, selectedStars }) => {
+const Stars = ({ isVoted, handlePress, selectedStars }: any) => {
     const isDarkMode = useColorScheme() === 'dark';
     const starSelected = useThemeColor('starSelected');
     const starUnselected = useThemeColor('starUnselected');

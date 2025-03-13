@@ -70,11 +70,10 @@ let choiceText = type === HotOrNotEnums.HOT ? t("hot") : t("not")
           ]}
         />
       )}
-      <View style={styles.pollChoiceContent}>
+      <View style={[styles.pollChoiceContent, {marginLeft: type === HotOrNotEnums.NOT ?  2: undefined}]}>
         <Icon
-          color={type === HotOrNotEnums.NOT ? "#8496DD" : undefined}
-          width={20}
-          height={20}
+          width={type === HotOrNotEnums.NOT ?  18: 20}
+          height={type === HotOrNotEnums.NOT ?  18: 20}
         />
         <Text style={[styles.pollChoiceText, { color: text }]}>{choiceText}</Text>
       </View>

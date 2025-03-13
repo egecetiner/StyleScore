@@ -1,10 +1,8 @@
-import { View, Text, Animated, Platform, useColorScheme } from "react-native";
-import RateItIcon from "@/assets/icons/rate-it.svg";
-import RateItDarkIcon from "@/assets/icons/rate-it.svg";
+import { View, Text, Animated, Platform } from "react-native";
 import GenderSelection from "@/components/GenderSelection";
 import { useState, useRef, useCallback, useMemo, useLayoutEffect } from "react";
 import ProgressChart from "../ProgressChart";
-import { Genders, RateItProps } from "@/utils/types";
+import { Genders, PollType, RateItProps } from "@/utils/types";
 import { styles } from "./RateIt.styles";
 import TitleContainer from "@/components/TitleContainer";
 import Stars from "./Stars";
@@ -25,7 +23,6 @@ const RateIt = ({ item, isVisible }: RateItProps) => {
   const { t } = useTranslation();
   const overlayOpacity = useRef(new Animated.Value(0)).current;
   const text = useThemeColor("text");
-  const isDarkMode = useColorScheme() === "dark";
 
   const handlePress = useCallback((index: number) => {
     if (Platform.OS === "ios") {
@@ -84,10 +81,7 @@ const RateIt = ({ item, isVisible }: RateItProps) => {
 
   return (
     <View>
-      <TitleContainer
-        icon={isDarkMode ? RateItDarkIcon : RateItIcon}
-        title={item.title}
-      />
+      <TitleContainer pollType={PollType.RateIt} title={item.title} />
       <MediaContainer
         isVoted={isVoted}
         isVisible={isVisible}

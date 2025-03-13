@@ -34,7 +34,7 @@ export const SelectableList = <T,>({
           <View style={styles.row}>
             {hasIcons && (
               <View style={styles.iconContainer}>
-                <PollIcon pollType={item as PollType} />
+                <PollIcon pollType={item as PollType} size={20} />
               </View>
             )}
             <Text style={[styles.text, { color: textColor }]}>

@@ -1,9 +1,8 @@
 import { View, Text } from "react-native";
-import RateItIcon from "@/assets/icons/rate-it.svg";
 import GenderSelection from "@/components/GenderSelection";
 import { useState, useCallback, useMemo, useEffect } from "react";
 import ProgressChart from "../ProgressChart";
-import { FavRateItProps, Genders } from "@/utils/types";
+import { FavRateItProps, Genders, PollType } from "@/utils/types";
 import { styles } from "./RateIt.styles";
 import TitleContainer from "@/components/TitleContainer";
 import MediaContainer from "@/components/MediaContainer";
@@ -57,7 +56,7 @@ const FavRateIt = ({ item, isVisible }: FavRateItProps) => {
 
   return (
     <View>
-      <TitleContainer icon={RateItIcon} title={item.title} />
+      <TitleContainer pollType={PollType.RateIt} title={item.title} />
       <MediaContainer
         isVoted={true}
         isVisible={isVisible}

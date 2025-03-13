@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { View, Text } from "react-native";
-import CompetitionIcon from "@/assets/icons/competition.svg";
 import GenderSelection from "@/components/GenderSelection";
 import TitleContainer from "../TitleContainer";
 import { styles } from "./Competition.styles";
-import { FavCompetitionProps, Genders } from "@/utils/types";
+import { FavCompetitionProps, Genders, PollType } from "@/utils/types";
 import MediaContainer from "../MediaContainer";
 import React from "react";
 import PollChoice from "./PollChoice";
@@ -51,7 +50,7 @@ const FavCompetition = ({ item, isVisible }: FavCompetitionProps) => {
 
   return (
     <View style={[styles.pollContainer, { borderColor }]}>
-      <TitleContainer icon={CompetitionIcon} title={t("rankStyles")} />
+      <TitleContainer pollType={PollType.Competition} title={t("rankStyles")} />
       <MediaContainer
         isVoted={true}
         isVisible={isVisible}

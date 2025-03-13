@@ -3,13 +3,14 @@ import ThreeDot from '@/assets/icons/three-dot.svg';
 import { StyleSheet } from 'react-native';
 import { TitleContainerProps } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import PollIcon from "./Polls/PollIcon";
 
-const TitleContainer = ({ title, icon: Icon }: TitleContainerProps) => {
+const TitleContainer = ({ title, pollType }: TitleContainerProps) => {
     const text = useThemeColor('text');
     const titleBackground = useThemeColor('titleBackground');
     return (
         <View style={[styles.titleContainer, { backgroundColor: titleBackground }]}>
-            <Icon width={24} height={24} color={text} />
+            <PollIcon pollType={pollType} size={24} />
             <Text style={[styles.title, { color: text }]}>{title}</Text>
            <ThreeDot color={text} /> 
         </View>

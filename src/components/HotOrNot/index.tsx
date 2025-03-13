@@ -1,15 +1,15 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { Animated, View, Dimensions, Platform, Text } from "react-native";
 import Hot from "@/assets/icons/hot.svg";
-import Not from "@/assets/icons/not.svg";
+import Not from "@/assets/icons/ice.svg";
 import GenderSelection from "@/components/GenderSelection";
 import {
   Genders,
   HotOrNotEnums,
   HotOrNotProps,
+  PollType,
 } from "../../utils/types";
 import { styles } from "./HotOrNot.styles";
-import HotorNot from "@/assets/icons/hot-or-not.svg";
 import TitleContainer from "@/components/TitleContainer";
 import PollChoice from "./PollChoice";
 import { updatePosition } from "@/utils/scripts/updatePosition";
@@ -136,7 +136,7 @@ const HotOrNot = ({ item, isVisible, isVoteRequired }: HotOrNotProps) => {
 
   return (
     <View style={[styles.pollContainer, { borderColor }]}>
-      <TitleContainer title={item.title} icon={HotorNot} />
+      <TitleContainer title={item.title} pollType={PollType.HotOrNot} />
       <MediaContainer isVisible={isVisible} medias={item.medias} />
       {memoizedPollChoiceHot}
       {memoizedPollChoiceNot}

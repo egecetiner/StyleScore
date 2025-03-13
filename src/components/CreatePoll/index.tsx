@@ -2,14 +2,9 @@ import { memo } from "react";
 import { View, Dimensions } from "react-native";
 
 import { PollType } from "@/utils/types";
-import BestPieceIcon from "@/assets/icons/best-piece-add.svg";
-import FavHotOrNot from "@/assets/icons/hot-or-not.svg";
-import TopRated from "@/assets/icons/rate-it-add.svg";
-import CompetitionIcon from "@/assets/icons/competition-add.svg";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { CreateBox } from "../CreateBox";
 import { styles } from "./CreatePoll.styles";
-import { useTranslation } from "react-i18next";
 import { pollTitles } from "@/utils/constants/BasicConstants";
 
 const { width } = Dimensions.get("window");
@@ -17,7 +12,6 @@ const SHORT_COMPONENT_WIDTH = width / 2 - 8;
 const TALL_COMPONENT_WIDTH = width / 2 - 24;
 
 const CreatePollComponent = memo(() => {
-  const { t } = useTranslation();
   const textColor = useThemeColor("text");
   const backgroundColor = useThemeColor("background");
   const hotAddNew = useThemeColor("hotColor");
@@ -35,8 +29,6 @@ const CreatePollComponent = memo(() => {
         styles.topLeftComponent,
         { width: SHORT_COMPONENT_WIDTH },
       ],
-      Icon: FavHotOrNot,
-      iconProps: { width: 70, height: 70 },
       titleStyle: styles.titleShort,
     },
     {
@@ -46,8 +38,6 @@ const CreatePollComponent = memo(() => {
         styles.topRightComponent,
         { width: TALL_COMPONENT_WIDTH },
       ],
-      Icon: BestPieceIcon,
-      iconProps: { width: 75, height: 75, style: { marginLeft: 10 } },
       titleStyle: styles.titleTall,
     },
   ];
@@ -60,8 +50,6 @@ const CreatePollComponent = memo(() => {
         styles.bottomLeftComponent,
         { width: TALL_COMPONENT_WIDTH },
       ],
-      Icon: TopRated,
-      iconProps: { width: 70, height: 70 },
       titleStyle: styles.titleTall,
     },
     {
@@ -71,8 +59,6 @@ const CreatePollComponent = memo(() => {
         styles.bottomRightComponent,
         { width: SHORT_COMPONENT_WIDTH },
       ],
-      Icon: CompetitionIcon,
-      iconProps: { width: 70, height: 70 },
       titleStyle: styles.titleShort,
     },
   ];

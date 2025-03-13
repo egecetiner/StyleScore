@@ -1,26 +1,16 @@
-import { PollType } from "@/utils/types";
+import { CreateBoxProps, PollType } from "@/utils/types";
 import { Link } from "expo-router";
 import { Pressable, Text } from "react-native";
+import PollIcon from "./Polls/PollIcon";
 
 export function CreateBox({
     pollType,
     title,
     containerStyle,
-    Icon,
-    iconProps,
     titleStyle,
     backgroundColor,
     textColor,
-}: {
-    pollType: PollType;
-    title: string;
-    containerStyle: any;
-    Icon: React.FC<any>;
-    iconProps?: object;
-    titleStyle: any;
-    backgroundColor: string;
-    textColor: string;
-}) {
+}: CreateBoxProps) {
     return (
         <Link
             style={[containerStyle, { backgroundColor }]}
@@ -31,7 +21,7 @@ export function CreateBox({
             asChild
         >
             <Pressable>
-                <Icon {...iconProps} />
+            <PollIcon size={70} pollType={pollType} />
                 <Text style={[titleStyle, { color: textColor }]}>{title}</Text>
             </Pressable>
         </Link>

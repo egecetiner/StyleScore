@@ -1,25 +1,25 @@
 import { PollType } from "@/utils/types";
-import BestPieceIcon from "@/assets/icons/best-piece-add.svg";
+import BestPieceBorderIcon from "@/assets/icons/best-piece-border.svg";
 import HotOrNotIcon from "@/assets/icons/hot-or-not.svg";
-import TopRatedIcon from "@/assets/icons/rate-it-add.svg";
-import CompetitionIcon from "@/assets/icons/competition-add.svg";
-import { useThemeColor } from "@/hooks/useThemeColor";
+import HotOrNotBorderIcon from "@/assets/icons/hot-or-not-border.svg";
+import CompetitionBorderIcon from "@/assets/icons/competition-border.svg";
+import BestPieceIcon from "@/assets/icons/best-piece.svg";
+import CompetitionIcon from "@/assets/icons/competition.svg";
+import RateItBorderIcon from "@/assets/icons/rate-it-border.svg";
+import RateItIcon from "@/assets/icons/rate-it.svg";
+import { useColorScheme } from "react-native";
 
-const PollIcon: React.FC<{ pollType: PollType }> = ({ pollType }) => {
-  const textColor = useThemeColor("text");
+const PollIcon: React.FC<{ pollType: PollType, size: number }> = ({ pollType, size }) => {
+  const isDarkMode = useColorScheme() === "dark";
   const icons = {
-    [PollType.HotOrNot]: (
-      <HotOrNotIcon width={20} height={20} color={textColor} />
+    [PollType.HotOrNot]: isDarkMode ? <HotOrNotIcon width={size} height={size} /> : <HotOrNotBorderIcon width={size} height={size} />,
+    [PollType.BestPiece]:isDarkMode ? <BestPieceIcon width={size} height={size} /> : <BestPieceBorderIcon width={size} height={size} />,
+    [PollType.RateIt]: isDarkMode ? (
+      <RateItIcon width={size} height={size} />
+    ) : (
+      <RateItBorderIcon width={size} height={size} />
     ),
-    [PollType.BestPiece]: (
-      <BestPieceIcon width={20} height={20} color={textColor} />
-    ),
-    [PollType.RateIt]: (
-      <TopRatedIcon width={20} height={20} color={textColor} />
-    ),
-    [PollType.Competition]: (
-      <CompetitionIcon width={20} height={20} color={textColor} />
-    ),
+    [PollType.Competition]:isDarkMode ? <CompetitionIcon width={size} height={size} />: <CompetitionBorderIcon width={size} height={size} />,
   };
   return icons[pollType] || null;
 };

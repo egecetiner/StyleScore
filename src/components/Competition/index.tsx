@@ -1,11 +1,9 @@
 import { useCallback, useState } from "react";
 import { View, Platform, Text } from "react-native";
-import CompetitionIcon from "@/assets/icons/competition.svg";
 import GenderSelection from "@/components/GenderSelection";
 import TitleContainer from "../TitleContainer";
-import VoteButton from "../GenericButton";
 import { styles } from "./Competition.styles";
-import { CompetitionProps, Genders, MediaItemType } from "@/utils/types";
+import { CompetitionProps, Genders, MediaItemType, PollType } from "@/utils/types";
 import * as Haptics from "expo-haptics";
 import MediaContainer from "../MediaContainer";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -94,7 +92,7 @@ const Competition = ({ item, isVisible }: CompetitionProps) => {
 
   return (
     <View style={[styles.pollContainer, { borderColor }]}>
-      <TitleContainer icon={CompetitionIcon} title={t("rankStyles")} />
+      <TitleContainer pollType={PollType.Competition} title={t("rankStyles")} />
       <MediaContainer
         isVoted={isVoted}
         isVisible={isVisible}
