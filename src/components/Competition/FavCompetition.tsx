@@ -12,8 +12,9 @@ import { voteNumberCompetition } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import CommentIcon from "@/assets/icons/comment.svg";
+import { openPollSettings } from "@/utils/scripts/openBottomSheet";
 
-const FavCompetition = ({ item, isVisible }: FavCompetitionProps) => {
+const FavCompetition = ({ item, isVisible, openBottomSheet }: FavCompetitionProps) => {
   const borderColor = useThemeColor("borderColor");
   const text = useThemeColor("text");
   const { t } = useTranslation();
@@ -52,7 +53,7 @@ const FavCompetition = ({ item, isVisible }: FavCompetitionProps) => {
 
   return (
     <View style={[styles.pollContainer, { borderColor }]}>
-      <TitleContainer pollType={PollType.Competition} title={t("rankStyles")} />
+      <TitleContainer pollType={PollType.Competition} title={t("rankStyles")}      openPollSettings={() => openPollSettings(openBottomSheet, item)} />
       <MediaContainer
         isVoted={true}
         isVisible={isVisible}

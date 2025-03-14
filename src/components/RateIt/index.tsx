@@ -15,8 +15,9 @@ import { useTranslation } from "react-i18next";
 import GenericButton from "@/components/GenericButton";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import CommentIcon from "@/assets/icons/comment.svg";
+import { openPollSettings } from "@/utils/scripts/openBottomSheet";
 
-const RateIt = ({ item, isVisible }: RateItProps) => {
+const RateIt = ({ item, isVisible, openBottomSheet }: RateItProps) => {
   const [selectedGender, setSelectedGender] = useState<string[]>([]);
   const [selectedStars, setSelectedStars] = useState(0);
   const [isVoted, setIsVoted] = useState(false);
@@ -83,7 +84,7 @@ const RateIt = ({ item, isVisible }: RateItProps) => {
 
   return (
     <View>
-      <TitleContainer pollType={PollType.RateIt} title={item.title} />
+      <TitleContainer pollType={PollType.RateIt} title={item.title}  openPollSettings={() => openPollSettings(openBottomSheet, item)}/>
       <MediaContainer
         isVoted={isVoted}
         isVisible={isVisible}

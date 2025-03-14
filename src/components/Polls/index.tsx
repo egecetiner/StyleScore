@@ -1,9 +1,9 @@
-import { Animated, ViewToken } from "react-native";
+import { Animated, View, ViewToken, Text } from "react-native";
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import ProgressBar from "@/components/ProgressBar";
 
 import { pollData } from "@/utils/mockData";
-import { Genders, Poll, PollType } from "@/utils/types";
+import { BottomSheetType, Genders, Poll, PollType } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
@@ -26,14 +26,11 @@ export default function PollsComponent({
 }) {
   const backgroundColor = useThemeColor("background");
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
-  const [openFilters, setOpenFilters] = useState("");
+  const [bottomSheetType, setBottomSheetType] = useState("");
+  const [bottomSheetPollItem, setBottomSheetPollItem] = useState<Poll | undefined>(undefined);
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const snapPoints = useMemo(() => [520, 520], []);
-  const [openStates, setOpenStates] = useState({
-    pollType: false,
-    resultGender: false,
-    pollGender: false,
-  });
+
   const [filters, setFilters] = useState({
     pollTypes: pollType ? [pollType] : pollTypes,
     pollGender: genderTypes,
@@ -47,10 +44,10 @@ export default function PollsComponent({
   });
 
   useEffect(() => {
-    if (openFilters === pathname) {
+    if (bottomSheetType !== "") {
       bottomSheetModalRef.current?.present();
     }
-  }, [openFilters]);
+  }, [bottomSheetType]);
 
   const viewabilityConfig = useRef({
     itemVisiblePercentThreshold: 50,
@@ -65,15 +62,6 @@ export default function PollsComponent({
     }
   ).current;
 
-  const toggleState = (key: keyof typeof openStates) => {
-    setOpenStates(
-      (prev) =>
-        Object.fromEntries(
-          Object.keys(prev).map((k) => [k, k === key ? !prev[key] : false])
-        ) as typeof openStates
-    );
-  };
-
   const renderPollItem = useCallback(
     ({ item }: { item: Poll }) => {
       return (
@@ -82,6 +70,7 @@ export default function PollsComponent({
           item={item}
           isVoteRequired={isVoteRequired}
           pathname={pathname}
+          openBottomSheet={openBottomSheet}
         />
       );
     },
@@ -103,25 +92,51 @@ export default function PollsComponent({
   };
 
   const handleDismiss = () => {
-    setOpenFilters("");
-    setOpenStates({
-      pollType: false,
-      resultGender: false,
-      pollGender: false,
-    });
+    setBottomSheetType("");
+    setBottomSheetPollItem(undefined)
   };
+
   const onScroll = Animated.event(
     [{ nativeEvent: { contentOffset: { y: scrollY } } }],
     { useNativeDriver: true }
   );
 
+  const ReportContent = () => {
+    return (
+      <View>
+        <Text>asd</Text>
+      </View>
+    );
+  };
+
+  const BottomSheetContent = () => {
+    switch (bottomSheetType) {
+      case BottomSheetType.Filter:
+        return (
+          <FilterContent
+            hasPollTypeFilter={!!pollType ? false : true}
+            hasPollbyGenderFilter={!pollType && !isVoteRequired ? false : true}
+            filters={filters}
+            toggleSelection={toggleSelection}
+          />
+        );
+      case BottomSheetType.PollSettings:
+        return <ReportContent />;
+    }
+  };
+
+  const openFilters = () => {
+    setBottomSheetType(BottomSheetType.Filter);
+  };
+
+  const openBottomSheet = (pollItem: Poll, bottomSheetType: BottomSheetType) => {
+    setBottomSheetType(bottomSheetType);
+    setBottomSheetPollItem(pollItem)
+  };
+
   return (
     <GestureHandlerRootView style={[styles.container, { backgroundColor }]}>
-      <AnimatedHeader
-        pathname={pathname}
-        setOpenFilters={setOpenFilters}
-        translateY={translateY}
-      />
+      <AnimatedHeader setOpenFilters={openFilters} translateY={translateY} />
       <Animated.FlatList
         onScroll={onScroll}
         scrollEventThrottle={16}
@@ -142,14 +157,7 @@ export default function PollsComponent({
         snapPoints={snapPoints}
         onDismiss={handleDismiss}
       >
-        <FilterContent
-          hasPollTypeFilter={!!pollType ? false : true}
-          hasPollbyGenderFilter={!pollType && !isVoteRequired ? false : true}
-          filters={filters}
-          toggleSelection={toggleSelection}
-          openStates={openStates}
-          toggleState={toggleState}
-        />
+        <BottomSheetContent />
       </CustomBottomSheet>
     </GestureHandlerRootView>
   );

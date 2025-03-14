@@ -10,16 +10,27 @@ import {
 import { styles } from "./Polls.styles";
 import FilterSection from "./FilterSection";
 import { FilterContentProps } from "@/utils/types";
-import { FC } from "react";
+import { FC, useState } from "react";
 
 const FilterContent: FC<FilterContentProps> = ({
   filters,
   toggleSelection,
-  openStates,
-  toggleState,
   hasPollTypeFilter,
   hasPollbyGenderFilter,
 }) => {
+  const [openStates, setOpenStates] = useState({
+    pollType: false,
+    resultGender: false,
+    pollGender: false,
+  });
+  const toggleState = (key: keyof typeof openStates) => {
+    setOpenStates(
+      (prev) =>
+        Object.fromEntries(
+          Object.keys(prev).map((k) => [k, k === key ? !prev[key] : false])
+        ) as typeof openStates
+    );
+  };
   const titles = pollTitles();
   const genders = genderLabels();
   const { t } = useTranslation();

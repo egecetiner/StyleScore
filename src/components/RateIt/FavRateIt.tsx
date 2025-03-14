@@ -12,8 +12,9 @@ import { voteNumberRateIt } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import CommentIcon from "@/assets/icons/comment.svg";
+import { openPollSettings } from "@/utils/scripts/openBottomSheet";
 
-const FavRateIt = ({ item, isVisible }: FavRateItProps) => {
+const FavRateIt = ({ item, isVisible, openBottomSheet }: FavRateItProps) => {
   const [selectedGender, setSelectedGender] = useState<string[]>([Genders.All]);
   const [score, setScore] = useState(0);
   const text = useThemeColor("text");
@@ -58,7 +59,7 @@ const FavRateIt = ({ item, isVisible }: FavRateItProps) => {
 
   return (
     <View>
-      <TitleContainer pollType={PollType.RateIt} title={item.title} />
+      <TitleContainer pollType={PollType.RateIt} title={item.title} openPollSettings={() => openPollSettings(openBottomSheet, item)}/>
       <MediaContainer
         isVoted={true}
         isVisible={isVisible}

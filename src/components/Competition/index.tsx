@@ -13,8 +13,9 @@ import { useTranslation } from "react-i18next";
 import GenericButton from "../GenericButton";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import CommentIcon from "@/assets/icons/comment.svg";
+import { openPollSettings } from "@/utils/scripts/openBottomSheet";
 
-const Competition = ({ item, isVisible }: CompetitionProps) => {
+const Competition = ({ item, isVisible, openBottomSheet }: CompetitionProps) => {
   const borderColor = useThemeColor("borderColor");
   const { t } = useTranslation();
   const text = useThemeColor("text");
@@ -94,7 +95,7 @@ const Competition = ({ item, isVisible }: CompetitionProps) => {
 
   return (
     <View style={[styles.pollContainer, { borderColor }]}>
-      <TitleContainer pollType={PollType.Competition} title={t("rankStyles")} />
+      <TitleContainer pollType={PollType.Competition} title={t("rankStyles")} openPollSettings={() => openPollSettings(openBottomSheet, item)} />
       <MediaContainer
         isVoted={isVoted}
         isVisible={isVisible}

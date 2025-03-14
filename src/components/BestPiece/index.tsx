@@ -13,8 +13,9 @@ import { voteNumberBestPiece } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import CommentIcon from "@/assets/icons/comment.svg";
+import { openPollSettings } from "@/utils/scripts/openBottomSheet";
 
-const BestPiece = ({ item, isVisible, isVoteRequired }: BestPieceProps) => {
+const BestPiece = ({ item, isVisible, isVoteRequired,openBottomSheet }: BestPieceProps) => {
   const { width } = Dimensions.get("window");
   const borderColor = useThemeColor("borderColor");
   const text = useThemeColor("text");
@@ -135,7 +136,7 @@ const BestPiece = ({ item, isVisible, isVoteRequired }: BestPieceProps) => {
 
   return (
     <View style={[styles.pollContainer, { borderColor }]}>
-      <TitleContainer title={item.title} pollType={PollType.BestPiece} />
+      <TitleContainer title={item.title} pollType={PollType.BestPiece}  openPollSettings={() => openPollSettings(openBottomSheet, item)}/>
       <MediaContainer isVisible={isVisible} medias={item.medias} />
       {chunkedIndices.map((chunk, chunkIndex) => (
         <View

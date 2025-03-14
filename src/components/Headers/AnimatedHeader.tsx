@@ -15,7 +15,6 @@ import { useLocalSearchParams } from "expo-router";
 import { styles } from "./Headers.styles";
 
 const AnimatedHeader = ({
-  pathname,
   setOpenFilters,
   translateY,
 }: AnimatedHeaderTypes) => {
@@ -38,17 +37,17 @@ const AnimatedHeader = ({
       {!title ? (
         <Logo color={textColor} />
       ) : (
-        <View style={styles.detailsHeaderLeft}>
-          <Pressable onPress={() => router.back()} style={styles.backButton}>
+        <View style={styles.animatedDetailsHeaderLeft}>
+          <Pressable onPress={() => router.back()} style={styles.animatedBackButton}>
             <BackIcon color={textColor} />
           </Pressable>
-          <Text style={[styles.semiHeaderText, { color: textColor }]}>
+          <Text style={[styles.animatedSemiHeaderText, { color: textColor }]}>
             {title}
           </Text>
         </View>
       )}
       <TouchableOpacity
-        onPress={() => setOpenFilters(pathname)}
+        onPress={setOpenFilters}
         style={styles.filterIconContainer}
       >
         <Filter color={textColor} />

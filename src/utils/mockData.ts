@@ -12,6 +12,10 @@ export const userData = {
     id: "asd",
     createdAt: "2024-12-28T12:00:00Z",
     progress: 6,
+    blockedUsers: ["userId1", "userId2"],
+    username: "egectnr", // optional
+    name: "Ege Çetiner", // optional
+    password: "123123123"
 }
 
 export const pollData = [

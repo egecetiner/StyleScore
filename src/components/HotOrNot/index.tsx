@@ -18,15 +18,19 @@ import MediaContainer from "@/components/MediaContainer";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import React from "react";
 import { voteNumberHotorNot } from "@/utils/scripts/voteNumber";
-import { useTranslation } from "react-i18next";
-import {  MaterialCommunityIcons } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import CommentIcon from "@/assets/icons/comment.svg";
+import { openPollSettings } from "@/utils/scripts/openBottomSheet";
 
-const HotOrNot = ({ item, isVisible, isVoteRequired }: HotOrNotProps) => {
+const HotOrNot = ({
+  item,
+  isVisible,
+  isVoteRequired,
+  openBottomSheet,
+}: HotOrNotProps) => {
   const { width } = Dimensions.get("window");
   const borderColor = useThemeColor("borderColor");
   const text = useThemeColor("text");
-  const { t } = useTranslation();
   const componentWidth = useMemo(() => width - 32, [width]);
   const [isVoted, setIsVoted] = useState(false);
 
@@ -138,7 +142,11 @@ const HotOrNot = ({ item, isVisible, isVoteRequired }: HotOrNotProps) => {
 
   return (
     <View style={[styles.pollContainer, { borderColor }]}>
-      <TitleContainer title={item.title} pollType={PollType.HotOrNot} />
+      <TitleContainer
+        title={item.title}
+        pollType={PollType.HotOrNot}
+        openPollSettings={() => openPollSettings(openBottomSheet, item)}
+      />
       <MediaContainer isVisible={isVisible} medias={item.medias} />
       {memoizedPollChoiceHot}
       {memoizedPollChoiceNot}
@@ -149,16 +157,25 @@ const HotOrNot = ({ item, isVisible, isVoteRequired }: HotOrNotProps) => {
           isVoted={isVoted}
         />
         {isVoted && item.votes.all > 0 ? (
-         <View style={styles.responseContainer}>
-         <MaterialCommunityIcons name="vote-outline"size={24} color={text} />
-         <Text style={[styles.voteNumber, { color: text }]}>
-           {voteNumberHotorNot(item, selectedGender[0])}
-         </Text>
-         <CommentIcon style={{marginLeft: 10}} width={20} height={20} color={text} />
+          <View style={styles.responseContainer}>
+            <MaterialCommunityIcons
+              name="vote-outline"
+              size={24}
+              color={text}
+            />
             <Text style={[styles.voteNumber, { color: text }]}>
               {voteNumberHotorNot(item, selectedGender[0])}
             </Text>
-       </View>
+            <CommentIcon
+              style={{ marginLeft: 10 }}
+              width={20}
+              height={20}
+              color={text}
+            />
+            <Text style={[styles.voteNumber, { color: text }]}>
+              {voteNumberHotorNot(item, selectedGender[0])}
+            </Text>
+          </View>
         ) : null}
       </View>
     </View>
