@@ -14,18 +14,25 @@ export const SelectableList = <T,>({
   hasPollIcons,
   hasGenderIcons,
 }: SelectableListProps<T>) => {
-
   const renderItem = useCallback(
     (item: any, index: number) => {
       const borderColor = useThemeColor("borderColor");
       const textColor = useThemeColor("text");
       //selectedItems undefined değilse multi bu component
-      const isSelected = selectedItems && (item.value ? selectedItems.some((selectedItem:any) => selectedItem.value === item.value) : selectedItems.some((selectedItem:any) => selectedItem === item));
+      const isSelected =
+        selectedItems &&
+        (item.value
+          ? selectedItems.some(
+              (selectedItem: any) => selectedItem.value === item.value
+            )
+          : selectedItems.some((selectedItem: any) => selectedItem === item));
       const IconComponent = genderIcons[item as keyof typeof genderIcons];
       const GenericIconComponent = item.icon;
       return (
         <Pressable
-          onPress={() => toggleSelection ?  toggleSelection(item) : item.onPress(item)}
+          onPress={() =>
+            toggleSelection ? toggleSelection(item) : item.onPress(item)
+          }
           key={index}
           style={[
             styles.itemContainer,
@@ -46,11 +53,11 @@ export const SelectableList = <T,>({
                 {IconComponent && <IconComponent width={20} height={20} />}
               </View>
             )}
-            {item.icon && 
+            {item.icon && (
               <View style={styles.iconContainer}>
-               <GenericIconComponent width={20} height={20} /> 
-            </View>
-            }
+                <GenericIconComponent width={20} height={20} />
+              </View>
+            )}
             <Text style={[styles.text, { color: textColor }]}>
               {item.label ? item.label : label[item]}
             </Text>

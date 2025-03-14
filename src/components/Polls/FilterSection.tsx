@@ -4,7 +4,7 @@ import ArrowDown from "@/assets/icons/arrow-down.svg";
 import ArrowUp from "@/assets/icons/arrow-up.svg";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { styles } from "./Polls.styles";
-import { FC, useEffect } from "react";
+import { FC } from "react";
 import { FilterSectionProps } from "@/utils/types";
 
 const FilterSection: FC<FilterSectionProps> = ({

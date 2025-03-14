@@ -109,6 +109,7 @@ export default function PollsComponent({
   const handleDismiss = () => {
     setBottomSheetType("");
     setBottomSheetPollItem(undefined);
+    bottomSheetModalRef.current?.dismiss();
   };
 
   const onScroll = Animated.event(
@@ -130,7 +131,7 @@ export default function PollsComponent({
           />
         );
       case BottomSheetType.PollSettings:
-        return <SettingsContent bottomSheetPollItem={bottomSheetPollItem} />;
+        return <SettingsContent bottomSheetPollItem={bottomSheetPollItem} handleDismiss={handleDismiss} />;
       case BottomSheetType.Message:
         return <SettingsContent />;
       case BottomSheetType.Comment:
