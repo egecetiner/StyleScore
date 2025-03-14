@@ -11,6 +11,8 @@ import PollChoice from "./PollChoice";
 import { voteNumberCompetition } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
 import GenericButton from "../GenericButton";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import CommentIcon from "@/assets/icons/comment.svg";
 
 const Competition = ({ item, isVisible }: CompetitionProps) => {
   const borderColor = useThemeColor("borderColor");
@@ -129,9 +131,16 @@ const Competition = ({ item, isVisible }: CompetitionProps) => {
             isVoted={isVoted}
           />
           {isVoted && item.votes.all.count > 0 ? (
+              <View style={styles.responseContainer}>
+              <MaterialCommunityIcons name="vote-outline" size={24} color={text} />
+              <Text style={[styles.voteNumber, { color: text }]}>
+                {voteNumberCompetition(item, selectedGender[0])}
+              </Text>
+              <CommentIcon style={{marginLeft: 10}} width={20} height={20} color={text} />
             <Text style={[styles.voteNumber, { color: text }]}>
-              {voteNumberCompetition(item, selectedGender[0])} {t("responses")}
+              {voteNumberCompetition(item, selectedGender[0])}
             </Text>
+            </View>
           ) : null}
         </View>
       ) : (

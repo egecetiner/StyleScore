@@ -31,6 +31,7 @@ const styles = StyleSheet.create({
         fontWeight: "bold",
         flex: 1,
         marginLeft: 12,
+        marginRight: 12,
         fontFamily: "IBMPlexSansBold"
     }
 });

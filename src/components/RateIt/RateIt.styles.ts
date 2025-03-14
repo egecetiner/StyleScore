@@ -18,7 +18,7 @@ export const styles = StyleSheet.create({
   voteNumber: {
     fontSize: 14,
     fontFamily: "SenBold",
-    marginTop: 10,
+    marginLeft: 5,
   },
   belowStars: {
     marginTop: 4,
@@ -57,5 +57,18 @@ export const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginTop: 16,
     marginBottom: 16,
+  },
+  favResponseContainer: {
+    flexDirection: "row",
+    display: "flex",
+    alignItems: "center",
+    marginTop: 10,
+    marginLeft: 16
+  },
+  responseContainer: {
+    flexDirection: "row",
+    display: "flex",
+    alignItems: "center",
+    marginTop: 10,
   },
 });

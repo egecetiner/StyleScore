@@ -10,6 +10,8 @@ import React from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { voteNumberRateIt } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import CommentIcon from "@/assets/icons/comment.svg";
 
 const FavRateIt = ({ item, isVisible }: FavRateItProps) => {
   const [selectedGender, setSelectedGender] = useState<string[]>([Genders.All]);
@@ -71,9 +73,16 @@ const FavRateIt = ({ item, isVisible }: FavRateItProps) => {
             isVoted={true}
           />
           {item.votes.all.totalVotes > 0 ? (
-            <Text style={[styles.voteNumber, { color: text, marginLeft: 16 }]}>
-              {voteNumberRateIt(item, selectedGender[0])} {t("responses")}
+            <View style={styles.favResponseContainer}>
+            <MaterialCommunityIcons name="vote-outline" size={24} color={text} />
+            <Text style={[styles.voteNumber, { color: text }]}>
+              {voteNumberRateIt(item, selectedGender[0])}
             </Text>
+            <CommentIcon style={{marginLeft: 10}} width={20} height={20} color={text} />
+            <Text style={[styles.voteNumber, { color: text }]}>
+              {voteNumberRateIt(item, selectedGender[0])}
+            </Text>
+          </View>
           ) : null}
         </View>
 

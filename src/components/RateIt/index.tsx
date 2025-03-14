@@ -13,6 +13,8 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { voteNumberRateIt } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
 import GenericButton from "@/components/GenericButton";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import CommentIcon from "@/assets/icons/comment.svg";
 
 const RateIt = ({ item, isVisible }: RateItProps) => {
   const [selectedGender, setSelectedGender] = useState<string[]>([]);
@@ -116,9 +118,25 @@ const RateIt = ({ item, isVisible }: RateItProps) => {
               isVoted={isVoted}
             />
             {item.votes.all.totalVotes > 0 ? (
-              <Text style={[styles.voteNumber, { color: text }]}>
-                {voteNumberRateIt(item, selectedGender[0])} {t("responses")}
-              </Text>
+              <View style={styles.responseContainer}>
+                <MaterialCommunityIcons
+                  name="vote-outline"
+                  size={24}
+                  color={text}
+                />
+                <Text style={[styles.voteNumber, { color: text }]}>
+                  {voteNumberRateIt(item, selectedGender[0])}
+                </Text>
+                <CommentIcon
+                  style={{ marginLeft: 10 }}
+                  width={20}
+                  height={20}
+                  color={text}
+                />
+                <Text style={[styles.voteNumber, { color: text }]}>
+                  {voteNumberRateIt(item, selectedGender[0])}
+                </Text>
+              </View>
             ) : null}
           </View>
         )}

@@ -17,7 +17,7 @@ export const userData = {
 export const pollData = [
     {
         pollType: PollType.HotOrNot,
-        title: "Is it good party outfit?",
+        title: "Is it good party outfit? bir iki üç dört tamam daha da anlatamam belki durup dururken niye böyle oldu",
         medias: [
             { type: "video", uri: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4" },
             { type: "image", uri: "https://oyster.ignimgs.com/mediawiki/apis.ign.com/the-legend-of-zelda-breath-of-the-wild-2/3/38/Link2.png" },

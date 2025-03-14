@@ -42,13 +42,13 @@ export default function AddContentComponent() {
         Alert.alert(t("error"), t("videoTimeLimitError"));
         return false;
       }
-      if (fileSize! > 20000000) {
+      if (fileSize! > 30000000) {
         Alert.alert(t("error"), t("videoSizeLimitError"));
         return false;
       }
     }
 
-    if (type === "image" && fileSize! > 5000000) {
+    if (type === "image" && fileSize! > 10000000) {
       Alert.alert(t("error"), t("photoSizeLimitError"));
       return false;
     }
@@ -122,7 +122,7 @@ export default function AddContentComponent() {
           </Text>
           <TextInput
             placeholder={t("setPollTitle")}
-            maxLength={50}
+            maxLength={100}
             onChangeText={setPollTitle}
             value={pollTitle}
             style={[
