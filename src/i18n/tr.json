@@ -52,5 +52,6 @@
   "pollType": "Anket Tipi",
   "resultGender": "Cinsiyete Göre Sonuçlar",
   "pollGender": "Cinsiyete Göre Anketler",
-  "filter": "Filtrele"
+  "filter": "Filtrele",
+  "sendMessage": "Mesaj Gönder"
 }

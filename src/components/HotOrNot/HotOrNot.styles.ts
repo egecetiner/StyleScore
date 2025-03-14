@@ -45,7 +45,7 @@ export const styles = StyleSheet.create({
   voteNumber: {
     fontSize: 14,
     fontFamily: "SenBold",
-    marginLeft: 5,
+    marginLeft: 10,
   },
   genderSelectionContainer: {
     flexDirection: "row",
@@ -53,11 +53,14 @@ export const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginRight: 16,
     alignItems: "center",
-    marginTop: 12
+    marginTop: 20
   },
   responseContainer: {
     flexDirection: "row",
     display: "flex",
     alignItems: "center",
+    marginLeft: 16,
+    justifyContent: "space-between",
+    flex: 1
   },
 });

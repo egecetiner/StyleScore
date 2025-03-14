@@ -1,27 +1,31 @@
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { Pressable, Text, View, StyleSheet } from "react-native";
 import { Entypo } from "@expo/vector-icons";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import PollIcon from "./Polls/PollIcon";
 import { PollType, SelectableListProps } from "@/utils/types";
+import { genderIcons } from "@/utils/constants/BasicConstants";
 
 export const SelectableList = <T,>({
   items,
   selectedItems,
   toggleSelection,
   label,
-  hasIcons,
+  hasPollIcons,
+  hasGenderIcons,
 }: SelectableListProps<T>) => {
+
   const renderItem = useCallback(
     (item: any, index: number) => {
       const borderColor = useThemeColor("borderColor");
       const textColor = useThemeColor("text");
       //selectedItems undefined değilse multi bu component
-      const isSelected = selectedItems && selectedItems.includes(item);
-
+      const isSelected = selectedItems && (item.value ? selectedItems.some((selectedItem:any) => selectedItem.value === item.value) : selectedItems.some((selectedItem:any) => selectedItem === item));
+      const IconComponent = genderIcons[item as keyof typeof genderIcons];
+      const GenericIconComponent = item.icon;
       return (
         <Pressable
-          onPress={() => toggleSelection(item)}
+          onPress={() => toggleSelection ?  toggleSelection(item) : item.onPress(item)}
           key={index}
           style={[
             styles.itemContainer,
@@ -32,11 +36,21 @@ export const SelectableList = <T,>({
           ]}
         >
           <View style={styles.row}>
-            {hasIcons && (
+            {hasPollIcons && (
               <View style={styles.iconContainer}>
                 <PollIcon pollType={item as PollType} size={20} />
               </View>
             )}
+            {hasGenderIcons && (
+              <View style={styles.iconContainer}>
+                {IconComponent && <IconComponent width={20} height={20} />}
+              </View>
+            )}
+            {item.icon && 
+              <View style={styles.iconContainer}>
+               <GenericIconComponent width={20} height={20} /> 
+            </View>
+            }
             <Text style={[styles.text, { color: textColor }]}>
               {item.label ? item.label : label[item]}
             </Text>

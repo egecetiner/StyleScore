@@ -10,27 +10,16 @@ import {
 import { styles } from "./Polls.styles";
 import FilterSection from "./FilterSection";
 import { FilterContentProps } from "@/utils/types";
-import { FC, useState } from "react";
+import { FC, useEffect } from "react";
 
 const FilterContent: FC<FilterContentProps> = ({
   filters,
   toggleSelection,
   hasPollTypeFilter,
   hasPollbyGenderFilter,
+  toggleState,
+  openStates,
 }) => {
-  const [openStates, setOpenStates] = useState({
-    pollType: false,
-    resultGender: false,
-    pollGender: false,
-  });
-  const toggleState = (key: keyof typeof openStates) => {
-    setOpenStates(
-      (prev) =>
-        Object.fromEntries(
-          Object.keys(prev).map((k) => [k, k === key ? !prev[key] : false])
-        ) as typeof openStates
-    );
-  };
   const titles = pollTitles();
   const genders = genderLabels();
   const { t } = useTranslation();
@@ -47,7 +36,7 @@ const FilterContent: FC<FilterContentProps> = ({
             selectedItems={filters.pollTypes}
             toggleSelection={(item) => toggleSelection("pollTypes", item)}
             labels={titles}
-            hasIcons={true}
+            hasPollIcons={true}
           />
         ) : null}
 
@@ -59,6 +48,7 @@ const FilterContent: FC<FilterContentProps> = ({
           selectedItems={filters.resultGender}
           toggleSelection={(item) => toggleSelection("resultGender", item)}
           labels={genders}
+          hasGenderIcons={true}
         />
         {hasPollbyGenderFilter ? (
           <FilterSection
@@ -69,6 +59,7 @@ const FilterContent: FC<FilterContentProps> = ({
             selectedItems={filters.pollGender}
             toggleSelection={(item) => toggleSelection("pollGender", item)}
             labels={genders}
+            hasGenderIcons={true}
           />
         ) : null}
       </View>

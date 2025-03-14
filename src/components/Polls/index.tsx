@@ -14,6 +14,7 @@ import { styles } from "./Polls.styles";
 import FilterContent from "./FilterContent";
 import { genderTypes, pollTypes } from "@/utils/constants/BasicConstants";
 import AnimatedHeader from "../Headers/AnimatedHeader";
+import SettingsContent from "./SettingsContent";
 
 export default function PollsComponent({
   isVoteRequired,
@@ -27,14 +28,19 @@ export default function PollsComponent({
   const backgroundColor = useThemeColor("background");
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
   const [bottomSheetType, setBottomSheetType] = useState("");
-  const [bottomSheetPollItem, setBottomSheetPollItem] = useState<Poll | undefined>(undefined);
+  const [bottomSheetPollItem, setBottomSheetPollItem] = useState<
+    Poll | undefined
+  >(undefined);
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
-  const snapPoints = useMemo(() => [520, 520], []);
-
   const [filters, setFilters] = useState({
     pollTypes: pollType ? [pollType] : pollTypes,
     pollGender: genderTypes,
     resultGender: genderTypes,
+  });
+  const [openStates, setOpenStates] = useState({
+    pollType: false,
+    resultGender: false,
+    pollGender: false,
   });
   const scrollY = useRef(new Animated.Value(0)).current;
   const translateY = scrollY.interpolate({
@@ -91,23 +97,24 @@ export default function PollsComponent({
     }));
   };
 
+  const toggleState = (key: keyof typeof openStates) => {
+    setOpenStates(
+      (prev) =>
+        Object.fromEntries(
+          Object.keys(prev).map((k) => [k, k === key ? !prev[key] : false])
+        ) as typeof openStates
+    );
+  };
+
   const handleDismiss = () => {
     setBottomSheetType("");
-    setBottomSheetPollItem(undefined)
+    setBottomSheetPollItem(undefined);
   };
 
   const onScroll = Animated.event(
     [{ nativeEvent: { contentOffset: { y: scrollY } } }],
     { useNativeDriver: true }
   );
-
-  const ReportContent = () => {
-    return (
-      <View>
-        <Text>asd</Text>
-      </View>
-    );
-  };
 
   const BottomSheetContent = () => {
     switch (bottomSheetType) {
@@ -118,10 +125,18 @@ export default function PollsComponent({
             hasPollbyGenderFilter={!pollType && !isVoteRequired ? false : true}
             filters={filters}
             toggleSelection={toggleSelection}
+            toggleState={toggleState}
+            openStates={openStates}
           />
         );
       case BottomSheetType.PollSettings:
-        return <ReportContent />;
+        return <SettingsContent bottomSheetPollItem={bottomSheetPollItem} />;
+      case BottomSheetType.Message:
+        return <SettingsContent />;
+      case BottomSheetType.Comment:
+        return <SettingsContent />;
+      case BottomSheetType.Results:
+        return <SettingsContent />;
     }
   };
 
@@ -129,9 +144,12 @@ export default function PollsComponent({
     setBottomSheetType(BottomSheetType.Filter);
   };
 
-  const openBottomSheet = (pollItem: Poll, bottomSheetType: BottomSheetType) => {
+  const openBottomSheet = (
+    pollItem: Poll,
+    bottomSheetType: BottomSheetType
+  ) => {
     setBottomSheetType(bottomSheetType);
-    setBottomSheetPollItem(pollItem)
+    setBottomSheetPollItem(pollItem);
   };
 
   return (
@@ -154,7 +172,6 @@ export default function PollsComponent({
       <CustomBottomSheet
         ref={bottomSheetModalRef}
         containerStyle={styles.contentContainer}
-        snapPoints={snapPoints}
         onDismiss={handleDismiss}
       >
         <BottomSheetContent />

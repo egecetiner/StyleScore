@@ -27,7 +27,6 @@ export enum BottomSheetType {
 
 export interface CustomBottomSheetProps {
   children: React.ReactNode;
-  snapPoints: (string | number)[];
   onDismiss?: () => void;
   scrollable?: boolean;
   backgroundColor?: string;
@@ -284,7 +283,8 @@ export interface FilterSectionProps {
   selectedItems: any[];
   toggleSelection: (item: PollType & Genders) => void;
   labels: any;
-  hasIcons?: boolean;
+  hasPollIcons?: boolean;
+  hasGenderIcons?: boolean
 }
 export interface FilterContentProps {
   filters: {
@@ -298,6 +298,12 @@ export interface FilterContentProps {
     key: "resultGender" | "pollGender" | "pollTypes",
     value: PollType & Genders
   ) => void;
+  toggleState: (key: "pollType" | "pollGender" | "resultGender") => void
+  openStates: {
+    pollType: boolean;
+    resultGender: boolean;
+    pollGender: boolean;
+}
 }
 export interface PollItemProps {
   item: Poll;
@@ -309,10 +315,10 @@ export interface PollItemProps {
 export interface SelectableListProps<T> {
   items: any[];
   selectedItems?: any[];
-  toggleSelection: (item: T) => void;
+  toggleSelection?: (item: T) => void;
   label?: any;
-  hasIcons?: boolean;
-  isMulti?: boolean
+  hasPollIcons?: boolean;
+  hasGenderIcons?: boolean
 }
 
 export interface CreateBoxProps {

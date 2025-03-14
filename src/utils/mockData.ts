@@ -15,7 +15,8 @@ export const userData = {
     blockedUsers: ["userId1", "userId2"],
     username: "egectnr", // optional
     name: "Ege Çetiner", // optional
-    password: "123123123"
+    password: "123123123",
+    banCount: 0
 }
 
 export const pollData = [

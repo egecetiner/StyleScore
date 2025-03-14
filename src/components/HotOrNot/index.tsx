@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { Animated, View, Dimensions, Platform, Text } from "react-native";
+import { Animated, View, Dimensions, Platform, Text, Pressable } from "react-native";
 import Hot from "@/assets/icons/hot.svg";
 import Not from "@/assets/icons/ice.svg";
 import GenderSelection from "@/components/GenderSelection";
@@ -18,9 +18,12 @@ import MediaContainer from "@/components/MediaContainer";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import React from "react";
 import { voteNumberHotorNot } from "@/utils/scripts/voteNumber";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
 import CommentIcon from "@/assets/icons/comment.svg";
-import { openPollSettings } from "@/utils/scripts/openBottomSheet";
+import SendMessage from "@/assets/icons/send-message.svg";
+import ResponsesIcon from "@/assets/icons/responses.svg";
+import { openComment, openMessage, openPollSettings, openResults } from "@/utils/scripts/openBottomSheet";
+import { useTranslation } from "react-i18next";
+import { usePathname } from "expo-router";
 
 const HotOrNot = ({
   item,
@@ -33,7 +36,8 @@ const HotOrNot = ({
   const text = useThemeColor("text");
   const componentWidth = useMemo(() => width - 32, [width]);
   const [isVoted, setIsVoted] = useState(false);
-
+     const { t } = useTranslation();
+  const pathname = usePathname()
   const [selectedGender, setSelectedGender] = useState<string[]>([]);
   const [voteData, setVoteData] = useState(() => ({
     percentages: Array(2).fill("0"), // [hotPercentage, notPercentage]
@@ -151,23 +155,16 @@ const HotOrNot = ({
       {memoizedPollChoiceHot}
       {memoizedPollChoiceNot}
       <View style={styles.genderSelectionContainer}>
-        <GenderSelection
+        {/* <GenderSelection
           selectedGender={selectedGender}
           setSelectedGender={handleGenderSelection}
           isVoted={isVoted}
-        />
-        {isVoted && item.votes.all > 0 ? (
+        /> */}
+
           <View style={styles.responseContainer}>
-            <MaterialCommunityIcons
-              name="vote-outline"
-              size={24}
-              color={text}
-            />
-            <Text style={[styles.voteNumber, { color: text }]}>
-              {voteNumberHotorNot(item, selectedGender[0])}
-            </Text>
-            <CommentIcon
-              style={{ marginLeft: 10 }}
+            <View style={{flexDirection: "row", alignItems: "center", marginLeft: 8}}>
+            <Pressable  style={{flexDirection: "row", alignItems: "center"}} onPress={() => openResults(openBottomSheet, item)}>
+            <ResponsesIcon
               width={20}
               height={20}
               color={text}
@@ -175,8 +172,32 @@ const HotOrNot = ({
             <Text style={[styles.voteNumber, { color: text }]}>
               {voteNumberHotorNot(item, selectedGender[0])}
             </Text>
+            </Pressable>
+            <Pressable  style={{flexDirection: "row", alignItems: "center", marginLeft: 15}} onPress={() => openComment(openBottomSheet, item)}>
+           <CommentIcon
+              width={20}
+              height={20}
+              color={text}
+            />
+            <Text style={[styles.voteNumber, { color: text }]}>
+              {voteNumberHotorNot(item, selectedGender[0])}
+            </Text>
+           </Pressable>
+            </View>
+        
+         {pathname === "/myPolls" ? null :  <Pressable  style={{ flexDirection: "row", alignItems: "center", marginRight:8}} onPress={() => openMessage(openBottomSheet, item)}>
+           <SendMessage
+              width={20}
+              height={20}
+              color={text}
+            />
+            <Text style={[styles.voteNumber, { color: text }]}>
+             {t("sendMessage")}
+            </Text>
+           </Pressable>}
+           
           </View>
-        ) : null}
+
       </View>
     </View>
   );

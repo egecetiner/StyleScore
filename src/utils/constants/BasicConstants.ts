@@ -1,6 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { Genders, PollType } from "../types";
 import { useMemo } from "react";
+import Man from "@/assets/icons/man.svg";
+import Woman from "@/assets/icons/woman.svg";
+import Nonbinary from "@/assets/icons/nonbinary.svg";
+import Others from "@/assets/icons/lgbt.svg";
 
 export const pollTypes = [
   PollType.HotOrNot,
@@ -43,4 +47,11 @@ export const genderLabels = () => {
     }),
     [t] // `t` değişirse nesne yeniden oluşturulur
   );
+};
+
+export const genderIcons = {
+  [Genders.Men]: Man,
+  [Genders.Women]: Woman,
+  [Genders.Nonbinary]: Nonbinary,
+  [Genders.Others]: Others,
 };

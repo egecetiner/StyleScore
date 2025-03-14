@@ -15,22 +15,21 @@ export const styles = StyleSheet.create({
     marginBottom: 10,
   },
   buttonContainer: {
-    marginTop: 10,
     marginHorizontal: 24,
     height: 48,
     borderRadius: 10,
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
+    marginTop: 20
   },
   filterContainer: {
     display: "flex",
     justifyContent: "space-between",
     flexGrow: 1,
   },
-  filterTop: { height: 360 },
+  filterTop: {  },
   filterSectionContainer: {
-    display: "flex",
     flexDirection: "row",
     justifyContent: "space-between",
     marginRight: 24,

@@ -1,4 +1,4 @@
-import { forwardRef, useCallback } from "react";
+import React, { forwardRef, useCallback } from "react";
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -10,7 +10,7 @@ import { CustomBottomSheetProps } from "@/utils/types";
 
 const CustomBottomSheet = forwardRef<BottomSheetModal, CustomBottomSheetProps>(
   (
-    { children, snapPoints, onDismiss, scrollable = false, containerStyle },
+    { children, onDismiss, scrollable = false, containerStyle },
     ref
   ) => {
     const bottomSheetBackground = useThemeColor("bottomSheetBackground");
@@ -30,8 +30,7 @@ const CustomBottomSheet = forwardRef<BottomSheetModal, CustomBottomSheetProps>(
         backdropComponent={renderBackdrop}
         ref={ref}
         index={0}
-        snapPoints={snapPoints}
-        enableDynamicSizing={false}
+        enableDynamicSizing={true}
         backgroundStyle={{ backgroundColor: bottomSheetBackground }}
         enableContentPanningGesture={false}
         enablePanDownToClose={true}

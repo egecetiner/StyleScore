@@ -52,5 +52,6 @@
   "pollType": "Poll Type",
   "resultGender": "Results by Gender",
   "pollGender": "Polls by Gender",
-  "filter": "Filter"
+  "filter": "Filter",
+  "sendMessage": "Send Message"
 }

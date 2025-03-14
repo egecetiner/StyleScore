@@ -4,7 +4,7 @@ import ArrowDown from "@/assets/icons/arrow-down.svg";
 import ArrowUp from "@/assets/icons/arrow-up.svg";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { styles } from "./Polls.styles";
-import { FC } from "react";
+import { FC, useEffect } from "react";
 import { FilterSectionProps } from "@/utils/types";
 
 const FilterSection: FC<FilterSectionProps> = ({
@@ -15,7 +15,8 @@ const FilterSection: FC<FilterSectionProps> = ({
   selectedItems,
   toggleSelection,
   labels,
-  hasIcons = false,
+  hasPollIcons,
+  hasGenderIcons
 }) => {
   const textColor = useThemeColor("text");
   return (
@@ -35,7 +36,8 @@ const FilterSection: FC<FilterSectionProps> = ({
           selectedItems={selectedItems}
           toggleSelection={toggleSelection}
           label={labels}
-          hasIcons={hasIcons}
+          hasPollIcons={hasPollIcons}
+          hasGenderIcons={hasGenderIcons}
         />
       )}
     </>
