@@ -53,5 +53,6 @@
   "resultGender": "Results by Gender",
   "pollGender": "Polls by Gender",
   "filter": "Filter",
-  "sendMessage": "Send Message"
+  "sendMessage": "Send Message",
+  "report": "Report"
 }

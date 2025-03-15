@@ -55,3 +55,17 @@ export const genderIcons = {
   [Genders.Nonbinary]: Nonbinary,
   [Genders.Others]: Others,
 };
+
+export const reportItems = [
+  { label: "Sexual Content", value: "sexual-content" },
+  { label: "Offensive Language", value: "offensive-language" },
+  {
+    label: "Hate Speech or Discrimination",
+    value: "hate-speech-discrimination",
+  },
+  { label: "Terrorist Content", value: "terrorist-content" },
+  { label: "Out of Context", value: "out-of-context" },
+  { label: "Violence or Harmful Content", value: "violence-harmful-content" },
+  { label: "Scam or Misleading Information", value: "scam-misleading-info" },
+  { label: "Spam or Fake Content", value: "spam-fake-content" },
+];

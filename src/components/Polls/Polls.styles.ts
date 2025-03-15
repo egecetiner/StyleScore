@@ -21,14 +21,9 @@ export const styles = StyleSheet.create({
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
-    marginTop: 20
+    marginTop: 20,
+    marginBottom: 30
   },
-  filterContainer: {
-    display: "flex",
-    justifyContent: "space-between",
-    flexGrow: 1,
-  },
-  filterTop: {  },
   filterSectionContainer: {
     flexDirection: "row",
     justifyContent: "space-between",

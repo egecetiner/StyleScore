@@ -1,4 +1,4 @@
-import { View, Text } from "react-native";
+import { View, Text, Pressable, StyleSheet } from "react-native";
 import { SelectableList } from "../SelectableList";
 import DeletePollIcon from "@/assets/icons/delete-poll.svg";
 import BlockUserIcon from "@/assets/icons/block.svg";
@@ -9,6 +9,16 @@ import { useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import GenericButton from "../GenericButton";
 import ThanksIcon from "@/assets/icons/thanks-staff.svg";
+import { useTranslation } from "react-i18next";
+import { BottomSheetView } from "@gorhom/bottom-sheet";
+import BackIcon from "@/assets/icons/back.svg";
+import { reportItems } from "@/utils/constants/BasicConstants";
+
+enum SettingsStep {
+  Main,
+  Report,
+  Thanks,
+}
 
 const SettingsContent = ({
   bottomSheetPollItem,
@@ -18,10 +28,11 @@ const SettingsContent = ({
   handleDismiss: any;
 }) => {
   const pathname = usePathname();
-  const [openReport, setOpenReport] = useState(false);
-  const [openThanks, setOpenThanks] = useState(false);
+  const { t } = useTranslation();
+  const [step, setStep] = useState(SettingsStep.Main);
   const [selectedReasons, setSelectedReasons] = useState([]);
   const textColor = useThemeColor("text");
+
   const toggleSelection = (item: { label: string; value: string }) => {
     setSelectedReasons((prev: any) =>
       prev.some((reason: any) => reason.value === item.value)
@@ -29,19 +40,6 @@ const SettingsContent = ({
         : [...prev, item]
     );
   };
-  const reportItems = [
-    { label: "Sexual Content", value: "sexual-content" },
-    { label: "Offensive Language", value: "offensive-language" },
-    {
-      label: "Hate Speech or Discrimination",
-      value: "hate-speech-discrimination",
-    },
-    { label: "Terrorist Content", value: "terrorist-content" },
-    { label: "Out of Context", value: "out-of-context" },
-    { label: "Violence or Harmful Content", value: "violence-harmful-content" },
-    { label: "Scam or Misleading Information", value: "scam-misleading-info" },
-    { label: "Spam or Fake Content", value: "spam-fake-content" },
-  ];
 
   const settingsItems =
     pathname === "/myPolls"
@@ -49,117 +47,105 @@ const SettingsContent = ({
           {
             label: "Delete poll",
             icon: DeletePollIcon,
-            onPress: () => {
-              console.log("1");
-            },
+            onPress: () => console.log("1"),
           },
         ]
       : [
           {
             label: "Report the Poll",
             icon: ReportPollIcon,
-            onPress: () => {
-              setOpenReport(true);
-            },
+            onPress: () => setStep(SettingsStep.Report),
           },
           {
             label: "Block User",
             icon: BlockUserIcon,
-            onPress: () => {
-              console.log("3");
-            },
+            onPress: () => console.log("3"),
           },
         ];
-
-  if (openReport) {
-    return (
-      <View>
-        (
-        <View>
-          <Text
-            style={[
-              {
-                marginTop: 10,
-                textAlign: "center",
-                fontFamily: "SenBold",
-                fontSize: 20,
-                marginHorizontal: 24,
-                marginBottom: 10,
-              },
-              { color: textColor },
-            ]}
-          >
-            Reason for Reporting
-          </Text>
-          <SelectableList
-            toggleSelection={toggleSelection}
-            selectedItems={selectedReasons}
-            items={reportItems}
-          />
-          <GenericButton
-            containerStyle={{
-              marginHorizontal: 24,
-              height: 48,
-              borderRadius: 10,
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              marginTop: 20,
-            }}
-            handlePress={() => {
-              setOpenReport(false);
-              setOpenThanks(true);
-            }}
-            text={"Report"}
-          />
-        </View>
-        )
-      </View>
-    );
-  } else if (openThanks) {
-    return (
-      <View>
-        <Text
-          style={[
-            {
-              marginTop: 10,
-              textAlign: "center",
-              fontFamily: "SenBold",
-              fontSize: 20,
-              marginHorizontal: 24,
-              marginBottom: 10,
-            },
-            { color: textColor },
-          ]}
-        >
-          Thank you for your help!
-        </Text>
-        <View style={{ alignSelf: "center" }}>
-          <ThanksIcon width={200} height={200} />
-        </View>
-
-        <GenericButton
-          containerStyle={{
-            marginHorizontal: 24,
-            height: 48,
-            borderRadius: 10,
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            marginTop: 20,
-          }}
-          handlePress={handleDismiss}
-          text={"Ok"}
-        />
-      </View>
-    );
-  }
-
   return (
-    <View>
-      <SelectableList items={settingsItems} />
-    </View>
+    <BottomSheetView>
+      {step === SettingsStep.Main && (
+        <View style={styles.settingsContainer}>
+          <SelectableList items={settingsItems} />
+        </View>
+      )}
+
+      {step === SettingsStep.Report && (
+        <>
+          <View style={styles.headerContainer}>
+            <Pressable onPress={() => setStep(SettingsStep.Main)} style={styles.backButton}>
+              <BackIcon color={textColor} width={20} height={20} />
+            </Pressable>
+            <Text style={[styles.headerText, { color: textColor }]}>Reason for Reporting</Text>
+          </View>
+
+          <SelectableList toggleSelection={toggleSelection} selectedItems={selectedReasons} items={reportItems} />
+          <GenericButton
+            containerStyle={styles.buttonContainer}
+            handlePress={() => setStep(SettingsStep.Thanks)}
+            text={t("report")}
+          />
+        </>
+      )}
+
+      {step === SettingsStep.Thanks && (
+        <>
+          <Text style={[styles.headerText, { color: textColor }]}>Thank you for your help!</Text>
+          <View style={styles.iconContainer}>
+            <ThanksIcon width={200} height={200} />
+          </View>
+          <Text style={[styles.infoText, { color: textColor }]}>Your report has been forwarded to our moderation team.</Text>
+          <GenericButton containerStyle={styles.buttonContainer} handlePress={handleDismiss} text={t("okay")} />
+        </>
+      )}
+    </BottomSheetView>
   );
 };
+
+const styles = StyleSheet.create({
+  headerContainer: {
+    flexDirection: "row",
+  },
+  backButton: {
+    width: 70,
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    paddingLeft: 10,
+  },
+  headerText: {
+    marginTop: 10,
+    textAlign: "center",
+    fontFamily: "SenBold",
+    fontSize: 20,
+    marginHorizontal: 24,
+    marginBottom: 10,
+  },
+  buttonContainer: {
+    marginHorizontal: 24,
+    height: 48,
+    borderRadius: 10,
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: 20,
+    marginBottom: 30,
+  },
+  iconContainer: {
+    alignSelf: "center",
+  },
+  infoText: {
+    marginTop: 10,
+    textAlign: "center",
+    fontFamily: "Sen",
+    fontSize: 16,
+    marginHorizontal: 24,
+    marginBottom: 10,
+    lineHeight: 25,
+  },
+  settingsContainer: {
+    marginBottom: 20,
+  },
+});
 
 export default SettingsContent;

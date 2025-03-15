@@ -11,6 +11,7 @@ import { styles } from "./Polls.styles";
 import FilterSection from "./FilterSection";
 import { FilterContentProps } from "@/utils/types";
 import { FC, useEffect } from "react";
+import { BottomSheetView } from "@gorhom/bottom-sheet";
 
 const FilterContent: FC<FilterContentProps> = ({
   filters,
@@ -25,8 +26,8 @@ const FilterContent: FC<FilterContentProps> = ({
   const { t } = useTranslation();
 
   return (
-    <View style={styles.filterContainer}>
-      <View style={styles.filterTop}>
+    <BottomSheetView>
+      <View>
         {hasPollTypeFilter ? (
           <FilterSection
             label={t("pollType")}
@@ -70,7 +71,7 @@ const FilterContent: FC<FilterContentProps> = ({
         }}
         text={t("filter")}
       />
-    </View>
+    </BottomSheetView>
   );
 };
 

@@ -67,7 +67,7 @@ export const SelectableList = <T,>({
         </Pressable>
       );
     },
-    [selectedItems]
+    [selectedItems, items]
   );
 
   return <>{items.map(renderItem)}</>;
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     marginRight: 32,
     paddingBottom: 15,
     paddingTop: 15,
-    display: "flex",
+    height: 50,
     flexDirection: "row",
     justifyContent: "space-between",
   },
