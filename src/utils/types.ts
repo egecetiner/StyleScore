@@ -21,7 +21,7 @@ export enum BottomSheetType {
   Comment = "comment",
   Filter = "filter",
   Message = "message",
-  Results = "results",
+  Result = "result",
   PollSettings = "poll-settings",
 }
 
@@ -35,6 +35,13 @@ export interface CustomBottomSheetProps {
 
 export enum Genders {
   All = "all",
+  Men = "men",
+  Women = "women",
+  Nonbinary = "nonbinary",
+  Others = "others",
+}
+
+export enum ExistingGenders {
   Men = "men",
   Women = "women",
   Nonbinary = "nonbinary",
@@ -155,7 +162,7 @@ export type HotOrNotPollChoiceTypes = {
   positionAnim: Animated.Value;
   percentage: string;
   isVoted: boolean;
-  handleVote: () => void;
+  handleVote?: () => void;
 };
 
 export type GenericButtonTypes = {
@@ -194,27 +201,31 @@ export interface BestPiecePollChoiceProps {
 export interface FavCompetitionProps {
   item: CompetitionPoll;
   isVisible: boolean;
-  openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType) => void
+  openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
+  resultGender: Genders[]
 }
 
 export interface BestPieceProps {
   item: BestPiecePoll;
   isVisible: boolean;
   isVoteRequired?: boolean;
-  openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType) => void
+  openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
+  resultGender: Genders[]
 }
 
 export interface HotOrNotProps {
   item: HotOrNotPoll;
   isVisible: boolean;
   isVoteRequired?: boolean;
-  openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType) => void
+  openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
+  resultGender: Genders[]
 }
 
 export interface CompetitionProps {
   item: CompetitionPoll;
   isVisible: boolean;
-   openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType) => void
+  openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
+  resultGender: Genders[]
 }
 
 export type StarsTypes = {
@@ -258,13 +269,15 @@ export interface CloseProgressBarProps {
 export interface FavRateItProps {
   item: RateItPoll;
   isVisible: boolean;
-  openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType) => void
+  openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
+  resultGender: Genders[]
 }
 
 export interface RateItProps {
   item: RateItPoll;
   isVisible: boolean;
-  openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType) => void
+  openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
+  resultGender: Genders[]
 }
 
 export type TabIconTypes = {
@@ -298,19 +311,21 @@ export interface FilterContentProps {
     key: "resultGender" | "pollGender" | "pollTypes",
     value: PollType & Genders
   ) => void;
-  toggleState: (key: "pollType" | "pollGender" | "resultGender") => void
+  toggleState: (key: "pollType" | "pollGender" | "resultGender") => void;
   openStates: {
     pollType: boolean;
     resultGender: boolean;
     pollGender: boolean;
-}
+  };
+  onPressButton: () => void;
 }
 export interface PollItemProps {
   item: Poll;
   visibleItemIds: number[];
   isVoteRequired?: boolean;
   pathname: string
-  openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType) => void
+  openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
+  resultGender: Genders[]
 }
 export interface SelectableListProps<T> {
   items: any[];

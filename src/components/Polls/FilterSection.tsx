@@ -16,7 +16,7 @@ const FilterSection: FC<FilterSectionProps> = ({
   toggleSelection,
   labels,
   hasPollIcons,
-  hasGenderIcons
+  hasGenderIcons,
 }) => {
   const textColor = useThemeColor("text");
   return (

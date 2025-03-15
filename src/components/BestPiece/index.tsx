@@ -2,7 +2,7 @@ import GenderSelection from "@/components/GenderSelection";
 import TitleContainer from "@/components/TitleContainer";
 import { BestPieceProps, Genders, PollType } from "@/utils/types";
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { View, Animated, Dimensions, Platform, Text } from "react-native";
+import { View, Animated, Dimensions, Platform, Text, Pressable } from "react-native";
 import { styles } from "./BestPiece.styles";
 import PollChoice from "./PollChoice";
 import { updatePosition } from "@/utils/scripts/updatePosition";
@@ -12,10 +12,18 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { voteNumberBestPiece } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { openComment, openMessage, openPollSettings, openResults } from "@/utils/scripts/openBottomSheet";
+import { usePathname } from "expo-router";
 import CommentIcon from "@/assets/icons/comment.svg";
-import { openPollSettings } from "@/utils/scripts/openBottomSheet";
+import SendMessage from "@/assets/icons/send-message.svg";
+import ResponsesIcon from "@/assets/icons/responses.svg";
 
-const BestPiece = ({ item, isVisible, isVoteRequired,openBottomSheet }: BestPieceProps) => {
+const BestPiece = ({
+  item,
+  isVisible,
+  isVoteRequired,
+  openBottomSheet,
+}: BestPieceProps) => {
   const { width } = Dimensions.get("window");
   const borderColor = useThemeColor("borderColor");
   const text = useThemeColor("text");
@@ -30,7 +38,7 @@ const BestPiece = ({ item, isVisible, isVoteRequired,openBottomSheet }: BestPiec
 
   const [selectedGender, setSelectedGender] = useState<string[]>([]);
   const [isVoted, setIsVoted] = useState(false);
-
+  const pathname = usePathname()
   const positionAnims = useMemo(
     () =>
       new Array(pollChoiceCount)
@@ -136,7 +144,13 @@ const BestPiece = ({ item, isVisible, isVoteRequired,openBottomSheet }: BestPiec
 
   return (
     <View style={[styles.pollContainer, { borderColor }]}>
-      <TitleContainer title={item.title} pollType={PollType.BestPiece}  openPollSettings={() => openPollSettings(openBottomSheet, item)}/>
+      <TitleContainer
+        title={item.title}
+        pollType={PollType.BestPiece}
+        openPollSettings={() =>
+          openPollSettings(openBottomSheet, item, isVoted)
+        }
+      />
       <MediaContainer isVisible={isVisible} medias={item.medias} />
       {chunkedIndices.map((chunk, chunkIndex) => (
         <View
@@ -151,24 +165,41 @@ const BestPiece = ({ item, isVisible, isVoteRequired,openBottomSheet }: BestPiec
           {chunk.map(renderPollChoice)}
         </View>
       ))}
-      <View style={styles.genderSelectionContainer}>
-        <GenderSelection
-          selectedGender={selectedGender}
-          setSelectedGender={handleGenderSelection}
-          isVoted={isVoted}
-        />
-        {isVoted && item.votes.all > 0 ? (
-          <View style={styles.responseContainer}>
-            <MaterialCommunityIcons name="vote-outline" size={24} color={text} />
-            <Text style={[styles.voteNumber, { color: text }]}>
-              {voteNumberBestPiece(item, selectedGender[0])}
-            </Text>
-            <CommentIcon style={{marginLeft: 10}} width={20} height={20} color={text} />
-            <Text style={[styles.voteNumber, { color: text }]}>
-              {voteNumberBestPiece(item, selectedGender[0])}
-            </Text>
+      <View style={styles.actionContainer}>
+        <View style={styles.leftActionsContainer}>
+          <View style={styles.leftAlignedActions}>
+            <Pressable
+              style={styles.iconButton}
+              onPress={() => openResults(openBottomSheet, item, isVoted)}
+            >
+              <ResponsesIcon width={20} height={20} color={text} />
+              <Text style={[styles.voteNumber, { color: text }]}>
+                {voteNumberBestPiece(item, selectedGender[0])}
+              </Text>
+            </Pressable>
+            <Pressable
+              style={styles.iconButtonWithMargin}
+              onPress={() => openComment(openBottomSheet, item, isVoted)}
+            >
+              <CommentIcon width={20} height={20} color={text} />
+              <Text style={[styles.voteNumber, { color: text }]}>
+                {voteNumberBestPiece(item, selectedGender[0])}
+              </Text>
+            </Pressable>
           </View>
-        ) : null}
+
+          {pathname === "/myPolls" ? null : (
+            <Pressable
+              style={styles.rightAlignedButton}
+              onPress={() => openMessage(openBottomSheet, item, isVoted)}
+            >
+              <SendMessage width={20} height={20} color={text} />
+              <Text style={[styles.voteNumber, { color: text }]}>
+                {t("sendMessage")}
+              </Text>
+            </Pressable>
+          )}
+        </View>
       </View>
     </View>
   );

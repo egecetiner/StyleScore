@@ -1,4 +1,4 @@
-import React, { forwardRef, useCallback } from "react";
+import { forwardRef, useCallback } from "react";
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -9,10 +9,7 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { CustomBottomSheetProps } from "@/utils/types";
 
 const CustomBottomSheet = forwardRef<BottomSheetModal, CustomBottomSheetProps>(
-  (
-    { children, onDismiss, scrollable = false, containerStyle },
-    ref
-  ) => {
+  ({ children, onDismiss, scrollable = false, containerStyle }, ref) => {
     const bottomSheetBackground = useThemeColor("bottomSheetBackground");
     const renderBackdrop = useCallback(
       (props: any) => (
@@ -27,6 +24,7 @@ const CustomBottomSheet = forwardRef<BottomSheetModal, CustomBottomSheetProps>(
     );
     return (
       <BottomSheetModal
+        keyboardBlurBehavior="restore"
         backdropComponent={renderBackdrop}
         ref={ref}
         index={0}

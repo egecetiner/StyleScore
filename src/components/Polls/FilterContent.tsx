@@ -10,7 +10,7 @@ import {
 import { styles } from "./Polls.styles";
 import FilterSection from "./FilterSection";
 import { FilterContentProps } from "@/utils/types";
-import { FC, useEffect } from "react";
+import { FC } from "react";
 import { BottomSheetView } from "@gorhom/bottom-sheet";
 
 const FilterContent: FC<FilterContentProps> = ({
@@ -20,6 +20,7 @@ const FilterContent: FC<FilterContentProps> = ({
   hasPollbyGenderFilter,
   toggleState,
   openStates,
+  onPressButton
 }) => {
   const titles = pollTitles();
   const genders = genderLabels();
@@ -66,9 +67,7 @@ const FilterContent: FC<FilterContentProps> = ({
       </View>
       <GenericButton
         containerStyle={styles.buttonContainer}
-        handlePress={() => {
-          console.log("asd");
-        }}
+        handlePress={onPressButton}
         text={t("filter")}
       />
     </BottomSheetView>

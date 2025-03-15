@@ -53,7 +53,7 @@ const FavCompetition = ({ item, isVisible, openBottomSheet }: FavCompetitionProp
 
   return (
     <View style={[styles.pollContainer, { borderColor }]}>
-      <TitleContainer pollType={PollType.Competition} title={t("rankStyles")}      openPollSettings={() => openPollSettings(openBottomSheet, item)} />
+      <TitleContainer pollType={PollType.Competition} title={t("rankStyles")}      openPollSettings={() => openPollSettings(openBottomSheet, item, true)} />
       <MediaContainer
         isVoted={true}
         isVisible={isVisible}

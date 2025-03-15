@@ -1,5 +1,5 @@
-import { Animated, View, ViewToken, Text } from "react-native";
-import { useState, useMemo, useCallback, useRef, useEffect } from "react";
+import { Animated, ViewToken } from "react-native";
+import { useState, useCallback, useRef, useEffect } from "react";
 import ProgressBar from "@/components/ProgressBar";
 
 import { pollData } from "@/utils/mockData";
@@ -15,6 +15,8 @@ import FilterContent from "./FilterContent";
 import { genderTypes, pollTypes } from "@/utils/constants/BasicConstants";
 import AnimatedHeader from "../Headers/AnimatedHeader";
 import SettingsContent from "./SettingsContent";
+import MessageContent from "./MessageContent";
+import ResultContent from "./ResultContent";
 
 export default function PollsComponent({
   isVoteRequired,
@@ -26,17 +28,24 @@ export default function PollsComponent({
   pathname: string;
 }) {
   const backgroundColor = useThemeColor("background");
+  const [refreshing, setRefreshing] = useState(false);
+  const [fetchedPollData, setFetchedPollData] = useState<Poll[]>(
+    pollData as Poll[]
+  );
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
   const [bottomSheetType, setBottomSheetType] = useState("");
   const [bottomSheetPollItem, setBottomSheetPollItem] = useState<
     Poll | undefined
   >(undefined);
+  const [bottomSheetPollItemIsVoted, setBottomSheetPollItemIsVoted] =
+    useState<boolean>(false);
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const [filters, setFilters] = useState({
     pollTypes: pollType ? [pollType] : pollTypes,
     pollGender: genderTypes,
     resultGender: genderTypes,
   });
+  const [resultGender, setResultGender] = useState(genderTypes);
   const [openStates, setOpenStates] = useState({
     pollType: false,
     resultGender: false,
@@ -77,13 +86,12 @@ export default function PollsComponent({
           isVoteRequired={isVoteRequired}
           pathname={pathname}
           openBottomSheet={openBottomSheet}
+          resultGender={resultGender}
         />
       );
     },
-    [visibleItemIds]
+    [visibleItemIds, resultGender, fetchedPollData]
   );
-
-  const memoizedPollData = useMemo(() => pollData as Poll[], []);
 
   const toggleSelection = (
     key: keyof typeof filters,
@@ -128,18 +136,51 @@ export default function PollsComponent({
             toggleSelection={toggleSelection}
             toggleState={toggleState}
             openStates={openStates}
+            onPressButton={() => {
+              setResultGender(filters.resultGender);
+              handleDismiss();
+            }}
           />
         );
       case BottomSheetType.PollSettings:
-        return <SettingsContent bottomSheetPollItem={bottomSheetPollItem} handleDismiss={handleDismiss} />;
+        return (
+          <SettingsContent
+            bottomSheetPollItem={bottomSheetPollItem}
+            handleDismiss={handleDismiss}
+          />
+        );
       case BottomSheetType.Message:
-        return <SettingsContent />;
+        return (
+          <MessageContent
+            bottomSheetPollItem={bottomSheetPollItem}
+            handleDismiss={handleDismiss}
+          />
+        );
       case BottomSheetType.Comment:
         return <SettingsContent />;
-      case BottomSheetType.Results:
-        return <SettingsContent />;
+      case BottomSheetType.Result:
+        return (
+          <ResultContent
+            item={bottomSheetPollItem}
+            isVoted={bottomSheetPollItemIsVoted}
+            handleDismiss={handleDismiss}
+            resultGender={resultGender}
+          />
+        );
     }
   };
+
+  const refetch = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      const newData = [...fetchedPollData]; // Yeni veriyi çek
+      setFetchedPollData(newData); // State’i güncelle
+    } catch (error) {
+      console.error("Veri çekme hatası:", error);
+    } finally {
+      setRefreshing(false);
+    }
+  }, []);
 
   const openFilters = () => {
     setBottomSheetType(BottomSheetType.Filter);
@@ -147,10 +188,12 @@ export default function PollsComponent({
 
   const openBottomSheet = (
     pollItem: Poll,
-    bottomSheetType: BottomSheetType
+    bottomSheetType: BottomSheetType,
+    isVoted: boolean
   ) => {
     setBottomSheetType(bottomSheetType);
     setBottomSheetPollItem(pollItem);
+    setBottomSheetPollItemIsVoted(isVoted);
   };
 
   return (
@@ -161,13 +204,15 @@ export default function PollsComponent({
         scrollEventThrottle={16}
         ListHeaderComponent={isVoteRequired ? <ProgressBar /> : null}
         showsVerticalScrollIndicator={false}
-        data={memoizedPollData}
+        data={fetchedPollData}
         renderItem={renderPollItem}
         keyExtractor={(item) => item.id.toString()}
         disableScrollViewPanResponder={true}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         style={styles.listStyle}
+        refreshing={refreshing} // Pull to refresh desteği için
+        onRefresh={refetch}
       />
 
       <CustomBottomSheet

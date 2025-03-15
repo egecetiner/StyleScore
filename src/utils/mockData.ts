@@ -16,7 +16,9 @@ export const userData = {
     username: "egectnr", // optional
     name: "Ege Çetiner", // optional
     password: "123123123",
-    banCount: 0
+    banCount: 0,
+    votedPollIds:["poll1","poll2"],
+    filters: []
 }
 
 export const pollData = [
@@ -30,18 +32,20 @@ export const pollData = [
             { type: "image", uri: Person3 }
         ],
         votes: {
-            all: 115,
+            all: 135,
             hot: {
                 all: 87,
                 men: 47,
                 women: 22,
-                trans: 18
+                others: 18,
+                nonbinary: 10
             },
             not: {
                 all: 28,
                 men: 12,
                 women: 11,
-                trans: 5
+                others: 5,
+                nonbinary: 10
             }
         },
         id: 1,
@@ -58,18 +62,20 @@ export const pollData = [
             { type: "image", uri: Person3 }
         ],
         votes: {
-            all: 115,
+            all: 125,
             hot: {
                 all: 87,
                 men: 47,
                 women: 22,
-                trans: 18
+                others: 18,
+                nonbinary: 5
             },
             not: {
                 all: 28,
                 men: 12,
                 women: 11,
-                trans: 5
+                others: 5,
+                nonbinary: 5
             }
         },
         id: 347273,

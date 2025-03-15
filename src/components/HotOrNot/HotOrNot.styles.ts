@@ -23,7 +23,7 @@ export const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: "IBMPlexSansBold",
     marginLeft: 15,
-    lineHeight: 20
+    lineHeight: 20,
   },
   layoutHot: {
     height: 40,
@@ -47,20 +47,39 @@ export const styles = StyleSheet.create({
     fontFamily: "SenBold",
     marginLeft: 10,
   },
-  genderSelectionContainer: {
+  actionContainer: {
     flexDirection: "row",
     display: "flex",
     justifyContent: "space-between",
     marginRight: 16,
     alignItems: "center",
-    marginTop: 20
+    marginTop: 20,
   },
-  responseContainer: {
+  leftActionsContainer: {
     flexDirection: "row",
     display: "flex",
     alignItems: "center",
     marginLeft: 16,
     justifyContent: "space-between",
-    flex: 1
+    flex: 1,
+  },
+  iconButton: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  iconButtonWithMargin: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginLeft: 15,
+  },
+  rightAlignedButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginRight: 8,
+  },
+  leftAlignedActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginLeft: 8,
   },
 });

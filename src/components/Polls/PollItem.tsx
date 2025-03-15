@@ -21,6 +21,7 @@ const PollItem: FC<PollItemProps> = ({
   isVoteRequired,
   pathname,
   openBottomSheet,
+  resultGender
 }) => {
   const actualPathName = usePathname();
   const isVisible =
@@ -34,6 +35,7 @@ const PollItem: FC<PollItemProps> = ({
           isVisible={isVisible}
           isVoteRequired={isVoteRequired}
           openBottomSheet={openBottomSheet}
+          resultGender={resultGender}
         />
       );
     case PollType.BestPiece:
@@ -43,6 +45,7 @@ const PollItem: FC<PollItemProps> = ({
           isVisible={isVisible}
           isVoteRequired={isVoteRequired}
           openBottomSheet={openBottomSheet}
+          resultGender={resultGender}
         />
       );
     case PollType.RateIt:
@@ -51,12 +54,14 @@ const PollItem: FC<PollItemProps> = ({
           item={item as RateItPoll}
           isVisible={isVisible}
           openBottomSheet={openBottomSheet}
+          resultGender={resultGender}
         />
       ) : (
         <FavRateIt
           item={item}
           isVisible={isVisible}
           openBottomSheet={openBottomSheet}
+          resultGender={resultGender}
         />
       );
     case PollType.Competition:
@@ -65,12 +70,14 @@ const PollItem: FC<PollItemProps> = ({
           item={item as CompetitionPoll}
           isVisible={isVisible}
           openBottomSheet={openBottomSheet}
+          resultGender={resultGender}
         />
       ) : (
         <FavCompetition
           item={item}
           isVisible={isVisible}
           openBottomSheet={openBottomSheet}
+          resultGender={resultGender}
         />
       );
     default:

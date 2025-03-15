@@ -4,6 +4,7 @@ import { useMemo, useCallback } from 'react';
 import { useThemeColor } from '@/hooks/useThemeColor';
 import { useTranslation } from 'react-i18next';
 
+//bu component öldü gibi ama lazım olur belki diye saklayacağım.
 const GenderSelection = ({ selectedGender, setSelectedGender, isVoted, containerStyle }: GenderSelectionProps) => {
     const text = useThemeColor('text');
     const background = useThemeColor('background');

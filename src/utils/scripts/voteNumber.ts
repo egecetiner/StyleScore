@@ -19,18 +19,23 @@ export const voteNumberRateIt = (item: RateItPoll, gender: string) => {
   }
 };
 
-export const voteNumberHotorNot = (item: HotOrNotPoll, gender: string) => {
-  switch (gender) {
-    case Genders.All:
-      return item.votes.all;
-    case Genders.Men:
-      return item.votes.hot.men + item.votes.not.men;
-    case Genders.Women:
-      return item.votes.hot.women + item.votes.not.women;
-    default:
-      return item.votes.all;
-  }
+export const voteNumberHotorNot = (item: HotOrNotPoll, genders: string[]) => {
+  return genders.reduce((total, gender) => {
+    switch (gender) {
+      case Genders.Men:
+        return total + (item.votes.hot.men + item.votes.not.men);
+      case Genders.Women:
+        return total + (item.votes.hot.women + item.votes.not.women);
+      case Genders.Others:
+        return total + (item.votes.hot.others + item.votes.not.others);
+      case Genders.Nonbinary:
+        return total + (item.votes.hot.nonbinary + item.votes.not.nonbinary);
+      default:
+        return total;
+    }
+  }, 0);
 };
+
 
 export const voteNumberBestPiece = (item: BestPiecePoll, gender: string) => {
   switch (gender) {

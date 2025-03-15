@@ -1,26 +1,31 @@
-import { BottomSheetType, Poll } from "../types";
+import { BottomSheetType, Genders, Poll } from "../types";
 
 export const openPollSettings = (
-  openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType) => void,
-  item: Poll
+  openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void,
+  item: Poll,
+  isVoted: boolean,
+ 
 ) => {
-  openBottomSheet(item, BottomSheetType.PollSettings);
+  openBottomSheet(item, BottomSheetType.PollSettings, isVoted);
 };
 export const openMessage = (
-  openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType) => void,
-  item: Poll
+  openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void,
+  item: Poll,
+  isVoted: boolean
 ) => {
-  openBottomSheet(item, BottomSheetType.Message);
+  openBottomSheet(item, BottomSheetType.Message, isVoted);
 };
 export const openResults = (
-  openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType) => void,
-  item: Poll
+  openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean,   calculateVotes?:(gender: Genders[]) => void) => void,
+  item: Poll,
+  isVoted: boolean,
 ) => {
-  openBottomSheet(item, BottomSheetType.Results);
+  openBottomSheet(item, BottomSheetType.Result, isVoted);
 };
 export const openComment = (
-  openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType) => void,
-  item: Poll
+  openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void,
+  item: Poll,
+  isVoted: boolean
 ) => {
-  openBottomSheet(item, BottomSheetType.Comment);
+  openBottomSheet(item, BottomSheetType.Comment, isVoted);
 };
