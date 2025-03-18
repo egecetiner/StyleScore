@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useState } from "react";
 import { View, Platform, Text, Pressable } from "react-native";
 import TitleContainer from "../TitleContainer";
 import { styles } from "./Competition.styles";
@@ -25,7 +25,7 @@ import {
 } from "@/utils/scripts/openBottomSheet";
 import { usePathname } from "expo-router";
 
-const Competition = ({
+const Competition = memo(({
   item,
   isVisible,
   openBottomSheet,
@@ -199,6 +199,6 @@ const Competition = ({
       )}
     </View>
   );
-};
+});
 
 export default Competition;

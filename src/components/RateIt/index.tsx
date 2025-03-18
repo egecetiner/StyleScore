@@ -6,6 +6,7 @@ import {
   useMemo,
   useLayoutEffect,
   useEffect,
+  memo,
 } from "react";
 import ProgressChart from "../ProgressChart";
 import { PollType, RateItProps } from "@/utils/types";
@@ -30,7 +31,7 @@ import SendMessage from "@/assets/icons/send-message.svg";
 import ResponsesIcon from "@/assets/icons/responses.svg";
 import { usePathname } from "expo-router";
 
-const RateIt = ({
+const RateIt = memo(({
   item,
   isVisible,
   openBottomSheet,
@@ -182,6 +183,6 @@ const RateIt = ({
       </View>
     </View>
   );
-};
+});
 
 export default React.memo(RateIt);

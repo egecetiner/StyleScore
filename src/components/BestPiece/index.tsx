@@ -1,6 +1,6 @@
 import TitleContainer from "@/components/TitleContainer";
 import { BestPieceProps, PollType } from "@/utils/types";
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, memo } from "react";
 import {
   View,
   Animated,
@@ -28,7 +28,7 @@ import CommentIcon from "@/assets/icons/comment.svg";
 import SendMessage from "@/assets/icons/send-message.svg";
 import ResponsesIcon from "@/assets/icons/responses.svg";
 
-const BestPiece = ({
+const BestPiece = memo(({
   item,
   isVisible,
   isVoteRequired,
@@ -205,6 +205,6 @@ const BestPiece = ({
       </View>
     </View>
   );
-};
+});
 
 export default BestPiece;

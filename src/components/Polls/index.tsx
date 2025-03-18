@@ -70,14 +70,12 @@ export default function PollsComponent({
     itemVisiblePercentThreshold: 50,
   }).current;
 
-  const onViewableItemsChanged = useRef(
+  const onViewableItemsChanged = useCallback(
     ({ viewableItems }: { viewableItems: Array<ViewToken> }) => {
-      const currentlyVisibleIds = viewableItems.map((viewableItem) => {
-        return viewableItem.item.id;
-      });
-      setVisibleItemIds(currentlyVisibleIds);
-    }
-  ).current;
+      setVisibleItemIds(viewableItems.map((item) => item.item.id));
+    },
+    []
+  );
 
   const renderPollItem = useCallback(
     ({ item }: { item: Poll }) => {
@@ -92,7 +90,7 @@ export default function PollsComponent({
         />
       );
     },
-    [visibleItemIds, filters.resultGender, fetchedPollData]
+    [visibleItemIds, filters.resultGender]
   );
 
   const toggleSelection = (
