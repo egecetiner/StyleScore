@@ -110,7 +110,7 @@ const BestPiece = ({
   );
 
   const handleVote = useCallback(() => {
-    if (Platform.OS === "ios" ) {
+    if (Platform.OS === "ios") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
     setIsVoted(true);
@@ -178,7 +178,7 @@ const BestPiece = ({
         >
           <ResponsesIcon width={20} height={20} color={text} />
           <Text style={[styles.voteNumber, { color: text }]}>
-            {isVoted ? voteNumberBestPiece(item, resultGender) + 1: voteNumberBestPiece(item, resultGender) }
+            {voteNumberBestPiece(item, resultGender)}
           </Text>
         </Pressable>
         <Pressable

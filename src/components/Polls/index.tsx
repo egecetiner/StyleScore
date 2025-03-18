@@ -47,7 +47,7 @@ export default function PollsComponent({
     pollGender: genderTypes,
     resultGender: genderTypes,
   });
-  const [resultGender, setResultGender] = useState(genderTypes);
+  const [tempFilters, setTempFilters] = useState(filters);
   const [openStates, setOpenStates] = useState({
     pollType: false,
     resultGender: false,
@@ -88,18 +88,18 @@ export default function PollsComponent({
           isVoteRequired={isVoteRequired}
           pathname={pathname}
           openBottomSheet={openBottomSheet}
-          resultGender={resultGender}
+          resultGender={filters.resultGender}
         />
       );
     },
-    [visibleItemIds, resultGender, fetchedPollData]
+    [visibleItemIds, filters.resultGender, fetchedPollData]
   );
 
   const toggleSelection = (
     key: keyof typeof filters,
     value: PollType & Genders
   ) => {
-    setFilters((prev) => ({
+    setTempFilters((prev) => ({
       ...prev,
       [key]: prev[key].includes(value)
         ? prev[key].filter((item) => item !== value)
@@ -117,6 +117,7 @@ export default function PollsComponent({
   };
 
   const handleDismiss = () => {
+    setTempFilters(filters); 
     setBottomSheetType("");
     setBottomSheetPollItem(undefined);
     bottomSheetModalRef.current?.dismiss();
@@ -136,12 +137,12 @@ export default function PollsComponent({
             hasPollbyGenderFilter={
               !pollTypeFilter && !isVoteRequired ? false : true
             }
-            filters={filters}
+            filters={tempFilters}
             toggleSelection={toggleSelection}
             toggleState={toggleState}
             openStates={openStates}
             onPressButton={() => {
-              setResultGender(filters.resultGender);
+              setFilters(tempFilters)
               handleDismiss();
             }}
           />
@@ -170,7 +171,7 @@ export default function PollsComponent({
                 item={bottomSheetPollItem}
                 isVoted={bottomSheetPollItemIsVoted}
                 handleDismiss={handleDismiss}
-                resultGender={resultGender}
+                resultGender={filters.resultGender}
               />
             );
           case PollType.BestPiece:
@@ -179,7 +180,7 @@ export default function PollsComponent({
                 item={bottomSheetPollItem}
                 isVoted={bottomSheetPollItemIsVoted}
                 handleDismiss={handleDismiss}
-                resultGender={resultGender}
+                resultGender={filters.resultGender}
               />
             );
 
@@ -189,7 +190,7 @@ export default function PollsComponent({
               item={bottomSheetPollItem}
               isVoted={bottomSheetPollItemIsVoted}
               handleDismiss={handleDismiss}
-              resultGender={resultGender}
+              resultGender={filters.resultGender}
             />
           );
           case PollType.Competition:

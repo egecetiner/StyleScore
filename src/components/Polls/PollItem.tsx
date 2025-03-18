@@ -11,8 +11,6 @@ import HotOrNot from "../HotOrNot";
 import BestPiece from "../BestPiece";
 import RateIt from "../RateIt";
 import Competition from "../Competition";
-import FavRateIt from "../RateIt/FavRateIt";
-import FavCompetition from "../Competition/FavCompetition";
 import { usePathname } from "expo-router";
 
 const PollItem: FC<PollItemProps> = ({

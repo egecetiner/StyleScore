@@ -78,13 +78,13 @@ const HotOrNot = ({
       const totalVotes =
         gender.length === 4
           ? [
-            (item.votes.hot.all ?? 0) / item.votes.all,
-            (item.votes.not.all ?? 0) / item.votes.all,
+              (item.votes.hot.all ?? 0) / item.votes.all,
+              (item.votes.not.all ?? 0) / item.votes.all,
             ]
           : gender.reduce(
               (totals, genderItem) => [
                 totals[0] + (item.votes.hot[genderItem] ?? 0) / item.votes.all,
-                totals[1] + (item.votes.not[genderItem] ?? 0)  / item.votes.all,
+                totals[1] + (item.votes.not[genderItem] ?? 0) / item.votes.all,
               ],
               [0, 0]
             );
@@ -156,37 +156,37 @@ const HotOrNot = ({
       {memoizedPollChoiceHot}
       {memoizedPollChoiceNot}
       <View style={styles.actionContainer}>
-            <Pressable
-              style={styles.iconButton}
-              onPress={() => openResults(openBottomSheet, item, isVoted)}
-            >
-              <ResponsesIcon width={20} height={20} color={text} />
-              <Text style={[styles.voteNumber, { color: text }]}>
-            {isVoted ? voteNumberHotorNot(item, resultGender)+ 1 : voteNumberHotorNot(item, resultGender) }
-              </Text>
-            </Pressable>
-            <Pressable
-              style={styles.iconButtonWithMargin}
-              onPress={() => openComment(openBottomSheet, item, isVoted)}
-            >
-              <CommentIcon width={20} height={20} color={text} />
-              <Text style={[styles.voteNumber, { color: text }]}>
-                {voteNumberHotorNot(item, resultGender)}
-              </Text>
-            </Pressable>
+        <Pressable
+          style={styles.iconButton}
+          onPress={() => openResults(openBottomSheet, item, isVoted)}
+        >
+          <ResponsesIcon width={20} height={20} color={text} />
+          <Text style={[styles.voteNumber, { color: text }]}>
+            {voteNumberHotorNot(item, resultGender)}
+          </Text>
+        </Pressable>
+        <Pressable
+          style={styles.iconButtonWithMargin}
+          onPress={() => openComment(openBottomSheet, item, isVoted)}
+        >
+          <CommentIcon width={20} height={20} color={text} />
+          <Text style={[styles.voteNumber, { color: text }]}>
+            {voteNumberHotorNot(item, resultGender)}
+          </Text>
+        </Pressable>
 
-          {pathname === "/myPolls" ? null : (
-            <Pressable
+        {pathname === "/myPolls" ? null : (
+          <Pressable
             style={styles.iconButtonWithMargin}
-              onPress={() => openMessage(openBottomSheet, item, isVoted)}
-            >
-              <SendMessage width={20} height={20} color={text} />
-              <Text style={[styles.voteNumber, { color: text }]}>
-                {t("message")}
-              </Text>
-            </Pressable>
-          )}
-        </View>
+            onPress={() => openMessage(openBottomSheet, item, isVoted)}
+          >
+            <SendMessage width={20} height={20} color={text} />
+            <Text style={[styles.voteNumber, { color: text }]}>
+              {t("message")}
+            </Text>
+          </Pressable>
+        )}
+      </View>
     </View>
   );
 };

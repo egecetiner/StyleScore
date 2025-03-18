@@ -33,7 +33,7 @@ function MediaContainer({
   );
   const isSingleMedia = medias.length === 1;
   const tintCondition =
-    selectedStars ? "light" : "systemChromeMaterialDark";
+    selectedStars && !isVoted ? "light" : "systemChromeMaterialDark";
 
   return (
     <View style={styles.carouselContainer}>
