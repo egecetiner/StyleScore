@@ -12,6 +12,7 @@ import Animated, {
   withSequence,
 } from "react-native-reanimated";
 import { TextInput } from "react-native";
+import { useTranslation } from "react-i18next";
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
@@ -25,12 +26,14 @@ const PollChoice = ({
   orderIndex,
   setOrderIndex,
 }: CompetitionPollChoiceProps) => {
+    const { t } = useTranslation();
   const buttonText = useThemeColor("buttonText");
   const competitionLayoutColor = useThemeColor("competitionLayoutColor");
   const text = useThemeColor("text");
   const competitionBorderColor = useThemeColor("competitionBorderColor");
   const animatedPercentage = useSharedValue(0);
   const shakeAnim = useSharedValue(0);
+  const ptsLabel = t("pts");
   useEffect(() => {
     if (isVoted) {
       animatedPercentage.value = withTiming(percentage, { duration: 1000 });
@@ -47,7 +50,7 @@ const PollChoice = ({
   }, [isVoted, percentage, orderIndex]);
 
   const animatedProps: any = useAnimatedProps(() => ({
-    text: `${Math.round(animatedPercentage.value)} P`,
+    text: `${Math.round(animatedPercentage.value)} ${ptsLabel}`,
   }));
   if (rateMedias[index] !== 0) {
     return (
@@ -94,6 +97,7 @@ const PollChoice = ({
   } else {
     return (
       <Pressable
+        disabled={isVoted}
         onPress={() => {
           setOrderIndex && setOrderIndex(index);
         }}

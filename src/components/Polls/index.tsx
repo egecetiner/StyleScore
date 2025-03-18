@@ -19,6 +19,7 @@ import MessageContent from "./MessageContent";
 import ResultHotOrNot from "./ResultHotOrNot";
 import ResultBestPiece from "./ResultBestPiece";
 import ResultRateIt from "./ResultRateIt";
+import ResultCompetition from "./ResultCompetition";
 
 export default function PollsComponent({
   isVoteRequired,
@@ -192,14 +193,14 @@ export default function PollsComponent({
             />
           );
           case PollType.Competition:
-          // return (
-          //   <MehmetResultContent
-          //     item={bottomSheetPollItem}
-          //     isVoted={bottomSheetPollItemIsVoted}
-          //     handleDismiss={handleDismiss}
-          //     resultGender={resultGender}
-          //   />
-          // );
+          return (
+            <ResultCompetition
+              item={bottomSheetPollItem}
+              isVoted={bottomSheetPollItemIsVoted}
+              handleDismiss={handleDismiss}
+              resultGender={filters.resultGender}
+            />
+          );
           default:
             return null;
         }

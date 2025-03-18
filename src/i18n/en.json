@@ -55,5 +55,6 @@
   "filter": "Filter",
   "sendMessage": "Send Message",
   "message": "Message",
-  "report": "Report"
+  "report": "Report",
+  "pts": "Pts"
 }

@@ -244,7 +244,7 @@ export const pollData = [
         votes: {
             all: {
                 first: 370,
-                second: 400,
+                second: 40000,
                 third: 125,
                 fourth: 185,
                 count: 220

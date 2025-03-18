@@ -1,0 +1,199 @@
+import { View, Text, StyleSheet } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { useThemeColor } from "@/hooks/useThemeColor";
+import GenericButton from "../GenericButton";
+import { useTranslation } from "react-i18next";
+import { BottomSheetView } from "@gorhom/bottom-sheet";
+import {  voteNumberCompetition } from "@/utils/scripts/voteNumber";
+import ResponsesIcon from "@/assets/icons/responses.svg";
+import { genderLabels, genderTypes } from "@/utils/constants/BasicConstants";
+import { SelectableList } from "../SelectableList";
+import PollChoice from "../Competition/PollChoice";
+
+const ResultCompetition = ({
+  item,
+  isVoted,
+  handleDismiss,
+  resultGender,
+}: {
+  item: any;
+  isVoted: boolean;
+  handleDismiss: any;
+  resultGender: any;
+}) => {
+  const { t } = useTranslation();
+  const textColor = useThemeColor("text");
+  const borderColor = useThemeColor("borderColor");
+  const [selectedGender, setSelectedGender] = useState(resultGender);
+  const [voteData, setVoteData] = useState(Array(4).fill("0"));
+  
+  const genders = genderLabels();
+  const toggleSelection = (item: string) => {
+    setSelectedGender((prev: any) =>
+      prev.includes(item)
+        ? prev.filter((reason: any) => reason !== item)
+        : [...prev, item]
+    );
+  };
+
+  useEffect(() => {
+    if (isVoted) {
+      calculateVotes(selectedGender);
+    }
+  }, [selectedGender]);
+
+  const calculateVotes = useCallback(
+    (gender: Array<string>) => {
+      const totalVotes =
+        gender.length === 4
+          ? item.votes.all
+          : gender.reduce(
+              (acc, gen) => {
+                const genVotes = item.votes[gen] || {
+                  first: 0,
+                  second: 0,
+                  third: 0,
+                  fourth: 0,
+                };
+                acc.first += genVotes.first;
+                acc.second += genVotes.second;
+                acc.third += genVotes.third;
+                acc.fourth += genVotes.fourth;
+                return acc;
+              },
+              { first: 0, second: 0, third: 0, fourth: 0 }
+            );
+
+      const percentages = [
+        totalVotes.first,
+        totalVotes.second,
+        totalVotes.third,
+        totalVotes.fourth,
+      ];
+      setVoteData(percentages);
+    },
+    [item.votes, resultGender]
+  );
+
+  return (
+    <BottomSheetView>
+      <View style={[styles.headerContainer, { borderColor }]}>
+        <View style={{ display: "flex", justifyContent: "center" }}>
+          <ResponsesIcon width={18} height={18} color={textColor} />
+        </View>
+
+        <Text style={[styles.headerText, { color: textColor }]}>
+          {voteNumberCompetition(item, selectedGender)} Votes
+        </Text>
+      </View>
+      {isVoted ? (
+       <View style={styles.pollChoiceContainer}>
+           {voteData.map((_, index) => {
+             return (
+               <PollChoice
+                 key={index}
+                 index={index}
+                 isVoted={isVoted}
+                 percentage={voteData[index]}
+                 isVisible={true}
+                 rateMedias={item.medias}
+               />
+             );
+           })}
+         </View>
+      ) : null}
+
+      {isVoted ? (
+        <View>
+     
+          <View style={{ marginTop: 20, marginBottom: 20 }}>
+            <SelectableList
+              items={genderTypes}
+              selectedItems={selectedGender}
+              toggleSelection={toggleSelection}
+              label={genders}
+              hasGenderIcons={true}
+            />
+          </View>
+        </View>
+      ) : (
+        <View style={{ display: "flex", justifyContent: "center" }}>
+          <Text style={[styles.infoText, { color: textColor }]}>
+            To see the results, please cast your vote.
+          </Text>
+          <GenericButton
+            containerStyle={styles.buttonContainer}
+            handlePress={handleDismiss}
+            text={t("okay")}
+          />
+        </View>
+      )}
+    </BottomSheetView>
+  );
+};
+
+const styles = StyleSheet.create({
+  headerContainer: {
+    marginTop: 10,
+    marginHorizontal: 24,
+    paddingBottom: 15,
+    flexDirection: "row",
+    display: "flex",
+    justifyContent: "center",
+    borderBottomWidth: 1,
+  },
+  headerText: {
+    marginLeft: 15,
+    textAlign: "center",
+    fontFamily: "SenBold",
+    fontSize: 20,
+  },
+  infoText: {
+    marginTop: 30,
+    textAlign: "center",
+    fontFamily: "Sen",
+    fontSize: 16,
+    marginHorizontal: 24,
+    marginBottom: 10,
+    lineHeight: 25,
+  },
+  buttonContainer: {
+    marginHorizontal: 24,
+    height: 48,
+    borderRadius: 10,
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: 20,
+    marginBottom: 30,
+  },
+  pollChoiceContainerLeft: {
+    marginLeft: 8,
+    marginRight: 8,
+  },
+  pollChoiceContainerRight: {
+    marginLeft: 8,
+    marginRight: 8,
+  },
+  choiceContainerTop: {
+    marginTop: 16,
+  },
+  choiceContainerBottom: {
+    marginTop: 12,
+  },
+  choiceContainer: {
+    marginHorizontal: 8,
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  pollChoiceContainer: {
+    marginTop: 16,
+    marginHorizontal: 16,
+    flexDirection: "row",
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+});
+
+export default ResultCompetition;
