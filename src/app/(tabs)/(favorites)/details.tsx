@@ -4,5 +4,5 @@ import PollsComponent from "@/components/Polls";
 
 export default function Details() {
   const params = useLocalSearchParams();
-  return <PollsComponent pollType={params.type as PollType} pathname="/details"/>;
+  return <PollsComponent pollTypeFilter={params.type as PollType} pathname="/details"/>;
 }

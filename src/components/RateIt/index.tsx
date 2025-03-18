@@ -1,8 +1,14 @@
-import { View, Text, Animated, Platform } from "react-native";
-import GenderSelection from "@/components/GenderSelection";
-import { useState, useRef, useCallback, useMemo, useLayoutEffect } from "react";
+import { View, Text, Animated, Platform, Pressable } from "react-native";
+import {
+  useState,
+  useRef,
+  useCallback,
+  useMemo,
+  useLayoutEffect,
+  useEffect,
+} from "react";
 import ProgressChart from "../ProgressChart";
-import { Genders, PollType, RateItProps } from "@/utils/types";
+import { PollType, RateItProps } from "@/utils/types";
 import { styles } from "./RateIt.styles";
 import TitleContainer from "@/components/TitleContainer";
 import Stars from "./Stars";
@@ -13,19 +19,38 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { voteNumberRateIt } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
 import GenericButton from "@/components/GenericButton";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
 import CommentIcon from "@/assets/icons/comment.svg";
-import { openPollSettings } from "@/utils/scripts/openBottomSheet";
+import {
+  openComment,
+  openMessage,
+  openPollSettings,
+  openResults,
+} from "@/utils/scripts/openBottomSheet";
+import SendMessage from "@/assets/icons/send-message.svg";
+import ResponsesIcon from "@/assets/icons/responses.svg";
+import { usePathname } from "expo-router";
 
-const RateIt = ({ item, isVisible, openBottomSheet }: RateItProps) => {
-  const [selectedGender, setSelectedGender] = useState<string[]>([]);
+const RateIt = ({
+  item,
+  isVisible,
+  openBottomSheet,
+  resultGender,
+  isVoteRequired
+}: RateItProps) => {
   const [selectedStars, setSelectedStars] = useState(0);
   const [isVoted, setIsVoted] = useState(false);
   const [score, setScore] = useState(0);
-
+  const pathname = usePathname();
   const { t } = useTranslation();
   const overlayOpacity = useRef(new Animated.Value(0)).current;
   const text = useThemeColor("text");
+
+  useEffect(() => {
+    if (!isVoteRequired || isVoted) {
+      setIsVoted(true);
+      calculateVotes(resultGender);
+    }
+  }, [isVoteRequired, resultGender]);
 
   const handlePress = useCallback((index: number) => {
     if (Platform.OS === "ios") {
@@ -35,29 +60,25 @@ const RateIt = ({ item, isVisible, openBottomSheet }: RateItProps) => {
   }, []);
 
   const calculateVotes = useCallback(
-    (gender: string[]) => {
+    (genders: string[]) => {
+      if (genders.length === 0) {
+        setScore(0);
+        return;
+      }
+
       const newScore =
-        gender[0] === Genders.All
+        genders.length === 4
           ? item.votes.all.totalScore / item.votes.all.totalVotes
-          : gender.reduce(
-              (acc, genderItem) =>
-                acc +
-                item.votes[genderItem].totalScore /
-                  item.votes[genderItem].totalVotes,
-              0
-            );
+          : genders.reduce((acc, genderItem) => {
+              const votes = item.votes[genderItem];
+              return votes.totalVotes > 0
+                ? acc + votes.totalScore / votes.totalVotes
+                : acc;
+            }, 0) / genders.length;
 
-      setScore(newScore);
+      setScore(isNaN(newScore) ? 0 : newScore);
     },
-    [item.votes]
-  );
-
-  const genderSelectionHandler = useCallback(
-    (gender: string[]) => {
-      setSelectedGender(gender);
-      calculateVotes(gender);
-    },
-    [calculateVotes]
+    [item.votes, resultGender]
   );
 
   useLayoutEffect(() => {
@@ -73,9 +94,8 @@ const RateIt = ({ item, isVisible, openBottomSheet }: RateItProps) => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
     setIsVoted(true);
-    setSelectedGender([Genders.All]);
-    calculateVotes([Genders.All]);
-  }, [calculateVotes]);
+    calculateVotes(resultGender);
+  }, [calculateVotes, resultGender]);
 
   const memoizedProgressChart = useMemo(
     () => <ProgressChart score={score} isVoted={isVoted} />,
@@ -84,7 +104,13 @@ const RateIt = ({ item, isVisible, openBottomSheet }: RateItProps) => {
 
   return (
     <View>
-      <TitleContainer pollType={PollType.RateIt} title={item.title}  openPollSettings={() => openPollSettings(openBottomSheet, item)}/>
+      <TitleContainer
+        pollType={PollType.RateIt}
+        title={item.title}
+        openPollSettings={() =>
+          openPollSettings(openBottomSheet, item, isVoted)
+        }
+      />
       <MediaContainer
         isVoted={isVoted}
         isVisible={isVisible}
@@ -93,11 +119,11 @@ const RateIt = ({ item, isVisible, openBottomSheet }: RateItProps) => {
         setSelectedStars={setSelectedStars}
         overlayOpacity={overlayOpacity}
       />
-      <Stars
+     {isVoteRequired ? <Stars
         isVoted={isVoted}
         handlePress={handlePress}
         selectedStars={selectedStars}
-      />
+      /> : null}
 
       <View style={styles.belowStars}>
         {!isVoted ? (
@@ -111,34 +137,41 @@ const RateIt = ({ item, isVisible, openBottomSheet }: RateItProps) => {
             text={t("vote")}
           />
         ) : (
-          <View>
-            <GenderSelection
-              containerStyle={{ marginLeft: 0, marginTop: 0 }}
-              selectedGender={selectedGender}
-              setSelectedGender={genderSelectionHandler}
-              isVoted={isVoted}
-            />
-            {item.votes.all.totalVotes > 0 ? (
-              <View style={styles.responseContainer}>
-                <MaterialCommunityIcons
-                  name="vote-outline"
-                  size={24}
-                  color={text}
-                />
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+            }}
+          >
+            <Pressable
+              style={styles.iconButton}
+              onPress={() => openResults(openBottomSheet, item, isVoted)}
+            >
+              <ResponsesIcon width={20} height={20} color={text} />
+              <Text style={[styles.voteNumber, { color: text }]}>
+                {voteNumberRateIt(item, resultGender)}
+              </Text>
+            </Pressable>
+            <Pressable
+              style={styles.iconButtonWithMargin}
+              onPress={() => openComment(openBottomSheet, item, isVoted)}
+            >
+              <CommentIcon width={20} height={20} color={text} />
+              <Text style={[styles.voteNumber, { color: text }]}>
+                {voteNumberRateIt(item, resultGender)}
+              </Text>
+            </Pressable>
+            {pathname === "/myPolls" ? null : (
+              <Pressable
+                style={styles.iconButtonWithMargin}
+                onPress={() => openMessage(openBottomSheet, item, isVoted)}
+              >
+                <SendMessage width={20} height={20} color={text} />
                 <Text style={[styles.voteNumber, { color: text }]}>
-                  {voteNumberRateIt(item, selectedGender[0])}
+                  {t("message")}
                 </Text>
-                <CommentIcon
-                  style={{ marginLeft: 10 }}
-                  width={20}
-                  height={20}
-                  color={text}
-                />
-                <Text style={[styles.voteNumber, { color: text }]}>
-                  {voteNumberRateIt(item, selectedGender[0])}
-                </Text>
-              </View>
-            ) : null}
+              </Pressable>
+            )}
           </View>
         )}
 

@@ -21,12 +21,11 @@ const PollItem: FC<PollItemProps> = ({
   isVoteRequired,
   pathname,
   openBottomSheet,
-  resultGender
+  resultGender,
 }) => {
   const actualPathName = usePathname();
   const isVisible =
     visibleItemIds?.includes(item.id) && pathname === actualPathName;
-
   switch (item.pollType) {
     case PollType.HotOrNot:
       return (
@@ -49,37 +48,27 @@ const PollItem: FC<PollItemProps> = ({
         />
       );
     case PollType.RateIt:
-      return isVoteRequired ? (
+      return (
         <RateIt
           item={item as RateItPoll}
           isVisible={isVisible}
           openBottomSheet={openBottomSheet}
           resultGender={resultGender}
-        />
-      ) : (
-        <FavRateIt
-          item={item}
-          isVisible={isVisible}
-          openBottomSheet={openBottomSheet}
-          resultGender={resultGender}
+          isVoteRequired={isVoteRequired}
         />
       );
+
     case PollType.Competition:
-      return isVoteRequired ? (
+      return (
         <Competition
           item={item as CompetitionPoll}
           isVisible={isVisible}
           openBottomSheet={openBottomSheet}
           resultGender={resultGender}
-        />
-      ) : (
-        <FavCompetition
-          item={item}
-          isVisible={isVisible}
-          openBottomSheet={openBottomSheet}
-          resultGender={resultGender}
+          isVoteRequired={isVoteRequired}
         />
       );
+
     default:
       return null;
   }

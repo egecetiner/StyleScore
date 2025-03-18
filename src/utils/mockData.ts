@@ -32,13 +32,12 @@ export const pollData = [
             { type: "image", uri: Person3 }
         ],
         votes: {
-            all: 135,
+            all: 125,
             hot: {
-                all: 87,
+                all: 77,
                 men: 47,
                 women: 22,
                 others: 18,
-                nonbinary: 10
             },
             not: {
                 all: 28,
@@ -87,34 +86,37 @@ export const pollData = [
         medias: [
             { type: "image", uri: Person2 },
             { type: "image", uri: Person1 },
+            { type: "image", uri: Person4 },
             { type: "image", uri: Person4 }
 
         ],
         votes: {
-            all: 171,
+            all: 183,
             first: {
-                all: 87,
+                all: 109,
                 men: 47,
                 women: 22,
-                trans: 18
+                others: 18,
+                nonbinary: 12
             },
             second: {
                 all: 28,
                 men: 12,
                 women: 11,
-                trans: 5
+                others: 5,
+                nonbinary: 0
             },
             third: {
                 all: 28,
                 men: 12,
-                women: 11,
-                trans: 5
+                others: 11,
+                nonbinary: 5
             },
             fourth: {
                 all: 28,
                 men: 12,
-                women: 11,
-                trans: 5
+                others: 11,
+                nonbinary: 5
             }
         },
         id: 2,
@@ -130,30 +132,34 @@ export const pollData = [
 
         ],
         votes: {
-            all: 171,
+            all: 191,
             first: {
-                all: 87,
+                all: 92,
                 men: 47,
                 women: 22,
-                trans: 18
+                others: 18,
+                nonbinary:5
             },
             second: {
-                all: 28,
+                all: 33,
                 men: 12,
                 women: 11,
-                trans: 5
+                others: 5,
+                nonbinary:5
             },
             third: {
-                all: 28,
+                all: 33,
                 men: 12,
                 women: 11,
-                trans: 5
+                others: 5,
+                nonbinary:5
             },
             fourth: {
-                all: 28,
+                all: 33,
                 men: 12,
                 women: 11,
-                trans: 5
+                others: 5,
+                nonbinary:5
             }
         },
         id: 12312,
@@ -169,8 +175,8 @@ export const pollData = [
         ],
         votes: {
             all: {
-                totalVotes: 87,
-                totalScore: 600
+                totalVotes: 92,
+                totalScore: 620
             },
             men: {
                 totalVotes: 33,
@@ -180,8 +186,12 @@ export const pollData = [
                 totalVotes: 54,
                 totalScore: 326
             },
-            trans: {
+            nonbinary: {
                 totalVotes: 2,
+                totalScore: 20
+            },
+            others: {
+                totalVotes: 3,
                 totalScore: 20
             }
         },
@@ -209,8 +219,12 @@ export const pollData = [
                 totalVotes: 54,
                 totalScore: 326
             },
-            trans: {
+            nonbinary: {
                 totalVotes: 2,
+                totalScore: 20
+            },
+            others: {
+                totalVotes: 3,
                 totalScore: 20
             }
         },
@@ -233,8 +247,7 @@ export const pollData = [
                 second: 400,
                 third: 125,
                 fourth: 185,
-                total: 1080,
-                count: 180
+                count: 220
             },
             men: {
                 first: 210,
@@ -250,7 +263,14 @@ export const pollData = [
                 fourth: 35,
                 count: 70
             },
-            trans: {
+            nonbinary: {
+                first: 20,
+                second: 120,
+                third: 20,
+                fourth: 80,
+                count: 40
+            },
+            others: {
                 first: 20,
                 second: 120,
                 third: 20,

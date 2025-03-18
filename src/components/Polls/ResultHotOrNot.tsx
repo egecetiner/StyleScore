@@ -1,11 +1,10 @@
 import { View, Text, StyleSheet, Animated, Dimensions } from "react-native";
-import { Genders, HotOrNotEnums, Poll } from "@/utils/types";
+import { Genders, HotOrNotEnums } from "@/utils/types";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import GenericButton from "../GenericButton";
-import MessageSent from "@/assets/icons/message-sent.svg";
 import { useTranslation } from "react-i18next";
-import { BottomSheetTextInput, BottomSheetView } from "@gorhom/bottom-sheet";
+import { BottomSheetView } from "@gorhom/bottom-sheet";
 import { voteNumberHotorNot } from "@/utils/scripts/voteNumber";
 import ResponsesIcon from "@/assets/icons/responses.svg";
 import { genderLabels, genderTypes } from "@/utils/constants/BasicConstants";
@@ -15,7 +14,7 @@ import Not from "@/assets/icons/ice.svg";
 import { updatePosition } from "@/utils/scripts/updatePosition";
 import { SelectableList } from "../SelectableList";
 
-const ResultContent = ({
+const ResultHotOrNot = ({
   item,
   isVoted,
   handleDismiss,
@@ -31,7 +30,7 @@ const ResultContent = ({
   const componentWidth = useMemo(() => width - 32, [width]);
   const textColor = useThemeColor("text");
   const borderColor = useThemeColor("borderColor");
-  const [selectedGender, setSelectedGender] = useState(genderTypes);
+  const [selectedGender, setSelectedGender] = useState(resultGender);
   const [voteData, setVoteData] = useState(() => ({
     percentages: Array(2).fill("0"), // [hotPercentage, notPercentage]
     positions: Array(2).fill(componentWidth), // [hotPosition, notPosition]
@@ -46,7 +45,9 @@ const ResultContent = ({
   };
 
   useEffect(() => {
-    calculateVotes(selectedGender);
+    if (isVoted) {
+      calculateVotes(selectedGender);
+    }
   }, [selectedGender]);
 
   const positionAnims = useMemo(
@@ -62,36 +63,29 @@ const ResultContent = ({
     updatePosition(voteData.positions[1], positionAnims[1]);
   }, [voteData.positions, positionAnims]);
 
-  useEffect(() => {
-    if (isVoted) {
-      setSelectedGender(resultGender);
-      calculateVotes(resultGender);
-    }
-  }, []);
-
   const calculateVotes = useCallback(
-    (gender: Genders[]) => {
-      const totalVotes =
-        gender.length === 4
-          ? [
-              item.votes.hot.all / item.votes.all,
-              item.votes.not.all / item.votes.all,
-            ]
-          : gender.reduce(
-              (totals, genderItem) => [
-                totals[0] + item.votes.hot[genderItem] / item.votes.all,
-                totals[1] + item.votes.not[genderItem] / item.votes.all,
-              ],
-              [0, 0]
-            );
-
-      setVoteData({
-        percentages: totalVotes.map((vote) => (vote * 100).toFixed(0)),
-        positions: totalVotes.map(
-          (vote) => componentWidth - componentWidth * vote
-        ),
-      });
-    },
+   (gender: Genders[]) => {
+       const totalVotes =
+         gender.length === 4
+           ? [
+             (item.votes.hot.all ?? 0) / item.votes.all,
+             (item.votes.not.all ?? 0) / item.votes.all,
+             ]
+           : gender.reduce(
+               (totals, genderItem) => [
+                 totals[0] + (item.votes.hot[genderItem] ?? 0) / item.votes.all,
+                 totals[1] + (item.votes.not[genderItem] ?? 0)  / item.votes.all,
+               ],
+               [0, 0]
+             );
+ 
+       setVoteData({
+         percentages: totalVotes.map((vote) => (vote * 100).toFixed(0)),
+         positions: totalVotes.map(
+           (vote) => componentWidth - componentWidth * vote
+         ),
+       });
+     },
     [item.votes, componentWidth]
   );
 
@@ -200,4 +194,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default ResultContent;
+export default ResultHotOrNot;

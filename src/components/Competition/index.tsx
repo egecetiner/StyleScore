@@ -1,9 +1,12 @@
-import { useCallback, useState } from "react";
-import { View, Platform, Text } from "react-native";
-import GenderSelection from "@/components/GenderSelection";
+import { useCallback, useEffect, useState } from "react";
+import { View, Platform, Text, Pressable } from "react-native";
 import TitleContainer from "../TitleContainer";
 import { styles } from "./Competition.styles";
-import { CompetitionProps, Genders, MediaItemType, PollType } from "@/utils/types";
+import {
+  CompetitionProps,
+  MediaItemType,
+  PollType,
+} from "@/utils/types";
 import * as Haptics from "expo-haptics";
 import MediaContainer from "../MediaContainer";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -11,45 +14,71 @@ import PollChoice from "./PollChoice";
 import { voteNumberCompetition } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
 import GenericButton from "../GenericButton";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
 import CommentIcon from "@/assets/icons/comment.svg";
-import { openPollSettings } from "@/utils/scripts/openBottomSheet";
+import SendMessage from "@/assets/icons/send-message.svg";
+import ResponsesIcon from "@/assets/icons/responses.svg";
+import {
+  openComment,
+  openMessage,
+  openPollSettings,
+  openResults,
+} from "@/utils/scripts/openBottomSheet";
+import { usePathname } from "expo-router";
 
-const Competition = ({ item, isVisible, openBottomSheet }: CompetitionProps) => {
+const Competition = ({
+  item,
+  isVisible,
+  openBottomSheet,
+  resultGender,
+  isVoteRequired
+}: CompetitionProps) => {
   const borderColor = useThemeColor("borderColor");
   const { t } = useTranslation();
   const text = useThemeColor("text");
   const [isVoted, setIsVoted] = useState(false);
-  const [selectedGender, setSelectedGender] = useState<string[]>([]);
   const [voteData, setVoteData] = useState(Array(4).fill("0"));
   const [rateMedias, setRateMedias] = useState<any[]>(Array(4).fill(0));
   const [orderIndex, setOrderIndex] = useState(0);
+  const pathname = usePathname();
+  
+  useEffect(() => {
+    if (!isVoteRequired || isVoted) {
+      setIsVoted(true);
+      calculateVotes(resultGender);
+    }
+  }, [isVoteRequired, resultGender]);
 
   const calculateVotes = useCallback(
     (gender: Array<string>) => {
       const totalVotes =
-        gender[0] === Genders.All
+        gender.length === 4
           ? item.votes.all
           : gender.reduce(
               (acc, gen) => {
-                acc.first += item.votes[gen].first;
-                acc.second += item.votes[gen].second;
-                acc.third += item.votes[gen].third;
-                acc.fourth += item.votes[gen].fourth;
+                const genVotes = item.votes[gen] || {
+                  first: 0,
+                  second: 0,
+                  third: 0,
+                  fourth: 0,
+                };
+                acc.first += genVotes.first;
+                acc.second += genVotes.second;
+                acc.third += genVotes.third;
+                acc.fourth += genVotes.fourth;
                 return acc;
               },
               { first: 0, second: 0, third: 0, fourth: 0 }
             );
 
       const percentages = [
-        totalVotes.first / item.votes.all.total,
-        totalVotes.second / item.votes.all.total,
-        totalVotes.third / item.votes.all.total,
-        totalVotes.fourth / item.votes.all.total,
-      ].map((p) => (p * 100).toFixed(0));
+        totalVotes.first,
+        totalVotes.second,
+        totalVotes.third,
+        totalVotes.fourth,
+      ];
       setVoteData(percentages);
     },
-    [item.votes]
+    [item.votes, resultGender]
   );
 
   const handleVote = useCallback(() => {
@@ -57,9 +86,8 @@ const Competition = ({ item, isVisible, openBottomSheet }: CompetitionProps) => 
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
     setIsVoted(true);
-    setSelectedGender([Genders.All]);
-    calculateVotes([Genders.All]);
-  }, [calculateVotes]);
+    calculateVotes(resultGender);
+  }, [calculateVotes, resultGender]);
 
   const handleSelectMedia = (selectedMedia: MediaItemType) => {
     const shallowCopy = [...rateMedias];
@@ -92,10 +120,15 @@ const Competition = ({ item, isVisible, openBottomSheet }: CompetitionProps) => 
     setOrderIndex(firstZeroIndex);
     setRateMedias(newArray);
   };
-
   return (
-    <View style={[styles.pollContainer, { borderColor }]}>
-      <TitleContainer pollType={PollType.Competition} title={t("rankStyles")} openPollSettings={() => openPollSettings(openBottomSheet, item)} />
+    <View style={ { borderColor, marginBottom: isVoted? 0 : 16 }}>
+      <TitleContainer
+        pollType={PollType.Competition}
+        title={t("rankStyles")}
+        openPollSettings={() =>
+          openPollSettings(openBottomSheet, item, isVoted)
+        }
+      />
       <MediaContainer
         isVoted={isVoted}
         isVisible={isVisible}
@@ -103,7 +136,8 @@ const Competition = ({ item, isVisible, openBottomSheet }: CompetitionProps) => 
         selectMedia={handleSelectMedia}
         orderIndex={orderIndex}
       />
-      <View style={styles.pollChoiceContainer}>
+    
+      <View style={[styles.pollChoiceContainer, { marginBottom: isVoted ? 0:8}]}>
         {voteData.map((_, index) => {
           return (
             <PollChoice
@@ -112,7 +146,7 @@ const Competition = ({ item, isVisible, openBottomSheet }: CompetitionProps) => 
               isVoted={isVoted}
               percentage={voteData[index]}
               isVisible={isVisible}
-              rateMedias={rateMedias}
+              rateMedias={rateMedias.every((val) => val === 0) && isVoted ? item.medias : rateMedias}
               removeMedia={removeMedia}
               orderIndex={orderIndex}
               setOrderIndex={setOrderIndex}
@@ -121,28 +155,37 @@ const Competition = ({ item, isVisible, openBottomSheet }: CompetitionProps) => 
         })}
       </View>
       {isVoted ? (
-        <View style={styles.genderSelectionContainer}>
-          <GenderSelection
-            containerStyle={{ marginTop: 4 }}
-            selectedGender={selectedGender}
-            setSelectedGender={(gender) => {
-              setSelectedGender(gender);
-              calculateVotes(gender);
-            }}
-            isVoted={isVoted}
-          />
-          {isVoted && item.votes.all.count > 0 ? (
-              <View style={styles.responseContainer}>
-              <MaterialCommunityIcons name="vote-outline" size={24} color={text} />
-              <Text style={[styles.voteNumber, { color: text }]}>
-                {voteNumberCompetition(item, selectedGender[0])}
-              </Text>
-              <CommentIcon style={{marginLeft: 10}} width={20} height={20} color={text} />
+        <View style={styles.actionContainer}>
+          <Pressable
+            style={styles.iconButton}
+            onPress={() => openResults(openBottomSheet, item, isVoted)}
+          >
+            <ResponsesIcon width={20} height={20} color={text} />
             <Text style={[styles.voteNumber, { color: text }]}>
-              {voteNumberCompetition(item, selectedGender[0])}
+              {voteNumberCompetition(item, resultGender)}
             </Text>
-            </View>
-          ) : null}
+          </Pressable>
+          <Pressable
+            style={styles.iconButtonWithMargin}
+            onPress={() => openComment(openBottomSheet, item, isVoted)}
+          >
+            <CommentIcon width={20} height={20} color={text} />
+            <Text style={[styles.voteNumber, { color: text }]}>
+              {voteNumberCompetition(item, resultGender)}
+            </Text>
+          </Pressable>
+
+          {pathname === "/myPolls" ? null : (
+            <Pressable
+              style={styles.iconButtonWithMargin}
+              onPress={() => openMessage(openBottomSheet, item, isVoted)}
+            >
+              <SendMessage width={20} height={20} color={text} />
+              <Text style={[styles.voteNumber, { color: text }]}>
+                {t("message")}
+              </Text>
+            </Pressable>
+          )}
         </View>
       ) : (
         <GenericButton

@@ -16,15 +16,17 @@ import { genderTypes, pollTypes } from "@/utils/constants/BasicConstants";
 import AnimatedHeader from "../Headers/AnimatedHeader";
 import SettingsContent from "./SettingsContent";
 import MessageContent from "./MessageContent";
-import ResultContent from "./ResultContent";
+import ResultHotOrNot from "./ResultHotOrNot";
+import ResultBestPiece from "./ResultBestPiece";
+import ResultRateIt from "./ResultRateIt";
 
 export default function PollsComponent({
   isVoteRequired,
-  pollType,
+  pollTypeFilter,
   pathname,
 }: {
   isVoteRequired?: boolean;
-  pollType?: PollType;
+  pollTypeFilter?: PollType;
   pathname: string;
 }) {
   const backgroundColor = useThemeColor("background");
@@ -41,7 +43,7 @@ export default function PollsComponent({
     useState<boolean>(false);
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const [filters, setFilters] = useState({
-    pollTypes: pollType ? [pollType] : pollTypes,
+    pollTypes: pollTypeFilter ? [pollTypeFilter] : pollTypes,
     pollGender: genderTypes,
     resultGender: genderTypes,
   });
@@ -130,8 +132,10 @@ export default function PollsComponent({
       case BottomSheetType.Filter:
         return (
           <FilterContent
-            hasPollTypeFilter={!!pollType ? false : true}
-            hasPollbyGenderFilter={!pollType && !isVoteRequired ? false : true}
+            hasPollTypeFilter={!!pollTypeFilter ? false : true}
+            hasPollbyGenderFilter={
+              !pollTypeFilter && !isVoteRequired ? false : true
+            }
             filters={filters}
             toggleSelection={toggleSelection}
             toggleState={toggleState}
@@ -159,14 +163,47 @@ export default function PollsComponent({
       case BottomSheetType.Comment:
         return <SettingsContent />;
       case BottomSheetType.Result:
-        return (
-          <ResultContent
-            item={bottomSheetPollItem}
-            isVoted={bottomSheetPollItemIsVoted}
-            handleDismiss={handleDismiss}
-            resultGender={resultGender}
-          />
-        );
+        switch (bottomSheetPollItem?.pollType) {
+          case PollType.HotOrNot:
+            return (
+              <ResultHotOrNot
+                item={bottomSheetPollItem}
+                isVoted={bottomSheetPollItemIsVoted}
+                handleDismiss={handleDismiss}
+                resultGender={resultGender}
+              />
+            );
+          case PollType.BestPiece:
+            return (
+              <ResultBestPiece
+                item={bottomSheetPollItem}
+                isVoted={bottomSheetPollItemIsVoted}
+                handleDismiss={handleDismiss}
+                resultGender={resultGender}
+              />
+            );
+
+          case PollType.RateIt:
+          return (
+            <ResultRateIt
+              item={bottomSheetPollItem}
+              isVoted={bottomSheetPollItemIsVoted}
+              handleDismiss={handleDismiss}
+              resultGender={resultGender}
+            />
+          );
+          case PollType.Competition:
+          // return (
+          //   <MehmetResultContent
+          //     item={bottomSheetPollItem}
+          //     isVoted={bottomSheetPollItemIsVoted}
+          //     handleDismiss={handleDismiss}
+          //     resultGender={resultGender}
+          //   />
+          // );
+          default:
+            return null;
+        }
     }
   };
 

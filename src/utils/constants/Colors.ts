@@ -28,11 +28,13 @@ export const Colors = {
     competitionBorderColor: "black",
     hotColor: "rgba(193, 184, 129, 0.4)",
     bottomSheetBackground: "#FAFAFA",
+    bottomSheetInputBackground: "#F5F5F5",
   },
   dark: {
     headerBackground: "#1E2124",
     text: "#D1D5DB",
     inputBackground: "#1A1B1F",
+    bottomSheetInputBackground: "#4A4D50",
     background: "#121315",
     borderColor: "#262626",
     progressBarBackground: "rgba(193, 184, 129, 0.12)",

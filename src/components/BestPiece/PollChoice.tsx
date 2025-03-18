@@ -34,7 +34,7 @@ const PollChoice = ({
 
   const handleVoteAgain = useCallback(() => {
     setPressChoice(index);
-    handleVote();
+   handleVote && handleVote();
   }, [handleVote]);
 
   const containerStyleCondition = useMemo(

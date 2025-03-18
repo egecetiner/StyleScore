@@ -78,13 +78,13 @@ const HotOrNot = ({
       const totalVotes =
         gender.length === 4
           ? [
-              item.votes.hot.all / item.votes.all,
-              item.votes.not.all / item.votes.all,
+            (item.votes.hot.all ?? 0) / item.votes.all,
+            (item.votes.not.all ?? 0) / item.votes.all,
             ]
           : gender.reduce(
               (totals, genderItem) => [
-                totals[0] + item.votes.hot[genderItem] / item.votes.all,
-                totals[1] + item.votes.not[genderItem] / item.votes.all,
+                totals[0] + (item.votes.hot[genderItem] ?? 0) / item.votes.all,
+                totals[1] + (item.votes.not[genderItem] ?? 0)  / item.votes.all,
               ],
               [0, 0]
             );
@@ -96,7 +96,7 @@ const HotOrNot = ({
         ),
       });
     },
-    [item.votes, componentWidth]
+    [item.votes, componentWidth, resultGender]
   );
 
   const handleVoteHot = useCallback(() => {
@@ -107,13 +107,13 @@ const HotOrNot = ({
     handleCommonEvents();
   }, [calculateVotes]);
 
-  const handleCommonEvents = useCallback(() => {
+  const handleCommonEvents = () => {
     if (Platform.OS === "ios" && !isVoted) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
     setIsVoted(true);
     calculateVotes(resultGender);
-  }, [calculateVotes]);
+  };
 
   const memoizedPollChoiceHot = useMemo(
     () => (
@@ -144,7 +144,7 @@ const HotOrNot = ({
   );
 
   return (
-    <View style={[styles.pollContainer, { borderColor }]}>
+    <View style={{ borderColor }}>
       <TitleContainer
         title={item.title}
         pollType={PollType.HotOrNot}
@@ -156,15 +156,13 @@ const HotOrNot = ({
       {memoizedPollChoiceHot}
       {memoizedPollChoiceNot}
       <View style={styles.actionContainer}>
-        <View style={styles.leftActionsContainer}>
-          <View style={styles.leftAlignedActions}>
             <Pressable
               style={styles.iconButton}
               onPress={() => openResults(openBottomSheet, item, isVoted)}
             >
               <ResponsesIcon width={20} height={20} color={text} />
               <Text style={[styles.voteNumber, { color: text }]}>
-                {voteNumberHotorNot(item, resultGender)}
+            {isVoted ? voteNumberHotorNot(item, resultGender)+ 1 : voteNumberHotorNot(item, resultGender) }
               </Text>
             </Pressable>
             <Pressable
@@ -176,21 +174,19 @@ const HotOrNot = ({
                 {voteNumberHotorNot(item, resultGender)}
               </Text>
             </Pressable>
-          </View>
 
           {pathname === "/myPolls" ? null : (
             <Pressable
-              style={styles.rightAlignedButton}
+            style={styles.iconButtonWithMargin}
               onPress={() => openMessage(openBottomSheet, item, isVoted)}
             >
               <SendMessage width={20} height={20} color={text} />
               <Text style={[styles.voteNumber, { color: text }]}>
-                {t("sendMessage")}
+                {t("message")}
               </Text>
             </Pressable>
           )}
         </View>
-      </View>
     </View>
   );
 };

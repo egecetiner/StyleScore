@@ -1,9 +1,6 @@
 import { StyleSheet } from "react-native";
 
 export const styles = StyleSheet.create({
-  pollContainer: {
-    marginBottom: 16,
-  },
   pollChoiceContainer: {
     marginLeft: 16,
     marginRight: 16,
@@ -45,41 +42,28 @@ export const styles = StyleSheet.create({
   voteNumber: {
     fontSize: 14,
     fontFamily: "SenBold",
-    marginLeft: 10,
+    marginLeft: 8,
   },
   actionContainer: {
     flexDirection: "row",
     display: "flex",
-    justifyContent: "space-between",
-    marginRight: 16,
-    alignItems: "center",
-    marginTop: 20,
-  },
-  leftActionsContainer: {
-    flexDirection: "row",
-    display: "flex",
     alignItems: "center",
     marginLeft: 16,
-    justifyContent: "space-between",
     flex: 1,
   },
   iconButton: {
+    paddingTop: 20,
+    paddingBottom: 16,
     flexDirection: "row",
     alignItems: "center",
+    paddingLeft: 8,
   },
   iconButtonWithMargin: {
     flexDirection: "row",
     alignItems: "center",
-    marginLeft: 15,
-  },
-  rightAlignedButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginRight: 8,
-  },
-  leftAlignedActions: {
-    flexDirection: "row",
-    alignItems: "center",
     marginLeft: 8,
+    paddingLeft: 8,
+    paddingTop: 20,
+    paddingBottom: 16,
   },
 });

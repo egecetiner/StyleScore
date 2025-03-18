@@ -1,8 +1,14 @@
-import GenderSelection from "@/components/GenderSelection";
 import TitleContainer from "@/components/TitleContainer";
-import { BestPieceProps, Genders, PollType } from "@/utils/types";
+import { BestPieceProps, PollType } from "@/utils/types";
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { View, Animated, Dimensions, Platform, Text, Pressable } from "react-native";
+import {
+  View,
+  Animated,
+  Dimensions,
+  Platform,
+  Text,
+  Pressable,
+} from "react-native";
 import { styles } from "./BestPiece.styles";
 import PollChoice from "./PollChoice";
 import { updatePosition } from "@/utils/scripts/updatePosition";
@@ -11,8 +17,12 @@ import MediaContainer from "@/components/MediaContainer";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { voteNumberBestPiece } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { openComment, openMessage, openPollSettings, openResults } from "@/utils/scripts/openBottomSheet";
+import {
+  openComment,
+  openMessage,
+  openPollSettings,
+  openResults,
+} from "@/utils/scripts/openBottomSheet";
 import { usePathname } from "expo-router";
 import CommentIcon from "@/assets/icons/comment.svg";
 import SendMessage from "@/assets/icons/send-message.svg";
@@ -23,6 +33,7 @@ const BestPiece = ({
   isVisible,
   isVoteRequired,
   openBottomSheet,
+  resultGender,
 }: BestPieceProps) => {
   const { width } = Dimensions.get("window");
   const borderColor = useThemeColor("borderColor");
@@ -30,15 +41,13 @@ const BestPiece = ({
   const { t } = useTranslation();
   const componentWidth = useMemo(() => (width - 48) / 2, [width]);
   const pollChoiceCount = item.medias.length;
-
   const [voteData, setVoteData] = useState(() => ({
     percentages: Array(pollChoiceCount).fill("0"),
     positions: Array(pollChoiceCount).fill(componentWidth),
   }));
 
-  const [selectedGender, setSelectedGender] = useState<string[]>([]);
   const [isVoted, setIsVoted] = useState(false);
-  const pathname = usePathname()
+  const pathname = usePathname();
   const positionAnims = useMemo(
     () =>
       new Array(pollChoiceCount)
@@ -54,12 +63,11 @@ const BestPiece = ({
   }, [voteData.positions, positionAnims]);
 
   useEffect(() => {
-    if (!isVoteRequired) {
+    if (!isVoteRequired || isVoted) {
       setIsVoted(true);
-      setSelectedGender([Genders.All]);
-      calculateVotes([Genders.All]);
+      calculateVotes(resultGender);
     }
-  }, [isVoteRequired]);
+  }, [isVoteRequired, resultGender]);
 
   const calculateVotes = useCallback(
     (gender: string[]) => {
@@ -69,18 +77,25 @@ const BestPiece = ({
 
       const totals = new Array(pollChoiceCount).fill(0);
 
-      if (gender[0] === Genders.All) {
+      if (gender.length === 4) {
         for (let i = 0; i < pollChoiceCount; i++) {
-          const key = relevantKeys[i];
-          // @ts-ignore: Unreachable code error
-          totals[i] = item.votes[key].all / item.votes.all;
+          const key = relevantKeys[i] as keyof Omit<typeof item.votes, "all">;
+          if (item.votes[key].all === 0) {
+            totals[i] = 0;
+          } else {
+            // @ts-ignore: Unreachable code error
+            totals[i] = item.votes[key].all / item.votes.all;
+          }
         }
       } else {
         for (let i = 0; i < pollChoiceCount; i++) {
           const key = relevantKeys[i];
           gender.forEach((genderType) => {
             // @ts-ignore: Unreachable code error
-            totals[i] += item.votes[key][genderType] / item.votes.all;
+            const voteCount = item.votes[key]?.[genderType] ?? 0;
+            if (voteCount > 0) {
+              totals[i] += voteCount / item.votes.all;
+            }
           });
         }
       }
@@ -89,28 +104,18 @@ const BestPiece = ({
       const positions = totals.map(
         (total) => componentWidth - componentWidth * total
       );
-
       setVoteData({ percentages, positions });
     },
-    [item.votes, componentWidth]
+    [item.votes, componentWidth, resultGender]
   );
 
   const handleVote = useCallback(() => {
-    if (Platform.OS === "ios" && !isVoted) {
+    if (Platform.OS === "ios" ) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
     setIsVoted(true);
-    setSelectedGender([Genders.All]);
-    calculateVotes([Genders.All]);
-  }, [calculateVotes, isVoted]);
-
-  const handleGenderSelection = useCallback(
-    (gender: string[]) => {
-      setSelectedGender(gender);
-      calculateVotes(gender);
-    },
-    [calculateVotes]
-  );
+    calculateVotes(resultGender);
+  }, [calculateVotes]);
 
   const renderPollChoice = useCallback(
     (index: number) => (
@@ -143,7 +148,7 @@ const BestPiece = ({
   }, [pollChoiceCount]);
 
   return (
-    <View style={[styles.pollContainer, { borderColor }]}>
+    <View style={{ borderColor }}>
       <TitleContainer
         title={item.title}
         pollType={PollType.BestPiece}
@@ -165,41 +170,38 @@ const BestPiece = ({
           {chunk.map(renderPollChoice)}
         </View>
       ))}
-      <View style={styles.actionContainer}>
-        <View style={styles.leftActionsContainer}>
-          <View style={styles.leftAlignedActions}>
-            <Pressable
-              style={styles.iconButton}
-              onPress={() => openResults(openBottomSheet, item, isVoted)}
-            >
-              <ResponsesIcon width={20} height={20} color={text} />
-              <Text style={[styles.voteNumber, { color: text }]}>
-                {voteNumberBestPiece(item, selectedGender[0])}
-              </Text>
-            </Pressable>
-            <Pressable
-              style={styles.iconButtonWithMargin}
-              onPress={() => openComment(openBottomSheet, item, isVoted)}
-            >
-              <CommentIcon width={20} height={20} color={text} />
-              <Text style={[styles.voteNumber, { color: text }]}>
-                {voteNumberBestPiece(item, selectedGender[0])}
-              </Text>
-            </Pressable>
-          </View>
 
-          {pathname === "/myPolls" ? null : (
-            <Pressable
-              style={styles.rightAlignedButton}
-              onPress={() => openMessage(openBottomSheet, item, isVoted)}
-            >
-              <SendMessage width={20} height={20} color={text} />
-              <Text style={[styles.voteNumber, { color: text }]}>
-                {t("sendMessage")}
-              </Text>
-            </Pressable>
-          )}
-        </View>
+      <View style={styles.actionContainer}>
+        <Pressable
+          style={styles.iconButton}
+          onPress={() => openResults(openBottomSheet, item, isVoted)}
+        >
+          <ResponsesIcon width={20} height={20} color={text} />
+          <Text style={[styles.voteNumber, { color: text }]}>
+            {isVoted ? voteNumberBestPiece(item, resultGender) + 1: voteNumberBestPiece(item, resultGender) }
+          </Text>
+        </Pressable>
+        <Pressable
+          style={styles.iconButtonWithMargin}
+          onPress={() => openComment(openBottomSheet, item, isVoted)}
+        >
+          <CommentIcon width={20} height={20} color={text} />
+          <Text style={[styles.voteNumber, { color: text }]}>
+            {voteNumberBestPiece(item, resultGender)}
+          </Text>
+        </Pressable>
+
+        {pathname === "/myPolls" ? null : (
+          <Pressable
+            style={styles.iconButtonWithMargin}
+            onPress={() => openMessage(openBottomSheet, item, isVoted)}
+          >
+            <SendMessage width={20} height={20} color={text} />
+            <Text style={[styles.voteNumber, { color: text }]}>
+              {t("message")}
+            </Text>
+          </Pressable>
+        )}
       </View>
     </View>
   );

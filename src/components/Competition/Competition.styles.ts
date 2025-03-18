@@ -1,9 +1,6 @@
 import { StyleSheet } from "react-native";
 
 export const styles = StyleSheet.create({
-  pollContainer: {
-    marginBottom: 16,
-  },
   titleContainer: {
     width: "auto",
     paddingVertical: 9,
@@ -41,9 +38,8 @@ export const styles = StyleSheet.create({
     color: "white"
   },
   pollChoiceContainer: {
-    marginBottom: 8,
-    marginHorizontal: 16,
     marginTop: 16,
+    marginHorizontal: 16,
     flexDirection: "row",
     display: "flex",
     justifyContent: "space-between",
@@ -51,10 +47,10 @@ export const styles = StyleSheet.create({
   },
   pollChoiceNumber: {
     fontFamily: "Sen",
-    fontSize: 35,
+    fontSize: 28,
   },
   pollChoicePercentage: {
-    marginTop: 4,
+    fontSize: 12,
     textAlign: "center",
     fontFamily: "IBMPlexSansBold",
   },
@@ -76,6 +72,19 @@ export const styles = StyleSheet.create({
     zIndex: 100,
     borderRadius: 10,
   },
+  percentageContainer: {
+    height: 20,
+    display: "flex",
+    alignItems: "center",
+    width: "100%",
+    position: "absolute",
+    justifyContent: "center",
+    borderTopLeftRadius: 0,
+    borderTopRightRadius: 0,
+    bottom: -12,
+    zIndex: 100,
+    borderRadius: 8,
+  },
   removeText: {
     textAlign: "center",
     color: "white",
@@ -86,18 +95,30 @@ export const styles = StyleSheet.create({
   voteNumber: {
     fontSize: 14,
     fontFamily: "SenBold",
-    marginLeft: 5,
+    marginLeft: 8,
   },
-  genderSelectionContainer: {
-    flexDirection: "row",
-    display: "flex",
-    justifyContent: "space-between",
-    marginRight: 16,
-    alignItems: "center",
-  },
-  responseContainer: {
+  actionContainer: {
     flexDirection: "row",
     display: "flex",
     alignItems: "center",
+    marginLeft: 16,
+    flex: 1,
+  },
+  iconButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingLeft: 8,
+    marginTop: 12,
+    paddingTop: 20,
+    paddingBottom: 16,
+  },
+  iconButtonWithMargin: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginLeft: 8,
+    paddingLeft: 8,
+    marginTop: 12,
+    paddingTop: 20,
+    paddingBottom: 16,
   },
 });

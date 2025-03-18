@@ -9,6 +9,7 @@ export const styles = StyleSheet.create({
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
+    marginLeft: 8
   },
   voteText: {
     fontSize: 16,
@@ -18,10 +19,10 @@ export const styles = StyleSheet.create({
   voteNumber: {
     fontSize: 14,
     fontFamily: "SenBold",
-    marginLeft: 5,
+    marginLeft: 8,
   },
   belowStars: {
-    marginTop: 4,
+    marginTop: 16,
     display: "flex",
     flexDirection: "row",
     marginLeft: 16,
@@ -35,6 +36,7 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
     flexDirection: "row",
     alignItems: "center",
+    marginRight: 8
   },
   scoreText: {
     fontSize: 16,
@@ -47,7 +49,6 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     marginTop: 16,
-    marginBottom: 10,
   },
   rowContainer: {
     display: "flex",
@@ -70,5 +71,20 @@ export const styles = StyleSheet.create({
     display: "flex",
     alignItems: "center",
     marginTop: 10,
+  },
+  iconButton: {
+    paddingLeft: 8,
+    flexDirection: "row",
+    alignItems: "center",
+        paddingTop: 12,
+        paddingBottom: 12
+  },
+  iconButtonWithMargin: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginLeft: 8,
+    paddingLeft: 8,
+    paddingTop: 12,
+    paddingBottom: 12
   },
 });

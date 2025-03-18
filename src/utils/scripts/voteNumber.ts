@@ -6,72 +6,94 @@ import {
   RateItPoll,
 } from "../types";
 
-export const voteNumberRateIt = (item: RateItPoll, gender: string) => {
-  switch (gender) {
-    case Genders.All:
-      return item.votes.all.totalVotes;
-    case Genders.Men:
-      return item.votes.men.totalVotes;
-    case Genders.Women:
-      return item.votes.women.totalVotes;
-    default:
-      return item.votes.all.totalVotes;
-  }
+export const voteNumberRateIt = (item: RateItPoll, genders: string[]) => {
+  return genders.reduce((total, gender) => {
+    return total + (item.votes[gender]?.totalVotes || 0);
+  }, 0);
 };
 
 export const voteNumberHotorNot = (item: HotOrNotPoll, genders: string[]) => {
   return genders.reduce((total, gender) => {
     switch (gender) {
       case Genders.Men:
-        return total + (item.votes.hot.men + item.votes.not.men);
+        return total + ((item.votes.hot.men ?? 0) + (item.votes.not.men ?? 0));
       case Genders.Women:
-        return total + (item.votes.hot.women + item.votes.not.women);
+        return (
+          total + ((item.votes.hot.women ?? 0) + (item.votes.not.women ?? 0))
+        );
       case Genders.Others:
-        return total + (item.votes.hot.others + item.votes.not.others);
+        return (
+          total + ((item.votes.hot.others ?? 0) + (item.votes.not.others ?? 0))
+        );
       case Genders.Nonbinary:
-        return total + (item.votes.hot.nonbinary + item.votes.not.nonbinary);
+        return (
+          total +
+          ((item.votes.hot.nonbinary ?? 0) + (item.votes.not.nonbinary ?? 0))
+        );
       default:
         return total;
     }
   }, 0);
 };
 
-
-export const voteNumberBestPiece = (item: BestPiecePoll, gender: string) => {
-  switch (gender) {
-    case Genders.All:
-      return item.votes.all;
-    case Genders.Men:
-      return (
-        item.votes.first?.men +
-        item.votes.second?.men +
-        item.votes.third?.men +
-        item.votes.fourth?.men
-      );
-    case Genders.Women:
-      return (
-        item.votes.first?.women +
-        item.votes.second?.women +
-        item.votes.third?.women +
-        item.votes.fourth?.women
-      );
-    default:
-      return item.votes.all;
-  }
+export const voteNumberBestPiece = (item: BestPiecePoll, genders: string[]) => {
+  return genders.reduce((total, gender) => {
+    switch (gender) {
+      case Genders.Men:
+        return (
+          total +
+          ((item.votes.first?.men ?? 0) +
+            (item.votes.second?.men ?? 0) +
+            (item.votes.third?.men ?? 0) +
+            (item.votes.fourth?.men ?? 0))
+        );
+      case Genders.Women:
+        return (
+          total +
+          ((item.votes.first?.women ?? 0) +
+            (item.votes.second?.women ?? 0) +
+            (item.votes.third?.women ?? 0) +
+            (item.votes.fourth?.women ?? 0))
+        );
+      case Genders.Others:
+        return (
+          total +
+          ((item.votes.first?.others ?? 0) +
+            (item.votes.second?.others ?? 0) +
+            (item.votes.third?.others ?? 0) +
+            (item.votes.fourth?.others ?? 0))
+        );
+      case Genders.Nonbinary:
+        return (
+          total +
+          ((item.votes.first?.nonbinary ?? 0) +
+            (item.votes.second?.nonbinary ?? 0) +
+            (item.votes.third?.nonbinary ?? 0) +
+            (item.votes.fourth?.nonbinary ?? 0))
+        );
+      default:
+        return total;
+    }
+  }, 0);
 };
 
 export const voteNumberCompetition = (
   item: CompetitionPoll,
-  gender: string
+  genders: string[]
 ) => {
-  switch (gender) {
-    case Genders.All:
-      return item.votes.all.count;
-    case Genders.Men:
-      return item.votes.men.count;
-    case Genders.Women:
-      return item.votes.women.count;
-    default:
-      return item.votes.all.count;
-  }
+  return genders.reduce((total, gender) => {
+    switch (gender) {
+      case Genders.Men:
+        return total + (item.votes.men?.count ?? 0);
+      case Genders.Women:
+        return total + (item.votes.women?.count ?? 0);
+      case Genders.Others:
+        return total + (item.votes.others?.count ?? 0);
+      case Genders.Nonbinary:
+        return total + (item.votes.nonbinary?.count ?? 0);
+      default:
+        return total;
+    }
+  }, 0);
 };
+

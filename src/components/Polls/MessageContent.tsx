@@ -23,7 +23,7 @@ const MessageContent = ({
   const [step, setStep] = useState(MessageStep.Main);
   const [message, setMessage] = useState<string>("");
   const textColor = useThemeColor("text");
-  const inputBackground = useThemeColor("inputBackground");
+  const inputBackground = useThemeColor("bottomSheetInputBackground");
   const borderColor = useThemeColor("borderColor");
 
   return (

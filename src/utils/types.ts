@@ -73,7 +73,7 @@ export interface BestPiecePoll extends PollBase {
   title: string;
   pollType: PollType.BestPiece;
   votes: {
-    all: number;
+    all: number
     first: Record<string, number>;
     second: Record<string, number>;
     third: Record<string, number>;
@@ -192,7 +192,7 @@ export interface BestPiecePollChoiceProps {
   positionAnim: Animated.Value;
   percentage: string;
   isVoted: boolean;
-  handleVote: () => void;
+  handleVote?: () => void;
   style?: StyleProp<ViewStyle>;
   text: string;
   index: number;
@@ -226,6 +226,7 @@ export interface CompetitionProps {
   isVisible: boolean;
   openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
   resultGender: Genders[]
+  isVoteRequired?: boolean
 }
 
 export type StarsTypes = {
@@ -277,7 +278,8 @@ export interface RateItProps {
   item: RateItPoll;
   isVisible: boolean;
   openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
-  resultGender: Genders[]
+  resultGender: Genders[];
+  isVoteRequired?: boolean
 }
 
 export type TabIconTypes = {
