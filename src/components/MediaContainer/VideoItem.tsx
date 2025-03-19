@@ -2,7 +2,8 @@ import { useEffect, memo, useRef, useState } from "react";
 import { View, Text, Dimensions, Animated, DimensionValue } from "react-native";
 import { styles } from "./MediaContainer.styles";
 import { VideoItemProps } from "@/utils/types";
-import { ResizeMode, Video } from "expo-av";
+import { ResizeMode, Video, Audio } from "expo-av";
+import { useAppContext } from "@/context/AppContext";
 
 const { width } = Dimensions.get("window");
 
@@ -15,17 +16,27 @@ function VideoItem({
   isVisible,
   isSmall,
   size,
+  isStop
 }: VideoItemProps) {
   const video = useRef<Video | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
-
+const { isMuted } = useAppContext();
   useEffect(() => {
     const action =
-      isVisible && itemIndex === currentIndex ? "playAsync" : "pauseAsync";
+      !isStop && isVisible && itemIndex === currentIndex ? "playAsync" : "pauseAsync";
     if (isLoaded) {
       video.current?.[action]?.();
     }
-  }, [isVisible, itemIndex, currentIndex, isLoaded]);
+  }, [isVisible, itemIndex, currentIndex, isLoaded, isStop]);
+
+  useEffect(() => {
+    (async () => {
+      await Audio.setAudioModeAsync({
+        playsInSilentModeIOS: true,
+      });
+    })();
+  }, []);
+
 
   const styleCondition = isSmall
     ? { width: size, borderRadius: 10, height: size }
@@ -40,8 +51,8 @@ function VideoItem({
         useNativeControls={false}
         resizeMode={ResizeMode.COVER}
         isLooping
-        isMuted={isSmall}
-        onLoad={() => setIsLoaded(true)} 
+        isMuted={isSmall || isMuted}
+        onLoad={() => setIsLoaded(true)}
       />
 
       {(selectedStars as number) > 0 && (

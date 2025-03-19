@@ -1,11 +1,12 @@
-import { View, Text, StyleSheet } from "react-native";
-import { Poll } from "@/utils/types";
+import { View, Text, StyleSheet, Pressable } from "react-native";
+import { MediaItemType, Poll, PollType } from "@/utils/types";
 import { useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import GenericButton from "../GenericButton";
 import MessageSent from "@/assets/icons/message-sent.svg";
 import { useTranslation } from "react-i18next";
 import { BottomSheetTextInput, BottomSheetView } from "@gorhom/bottom-sheet";
+import SmallMediaItem from "../MediaContainer/SmallMediaItem";
 
 enum MessageStep {
   Main,
@@ -15,12 +16,19 @@ enum MessageStep {
 const MessageContent = ({
   bottomSheetPollItem,
   handleDismiss,
+  isVoted,
 }: {
   bottomSheetPollItem: Poll | undefined;
   handleDismiss: any;
+  isVoted: boolean;
 }) => {
+  console.log(bottomSheetPollItem);
   const { t } = useTranslation();
   const [step, setStep] = useState(MessageStep.Main);
+  const [receiverId, setReceiverId] = useState(
+    bottomSheetPollItem?.creatorId ?? undefined
+  );
+  const competitionBorderColor = useThemeColor("competitionBorderColor");
   const [message, setMessage] = useState<string>("");
   const textColor = useThemeColor("text");
   const inputBackground = useThemeColor("bottomSheetInputBackground");
@@ -28,50 +36,145 @@ const MessageContent = ({
 
   return (
     <BottomSheetView>
-      {step === MessageStep.Main && (
-        <>
+      {isVoted ? (
+        <View>
+          {step === MessageStep.Main && (
+            <>
+              <View style={styles.headerContainer}>
+                <Text style={[styles.headerText, { color: textColor }]}>
+                  Mesaj Gönder
+                </Text>
+              </View>
+
+              {bottomSheetPollItem?.pollType === PollType.Competition ? (
+                <>
+                  <Text
+                    style={{
+                      color: textColor,
+                      fontFamily: "SenBold",
+                      marginHorizontal: 24,
+                      marginTop: 16,
+                    }}
+                  >
+                    Mesaj göndermek istediğin kişiyi seç
+                  </Text>
+                  <View
+                    style={{
+                      marginTop: 8,
+                      display: "flex",
+                      flexDirection: "row",
+                      marginBottom: 16,
+                      marginHorizontal: 24,
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    {bottomSheetPollItem &&
+                      bottomSheetPollItem.medias.map(
+                        (media: MediaItemType, index: number) => (
+                          <Pressable
+                            key={index}
+                            style={{
+                              borderWidth:
+                                receiverId ===
+                                bottomSheetPollItem.participants[index]
+                                  ? 1.5
+                                  : 0,
+                              borderColor: competitionBorderColor,
+                              borderRadius: 12,
+                              height: 78,
+                              width: 78,
+                            }}
+                            onPress={() => {
+                              setReceiverId(
+                                bottomSheetPollItem.participants[index]
+                              );
+                            }}
+                          >
+                            <SmallMediaItem
+                              key={index}
+                              media={media}
+                              isVisible={true}
+                              size={75}
+                            />
+                          </Pressable>
+                        )
+                      )}
+                  </View>
+                  <Text
+                    style={{
+                      color: textColor,
+                      fontFamily: "SenBold",
+                      marginHorizontal: 24,
+                    }}
+                  >
+                    Mesaj
+                  </Text>
+                </>
+              ) : null}
+
+              <BottomSheetTextInput
+                placeholder={"Ne söylemek istersin?"}
+                multiline
+                onChangeText={setMessage}
+                value={message}
+                style={[
+                  styles.textInput,
+                  {
+                    color: textColor,
+                    backgroundColor: inputBackground,
+                    borderColor: borderColor,
+                    marginTop:
+                      bottomSheetPollItem?.pollType === PollType.Competition
+                        ? 5
+                        : 20,
+                  },
+                ]}
+              />
+              <GenericButton
+              disabled={!receiverId || message === ""}
+                containerStyle={styles.buttonContainer}
+                handlePress={() => {
+                  setStep(MessageStep.Done);
+                  // receiverIdye mesaj gönder
+                }}
+                text="Gönder"
+              />
+            </>
+          )}
+
+          {step === MessageStep.Done && (
+            <>
+              <Text style={[styles.headerText, { color: textColor }]}>
+                Mesaj Gönderildi!
+              </Text>
+              <View style={styles.iconContainer}>
+                <MessageSent width={120} height={120} />
+              </View>
+              <Text style={[styles.infoText, { color: textColor }]}>
+                Mesajınız başarıyla gönderildi.
+              </Text>
+              <GenericButton
+                containerStyle={styles.buttonContainer}
+                handlePress={handleDismiss}
+                text={t("okay")}
+              />
+            </>
+          )}
+        </View>
+      ) : (
+        <View style={{ display: "flex", justifyContent: "center" }}>
           <Text style={[styles.headerText, { color: textColor }]}>
             Mesaj Gönder
           </Text>
-          <BottomSheetTextInput
-            placeholder={"Ne söylemek istersin?"}
-            multiline
-            onChangeText={setMessage}
-            value={message}
-            style={[
-              styles.textInput,
-              {
-                color: textColor,
-                backgroundColor: inputBackground,
-                borderColor: borderColor,
-              },
-            ]}
-          />
-          <GenericButton
-            containerStyle={styles.buttonContainer}
-            handlePress={() => setStep(MessageStep.Done)}
-            text="Gönder"
-          />
-        </>
-      )}
-
-      {step === MessageStep.Done && (
-        <>
-          <Text style={[styles.headerText, { color: textColor }]}>
-            Mesaj Gönderildi!
-          </Text>
-          <View style={styles.iconContainer}>
-            <MessageSent width={120} height={120} />
-          </View>
           <Text style={[styles.infoText, { color: textColor }]}>
-            Mesajınız başarıyla gönderildi.
+            To send a message, please cast your vote.
           </Text>
           <GenericButton
             containerStyle={styles.buttonContainer}
             handlePress={handleDismiss}
             text={t("okay")}
           />
-        </>
+        </View>
       )}
     </BottomSheetView>
   );
@@ -79,12 +182,15 @@ const MessageContent = ({
 
 const styles = StyleSheet.create({
   headerText: {
-    marginTop: 10,
     textAlign: "center",
     fontFamily: "SenBold",
     fontSize: 20,
-    marginHorizontal: 24,
-    marginBottom: 10,
+  },
+  headerContainer: {
+    marginTop: 10,
+    paddingHorizontal: 24,
+    paddingBottom: 15,
+    borderBottomWidth: 1,
   },
   buttonContainer: {
     marginHorizontal: 24,

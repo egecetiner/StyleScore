@@ -142,6 +142,7 @@ export type MediaContainerProps = {
 };
 
 export interface MediaItemProps {
+  isStop?: boolean;
   media: MediaItemType;
   overlayStyle?: any;
   selectedStars?: number;

@@ -1,11 +1,20 @@
-import { createContext, useContext, ReactNode } from "react";
+import { createContext, useContext, useState, ReactNode } from "react";
 
-interface AppContextType {}
+interface AppContextType {
+  isMuted: boolean;
+  setIsMuted: React.Dispatch<React.SetStateAction<boolean>>;
+}
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
-  return <AppContext.Provider value={{}}>{children}</AppContext.Provider>;
+  const [isMuted, setIsMuted] = useState(false);
+
+  return (
+    <AppContext.Provider value={{ isMuted, setIsMuted }}>
+      {children}
+    </AppContext.Provider>
+  );
 };
 
 export const useAppContext = () => {

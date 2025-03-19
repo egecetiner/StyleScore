@@ -1,11 +1,21 @@
 import { useState, useCallback } from "react";
-import { View, Text, Dimensions, ScrollView, Pressable } from "react-native";
+import {
+  View,
+  Text,
+  Dimensions,
+  ScrollView,
+  Pressable,
+  Platform,
+} from "react-native";
 import { BlurView } from "expo-blur";
 import Cross from "@/assets/icons/cross.svg";
 import MediaItem from "./MediaItem";
 import { styles } from "./MediaContainer.styles";
 import { MediaContainerProps } from "@/utils/types";
 import { useTranslation } from "react-i18next";
+import { FontAwesome6, Octicons } from "@expo/vector-icons";
+import { useAppContext } from "@/context/AppContext";
+import * as Haptics from "expo-haptics";
 
 const { width } = Dimensions.get("window");
 
@@ -17,10 +27,12 @@ function MediaContainer({
   isVoted,
   isVisible,
   selectMedia,
-  orderIndex
+  orderIndex,
 }: MediaContainerProps) {
   const { t } = useTranslation();
+  const { isMuted, setIsMuted } = useAppContext();
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isStop, setIsStop] = useState(false);
   const handleMomentumScrollEnd = useCallback((event: any) => {
     const newIndex = Math.round(event.nativeEvent.contentOffset.x / width);
     setCurrentIndex(newIndex);
@@ -34,9 +46,18 @@ function MediaContainer({
   const isSingleMedia = medias.length === 1;
   const tintCondition =
     selectedStars && !isVoted ? "light" : "systemChromeMaterialDark";
+  const selectCondition = selectMedia && !isVoted && orderIndex !== -1;
 
+  const onPressContainer = () => {
+    if (Platform.OS === "ios") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    }
+    if (medias[currentIndex].type === "video" && !selectedStars) {
+      setIsStop(true);
+    }
+  };
   return (
-    <View style={styles.carouselContainer}>
+    <Pressable onLongPress={onPressContainer} style={styles.carouselContainer}>
       {medias.length > 1 && (
         <BlurView
           intensity={100}
@@ -49,19 +70,52 @@ function MediaContainer({
         </BlurView>
       )}
 
-{/* {medias[currentIndex].type === "video" && (
+      {medias[currentIndex].type === "video" && isStop && (
         <BlurView
           intensity={100}
           tint={tintCondition}
           style={styles.muteContainer}
         >
-          <Text style={styles.count}>
-            {`${currentIndex + 1}/${medias.length}`}
-          </Text>
+          <Pressable
+            onPress={() => {
+              if (Platform.OS === "ios") {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              }
+              setIsMuted((prev) => !prev);
+              setIsStop(false);
+            }}
+            style={styles.mutePressable}
+          >
+            {isMuted ? (
+              <Octicons name="mute" size={16} color="white" />
+            ) : (
+              <Octicons name="unmute" size={16} color="white" />
+            )}
+          </Pressable>
         </BlurView>
-      )} */}
+      )}
 
-      {selectMedia && !isVoted && orderIndex !== -1 && (
+      {medias[currentIndex].type === "video" && isStop && (
+        <BlurView
+          intensity={100}
+          tint={tintCondition}
+          style={styles.playContainer}
+        >
+          <Pressable
+            onPress={() => {
+              if (Platform.OS === "ios") {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              }
+              setIsStop(false);
+            }}
+            style={styles.playPressable}
+          >
+            <FontAwesome6 name="play" size={20} color="white" />
+          </Pressable>
+        </BlurView>
+      )}
+
+      {selectCondition && (
         <View style={styles.selectWrapper}>
           <BlurView
             intensity={100}
@@ -95,6 +149,7 @@ function MediaContainer({
       {isSingleMedia ? (
         <View style={styles.container}>
           <MediaItem
+            isStop={isStop}
             media={medias[0]}
             overlayStyle={overlayStyle}
             selectedStars={selectedStars || 0}
@@ -114,6 +169,7 @@ function MediaContainer({
           {medias.map((media, index) => (
             <View key={index} style={[styles.imageWrapper, { width }]}>
               <MediaItem
+                isStop={isStop}
                 media={media}
                 overlayStyle={overlayStyle}
                 selectedStars={selectedStars || 0}
@@ -125,7 +181,7 @@ function MediaContainer({
           ))}
         </ScrollView>
       )}
-    </View>
+    </Pressable>
   );
 }
 

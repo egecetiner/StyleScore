@@ -11,10 +11,12 @@ function MediaItem({
   currentIndex,
   itemIndex,
   isVisible,
+  isStop,
 }: MediaItemProps) {
   if (media.type === "video") {
     return (
       <VideoItem
+        isStop={isStop}
         uri={media.uri}
         overlayStyle={overlayStyle}
         selectedStars={selectedStars}

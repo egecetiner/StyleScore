@@ -20,6 +20,7 @@ import ResultHotOrNot from "./ResultHotOrNot";
 import ResultBestPiece from "./ResultBestPiece";
 import ResultRateIt from "./ResultRateIt";
 import ResultCompetition from "./ResultCompetition";
+import { useAppContext } from "@/context/AppContext";
 
 export default function PollsComponent({
   isVoteRequired,
@@ -116,7 +117,7 @@ export default function PollsComponent({
   };
 
   const handleDismiss = () => {
-    setTempFilters(filters); 
+    setTempFilters(filters);
     setBottomSheetType("");
     setBottomSheetPollItem(undefined);
     bottomSheetModalRef.current?.dismiss();
@@ -141,7 +142,7 @@ export default function PollsComponent({
             toggleState={toggleState}
             openStates={openStates}
             onPressButton={() => {
-              setFilters(tempFilters)
+              setFilters(tempFilters);
               handleDismiss();
             }}
           />
@@ -158,6 +159,7 @@ export default function PollsComponent({
           <MessageContent
             bottomSheetPollItem={bottomSheetPollItem}
             handleDismiss={handleDismiss}
+            isVoted={bottomSheetPollItemIsVoted}
           />
         );
       case BottomSheetType.Comment:
@@ -184,23 +186,23 @@ export default function PollsComponent({
             );
 
           case PollType.RateIt:
-          return (
-            <ResultRateIt
-              item={bottomSheetPollItem}
-              isVoted={bottomSheetPollItemIsVoted}
-              handleDismiss={handleDismiss}
-              resultGender={filters.resultGender}
-            />
-          );
+            return (
+              <ResultRateIt
+                item={bottomSheetPollItem}
+                isVoted={bottomSheetPollItemIsVoted}
+                handleDismiss={handleDismiss}
+                resultGender={filters.resultGender}
+              />
+            );
           case PollType.Competition:
-          return (
-            <ResultCompetition
-              item={bottomSheetPollItem}
-              isVoted={bottomSheetPollItemIsVoted}
-              handleDismiss={handleDismiss}
-              resultGender={filters.resultGender}
-            />
-          );
+            return (
+              <ResultCompetition
+                item={bottomSheetPollItem}
+                isVoted={bottomSheetPollItemIsVoted}
+                handleDismiss={handleDismiss}
+                resultGender={filters.resultGender}
+              />
+            );
           default:
             return null;
         }
@@ -232,7 +234,6 @@ export default function PollsComponent({
     setBottomSheetPollItem(pollItem);
     setBottomSheetPollItemIsVoted(isVoted);
   };
-
   return (
     <GestureHandlerRootView style={[styles.container, { backgroundColor }]}>
       <AnimatedHeader setOpenFilters={openFilters} translateY={translateY} />

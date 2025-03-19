@@ -160,7 +160,7 @@ const ResultHotOrNot = ({
 const styles = StyleSheet.create({
   headerContainer: {
     marginTop: 10,
-    marginHorizontal: 24,
+    paddingHorizontal: 24,
     paddingBottom: 15,
     flexDirection: "row",
     display: "flex",
