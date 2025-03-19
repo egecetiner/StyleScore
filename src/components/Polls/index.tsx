@@ -240,6 +240,9 @@ export default function PollsComponent({
       <AnimatedHeader setOpenFilters={openFilters} translateY={translateY} />
       <Animated.FlatList
       ref={flatListRef}
+      removeClippedSubviews={true}
+      initialNumToRender={5} // Başlangıçta sadece 5 öğe yükler
+      maxToRenderPerBatch={5} // Aynı anda en fazla 5 öğe yükler
         onScroll={onScroll}
         scrollEventThrottle={16}
         ListHeaderComponent={isVoteRequired ? <ProgressBar /> : null}

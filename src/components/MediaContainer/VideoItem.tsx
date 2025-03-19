@@ -43,7 +43,7 @@ const { isMuted } = useAppContext();
     : { width, borderRadius: 0, height: "100%" as DimensionValue };
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ width: size, height: size }}>
       <Video
         ref={video}
         style={[styles.video, styleCondition]}

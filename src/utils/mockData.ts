@@ -84,7 +84,7 @@ export const pollData = [
         pollType: PollType.BestPiece,
         title: "Which one is the best party outfit?",
         medias: [
-            { type: "image", uri: Person2 },
+            { type: "video", uri: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4" },
             { type: "image", uri: Person1 },
             { type: "image", uri: Person4 },
             { type: "image", uri: Person4 }
