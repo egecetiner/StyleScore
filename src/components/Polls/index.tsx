@@ -31,6 +31,7 @@ export default function PollsComponent({
   pollTypeFilter?: PollType;
   pathname: string;
 }) {
+  const flatListRef = useAppContext();
   const backgroundColor = useThemeColor("background");
   const [refreshing, setRefreshing] = useState(false);
   const [fetchedPollData, setFetchedPollData] = useState<Poll[]>(
@@ -238,6 +239,7 @@ export default function PollsComponent({
     <GestureHandlerRootView style={[styles.container, { backgroundColor }]}>
       <AnimatedHeader setOpenFilters={openFilters} translateY={translateY} />
       <Animated.FlatList
+      ref={flatListRef}
         onScroll={onScroll}
         scrollEventThrottle={16}
         ListHeaderComponent={isVoteRequired ? <ProgressBar /> : null}

@@ -1,5 +1,5 @@
-import { Tabs } from "expo-router";
-import { useColorScheme } from "react-native";
+import { Tabs, usePathname, useRouter } from "expo-router";
+import { Pressable, useColorScheme } from "react-native";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import TabIcon from "@/components/TabIcon";
 import AddNew from "@/assets/icons/add-new.svg";
@@ -14,14 +14,17 @@ import ActiveDarkAddNew from "@/assets/icons/active-add-new-dark.svg";
 import ActiveDarkBadge from "@/assets/icons/active-badge-dark.svg";
 import ActiveDarkProfile from "@/assets/icons/active-profile-dark.svg";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useAppContext } from "@/context/AppContext";
 
 export default function TabLayout() {
   const textColor = useThemeColor("text");
+  const flatListRef = useAppContext()
   const backgroundColor = useThemeColor("background");
   const headerBackground = useThemeColor("headerBackground");
   const borderColor = useThemeColor("borderColor");
   const isDarkMode = useColorScheme() === "dark";
-
+const pathname = usePathname()
+const router = useRouter();
   const tabBarStyle = {
     borderColor,
     borderTopWidth: 1,
@@ -34,6 +37,12 @@ export default function TabLayout() {
     tabBarShowLabel: false,
   };
 
+  const handlePress = () => {
+    if (isActive) {
+      flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+    }
+  };
+
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: headerBackground }}
@@ -42,6 +51,7 @@ export default function TabLayout() {
       <Tabs screenOptions={screenOptions}>
         <Tabs.Screen
           name="index"
+          
           options={{
             headerShown: false,
             tabBarIcon: ({ color }) => (
@@ -51,6 +61,18 @@ export default function TabLayout() {
                 ActiveIcon={ActiveHome}
                 InactiveIcon={Home}
                 textColor={textColor}
+              />
+            ),
+            tabBarButton: (props) => (
+              <Pressable
+                {...props}
+                onPress={() => {
+                  if (pathname === "/") {
+                    flatListRef.current?.scrollToOffset({ offset: 0, animated: true }); // Listeyi b
+                  } else {
+                    router.push("/"); // Normal geçiş yap
+                  }
+                }}
               />
             ),
           }}

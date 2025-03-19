@@ -1,17 +1,20 @@
-import { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useContext, useState, ReactNode, useRef, RefObject } from "react";
+import { FlatList } from "react-native";
 
 interface AppContextType {
   isMuted: boolean;
   setIsMuted: React.Dispatch<React.SetStateAction<boolean>>;
+  flatListRef: RefObject<FlatList<any>>
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [isMuted, setIsMuted] = useState(false);
-
+  const flatListRef = useRef<FlatList>(null);
+  
   return (
-    <AppContext.Provider value={{ isMuted, setIsMuted }}>
+    <AppContext.Provider value={{ isMuted, setIsMuted, flatListRef }}>
       {children}
     </AppContext.Provider>
   );
