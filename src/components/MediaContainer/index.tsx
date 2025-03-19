@@ -49,15 +49,17 @@ function MediaContainer({
   const selectCondition = selectMedia && !isVoted && orderIndex !== -1;
 
   const onPressContainer = () => {
-    if (Platform.OS === "ios") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    }
-    if (medias[currentIndex].type === "video" && !selectedStars) {
+
+    if (medias[currentIndex].type === "video" && !selectedStars && !isStop) {
+      if (Platform.OS === "ios") {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      }
       setIsStop(true);
     }
   };
   return (
-    <Pressable onLongPress={onPressContainer} style={styles.carouselContainer}>
+    <View style={styles.carouselContainer}>
+   
       {medias.length > 1 && (
         <BlurView
           intensity={100}
@@ -147,7 +149,7 @@ function MediaContainer({
       )}
 
       {isSingleMedia ? (
-        <View style={styles.container}>
+        <Pressable onLongPress={onPressContainer} delayLongPress={200} style={styles.container}>
           <MediaItem
             isStop={isStop}
             media={medias[0]}
@@ -157,7 +159,7 @@ function MediaContainer({
             itemIndex={0}
             isVisible={isVisible}
           />
-        </View>
+        </Pressable>
       ) : (
         <ScrollView
           horizontal
@@ -167,7 +169,7 @@ function MediaContainer({
           scrollEventThrottle={16}
         >
           {medias.map((media, index) => (
-            <View key={index} style={[styles.imageWrapper, { width }]}>
+            <Pressable onLongPress={onPressContainer} delayLongPress={200} key={index} style={[styles.imageWrapper, { width }]}>
               <MediaItem
                 isStop={isStop}
                 media={media}
@@ -177,11 +179,12 @@ function MediaContainer({
                 itemIndex={index}
                 isVisible={isVisible}
               />
-            </View>
+            </Pressable>
           ))}
         </ScrollView>
       )}
-    </Pressable>
+
+    </View>
   );
 }
 
