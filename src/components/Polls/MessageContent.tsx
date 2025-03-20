@@ -22,7 +22,6 @@ const MessageContent = ({
   handleDismiss: any;
   isVoted: boolean;
 }) => {
-  console.log(bottomSheetPollItem);
   const { t } = useTranslation();
   const [step, setStep] = useState(MessageStep.Main);
   const [receiverId, setReceiverId] = useState(
@@ -36,15 +35,16 @@ const MessageContent = ({
 
   return (
     <BottomSheetView>
-      {isVoted ? (
-        <View>
-          {step === MessageStep.Main && (
-            <>
-              <View style={styles.headerContainer}>
+        <View style={styles.headerContainer}>
                 <Text style={[styles.headerText, { color: textColor }]}>
                   Mesaj Gönder
                 </Text>
               </View>
+      {isVoted ? (
+        <View>
+          {step === MessageStep.Main && (
+            <>
+            
 
               {bottomSheetPollItem?.pollType === PollType.Competition ? (
                 <>
@@ -54,6 +54,8 @@ const MessageContent = ({
                       fontFamily: "SenBold",
                       marginHorizontal: 24,
                       marginTop: 16,
+                      fontSize: 16,
+                      marginBottom: 6
                     }}
                   >
                     Mesaj göndermek istediğin kişiyi seç
@@ -105,6 +107,8 @@ const MessageContent = ({
                       color: textColor,
                       fontFamily: "SenBold",
                       marginHorizontal: 24,
+                      fontSize: 16,
+                      marginBottom: 6
                     }}
                   >
                     Mesaj
@@ -131,7 +135,7 @@ const MessageContent = ({
                 ]}
               />
               <GenericButton
-              disabled={!receiverId || message === ""}
+                disabled={!receiverId || message === ""}
                 containerStyle={styles.buttonContainer}
                 handlePress={() => {
                   setStep(MessageStep.Done);
@@ -163,9 +167,6 @@ const MessageContent = ({
         </View>
       ) : (
         <View style={{ display: "flex", justifyContent: "center" }}>
-          <Text style={[styles.headerText, { color: textColor }]}>
-            Mesaj Gönder
-          </Text>
           <Text style={[styles.infoText, { color: textColor }]}>
             To send a message, please cast your vote.
           </Text>
@@ -207,7 +208,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   infoText: {
-    marginTop: 10,
+    marginTop: 30,
     textAlign: "center",
     fontFamily: "Sen",
     fontSize: 16,

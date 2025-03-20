@@ -21,6 +21,7 @@ import ResultBestPiece from "./ResultBestPiece";
 import ResultRateIt from "./ResultRateIt";
 import ResultCompetition from "./ResultCompetition";
 import { useAppContext } from "@/context/AppContext";
+import CommentContent from "./CommentContent";
 
 export default function PollsComponent({
   isVoteRequired,
@@ -164,7 +165,13 @@ export default function PollsComponent({
           />
         );
       case BottomSheetType.Comment:
-        return <SettingsContent />;
+        return (
+          <CommentContent
+            bottomSheetPollItem={bottomSheetPollItem}
+            handleDismiss={handleDismiss}
+            isVoted={bottomSheetPollItemIsVoted}
+          />
+        );
       case BottomSheetType.Result:
         switch (bottomSheetPollItem?.pollType) {
           case PollType.HotOrNot:
@@ -239,10 +246,10 @@ export default function PollsComponent({
     <GestureHandlerRootView style={[styles.container, { backgroundColor }]}>
       <AnimatedHeader setOpenFilters={openFilters} translateY={translateY} />
       <Animated.FlatList
-      ref={flatListRef}
-      removeClippedSubviews={true}
-      initialNumToRender={5} // Başlangıçta sadece 5 öğe yükler
-      maxToRenderPerBatch={5} // Aynı anda en fazla 5 öğe yükler
+        ref={flatListRef}
+        removeClippedSubviews={true}
+        initialNumToRender={5} // Başlangıçta sadece 5 öğe yükler
+        maxToRenderPerBatch={5} // Aynı anda en fazla 5 öğe yükler
         onScroll={onScroll}
         scrollEventThrottle={16}
         ListHeaderComponent={isVoteRequired ? <ProgressBar /> : null}

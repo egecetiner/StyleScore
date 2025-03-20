@@ -50,11 +50,11 @@ function MediaContainer({
 
   const onPressContainer = () => {
 
-    if (medias[currentIndex].type === "video" && !selectedStars && !isStop) {
+    if (medias[currentIndex].type === "video" && !selectedStars) {
       if (Platform.OS === "ios") {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       }
-      setIsStop(true);
+      setIsStop((prev)=> !prev);
     }
   };
   return (
