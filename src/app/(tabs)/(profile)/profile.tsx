@@ -38,6 +38,20 @@ const Profile = () => {
         </View>
       ),
     },
+    {
+      onPress: () => {
+        router.push({
+          pathname: "/(tabs)/(profile)/votedPolls",
+          params: { title: "Oyladığım Anketler" },
+        });
+      },
+      title: "Oyladığım Anketler",
+      icon: (
+        <View style={styles.rightArrowContainer}>
+          <RightArrow color={textColor} />
+        </View>
+      ),
+    },
     // { onPress: () => { console.log("asd1") }, title: 'Change Password', icon: <ChangePasswordIcon color={textColor} /> },
     {
       onPress: () => {

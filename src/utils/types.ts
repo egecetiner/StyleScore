@@ -59,6 +59,15 @@ export interface PollBase {
   medias: MediaItemType[];
   id: number;
   createdAt: string;
+  comments: CommentItem[];
+  creatorId?: number
+}
+
+export interface CommentItem {
+  comment: string;
+  id: number;
+  likeCount: number;
+  commentorId: number
 }
 
 export interface MediaItemType {

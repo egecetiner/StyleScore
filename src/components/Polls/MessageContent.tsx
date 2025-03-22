@@ -32,14 +32,13 @@ const MessageContent = ({
   const textColor = useThemeColor("text");
   const inputBackground = useThemeColor("bottomSheetInputBackground");
   const borderColor = useThemeColor("borderColor");
-
   return (
     <BottomSheetView>
-        <View style={styles.headerContainer}>
+    {step !== MessageStep.Done &&    <View style={styles.headerContainer}>
                 <Text style={[styles.headerText, { color: textColor }]}>
                   Mesaj Gönder
                 </Text>
-              </View>
+              </View>}
       {isVoted ? (
         <View>
           {step === MessageStep.Main && (
@@ -148,7 +147,7 @@ const MessageContent = ({
 
           {step === MessageStep.Done && (
             <>
-              <Text style={[styles.headerText, { color: textColor }]}>
+              <Text style={[styles.headerText, { color: textColor, marginTop: 10 }]}>
                 Mesaj Gönderildi!
               </Text>
               <View style={styles.iconContainer}>
@@ -185,7 +184,7 @@ const styles = StyleSheet.create({
   headerText: {
     textAlign: "center",
     fontFamily: "SenBold",
-    fontSize: 20,
+    fontSize: 20
   },
   headerContainer: {
     marginTop: 10,
@@ -201,7 +200,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     marginTop: 20,
-    marginBottom: 30,
+    marginBottom: 20,
   },
   iconContainer: {
     marginTop: 10,
@@ -221,6 +220,9 @@ const styles = StyleSheet.create({
     height: 100,
     borderRadius: 8,
     paddingLeft: 16,
+    paddingRight:16,
+    paddingTop: 8,
+    paddingBottom: 8,
     fontSize: 14,
     fontFamily: "Sen",
     borderWidth: 1,

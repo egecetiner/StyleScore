@@ -22,6 +22,12 @@ export default function ProfileRouter() {
           headerShown: false
         }}
       />
+        <Stack.Screen
+        name="votedPolls"
+        options={{
+          headerShown: false
+        }}
+      />
       {/* <Stack.Screen name="changePassword" options={{
                 header: (props) => {
                     return (

@@ -29,6 +29,7 @@ export const Colors = {
     hotColor: "rgba(193, 184, 129, 0.4)",
     bottomSheetBackground: "#FAFAFA",
     bottomSheetInputBackground: "#F5F5F5",
+    buttonInsideInput: "#D9D9D9"
   },
   dark: {
     headerBackground: "#1E2124",
@@ -51,7 +52,7 @@ export const Colors = {
     starSelected: "#B8860B",
     starUnselected: "#333333",
     competitionColor: "rgba(95, 49, 53, 0.3)",
-
+    buttonInsideInput: "#2E3135",
     bestColor: "rgba(83, 72, 63, 0.3)",
     rateColor: "rgba(161, 131, 102, 0.3)",
     rateLayoutColor: "rgba(161, 131, 102, 0.8)",

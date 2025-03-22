@@ -171,7 +171,7 @@ const Competition = memo(({
           >
             <CommentIcon width={20} height={20} color={text} />
             <Text style={[styles.voteNumber, { color: text }]}>
-              {voteNumberCompetition(item, resultGender)}
+            {item.comments?.length ?? 0}
             </Text>
           </Pressable>
 

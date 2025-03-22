@@ -187,7 +187,7 @@ const BestPiece = memo(({
         >
           <CommentIcon width={20} height={20} color={text} />
           <Text style={[styles.voteNumber, { color: text }]}>
-            {voteNumberBestPiece(item, resultGender)}
+          {item.comments?.length ?? 0}
           </Text>
         </Pressable>
 

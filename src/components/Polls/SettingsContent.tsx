@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     marginTop: 20,
-    marginBottom: 30,
+    marginBottom: 20,
   },
   iconContainer: {
     alignSelf: "center",

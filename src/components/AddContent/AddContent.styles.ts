@@ -18,6 +18,7 @@ export const styles = StyleSheet.create({
       height: 46,
       borderRadius: 8,
       paddingLeft: 16,
+      paddingRight:16,
       fontSize: 14,
       fontFamily: "Sen",
       borderWidth: 1,

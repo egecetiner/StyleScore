@@ -171,7 +171,7 @@ const HotOrNot = ({
         >
           <CommentIcon width={20} height={20} color={text} />
           <Text style={[styles.voteNumber, { color: text }]}>
-            {voteNumberHotorNot(item, resultGender)}
+          {item.comments?.length ?? 0}
           </Text>
         </Pressable>
 
