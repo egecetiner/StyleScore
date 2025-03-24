@@ -39,7 +39,6 @@ export const genderLabels = () => {
 
   return useMemo(
     () => ({
-      [Genders.All]: t("all"),
       [Genders.Men]: t("men"),
       [Genders.Women]: t("women"),
       [Genders.Nonbinary]: t("nonbinarys"),

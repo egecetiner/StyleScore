@@ -34,7 +34,6 @@ export interface CustomBottomSheetProps {
 }
 
 export enum Genders {
-  All = "all",
   Men = "men",
   Women = "women",
   Nonbinary = "nonbinary",
@@ -67,7 +66,9 @@ export interface CommentItem {
   comment: string;
   id: number;
   likeCount: number;
-  commentorId: number
+  commentorId: number;
+  commentorUsername: string;
+  commentorGender: Genders
 }
 
 export interface MediaItemType {
@@ -254,6 +255,7 @@ export interface CompetitionPollChoiceProps {
   removeMedia?: (selectedMedia: MediaItemType) => void;
   orderIndex?: number;
   setOrderIndex?: Dispatch<SetStateAction<number>>;
+  isVoteRequired?: boolean
 }
 
 export type MediaTypes = {

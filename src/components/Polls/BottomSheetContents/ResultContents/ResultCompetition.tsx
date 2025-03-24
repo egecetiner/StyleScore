@@ -1,16 +1,17 @@
-import { View, Text, StyleSheet, Animated, Dimensions } from "react-native";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { View, Text, StyleSheet } from "react-native";
+import { useCallback, useEffect, useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import GenericButton from "../GenericButton";
 import { useTranslation } from "react-i18next";
 import { BottomSheetView } from "@gorhom/bottom-sheet";
-import { voteNumberBestPiece, voteNumberRateIt } from "@/utils/scripts/voteNumber";
+import {  voteNumberCompetition } from "@/utils/scripts/voteNumber";
 import ResponsesIcon from "@/assets/icons/responses.svg";
 import { genderLabels, genderTypes } from "@/utils/constants/BasicConstants";
-import { SelectableList } from "../SelectableList";
-import ProgressChart from "../ProgressChart";
+import PollChoice from "@/components/Competition/PollChoice";
+import { SelectableList } from "@/components/SelectableList";
+import GenericButton from "@/components/GenericButton";
 
-const ResultRateIt = ({
+
+const ResultCompetition = ({
   item,
   isVoted,
   handleDismiss,
@@ -25,8 +26,8 @@ const ResultRateIt = ({
   const textColor = useThemeColor("text");
   const borderColor = useThemeColor("borderColor");
   const [selectedGender, setSelectedGender] = useState(resultGender);
-  const [score, setScore] = useState(0);
-
+  const [voteData, setVoteData] = useState(Array(4).fill("0"));
+  
   const genders = genderLabels();
   const toggleSelection = (item: string) => {
     setSelectedGender((prev: any) =>
@@ -36,40 +37,44 @@ const ResultRateIt = ({
     );
   };
 
-  const calculateVotes = useCallback(
-    (genders: string[]) => {
-      if (genders.length === 0) {
-        setScore(0);
-        return;
-      }
-
-      const newScore =
-        genders.length === 4
-          ? item.votes.all.totalScore / item.votes.all.totalVotes
-          : genders.reduce((acc, genderItem) => {
-              const votes = item.votes[genderItem];
-              return votes.totalVotes > 0
-                ? acc + votes.totalScore / votes.totalVotes
-                : acc;
-            }, 0) / genders.length;
-
-      setScore(isNaN(newScore) ? 0 : newScore);
-    },
-    [item.votes]
-  );
-
-  
   useEffect(() => {
     if (isVoted) {
       calculateVotes(selectedGender);
     }
   }, [selectedGender]);
 
-  const memoizedProgressChart = useMemo(
-    () => <ProgressChart score={score} isVoted={true} />,
-    [score]
-  );
+  const calculateVotes = useCallback(
+    (gender: Array<string>) => {
+      const totalVotes =
+        gender.length === 4
+          ? item.votes.all
+          : gender.reduce(
+              (acc, gen) => {
+                const genVotes = item.votes[gen] || {
+                  first: 0,
+                  second: 0,
+                  third: 0,
+                  fourth: 0,
+                };
+                acc.first += genVotes.first;
+                acc.second += genVotes.second;
+                acc.third += genVotes.third;
+                acc.fourth += genVotes.fourth;
+                return acc;
+              },
+              { first: 0, second: 0, third: 0, fourth: 0 }
+            );
 
+      const percentages = [
+        totalVotes.first,
+        totalVotes.second,
+        totalVotes.third,
+        totalVotes.fourth,
+      ];
+      setVoteData(percentages);
+    },
+    [item.votes, resultGender]
+  );
 
   return (
     <BottomSheetView>
@@ -79,18 +84,31 @@ const ResultRateIt = ({
         </View>
 
         <Text style={[styles.headerText, { color: textColor }]}>
-          {voteNumberRateIt(item, selectedGender)} Votes
+          {voteNumberCompetition(item, selectedGender)} Votes
         </Text>
       </View>
-  
+      {isVoted ? (
+       <View style={styles.pollChoiceContainer}>
+           {voteData.map((_, index) => {
+             return (
+               <PollChoice
+                 key={index}
+                 index={index}
+                 isVoted={isVoted}
+                 percentage={voteData[index]}
+                 isVisible={true}
+                 rateMedias={item.medias}
+                 isVoteRequired={true}
+               />
+             );
+           })}
+         </View>
+      ) : null}
 
       {isVoted ? (
         <View>
-            <View style={{marginTop: 20}}>
-            {memoizedProgressChart}
-            </View>
      
-          <View style={{ marginTop: 15, marginBottom: 20 }}>
+          <View style={{ marginTop: 20, marginBottom: 20 }}>
             <SelectableList
               items={genderTypes}
               selectedItems={selectedGender}
@@ -170,6 +188,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
   },
+  pollChoiceContainer: {
+    marginTop: 16,
+    marginHorizontal: 16,
+    flexDirection: "row",
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
 });
 
-export default ResultRateIt;
+export default ResultCompetition;

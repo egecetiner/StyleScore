@@ -10,6 +10,7 @@ import Animated, {
   withTiming,
   Easing,
   withSequence,
+  cancelAnimation,
 } from "react-native-reanimated";
 import { TextInput } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -25,33 +26,46 @@ const PollChoice = ({
   removeMedia,
   orderIndex,
   setOrderIndex,
+  isVoteRequired,
 }: CompetitionPollChoiceProps) => {
   const { t } = useTranslation();
   const buttonText = useThemeColor("buttonText");
   const competitionLayoutColor = useThemeColor("competitionLayoutColor");
   const text = useThemeColor("text");
   const competitionBorderColor = useThemeColor("competitionBorderColor");
-  const animatedPercentage = useSharedValue(0);
+  const animatedPercentage = useSharedValue(percentage); 
   const shakeAnim = useSharedValue(0);
   const ptsLabel = t("pts");
-  useEffect(() => {
-    if (isVoted) {
-      animatedPercentage.value = withTiming(percentage, { duration: 1000 });
-    }
-    if (orderIndex === index && !isVoted) {
-      shakeAnim.value = withSequence(
-        withTiming(-10, { duration: 100, easing: Easing.ease }),
-        withTiming(10, { duration: 100, easing: Easing.ease }),
-        withTiming(-5, { duration: 100, easing: Easing.ease }),
-        withTiming(5, { duration: 100, easing: Easing.ease }),
-        withTiming(0, { duration: 100, easing: Easing.ease })
-      );
-    }
-  }, [isVoted, percentage, orderIndex]);
 
-  const animatedProps: any = useAnimatedProps(() => ({
+  useEffect(() => {
+    if (isVoteRequired) {
+      if (isVoted) {
+        animatedPercentage.value = withTiming(percentage, { duration: 1000 });
+      }
+
+      if (orderIndex === index && !isVoted) {
+        shakeAnim.value = withSequence(
+          withTiming(-10, { duration: 100, easing: Easing.ease }),
+          withTiming(10, { duration: 100, easing: Easing.ease }),
+          withTiming(-5, { duration: 100, easing: Easing.ease }),
+          withTiming(5, { duration: 100, easing: Easing.ease }),
+          withTiming(0, { duration: 100, easing: Easing.ease })
+        );
+      }
+
+      return () => {
+        cancelAnimation(animatedPercentage);
+        cancelAnimation(shakeAnim);
+      };
+    } else {
+      animatedPercentage.value = percentage;
+    }
+  }, [isVoted, percentage, orderIndex, isVoteRequired]);
+
+  const animatedProps = useAnimatedProps(() => ({
     text: `${Math.round(animatedPercentage.value)} ${ptsLabel}`,
   }));
+
   if (rateMedias[index] !== 0) {
     return (
       <View>

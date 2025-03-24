@@ -7,7 +7,7 @@ import {
   pollTitles,
   pollTypes,
 } from "@/utils/constants/BasicConstants";
-import { styles } from "./Polls.styles";
+import { styles } from "../Polls.styles";
 import FilterSection from "./FilterSection";
 import { FilterContentProps } from "@/utils/types";
 import { FC } from "react";

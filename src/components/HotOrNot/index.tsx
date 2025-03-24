@@ -62,8 +62,17 @@ const HotOrNot = memo(
       [componentWidth]
     );
     useEffect(() => {
+      if (!isVoteRequired) {   
+        positionAnims.forEach((anim, index) => {
+          anim.setValue(voteData.positions[index]);
+        });
+        return;
+      }
       updatePosition(voteData.positions[0], positionAnims[0]);
       updatePosition(voteData.positions[1], positionAnims[1]);
+      return () => {
+        positionAnims.forEach(anim => anim.stopAnimation());
+      };
     }, [voteData.positions, positionAnims]);
 
     useEffect(() => {

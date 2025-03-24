@@ -1,31 +1,39 @@
 import { useThemeColor } from '@/hooks/useThemeColor';
 import { useEffect, useState, useMemo } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
-import Animated, { useSharedValue, useDerivedValue, useAnimatedProps, withTiming } from 'react-native-reanimated';
+import Animated, { useSharedValue, useDerivedValue, useAnimatedProps, withTiming, cancelAnimation } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-const ProgressChart = ({ score, isVoted }: { score: number, isVoted: boolean }) => {
+const ProgressChart = ({ score, isVoted, isVoteRequired }: { score: number, isVoted: boolean, isVoteRequired: boolean }) => {
     const strokeWidth = 4;
     const radius = useMemo(() => (58 - strokeWidth) / 2, [strokeWidth]);
     const circumference = useMemo(() => 2 * Math.PI * radius, [radius]);
     const progress = useMemo(() => (isVoted ? score / 10 : 0), [isVoted, score]);
 
-    const animatedValue = useSharedValue(0);
+    const animatedValue = useSharedValue(isVoteRequired ? 0 : progress);
     const [showPoint, setShowPoint] = useState(false);
 
     const pollChoiceBackground = useThemeColor('pollChoiceBackground');
     const rateLayout = useThemeColor('rateLayoutColor');
 
     useEffect(() => {
-        animatedValue.value = withTiming(progress, { duration: 500 });
+        if (isVoteRequired) {
+            animatedValue.value = withTiming(progress, { duration: 500 });
 
-        if (isVoted && !showPoint) {
-            const timeout = setTimeout(() => setShowPoint(true), 500);
-            return () => clearTimeout(timeout);
+            if (isVoted && !showPoint) {
+                const timeout = setTimeout(() => setShowPoint(true), 500);
+                return () => clearTimeout(timeout);
+            }
+
+            return () => {
+                cancelAnimation(animatedValue);
+            };
+        } else {
+            setShowPoint(isVoted);
         }
-    }, [isVoted, progress, animatedValue, showPoint]);
+    }, [isVoted, progress, isVoteRequired, animatedValue, showPoint]);
 
     const strokeDashoffset = useDerivedValue(() => {
         return circumference - animatedValue.value * circumference;
@@ -51,18 +59,32 @@ const ProgressChart = ({ score, isVoted }: { score: number, isVoted: boolean }) 
                     strokeWidth={strokeWidth}
                     fill="none"
                 />
-                <AnimatedCircle
-                    cx="29"
-                    cy="29"
-                    r={radius}
-                    stroke={rateLayout}
-                    strokeWidth={strokeWidth}
-                    fill="none"
-                    strokeDasharray={`${circumference} ${circumference}`}
-                    animatedProps={animatedProps}
-                    strokeLinecap="butt"
-                    transform="rotate(-90 29 29)"
-                />
+                {isVoteRequired ? (
+                    <AnimatedCircle
+                        cx="29"
+                        cy="29"
+                        r={radius}
+                        stroke={rateLayout}
+                        strokeWidth={strokeWidth}
+                        fill="none"
+                        strokeDasharray={`${circumference} ${circumference}`}
+                        animatedProps={animatedProps}
+                        strokeLinecap="butt"
+                        transform="rotate(-90 29 29)"
+                    />
+                ) : (
+                    <Circle
+                        cx="29"
+                        cy="29"
+                        r={radius}
+                        stroke={rateLayout}
+                        strokeWidth={strokeWidth}
+                        fill="none"
+                        strokeDasharray={`${circumference * progress} ${circumference}`}
+                        strokeLinecap="butt"
+                        transform="rotate(-90 29 29)"
+                    />
+                )}
             </Svg>
         </View>
     );

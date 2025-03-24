@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 const CustomBottomSheet = forwardRef<BottomSheetModal, CustomBottomSheetProps>(
   ({ children, onDismiss, scrollable = false, containerStyle }, ref) => {
     const bottomSheetBackground = useThemeColor("bottomSheetBackground");
-      const insets = useSafeAreaInsets();
+    const insets = useSafeAreaInsets();
     const renderBackdrop = useCallback(
       (props: any) => (
         <BottomSheetBackdrop
@@ -26,7 +26,7 @@ const CustomBottomSheet = forwardRef<BottomSheetModal, CustomBottomSheetProps>(
     );
     return (
       <BottomSheetModal
-      topInset={insets.top}
+        topInset={insets.top}
         keyboardBlurBehavior="restore"
         backdropComponent={renderBackdrop}
         ref={ref}
@@ -36,6 +36,8 @@ const CustomBottomSheet = forwardRef<BottomSheetModal, CustomBottomSheetProps>(
         enableContentPanningGesture={false}
         enablePanDownToClose={true}
         onDismiss={onDismiss}
+        enableOverDrag={true} // Üst üste açılmayı sağlar
+        stackBehavior="push"
       >
         {scrollable ? (
           <BottomSheetScrollView contentContainerStyle={containerStyle}>

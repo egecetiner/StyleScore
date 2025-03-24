@@ -7,13 +7,20 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { CommentItem, Poll } from "@/utils/types";
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import GenericButton from "../GenericButton";
+import GenericButton from "../../GenericButton";
 import { useTranslation } from "react-i18next";
-import { BottomSheetTextInput, BottomSheetView } from "@gorhom/bottom-sheet";
+import {
+  BottomSheetBackdrop,
+  BottomSheetModal,
+  BottomSheetTextInput,
+  BottomSheetView,
+} from "@gorhom/bottom-sheet";
 import { AntDesign, Entypo } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { genderIcons } from "@/utils/constants/BasicConstants";
+import SettingsContent from "./SettingsContent";
 
 const CommentContent = ({
   bottomSheetPollItem,
@@ -27,12 +34,15 @@ const CommentContent = ({
   const { t } = useTranslation();
   const [comment, setComment] = useState<string>("");
   const [likedComments, setLikedComments] = useState([8, 7, 6]);
+  const [commentSettings, setCommentSettings] = useState(undefined);
   const textColor = useThemeColor("text");
   const inputBackground = useThemeColor("bottomSheetInputBackground");
   const borderColor = useThemeColor("borderColor");
   const buttonBackground = useThemeColor("buttonInsideInput");
   const starSelected = useThemeColor("starSelected");
   const lightText = useThemeColor("buttonDisabledText");
+  const bottomSheetBackground = useThemeColor("bottomSheetBackground");
+  const commentRef = useRef<BottomSheetModal>(null);
   const toggleComment = (id: number) => {
     if (Platform.OS === "ios") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -41,13 +51,40 @@ const CommentContent = ({
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
+  const renderBackdrop = useCallback(
+    (props: any) => (
+      <BottomSheetBackdrop
+        {...props}
+        disappearsOnIndex={-1}
+        appearsOnIndex={0}
+        pressBehavior="close"
+      />
+    ),
+    []
+  );
+
+  const handleDismissReport = () => {
+    setCommentSettings(undefined)
+    commentRef.current?.dismiss();
+  };
+
 
   const commentsRenderItem = ({ item }: { item: CommentItem }) => {
+    const IconComponent =
+      genderIcons[item.commentorGender as keyof typeof genderIcons];
     return (
-      <View
+      <TouchableOpacity
+        onLongPress={()=>{
+          if (Platform.OS === "ios") {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          }
+          setCommentSettings(item);
+          commentRef.current?.present();
+        }}
+        activeOpacity={1}
         style={{
-          marginBottom: 10,
-          marginTop: 10,
+          marginBottom: 4,
+          marginTop: 8,
           marginLeft: 16,
           flexDirection: "row",
           minHeight: 30,
@@ -55,9 +92,19 @@ const CommentContent = ({
           alignItems: "center",
         }}
       >
-        <Text style={[styles.commentText, { color: textColor }]}>
-          {item.comment}
-        </Text>
+        <View style={{ flex: 1 }}>
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            {IconComponent && <IconComponent width={14} height={14} />}
+            <Text style={[styles.commentor, { color: textColor }]}>
+              {item.commentorUsername}
+            </Text>
+          </View>
+
+          <Text style={[styles.commentText, { color: textColor }]}>
+            {item.comment}
+          </Text>
+        </View>
+
         <TouchableOpacity
           activeOpacity={1}
           onPress={() => toggleComment(item.id)}
@@ -79,7 +126,7 @@ const CommentContent = ({
               : item.likeCount}
           </Text>
         </TouchableOpacity>
-      </View>
+      </TouchableOpacity>
     );
   };
 
@@ -149,6 +196,22 @@ const CommentContent = ({
           />
         </View>
       )}
+
+      <BottomSheetModal
+        ref={commentRef}
+        backdropComponent={renderBackdrop}
+        index={0}
+        enableDynamicSizing={true}
+        backgroundStyle={{ backgroundColor: bottomSheetBackground }}
+        enableContentPanningGesture={false}
+        enablePanDownToClose={true}
+        enableOverDrag={true} // Üst üste açılmayı sağlar
+        stackBehavior="push"
+      >
+        <BottomSheetView style={{ flex: 1 }}>
+          {<SettingsContent handleDismiss={handleDismissReport} commentItem={commentSettings} />}
+        </BottomSheetView>
+      </BottomSheetModal>
     </BottomSheetView>
   );
 };
@@ -177,7 +240,11 @@ const styles = StyleSheet.create({
   commentText: {
     fontFamily: "Sen",
     fontSize: 14,
-    flex: 1,
+  },
+  commentor: {
+    marginLeft: 6,
+    fontFamily: "SenBold",
+    fontSize: 14,
   },
   textInput: {
     paddingRight: 16,

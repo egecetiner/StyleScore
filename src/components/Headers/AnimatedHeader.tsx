@@ -53,7 +53,7 @@ const AnimatedHeader = ({
       <View style={{ flexDirection: "row" }}>
         {!title ? (
           <TouchableOpacity
-            onPress={setOpenFilters}
+            onPress={()=> router.push("/chat")}
             style={styles.chatIconContainer}
           >
             <Chat width={24} height={24} color={textColor} />

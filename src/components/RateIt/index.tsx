@@ -30,161 +30,173 @@ import SendMessage from "@/assets/icons/send-message.svg";
 import ResponsesIcon from "@/assets/icons/responses.svg";
 import { usePathname } from "expo-router";
 
-const RateIt = memo(({
-  item,
-  isVisible,
-  openBottomSheet,
-  resultGender,
-  isVoteRequired
-}: RateItProps) => {
-  const [selectedStars, setSelectedStars] = useState(0);
-  const [isVoted, setIsVoted] = useState(false);
-  const [score, setScore] = useState(0);
-  const pathname = usePathname();
-  const { t } = useTranslation();
-  const overlayOpacity = useRef(new Animated.Value(0)).current;
-  const text = useThemeColor("text");
+const RateIt = memo(
+  ({
+    item,
+    isVisible,
+    openBottomSheet,
+    resultGender,
+    isVoteRequired,
+  }: RateItProps) => {
+    const [selectedStars, setSelectedStars] = useState(0);
+    const [isVoted, setIsVoted] = useState(false);
+    const [score, setScore] = useState(0);
+    const pathname = usePathname();
+    const { t } = useTranslation();
+    const overlayOpacity = useRef(new Animated.Value(0)).current;
+    const text = useThemeColor("text");
 
-  useEffect(() => {
-    if (!isVoteRequired || isVoted) {
-      setIsVoted(true);
-      calculateVotes(resultGender);
-    }
-  }, [isVoteRequired, resultGender]);
+    useEffect(() => {
+      if (!isVoteRequired || isVoted) {
+        setIsVoted(true);
+        calculateVotes(resultGender);
+      }
+    }, [isVoteRequired, resultGender]);
 
-  const handlePress = useCallback((index: number) => {
-    if (Platform.OS === "ios") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
-    setSelectedStars(index + 1);
-  }, []);
+    const handlePress = useCallback((index: number) => {
+      if (Platform.OS === "ios") {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+      setSelectedStars(index + 1);
+    }, []);
 
-  const calculateVotes = useCallback(
-    (genders: string[]) => {
-      if (genders.length === 0) {
-        setScore(0);
+    const calculateVotes = useCallback(
+      (genders: string[]) => {
+        if (genders.length === 0) {
+          setScore(0);
+          return;
+        }
+
+        const newScore =
+          genders.length === 4
+            ? item.votes.all.totalScore / item.votes.all.totalVotes
+            : genders.reduce((acc, genderItem) => {
+                const votes = item.votes[genderItem];
+                return votes.totalVotes > 0
+                  ? acc + votes.totalScore / votes.totalVotes
+                  : acc;
+              }, 0) / genders.length;
+
+        setScore(isNaN(newScore) ? 0 : newScore);
+      },
+      [item.votes, resultGender]
+    );
+
+    useLayoutEffect(() => {
+      if (!isVoteRequired) {
+        overlayOpacity.setValue(0);
         return;
       }
+      const animation = Animated.timing(overlayOpacity, {
+        toValue: isVoted || !selectedStars ? 0 : 0.6,
+        duration: 600,
+        useNativeDriver: true,
+      });
+      animation.start();
+      return () => animation.stop();
+    }, [isVoted, selectedStars, overlayOpacity]);
 
-      const newScore =
-        genders.length === 4
-          ? item.votes.all.totalScore / item.votes.all.totalVotes
-          : genders.reduce((acc, genderItem) => {
-              const votes = item.votes[genderItem];
-              return votes.totalVotes > 0
-                ? acc + votes.totalScore / votes.totalVotes
-                : acc;
-            }, 0) / genders.length;
+    const handleVote = useCallback(() => {
+      if (Platform.OS === "ios") {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+      setIsVoted(true);
+      calculateVotes(resultGender);
+    }, [calculateVotes, resultGender]);
 
-      setScore(isNaN(newScore) ? 0 : newScore);
-    },
-    [item.votes, resultGender]
-  );
+    const memoizedProgressChart = useMemo(
+      () => <ProgressChart score={score} isVoted={isVoted} isVoteRequired={isVoteRequired}/>,
+      [score, isVoted]
+    );
 
-  useLayoutEffect(() => {
-    Animated.timing(overlayOpacity, {
-      toValue: isVoted || !selectedStars ? 0 : 0.6,
-      duration: 600,
-      useNativeDriver: true,
-    }).start();
-  }, [isVoted, selectedStars, overlayOpacity]);
-
-  const handleVote = useCallback(() => {
-    if (Platform.OS === "ios") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
-    setIsVoted(true);
-    calculateVotes(resultGender);
-  }, [calculateVotes, resultGender]);
-
-  const memoizedProgressChart = useMemo(
-    () => <ProgressChart score={score} isVoted={isVoted} />,
-    [score, isVoted]
-  );
-
-  return (
-    <View>
-      <TitleContainer
-        pollType={PollType.RateIt}
-        title={item.title}
-        openPollSettings={() =>
-          openPollSettings(openBottomSheet, item, isVoted)
-        }
-      />
-      <MediaContainer
-        isVoted={isVoted}
-        isVisible={isVisible}
-        medias={item.medias}
-        selectedStars={selectedStars}
-        setSelectedStars={setSelectedStars}
-        overlayOpacity={overlayOpacity}
-      />
-     {isVoteRequired ? <Stars
-        isVoted={isVoted}
-        handlePress={handlePress}
-        selectedStars={selectedStars}
-      /> : null}
-
-      <View style={styles.belowStars}>
-        {!isVoted ? (
-          <GenericButton
-            disabled={!selectedStars}
+    return (
+      <View>
+        <TitleContainer
+          pollType={PollType.RateIt}
+          title={item.title}
+          openPollSettings={() =>
+            openPollSettings(openBottomSheet, item, isVoted)
+          }
+        />
+        <MediaContainer
+          isVoted={isVoted}
+          isVisible={isVisible}
+          medias={item.medias}
+          selectedStars={selectedStars}
+          setSelectedStars={setSelectedStars}
+          overlayOpacity={overlayOpacity}
+        />
+        {isVoteRequired ? (
+          <Stars
             isVoted={isVoted}
-            handlePress={handleVote}
-            containerStyle={styles.voteContainer}
-            textStyle={styles.voteText}
-            hasArrow
-            text={t("vote")}
+            handlePress={handlePress}
+            selectedStars={selectedStars}
           />
-        ) : (
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-            }}
-          >
-                 <TouchableOpacity
-                    activeOpacity={1}
-              style={styles.iconButton}
-              onPress={() => openResults(openBottomSheet, item, isVoted)}
+        ) : null}
+
+        <View style={styles.belowStars}>
+          {!isVoted ? (
+            <GenericButton
+              disabled={!selectedStars}
+              isVoted={isVoted}
+              handlePress={handleVote}
+              containerStyle={styles.voteContainer}
+              textStyle={styles.voteText}
+              hasArrow
+              text={t("vote")}
+            />
+          ) : (
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+              }}
             >
-              <ResponsesIcon width={20} height={20} color={text} />
-              <Text style={[styles.voteNumber, { color: text }]}>
-                {voteNumberRateIt(item, resultGender)}
-              </Text>
-            </TouchableOpacity>
-        <TouchableOpacity
-           activeOpacity={1}
-              style={styles.iconButtonWithMargin}
-              onPress={() => openComment(openBottomSheet, item, isVoted)}
-            >
-              <CommentIcon width={20} height={20} color={text} />
-              <Text style={[styles.voteNumber, { color: text }]}>
-              {item.comments?.length ?? 0}
-              </Text>
-            </TouchableOpacity>
-            {pathname === "/myPolls" ? null : (
-       <TouchableOpacity
-          activeOpacity={1}
-                style={styles.iconButtonWithMargin}
-                onPress={() => openMessage(openBottomSheet, item, isVoted)}
+              <TouchableOpacity
+                activeOpacity={1}
+                style={styles.iconButton}
+                onPress={() => openResults(openBottomSheet, item, isVoted)}
               >
-                <SendMessage width={20} height={20} color={text} />
+                <ResponsesIcon width={20} height={20} color={text} />
                 <Text style={[styles.voteNumber, { color: text }]}>
-                  {t("message")}
+                  {voteNumberRateIt(item, resultGender)}
                 </Text>
               </TouchableOpacity>
-            )}
-          </View>
-        )}
+              <TouchableOpacity
+                activeOpacity={1}
+                style={styles.iconButtonWithMargin}
+                onPress={() => openComment(openBottomSheet, item, isVoted)}
+              >
+                <CommentIcon width={20} height={20} color={text} />
+                <Text style={[styles.voteNumber, { color: text }]}>
+                  {item.comments?.length ?? 0}
+                </Text>
+              </TouchableOpacity>
+              {pathname === "/myPolls" ? null : (
+                <TouchableOpacity
+                  activeOpacity={1}
+                  style={styles.iconButtonWithMargin}
+                  onPress={() => openMessage(openBottomSheet, item, isVoted)}
+                >
+                  <SendMessage width={20} height={20} color={text} />
+                  <Text style={[styles.voteNumber, { color: text }]}>
+                    {t("message")}
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          )}
 
-        <View style={styles.scoreContainer}>
-          <Text style={[styles.scoreText, { color: text }]}>{t("score")}</Text>
-          {memoizedProgressChart}
+          <View style={styles.scoreContainer}>
+            <Text style={[styles.scoreText, { color: text }]}>
+              {t("score")}
+            </Text>
+            {memoizedProgressChart}
+          </View>
         </View>
       </View>
-    </View>
-  );
-});
+    );
+  }
+);
 
 export default RateIt;

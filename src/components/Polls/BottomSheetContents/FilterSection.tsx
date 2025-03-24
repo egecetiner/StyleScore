@@ -1,9 +1,9 @@
 import { TouchableOpacity, Text } from "react-native";
-import { SelectableList } from "../SelectableList";
+import { SelectableList } from "../../SelectableList";
 import ArrowDown from "@/assets/icons/arrow-down.svg";
 import ArrowUp from "@/assets/icons/arrow-up.svg";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { styles } from "./Polls.styles";
+import { styles } from "../Polls.styles";
 import { FC } from "react";
 import { FilterSectionProps } from "@/utils/types";
 

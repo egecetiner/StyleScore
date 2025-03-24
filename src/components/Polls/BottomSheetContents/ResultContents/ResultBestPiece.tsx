@@ -1,16 +1,16 @@
 import { View, Text, StyleSheet, Animated, Dimensions } from "react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import GenericButton from "../GenericButton";
+import GenericButton from "../../../GenericButton";
 import { useTranslation } from "react-i18next";
 import { BottomSheetView } from "@gorhom/bottom-sheet";
 import { voteNumberBestPiece } from "@/utils/scripts/voteNumber";
 import ResponsesIcon from "@/assets/icons/responses.svg";
 import { genderLabels, genderTypes } from "@/utils/constants/BasicConstants";
 import { updatePosition } from "@/utils/scripts/updatePosition";
-import { SelectableList } from "../SelectableList";
-import PollChoice from "../BestPiece/PollChoice";
-import SmallMediaItem from "../MediaContainer/SmallMediaItem";
+import { SelectableList } from "../../../SelectableList";
+import PollChoice from "../../../BestPiece/PollChoice";
+import SmallMediaItem from "../../../MediaContainer/SmallMediaItem";
 import { MediaItemType } from "@/utils/types";
 
 const ResultBestPiece = ({
@@ -56,6 +56,9 @@ const ResultBestPiece = ({
     voteData.positions.forEach((position, index) => {
       updatePosition(position, positionAnims[index]);
     });
+    return () => {
+      positionAnims.forEach((anim) => anim.stopAnimation());
+    };
   }, [voteData.positions, positionAnims]);
 
   useEffect(() => {

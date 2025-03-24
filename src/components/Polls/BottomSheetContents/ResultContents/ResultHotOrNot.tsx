@@ -2,17 +2,17 @@ import { View, Text, StyleSheet, Animated, Dimensions } from "react-native";
 import { Genders, HotOrNotEnums } from "@/utils/types";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import GenericButton from "../GenericButton";
+import GenericButton from "../../../GenericButton";
 import { useTranslation } from "react-i18next";
 import { BottomSheetView } from "@gorhom/bottom-sheet";
 import { voteNumberHotorNot } from "@/utils/scripts/voteNumber";
 import ResponsesIcon from "@/assets/icons/responses.svg";
 import { genderLabels, genderTypes } from "@/utils/constants/BasicConstants";
-import PollChoice from "../HotOrNot/PollChoice";
+import PollChoice from "../../../HotOrNot/PollChoice";
 import Hot from "@/assets/icons/hot.svg";
 import Not from "@/assets/icons/ice.svg";
 import { updatePosition } from "@/utils/scripts/updatePosition";
-import { SelectableList } from "../SelectableList";
+import { SelectableList } from "../../../SelectableList";
 
 const ResultHotOrNot = ({
   item,
@@ -61,6 +61,10 @@ const ResultHotOrNot = ({
   useEffect(() => {
     updatePosition(voteData.positions[0], positionAnims[0]);
     updatePosition(voteData.positions[1], positionAnims[1]);
+    
+    return () => {
+      positionAnims.forEach(anim => anim.stopAnimation());
+    };
   }, [voteData.positions, positionAnims]);
 
   const calculateVotes = useCallback(

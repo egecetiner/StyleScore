@@ -27,7 +27,7 @@ export const SelectableList = <T,>({
             )
           : selectedItems.some((selectedItem: any) => selectedItem === item));
       const IconComponent = genderIcons[item as keyof typeof genderIcons];
-      const GenericIconComponent = item.icon;
+      const GenericIconComponent = item?.icon;
       return (
         <TouchableOpacity
           activeOpacity={1}
@@ -54,13 +54,13 @@ export const SelectableList = <T,>({
                 {IconComponent && <IconComponent width={20} height={20} />}
               </View>
             )}
-            {item.icon && (
+            {item?.icon && (
               <View style={styles.iconContainer}>
                 <GenericIconComponent width={20} height={20} />
               </View>
             )}
             <Text style={[styles.text, { color: textColor }]}>
-              {item.label ? item.label : label[item]}
+              {item?.label ? item.label : label[item]}
             </Text>
           </View>
 

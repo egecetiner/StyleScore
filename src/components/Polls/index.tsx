@@ -7,21 +7,20 @@ import { BottomSheetType, Genders, Poll, PollType } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
-
 import CustomBottomSheet from "@/components/CustomBottomSheet";
 import PollItem from "./PollItem";
 import { styles } from "./Polls.styles";
-import FilterContent from "./FilterContent";
+import FilterContent from "./BottomSheetContents/FilterContent";
 import { genderTypes, pollTypes } from "@/utils/constants/BasicConstants";
 import AnimatedHeader from "../Headers/AnimatedHeader";
-import SettingsContent from "./SettingsContent";
-import MessageContent from "./MessageContent";
-import ResultHotOrNot from "./ResultHotOrNot";
-import ResultBestPiece from "./ResultBestPiece";
-import ResultRateIt from "./ResultRateIt";
-import ResultCompetition from "./ResultCompetition";
+import SettingsContent from "./BottomSheetContents/SettingsContent";
+import ResultHotOrNot from "./BottomSheetContents/ResultContents/ResultHotOrNot";
+import ResultBestPiece from "./BottomSheetContents/ResultContents/ResultBestPiece";
 import { useAppContext } from "@/context/AppContext";
-import CommentContent from "./CommentContent";
+import CommentContent from "./BottomSheetContents/CommentContent";
+import MessageContent from "./BottomSheetContents/MessageContent";
+import ResultRateIt from "./BottomSheetContents/ResultContents/ResultRateIt";
+import ResultCompetition from "./BottomSheetContents/ResultContents/ResultCompetition";
 
 export default function PollsComponent({
   isVoteRequired,
@@ -80,11 +79,15 @@ export default function PollsComponent({
     },
     []
   );
-  const openBottomSheet = (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => {
+  const openBottomSheet = (
+    pollItem: Poll,
+    bottomSheetType: BottomSheetType,
+    isVoted: boolean
+  ) => {
     setBottomSheetType(bottomSheetType);
     setBottomSheetPollItem(pollItem);
     setBottomSheetPollItemIsVoted(isVoted);
-  }
+  };
 
   const renderPollItem = useCallback(
     ({ item }: { item: Poll }) => {
@@ -237,7 +240,6 @@ export default function PollsComponent({
   const openFilters = () => {
     setBottomSheetType(BottomSheetType.Filter);
   };
-
 
   return (
     <GestureHandlerRootView style={[styles.container, { backgroundColor }]}>

@@ -149,6 +149,7 @@ const Competition = memo(
                 index={index}
                 isVoted={isVoted}
                 percentage={voteData[index]}
+                isVoteRequired={isVoteRequired}
                 isVisible={isVisible}
                 rateMedias={
                   rateMedias.every((val) => val === 0) && isVoted

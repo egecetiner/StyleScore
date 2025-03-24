@@ -2,11 +2,11 @@ import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { MediaItemType, Poll, PollType } from "@/utils/types";
 import { useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import GenericButton from "../GenericButton";
 import MessageSent from "@/assets/icons/message-sent.svg";
 import { useTranslation } from "react-i18next";
 import { BottomSheetTextInput, BottomSheetView } from "@gorhom/bottom-sheet";
-import SmallMediaItem from "../MediaContainer/SmallMediaItem";
+import SmallMediaItem from "@/components/MediaContainer/SmallMediaItem";
+import GenericButton from "@/components/GenericButton";
 
 enum MessageStep {
   Main,

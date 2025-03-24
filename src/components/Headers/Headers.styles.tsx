@@ -59,7 +59,7 @@ export const styles = StyleSheet.create({
     paddingLeft:12,
   },
   semiHeaderText: {
-    paddingBottom: 10,
+    paddingBottom: 12,
     fontSize: 25,
     lineHeight: 30,
     fontFamily: "IBMPlexSansSemiBold",

@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
-import { SelectableList } from "../SelectableList";
+import { SelectableList } from "../../SelectableList";
 import DeletePollIcon from "@/assets/icons/delete-poll.svg";
 import BlockUserIcon from "@/assets/icons/block.svg";
 import ReportPollIcon from "@/assets/icons/report.svg";
@@ -7,12 +7,12 @@ import { usePathname } from "expo-router";
 import { Poll } from "@/utils/types";
 import { useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import GenericButton from "../GenericButton";
+import GenericButton from "../../GenericButton";
 import ThanksIcon from "@/assets/icons/thanks-staff.svg";
 import { useTranslation } from "react-i18next";
 import { BottomSheetView } from "@gorhom/bottom-sheet";
 import BackIcon from "@/assets/icons/back.svg";
-import { reportItems } from "@/utils/constants/BasicConstants";
+import { genderIcons, reportItems } from "@/utils/constants/BasicConstants";
 
 enum SettingsStep {
   Main,
@@ -23,9 +23,11 @@ enum SettingsStep {
 const SettingsContent = ({
   bottomSheetPollItem,
   handleDismiss,
+  commentItem,
 }: {
-  bottomSheetPollItem: Poll | undefined;
-  handleDismiss: any;
+  bottomSheetPollItem?: Poll | undefined;
+  handleDismiss?: any;
+  commentItem?: any;
 }) => {
   const pathname = usePathname();
   const { t } = useTranslation();
@@ -41,7 +43,28 @@ const SettingsContent = ({
     );
   };
 
-  const settingsItems =
+  const commentSettingsItems = [
+    {
+      label: "Report the Comment",
+      icon: ReportPollIcon,
+      onPress: () => setStep(SettingsStep.Report),
+    },
+    {
+      label: "Block User",
+      icon: BlockUserIcon,
+      onPress: () => console.log("3"),
+    },
+  ];
+
+  if (commentItem?.commentorUsername === "kendiusername") {
+    commentSettingsItems.unshift({
+      label: "Delete comment",
+      icon: DeletePollIcon,
+      onPress: () => console.log("1"),
+    });
+  }
+
+  const pollSettingsItems =
     pathname === "/myPolls"
       ? [
           {
@@ -62,11 +85,43 @@ const SettingsContent = ({
             onPress: () => console.log("3"),
           },
         ];
+  const IconComponent =
+    genderIcons[commentItem?.commentorGender as keyof typeof genderIcons];
   return (
     <BottomSheetView>
       {step === SettingsStep.Main && (
         <View style={styles.settingsContainer}>
-          <SelectableList items={settingsItems} />
+          {commentItem ? (
+            <View
+              style={{
+                marginBottom: 16,
+                marginTop: 8,
+                marginLeft: 16,
+                marginRight: 16,
+                flexDirection: "row",
+                minHeight: 30,
+                display: "flex",
+                alignItems: "center",
+              }}
+            >
+              <View style={{ flex: 1 }}>
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  {IconComponent && <IconComponent width={14} height={14} />}
+                  <Text style={[styles.commentor, { color: textColor }]}>
+                    {commentItem.commentorUsername}
+                  </Text>
+                </View>
+
+                <Text style={[styles.commentText, { color: textColor }]}>
+                  {commentItem.comment}
+                </Text>
+              </View>
+            </View>
+          ) : null}
+
+          <SelectableList
+            items={commentItem ? commentSettingsItems : pollSettingsItems}
+          />
         </View>
       )}
 
@@ -104,7 +159,7 @@ const SettingsContent = ({
             Thank you for your help!
           </Text>
           <View style={styles.iconContainer}>
-            <ThanksIcon width={200} height={200} />
+            <ThanksIcon width={150} height={150} />
           </View>
           <Text style={[styles.infoText, { color: textColor }]}>
             Your report has been forwarded to our moderation team.
@@ -163,6 +218,15 @@ const styles = StyleSheet.create({
   },
   settingsContainer: {
     marginBottom: 20,
+  },
+  commentText: {
+    fontFamily: "Sen",
+    fontSize: 14,
+  },
+  commentor: {
+    marginLeft: 6,
+    fontFamily: "SenBold",
+    fontSize: 14,
   },
 });
 

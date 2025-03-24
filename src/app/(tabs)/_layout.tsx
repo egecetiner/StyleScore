@@ -44,7 +44,7 @@ export default function TabLayout() {
     >
       <Tabs screenOptions={screenOptions}>
         <Tabs.Screen
-          name="index"
+          name="(home)"
           options={{
             headerShown: false,
             tabBarIcon: ({ color }) => (
@@ -64,9 +64,12 @@ export default function TabLayout() {
                     flatListRef.current?.scrollToOffset({
                       offset: 0,
                       animated: true,
-                    }); // Listeyi b
+                    });
+                  } else if (pathname === "/chat") {
+                    router.dismissAll();
+                    router.replace("/");
                   } else {
-                    router.push("/"); // Normal geçiş yap
+                    router.push("/");
                   }
                 }}
               />
