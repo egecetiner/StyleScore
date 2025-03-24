@@ -2,11 +2,11 @@ import {
   TouchableOpacity,
   Animated,
   View,
-  Pressable,
   Text,
 } from "react-native";
 import Logo from "@/assets/icons/logo.svg";
 import Filter from "@/assets/icons/filter.svg";
+import Chat from "@/assets/icons/chat.svg";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { AnimatedHeaderTypes } from "@/utils/types";
 import BackIcon from "@/assets/icons/back.svg";
@@ -30,7 +30,7 @@ const AnimatedHeader = ({
           borderColor,
           backgroundColor: headerBackground,
           transform: [{ translateY }],
-          paddingLeft: title ? 0 : 21
+          paddingLeft: title ? 0 : 21,
         },
       ]}
     >
@@ -38,23 +38,37 @@ const AnimatedHeader = ({
         <Logo color={textColor} />
       ) : (
         <View style={styles.animatedDetailsHeaderLeft}>
-          <Pressable onPress={() => router.back()} style={styles.animatedBackButton}>
+          <TouchableOpacity
+            activeOpacity={1}
+            onPress={() => router.back()}
+            style={styles.animatedBackButton}
+          >
             <BackIcon color={textColor} />
-          </Pressable>
+          </TouchableOpacity>
           <Text style={[styles.animatedSemiHeaderText, { color: textColor }]}>
             {title}
           </Text>
         </View>
       )}
-      <TouchableOpacity
-        onPress={setOpenFilters}
-        style={styles.filterIconContainer}
-      >
-        <Filter color={textColor} />
-      </TouchableOpacity>
+      <View style={{ flexDirection: "row" }}>
+        {!title ? (
+          <TouchableOpacity
+            onPress={setOpenFilters}
+            style={styles.chatIconContainer}
+          >
+            <Chat width={24} height={24} color={textColor} />
+          </TouchableOpacity>
+        ) : null}
+
+        <TouchableOpacity
+          onPress={setOpenFilters}
+          style={styles.filterIconContainer}
+        >
+          <Filter color={textColor} />
+        </TouchableOpacity>
+      </View>
     </Animated.View>
   );
 };
 
 export default AnimatedHeader;
-

@@ -18,13 +18,13 @@ import { useAppContext } from "@/context/AppContext";
 
 export default function TabLayout() {
   const textColor = useThemeColor("text");
-  const flatListRef = useAppContext()
+  const flatListRef = useAppContext();
   const backgroundColor = useThemeColor("background");
   const headerBackground = useThemeColor("headerBackground");
   const borderColor = useThemeColor("borderColor");
   const isDarkMode = useColorScheme() === "dark";
-const pathname = usePathname()
-const router = useRouter();
+  const pathname = usePathname();
+  const router = useRouter();
   const tabBarStyle = {
     borderColor,
     borderTopWidth: 1,
@@ -37,12 +37,6 @@ const router = useRouter();
     tabBarShowLabel: false,
   };
 
-  const handlePress = () => {
-    if (isActive) {
-      flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
-    }
-  };
-
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: headerBackground }}
@@ -51,7 +45,6 @@ const router = useRouter();
       <Tabs screenOptions={screenOptions}>
         <Tabs.Screen
           name="index"
-          
           options={{
             headerShown: false,
             tabBarIcon: ({ color }) => (
@@ -68,7 +61,10 @@ const router = useRouter();
                 {...props}
                 onPress={() => {
                   if (pathname === "/") {
-                    flatListRef.current?.scrollToOffset({ offset: 0, animated: true }); // Listeyi b
+                    flatListRef.current?.scrollToOffset({
+                      offset: 0,
+                      animated: true,
+                    }); // Listeyi b
                   } else {
                     router.push("/"); // Normal geçiş yap
                   }

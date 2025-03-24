@@ -80,6 +80,11 @@ export default function PollsComponent({
     },
     []
   );
+  const openBottomSheet = (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => {
+    setBottomSheetType(bottomSheetType);
+    setBottomSheetPollItem(pollItem);
+    setBottomSheetPollItemIsVoted(isVoted);
+  }
 
   const renderPollItem = useCallback(
     ({ item }: { item: Poll }) => {
@@ -233,23 +238,16 @@ export default function PollsComponent({
     setBottomSheetType(BottomSheetType.Filter);
   };
 
-  const openBottomSheet = (
-    pollItem: Poll,
-    bottomSheetType: BottomSheetType,
-    isVoted: boolean
-  ) => {
-    setBottomSheetType(bottomSheetType);
-    setBottomSheetPollItem(pollItem);
-    setBottomSheetPollItemIsVoted(isVoted);
-  };
+
   return (
     <GestureHandlerRootView style={[styles.container, { backgroundColor }]}>
       <AnimatedHeader setOpenFilters={openFilters} translateY={translateY} />
       <Animated.FlatList
         ref={flatListRef}
-        removeClippedSubviews={true}
-        initialNumToRender={5} // Başlangıçta sadece 5 öğe yükler
-        maxToRenderPerBatch={5} // Aynı anda en fazla 5 öğe yükler
+        initialNumToRender={10} // İlk başta sadece 10 öğe yükle
+        maxToRenderPerBatch={5} // Her seferinde 5 öğe render et
+        windowSize={5} // Görünenin biraz üstü ve altını yükle
+        removeClippedSubviews={true} // Ekran dışındaki öğeleri unmount et
         onScroll={onScroll}
         scrollEventThrottle={16}
         ListHeaderComponent={isVoteRequired ? <ProgressBar /> : null}

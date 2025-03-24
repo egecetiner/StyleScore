@@ -1,4 +1,4 @@
-import { View, Text, Animated, Platform, Pressable } from "react-native";
+import { View, Text, Animated, Platform, TouchableOpacity } from "react-native";
 import {
   useState,
   useRef,
@@ -15,7 +15,6 @@ import TitleContainer from "@/components/TitleContainer";
 import Stars from "./Stars";
 import * as Haptics from "expo-haptics";
 import MediaContainer from "@/components/MediaContainer";
-import React from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { voteNumberRateIt } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
@@ -144,7 +143,8 @@ const RateIt = memo(({
               alignItems: "center",
             }}
           >
-            <Pressable
+                 <TouchableOpacity
+                    activeOpacity={1}
               style={styles.iconButton}
               onPress={() => openResults(openBottomSheet, item, isVoted)}
             >
@@ -152,8 +152,9 @@ const RateIt = memo(({
               <Text style={[styles.voteNumber, { color: text }]}>
                 {voteNumberRateIt(item, resultGender)}
               </Text>
-            </Pressable>
-            <Pressable
+            </TouchableOpacity>
+        <TouchableOpacity
+           activeOpacity={1}
               style={styles.iconButtonWithMargin}
               onPress={() => openComment(openBottomSheet, item, isVoted)}
             >
@@ -161,9 +162,10 @@ const RateIt = memo(({
               <Text style={[styles.voteNumber, { color: text }]}>
               {item.comments?.length ?? 0}
               </Text>
-            </Pressable>
+            </TouchableOpacity>
             {pathname === "/myPolls" ? null : (
-              <Pressable
+       <TouchableOpacity
+          activeOpacity={1}
                 style={styles.iconButtonWithMargin}
                 onPress={() => openMessage(openBottomSheet, item, isVoted)}
               >
@@ -171,7 +173,7 @@ const RateIt = memo(({
                 <Text style={[styles.voteNumber, { color: text }]}>
                   {t("message")}
                 </Text>
-              </Pressable>
+              </TouchableOpacity>
             )}
           </View>
         )}
@@ -185,4 +187,4 @@ const RateIt = memo(({
   );
 });
 
-export default React.memo(RateIt);
+export default RateIt;

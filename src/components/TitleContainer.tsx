@@ -1,12 +1,12 @@
-import { View, Text } from "react-native";
+import { View, Text, TouchableOpacity } from "react-native";
 import ThreeDot from "@/assets/icons/three-dot.svg";
 import { StyleSheet } from "react-native";
 import { TitleContainerProps } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import PollIcon from "./Polls/PollIcon";
-import { Pressable } from "react-native-gesture-handler";
+import { memo } from "react";
 
-const TitleContainer = ({
+const TitleContainer = memo(({
   title,
   pollType,
   openPollSettings,
@@ -17,12 +17,17 @@ const TitleContainer = ({
     <View style={[styles.titleContainer, { backgroundColor: titleBackground }]}>
       <PollIcon pollType={pollType} size={24} />
       <Text style={[styles.title, { color: text }]}>{title}</Text>
-      <Pressable disabled={!openPollSettings} onPress={openPollSettings} style={styles.threeDotContainer}>
+      <TouchableOpacity
+        activeOpacity={1}
+        disabled={!openPollSettings}
+        onPress={openPollSettings}
+        style={styles.threeDotContainer}
+      >
         <ThreeDot color={text} />
-      </Pressable>
+      </TouchableOpacity>
     </View>
   );
-};
+});
 
 export default TitleContainer;
 

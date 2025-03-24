@@ -1,11 +1,11 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, memo } from "react";
 import {
   Animated,
   View,
   Dimensions,
   Platform,
   Text,
-  Pressable,
+  TouchableOpacity,
 } from "react-native";
 import Hot from "@/assets/icons/hot.svg";
 import Not from "@/assets/icons/ice.svg";
@@ -22,7 +22,6 @@ import { updatePosition } from "@/utils/scripts/updatePosition";
 import * as Haptics from "expo-haptics";
 import MediaContainer from "@/components/MediaContainer";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import React from "react";
 import { voteNumberHotorNot } from "@/utils/scripts/voteNumber";
 import CommentIcon from "@/assets/icons/comment.svg";
 import SendMessage from "@/assets/icons/send-message.svg";
@@ -36,159 +35,176 @@ import {
 import { useTranslation } from "react-i18next";
 import { usePathname } from "expo-router";
 
-const HotOrNot = ({
-  item,
-  isVisible,
-  isVoteRequired,
-  openBottomSheet,
-  resultGender,
-}: HotOrNotProps) => {
-  const { width } = Dimensions.get("window");
-  const borderColor = useThemeColor("borderColor");
-  const text = useThemeColor("text");
-  const componentWidth = useMemo(() => width - 32, [width]);
-  const [isVoted, setIsVoted] = useState(false);
-  const { t } = useTranslation();
-  const pathname = usePathname();
-  const [voteData, setVoteData] = useState(() => ({
-    percentages: Array(2).fill("0"), // [hotPercentage, notPercentage]
-    positions: Array(2).fill(componentWidth), // [hotPosition, notPosition]
-  }));
-  const positionAnims = useMemo(
-    () => [
-      new Animated.Value(componentWidth), // hot
-      new Animated.Value(componentWidth), // not
-    ],
-    [componentWidth]
-  );
-  useEffect(() => {
-    updatePosition(voteData.positions[0], positionAnims[0]);
-    updatePosition(voteData.positions[1], positionAnims[1]);
-  }, [voteData.positions, positionAnims]);
+const HotOrNot = memo(
+  ({
+    item,
+    isVisible,
+    isVoteRequired,
+    openBottomSheet,
+    resultGender,
+  }: HotOrNotProps) => {
+    const { width } = Dimensions.get("window");
+    const borderColor = useThemeColor("borderColor");
+    const text = useThemeColor("text");
+    const componentWidth = useMemo(() => width - 32, [width]);
+    const [isVoted, setIsVoted] = useState(false);
+    const { t } = useTranslation();
+    const pathname = usePathname();
+    const [voteData, setVoteData] = useState(() => ({
+      percentages: Array(2).fill("0"), // [hotPercentage, notPercentage]
+      positions: Array(2).fill(componentWidth), // [hotPosition, notPosition]
+    }));
+    const positionAnims = useMemo(
+      () => [
+        new Animated.Value(componentWidth), // hot
+        new Animated.Value(componentWidth), // not
+      ],
+      [componentWidth]
+    );
+    useEffect(() => {
+      updatePosition(voteData.positions[0], positionAnims[0]);
+      updatePosition(voteData.positions[1], positionAnims[1]);
+    }, [voteData.positions, positionAnims]);
 
-  useEffect(() => {
-    if (!isVoteRequired || isVoted) {
+    useEffect(() => {
+      if (!isVoteRequired || isVoted) {
+        setIsVoted(true);
+        calculateVotes(resultGender);
+      }
+    }, [isVoteRequired, resultGender]);
+
+    const calculateVotes = useCallback(
+      (gender: Genders[]) => {
+        const totalGenderVotes = gender.reduce(
+          (sum, genderItem) =>
+            sum +
+            (item.votes.hot[genderItem] ?? 0) +
+            (item.votes.not[genderItem] ?? 0),
+          0
+        );
+
+        if (totalGenderVotes === 0) {
+          setVoteData({
+            percentages: ["0", "0"],
+            positions: [componentWidth, componentWidth],
+          });
+          return;
+        }
+
+        const totalVotes = gender
+          .map((genderItem) => [
+            (item.votes.hot[genderItem] ?? 0) / totalGenderVotes,
+            (item.votes.not[genderItem] ?? 0) / totalGenderVotes,
+          ])
+          .reduce(
+            (totals, curr) => [totals[0] + curr[0], totals[1] + curr[1]],
+            [0, 0]
+          );
+
+        setVoteData({
+          percentages: totalVotes.map((vote) => (vote * 100).toFixed(0)),
+          positions: totalVotes.map(
+            (vote) => componentWidth - componentWidth * vote
+          ),
+        });
+      },
+      [item.votes, componentWidth, resultGender]
+    );
+
+    const handleVoteHot = useCallback(() => {
+      handleCommonEvents();
+    }, [calculateVotes]);
+
+    const handleVoteNot = useCallback(() => {
+      handleCommonEvents();
+    }, [calculateVotes]);
+
+    const handleCommonEvents = () => {
+      if (Platform.OS === "ios" && !isVoted) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
       setIsVoted(true);
       calculateVotes(resultGender);
-    }
-  }, [isVoteRequired, resultGender]);
+    };
 
-  const calculateVotes = useCallback(
-    (gender: Genders[]) => {
-      const totalVotes =
-        gender.length === 4
-          ? [
-              (item.votes.hot.all ?? 0) / item.votes.all,
-              (item.votes.not.all ?? 0) / item.votes.all,
-            ]
-          : gender.reduce(
-              (totals, genderItem) => [
-                totals[0] + (item.votes.hot[genderItem] ?? 0) / item.votes.all,
-                totals[1] + (item.votes.not[genderItem] ?? 0) / item.votes.all,
-              ],
-              [0, 0]
-            );
+    const memoizedPollChoiceHot = useMemo(
+      () => (
+        <PollChoice
+          type={HotOrNotEnums.HOT}
+          icon={Hot}
+          positionAnim={positionAnims[0]}
+          percentage={voteData.percentages[0]}
+          isVoted={isVoted}
+          handleVote={handleVoteHot}
+        />
+      ),
+      [positionAnims[0], voteData.percentages[0], isVoted, handleCommonEvents]
+    );
 
-      setVoteData({
-        percentages: totalVotes.map((vote) => (vote * 100).toFixed(0)),
-        positions: totalVotes.map(
-          (vote) => componentWidth - componentWidth * vote
-        ),
-      });
-    },
-    [item.votes, componentWidth, resultGender]
-  );
+    const memoizedPollChoiceNot = useMemo(
+      () => (
+        <PollChoice
+          type={HotOrNotEnums.NOT}
+          icon={Not}
+          positionAnim={positionAnims[1]}
+          percentage={voteData.percentages[1]}
+          isVoted={isVoted}
+          handleVote={handleVoteNot}
+        />
+      ),
+      [positionAnims[1], voteData.percentages[1], isVoted, handleCommonEvents]
+    );
 
-  const handleVoteHot = useCallback(() => {
-    handleCommonEvents();
-  }, [calculateVotes]);
-
-  const handleVoteNot = useCallback(() => {
-    handleCommonEvents();
-  }, [calculateVotes]);
-
-  const handleCommonEvents = () => {
-    if (Platform.OS === "ios" && !isVoted) {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
-    setIsVoted(true);
-    calculateVotes(resultGender);
-  };
-
-  const memoizedPollChoiceHot = useMemo(
-    () => (
-      <PollChoice
-        type={HotOrNotEnums.HOT}
-        icon={Hot}
-        positionAnim={positionAnims[0]}
-        percentage={voteData.percentages[0]}
-        isVoted={isVoted}
-        handleVote={handleVoteHot}
-      />
-    ),
-    [positionAnims[0], voteData.percentages[0], isVoted, handleCommonEvents]
-  );
-
-  const memoizedPollChoiceNot = useMemo(
-    () => (
-      <PollChoice
-        type={HotOrNotEnums.NOT}
-        icon={Not}
-        positionAnim={positionAnims[1]}
-        percentage={voteData.percentages[1]}
-        isVoted={isVoted}
-        handleVote={handleVoteNot}
-      />
-    ),
-    [positionAnims[1], voteData.percentages[1], isVoted, handleCommonEvents]
-  );
-
-  return (
-    <View style={{ borderColor }}>
-      <TitleContainer
-        title={item.title}
-        pollType={PollType.HotOrNot}
-        openPollSettings={() =>
-          openPollSettings(openBottomSheet, item, isVoted)
-        }
-      />
-      <MediaContainer isVisible={isVisible} medias={item.medias} />
-      {memoizedPollChoiceHot}
-      {memoizedPollChoiceNot}
-      <View style={styles.actionContainer}>
-        <Pressable
-          style={styles.iconButton}
-          onPress={() => openResults(openBottomSheet, item, isVoted)}
-        >
-          <ResponsesIcon width={20} height={20} color={text} />
-          <Text style={[styles.voteNumber, { color: text }]}>
-            {voteNumberHotorNot(item, resultGender)}
-          </Text>
-        </Pressable>
-        <Pressable
-          style={styles.iconButtonWithMargin}
-          onPress={() => openComment(openBottomSheet, item, isVoted)}
-        >
-          <CommentIcon width={20} height={20} color={text} />
-          <Text style={[styles.voteNumber, { color: text }]}>
-          {item.comments?.length ?? 0}
-          </Text>
-        </Pressable>
-
-        {pathname === "/myPolls" ? null : (
-          <Pressable
-            style={styles.iconButtonWithMargin}
-            onPress={() => openMessage(openBottomSheet, item, isVoted)}
+    return (
+      <View style={{ borderColor }}>
+        <TitleContainer
+          title={item.title}
+          pollType={PollType.HotOrNot}
+          openPollSettings={() =>
+            openPollSettings(openBottomSheet, item, isVoted)
+          }
+        />
+        <MediaContainer isVisible={isVisible} medias={item.medias} />
+        {memoizedPollChoiceHot}
+        {memoizedPollChoiceNot}
+        <View style={styles.actionContainer}>
+          <TouchableOpacity
+            activeOpacity={1}
+            style={styles.iconButton}
+            onPress={() => openResults(openBottomSheet, item, isVoted)}
           >
-            <SendMessage width={20} height={20} color={text} />
+            <ResponsesIcon width={20} height={20} color={text} />
             <Text style={[styles.voteNumber, { color: text }]}>
-              {t("message")}
+              {voteNumberHotorNot(item, resultGender)}
             </Text>
-          </Pressable>
-        )}
-      </View>
-    </View>
-  );
-};
+          </TouchableOpacity>
+          <TouchableOpacity
+            activeOpacity={1}
+            style={styles.iconButtonWithMargin}
+            onPress={() => openComment(openBottomSheet, item, isVoted)}
+          >
+            <CommentIcon width={20} height={20} color={text} />
+            <Text style={[styles.voteNumber, { color: text }]}>
+              {item.comments?.length ?? 0}
+            </Text>
+          </TouchableOpacity>
 
-export default React.memo(HotOrNot);
+          {pathname === "/myPolls" ? null : (
+            <TouchableOpacity
+              activeOpacity={1}
+              style={styles.iconButtonWithMargin}
+              onPress={() => openMessage(openBottomSheet, item, isVoted)}
+            >
+              <SendMessage width={20} height={20} color={text} />
+              <Text style={[styles.voteNumber, { color: text }]}>
+                {t("message")}
+              </Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      </View>
+    );
+  }
+);
+
+export default HotOrNot;

@@ -1,5 +1,5 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { Pressable, View, Text } from "react-native";
+import { View, Text, TouchableOpacity } from "react-native";
 import BackIcon from "@/assets/icons/back.svg";
 import { router } from "expo-router";
 import { styles } from "./Headers.styles";
@@ -16,9 +16,13 @@ const DetailsHeader = ({ title }: { title: string }) => {
       ]}
     >
       <View style={styles.detailsHeaderLeft}>
-        <Pressable onPress={() => router.back()} style={styles.backButton}>
+        <TouchableOpacity
+          activeOpacity={1}
+          onPress={() => router.back()}
+          style={styles.backButton}
+        >
           <BackIcon color={textColor} />
-        </Pressable>
+        </TouchableOpacity>
         <Text style={[styles.semiHeaderText, { color: textColor }]}>
           {title}
         </Text>

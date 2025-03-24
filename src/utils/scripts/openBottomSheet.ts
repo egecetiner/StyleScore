@@ -4,7 +4,6 @@ export const openPollSettings = (
   openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void,
   item: Poll,
   isVoted: boolean,
- 
 ) => {
   openBottomSheet(item, BottomSheetType.PollSettings, isVoted);
 };

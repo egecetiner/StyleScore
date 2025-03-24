@@ -1,5 +1,5 @@
-import { useCallback, useEffect } from "react";
-import { Pressable, Text, View, StyleSheet } from "react-native";
+import { useCallback } from "react";
+import { Text, View, StyleSheet, TouchableOpacity } from "react-native";
 import { Entypo } from "@expo/vector-icons";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import PollIcon from "./Polls/PollIcon";
@@ -29,7 +29,8 @@ export const SelectableList = <T,>({
       const IconComponent = genderIcons[item as keyof typeof genderIcons];
       const GenericIconComponent = item.icon;
       return (
-        <Pressable
+        <TouchableOpacity
+          activeOpacity={1}
           onPress={() =>
             toggleSelection ? toggleSelection(item) : item.onPress(item)
           }
@@ -64,7 +65,7 @@ export const SelectableList = <T,>({
           </View>
 
           {isSelected && <Entypo name="check" size={20} color="black" />}
-        </Pressable>
+        </TouchableOpacity>
       );
     },
     [selectedItems, items]

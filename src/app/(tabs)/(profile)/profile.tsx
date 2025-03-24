@@ -5,6 +5,7 @@ import {
   Text,
   useColorScheme,
   Pressable,
+  TouchableOpacity,
 } from "react-native";
 import RightArrow from "@/assets/icons/right-arrow.svg";
 import LogOutIcon from "@/assets/icons/log-out.svg";
@@ -83,7 +84,8 @@ const Profile = () => {
   return (
     <View style={[styles.container, { backgroundColor: background }]}>
       {items.map(({ onPress, title, icon, containerStyle }, index) => (
-        <Pressable
+        <TouchableOpacity
+        activeOpacity={1}
           onPress={onPress}
           key={index}
           style={[styles.row, { borderColor: borderColor }, containerStyle]}
@@ -92,7 +94,7 @@ const Profile = () => {
             {title}
           </Text>
           {icon}
-        </Pressable>
+        </TouchableOpacity>
       ))}
     </View>
   );

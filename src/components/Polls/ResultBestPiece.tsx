@@ -69,41 +69,48 @@ const ResultBestPiece = ({
       const pollChoiceCount = item.medias.length;
       const allKeys = ["first", "second", "third", "fourth"];
       const relevantKeys = allKeys.slice(0, pollChoiceCount);
-
+  
       const totals = new Array(pollChoiceCount).fill(0);
-
-      if (gender.length === 4) {
-        for (let i = 0; i < pollChoiceCount; i++) {
-          const key = relevantKeys[i];
-          if (item.votes[key].all === 0) {
-            totals[i] = 0;
-          } else {
-            // @ts-ignore: Unreachable code error
-            totals[i] = item.votes[key].all / item.votes.all;
-          }
-        }
-      } else {
-        for (let i = 0; i < pollChoiceCount; i++) {
-          const key = relevantKeys[i];
-          gender.forEach((genderType) => {
-            // @ts-ignore: Unreachable code error
-            const voteCount = item.votes[key]?.[genderType] ?? 0;
-            if (voteCount > 0) {
-              totals[i] += voteCount / item.votes.all;
-            }
-          });
-        }
+      let selectedGenderTotalVotes = 0;
+  
+      // Seçili cinsiyetlerin toplam oy sayısını hesapla
+      gender.forEach((genderType) => {
+        selectedGenderTotalVotes += Object.values(item.votes)
+          .slice(1) // "all" key'ini atlıyoruz
+          .reduce((acc, vote) => acc + (vote[genderType] ?? 0), 0);
+      });
+  
+      if (selectedGenderTotalVotes === 0) {
+        setVoteData({
+          percentages: new Array(pollChoiceCount).fill("0"),
+          positions: new Array(pollChoiceCount).fill(componentWidth),
+        });
+        return;
       }
-
-      const percentages = totals.map((total) => (total * 100).toFixed(0));
-      const positions = totals.map(
-        (total) => componentWidth - componentWidth * total
+  
+      // Seçili cinsiyetlerin oy dağılımını hesapla
+      for (let i = 0; i < pollChoiceCount; i++) {
+        const key = relevantKeys[i];
+        gender.forEach((genderType) => {
+          totals[i] += item.votes[key]?.[genderType] ?? 0;
+        });
+      }
+  
+      // Yüzdeleri hesapla
+      const percentages = totals.map((total) =>
+        ((total / selectedGenderTotalVotes) * 100).toFixed(0)
       );
-
+  
+      // Çubuk pozisyonlarını hesapla
+      const positions = totals.map(
+        (total) => componentWidth - componentWidth * (total / selectedGenderTotalVotes)
+      );
+  
       setVoteData({ percentages, positions });
     },
-    [item.votes, componentWidth]
+    [item.votes, componentWidth, resultGender]
   );
+  
 
   const renderPollChoice = useCallback(
     (index: number) => (

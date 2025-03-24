@@ -1,7 +1,7 @@
 import React from "react";
 import { BestPiecePollChoiceProps } from "@/utils/types";
 import { useCallback, useMemo, useState } from "react";
-import { Text, Pressable, Animated } from "react-native";
+import { Text, Animated, TouchableOpacity } from "react-native";
 import { styles } from "./BestPiece.styles";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import i18n from "@/i18n";
@@ -34,7 +34,7 @@ const PollChoice = ({
 
   const handleVoteAgain = useCallback(() => {
     setPressChoice(index);
-   handleVote && handleVote();
+    handleVote && handleVote();
   }, [handleVote]);
 
   const containerStyleCondition = useMemo(
@@ -46,7 +46,8 @@ const PollChoice = ({
   );
 
   return (
-    <Pressable
+    <TouchableOpacity
+      activeOpacity={1}
       onPressIn={() => setIsPressing(true)}
       onPressOut={() => setIsPressing(false)}
       onPress={handleVoteAgain}
@@ -73,7 +74,7 @@ const PollChoice = ({
           {currentLanguage === "tr-TR" ? `%${percentage}` : `${percentage}%`}
         </Text>
       )}
-    </Pressable>
+    </TouchableOpacity>
   );
 };
 

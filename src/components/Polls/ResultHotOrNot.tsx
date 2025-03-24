@@ -64,28 +64,40 @@ const ResultHotOrNot = ({
   }, [voteData.positions, positionAnims]);
 
   const calculateVotes = useCallback(
-   (gender: Genders[]) => {
-       const totalVotes =
-         gender.length === 4
-           ? [
-             (item.votes.hot.all ?? 0) / item.votes.all,
-             (item.votes.not.all ?? 0) / item.votes.all,
-             ]
-           : gender.reduce(
-               (totals, genderItem) => [
-                 totals[0] + (item.votes.hot[genderItem] ?? 0) / item.votes.all,
-                 totals[1] + (item.votes.not[genderItem] ?? 0)  / item.votes.all,
-               ],
-               [0, 0]
-             );
- 
-       setVoteData({
-         percentages: totalVotes.map((vote) => (vote * 100).toFixed(0)),
-         positions: totalVotes.map(
-           (vote) => componentWidth - componentWidth * vote
-         ),
-       });
-     },
+    (gender: Genders[]) => {
+      const totalGenderVotes = gender.reduce(
+        (sum, genderItem) =>
+          sum +
+          (item.votes.hot[genderItem] ?? 0) +
+          (item.votes.not[genderItem] ?? 0),
+        0
+      );
+
+      if (totalGenderVotes === 0) {
+        setVoteData({
+          percentages: ["0", "0"],
+          positions: [componentWidth, componentWidth],
+        });
+        return;
+      }
+
+      const totalVotes = gender
+        .map((genderItem) => [
+          (item.votes.hot[genderItem] ?? 0) / totalGenderVotes,
+          (item.votes.not[genderItem] ?? 0) / totalGenderVotes,
+        ])
+        .reduce(
+          (totals, curr) => [totals[0] + curr[0], totals[1] + curr[1]],
+          [0, 0]
+        );
+
+      setVoteData({
+        percentages: totalVotes.map((vote) => (vote * 100).toFixed(0)),
+        positions: totalVotes.map(
+          (vote) => componentWidth - componentWidth * vote
+        ),
+      });
+    },
     [item.votes, componentWidth]
   );
 

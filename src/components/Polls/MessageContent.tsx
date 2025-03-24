@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { MediaItemType, Poll, PollType } from "@/utils/types";
 import { useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -34,17 +34,17 @@ const MessageContent = ({
   const borderColor = useThemeColor("borderColor");
   return (
     <BottomSheetView>
-    {step !== MessageStep.Done &&    <View style={styles.headerContainer}>
-                <Text style={[styles.headerText, { color: textColor }]}>
-                  Mesaj Gönder
-                </Text>
-              </View>}
+      {step !== MessageStep.Done && (
+        <View style={styles.headerContainer}>
+          <Text style={[styles.headerText, { color: textColor }]}>
+            Mesaj Gönder
+          </Text>
+        </View>
+      )}
       {isVoted ? (
         <View>
           {step === MessageStep.Main && (
             <>
-            
-
               {bottomSheetPollItem?.pollType === PollType.Competition ? (
                 <>
                   <Text
@@ -54,7 +54,7 @@ const MessageContent = ({
                       marginHorizontal: 24,
                       marginTop: 16,
                       fontSize: 16,
-                      marginBottom: 6
+                      marginBottom: 6,
                     }}
                   >
                     Mesaj göndermek istediğin kişiyi seç
@@ -72,7 +72,8 @@ const MessageContent = ({
                     {bottomSheetPollItem &&
                       bottomSheetPollItem.medias.map(
                         (media: MediaItemType, index: number) => (
-                          <Pressable
+                          <TouchableOpacity
+                            activeOpacity={1}
                             key={index}
                             style={{
                               borderWidth:
@@ -97,7 +98,7 @@ const MessageContent = ({
                               isVisible={true}
                               size={75}
                             />
-                          </Pressable>
+                          </TouchableOpacity>
                         )
                       )}
                   </View>
@@ -107,7 +108,7 @@ const MessageContent = ({
                       fontFamily: "SenBold",
                       marginHorizontal: 24,
                       fontSize: 16,
-                      marginBottom: 6
+                      marginBottom: 6,
                     }}
                   >
                     Mesaj
@@ -147,7 +148,9 @@ const MessageContent = ({
 
           {step === MessageStep.Done && (
             <>
-              <Text style={[styles.headerText, { color: textColor, marginTop: 10 }]}>
+              <Text
+                style={[styles.headerText, { color: textColor, marginTop: 10 }]}
+              >
                 Mesaj Gönderildi!
               </Text>
               <View style={styles.iconContainer}>
@@ -184,7 +187,7 @@ const styles = StyleSheet.create({
   headerText: {
     textAlign: "center",
     fontFamily: "SenBold",
-    fontSize: 20
+    fontSize: 20,
   },
   headerContainer: {
     marginTop: 10,
@@ -220,7 +223,7 @@ const styles = StyleSheet.create({
     height: 100,
     borderRadius: 8,
     paddingLeft: 16,
-    paddingRight:16,
+    paddingRight: 16,
     paddingTop: 8,
     paddingBottom: 8,
     fontSize: 14,

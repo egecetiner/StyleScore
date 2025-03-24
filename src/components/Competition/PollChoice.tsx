@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { View, Text, Pressable } from "react-native";
+import { View, Text, TouchableOpacity } from "react-native";
 import SmallMediaItem from "../MediaContainer/SmallMediaItem";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { CompetitionPollChoiceProps } from "@/utils/types";
@@ -26,7 +26,7 @@ const PollChoice = ({
   orderIndex,
   setOrderIndex,
 }: CompetitionPollChoiceProps) => {
-    const { t } = useTranslation();
+  const { t } = useTranslation();
   const buttonText = useThemeColor("buttonText");
   const competitionLayoutColor = useThemeColor("competitionLayoutColor");
   const text = useThemeColor("text");
@@ -55,7 +55,8 @@ const PollChoice = ({
   if (rateMedias[index] !== 0) {
     return (
       <View>
-        <Pressable
+        <TouchableOpacity
+          activeOpacity={1}
           disabled={isVoted}
           onPress={() => {
             removeMedia && removeMedia(rateMedias[index]);
@@ -91,12 +92,13 @@ const PollChoice = ({
             isVisible={isVisible}
             size={75}
           />
-        </Pressable>
+        </TouchableOpacity>
       </View>
     );
   } else {
     return (
-      <Pressable
+      <TouchableOpacity
+        activeOpacity={1}
         disabled={isVoted}
         onPress={() => {
           setOrderIndex && setOrderIndex(index);
@@ -118,7 +120,7 @@ const PollChoice = ({
             {index + 1}
           </Text>
         </Animated.View>
-      </Pressable>
+      </TouchableOpacity>
     );
   }
 };

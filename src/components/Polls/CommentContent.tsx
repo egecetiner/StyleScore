@@ -1,4 +1,11 @@
-import { View, Text, StyleSheet, FlatList, Pressable, Platform } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  FlatList,
+  Platform,
+  TouchableOpacity,
+} from "react-native";
 import { CommentItem, Poll } from "@/utils/types";
 import { useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -19,7 +26,7 @@ const CommentContent = ({
 }) => {
   const { t } = useTranslation();
   const [comment, setComment] = useState<string>("");
-  const [likedComments, setLikedComments] = useState([8,7,6]);
+  const [likedComments, setLikedComments] = useState([8, 7, 6]);
   const textColor = useThemeColor("text");
   const inputBackground = useThemeColor("bottomSheetInputBackground");
   const borderColor = useThemeColor("borderColor");
@@ -27,7 +34,7 @@ const CommentContent = ({
   const starSelected = useThemeColor("starSelected");
   const lightText = useThemeColor("buttonDisabledText");
   const toggleComment = (id: number) => {
-   if (Platform.OS === "ios") {
+    if (Platform.OS === "ios") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
     setLikedComments((prev) =>
@@ -35,7 +42,7 @@ const CommentContent = ({
     );
   };
 
-const commentsRenderItem =({item}:{item: CommentItem}) => {
+  const commentsRenderItem = ({ item }: { item: CommentItem }) => {
     return (
       <View
         style={{
@@ -51,16 +58,30 @@ const commentsRenderItem =({item}:{item: CommentItem}) => {
         <Text style={[styles.commentText, { color: textColor }]}>
           {item.comment}
         </Text>
-        <Pressable  onPress={()=> toggleComment(item.id)} style={{ width: 46, display: "flex", justifyContent: "center", alignItems: "center"
-         }}>
-          {likedComments.includes(item.id) ? <Entypo name="star" size={18} color={starSelected} />:<Entypo name="star-outlined" size={18} color={textColor} />}
+        <TouchableOpacity
+          activeOpacity={1}
+          onPress={() => toggleComment(item.id)}
+          style={{
+            width: 46,
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          {likedComments.includes(item.id) ? (
+            <Entypo name="star" size={18} color={starSelected} />
+          ) : (
+            <Entypo name="star-outlined" size={18} color={textColor} />
+          )}
           <Text style={[styles.lightText, { color: lightText }]}>
-          {likedComments.includes(item.id) ? item.likeCount + 1 : item.likeCount}
-        </Text>
-        </Pressable>
+            {likedComments.includes(item.id)
+              ? item.likeCount + 1
+              : item.likeCount}
+          </Text>
+        </TouchableOpacity>
       </View>
     );
-  }
+  };
 
   return (
     <BottomSheetView>
@@ -69,20 +90,22 @@ const commentsRenderItem =({item}:{item: CommentItem}) => {
       </View>
       {isVoted ? (
         <View>
-              <FlatList
-                    data={bottomSheetPollItem.comments}
-                    renderItem={commentsRenderItem}
-                    keyExtractor={(item) => item.id.toString()}
-                    disableScrollViewPanResponder={true}
-                    style={{maxHeight: 300}}
-                  />
+          <FlatList
+            data={bottomSheetPollItem.comments}
+            renderItem={commentsRenderItem}
+            keyExtractor={(item) => item.id.toString()}
+            disableScrollViewPanResponder={true}
+            style={{ maxHeight: 300 }}
+          />
 
           <View
-            style={[styles.textInputContainer,{          backgroundColor: inputBackground,
-                borderColor: borderColor,}]}
+            style={[
+              styles.textInputContainer,
+              { backgroundColor: inputBackground, borderColor: borderColor },
+            ]}
           >
             <BottomSheetTextInput
-            multiline
+              multiline
               placeholder={"Bir yorum yap"}
               onChangeText={setComment}
               value={comment}
@@ -96,24 +119,22 @@ const commentsRenderItem =({item}:{item: CommentItem}) => {
               ]}
             />
 
-              {comment !== "" && (
-                <View
-                  style={{
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    borderRadius: 10,
-                    backgroundColor: buttonBackground,
-                    paddingLeft: 8,
-                    paddingRight: 8,
-                    height: 30,
-
-
-                  }}
-                >
-                  <AntDesign name="arrowup" size={18} color={textColor} />
-                </View>
-              )}
+            {comment !== "" && (
+              <View
+                style={{
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  borderRadius: 10,
+                  backgroundColor: buttonBackground,
+                  paddingLeft: 8,
+                  paddingRight: 8,
+                  height: 30,
+                }}
+              >
+                <AntDesign name="arrowup" size={18} color={textColor} />
+              </View>
+            )}
           </View>
         </View>
       ) : (
@@ -164,8 +185,7 @@ const styles = StyleSheet.create({
     fontFamily: "Sen",
     flex: 1,
     alignSelf: "center",
- paddingVertical: "auto",
-    
+    paddingVertical: "auto",
   },
   textInputContainer: {
     flexDirection: "row",
@@ -177,11 +197,11 @@ const styles = StyleSheet.create({
     display: "flex",
     alignItems: "flex-end",
     paddingRight: 8,
-    paddingLeft: 16, 
+    paddingLeft: 16,
     paddingBottom: 8,
     paddingTop: 8,
-        maxHeight: 100,
-        minHeight: 48
+    maxHeight: 100,
+    minHeight: 48,
   },
   buttonContainer: {
     marginHorizontal: 24,
@@ -196,8 +216,8 @@ const styles = StyleSheet.create({
   lightText: {
     fontFamily: "IBMPlexSansBold",
     fontSize: 12,
-    textAlign: "center"
-  }
+    textAlign: "center",
+  },
 });
 
 export default CommentContent;

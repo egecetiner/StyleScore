@@ -4,8 +4,8 @@ import {
   Text,
   Dimensions,
   ScrollView,
-  Pressable,
   Platform,
+  TouchableOpacity,
 } from "react-native";
 import { BlurView } from "expo-blur";
 import Cross from "@/assets/icons/cross.svg";
@@ -49,17 +49,15 @@ function MediaContainer({
   const selectCondition = selectMedia && !isVoted && orderIndex !== -1;
 
   const onPressContainer = () => {
-
     if (medias[currentIndex].type === "video" && !selectedStars) {
       if (Platform.OS === "ios") {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       }
-      setIsStop((prev)=> !prev);
+      setIsStop((prev) => !prev);
     }
   };
   return (
     <View style={styles.carouselContainer}>
-   
       {medias.length > 1 && (
         <BlurView
           intensity={100}
@@ -78,7 +76,8 @@ function MediaContainer({
           tint={tintCondition}
           style={styles.muteContainer}
         >
-          <Pressable
+          <TouchableOpacity
+            activeOpacity={1}
             onPress={() => {
               if (Platform.OS === "ios") {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -93,7 +92,7 @@ function MediaContainer({
             ) : (
               <Octicons name="unmute" size={16} color="white" />
             )}
-          </Pressable>
+          </TouchableOpacity>
         </BlurView>
       )}
 
@@ -103,7 +102,8 @@ function MediaContainer({
           tint={tintCondition}
           style={styles.playContainer}
         >
-          <Pressable
+          <TouchableOpacity
+            activeOpacity={1}
             onPress={() => {
               if (Platform.OS === "ios") {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -113,7 +113,7 @@ function MediaContainer({
             style={styles.playPressable}
           >
             <FontAwesome6 name="play" size={20} color="white" />
-          </Pressable>
+          </TouchableOpacity>
         </BlurView>
       )}
 
@@ -124,12 +124,13 @@ function MediaContainer({
             tint="systemChromeMaterialDark"
             style={styles.selectContainer}
           >
-            <Pressable
+            <TouchableOpacity
+              activeOpacity={1}
               onPress={() => selectMedia(medias[currentIndex])}
               style={styles.selectPressable}
             >
               <Text style={styles.selectText}>{t("select")}</Text>
-            </Pressable>
+            </TouchableOpacity>
           </BlurView>
         </View>
       )}
@@ -137,19 +138,25 @@ function MediaContainer({
       {canRemoveOverlay && (
         <View style={styles.removeOverlayWrapper}>
           <BlurView intensity={80} tint="light" style={styles.removeContainer}>
-            <Pressable
+            <TouchableOpacity
+              activeOpacity={1}
               disabled={isVoted}
               onPress={() => setSelectedStars?.(0)}
               style={styles.removePressable}
             >
               <Cross color={"white"} />
-            </Pressable>
+            </TouchableOpacity>
           </BlurView>
         </View>
       )}
 
       {isSingleMedia ? (
-        <Pressable onLongPress={onPressContainer} delayLongPress={200} style={styles.container}>
+        <TouchableOpacity
+          activeOpacity={1}
+          onLongPress={onPressContainer}
+          delayLongPress={200}
+          style={styles.container}
+        >
           <MediaItem
             isStop={isStop}
             media={medias[0]}
@@ -159,7 +166,7 @@ function MediaContainer({
             itemIndex={0}
             isVisible={isVisible}
           />
-        </Pressable>
+        </TouchableOpacity>
       ) : (
         <ScrollView
           horizontal
@@ -169,7 +176,13 @@ function MediaContainer({
           scrollEventThrottle={16}
         >
           {medias.map((media, index) => (
-            <Pressable onLongPress={onPressContainer} delayLongPress={200} key={index} style={[styles.imageWrapper, { width }]}>
+            <TouchableOpacity
+              activeOpacity={1}
+              onLongPress={onPressContainer}
+              delayLongPress={200}
+              key={index}
+              style={[styles.imageWrapper, { width }]}
+            >
               <MediaItem
                 isStop={isStop}
                 media={media}
@@ -179,11 +192,10 @@ function MediaContainer({
                 itemIndex={index}
                 isVisible={isVisible}
               />
-            </Pressable>
+            </TouchableOpacity>
           ))}
         </ScrollView>
       )}
-
     </View>
   );
 }

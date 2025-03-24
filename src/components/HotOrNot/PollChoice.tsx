@@ -1,4 +1,4 @@
-import { Pressable, Animated, View, Text } from "react-native";
+import { Animated, View, Text, TouchableOpacity } from "react-native";
 import { styles } from "./HotOrNot.styles";
 import { HotOrNotEnums, HotOrNotPollChoiceTypes } from "../../utils/types";
 import { useCallback, useMemo, useState } from "react";
@@ -15,7 +15,7 @@ const PollChoice = ({
   isVoted,
   handleVote,
 }: HotOrNotPollChoiceTypes) => {
-    const { t } = useTranslation();
+  const { t } = useTranslation();
   const [pressChoice, setPressChoice] = useState("");
   const [isPressing, setIsPressing] = useState(false);
   const text = useThemeColor("text");
@@ -47,10 +47,11 @@ const PollChoice = ({
     handleVote();
   }, [handleVote]);
 
-let choiceText = type === HotOrNotEnums.HOT ? t("hot") : t("not")
+  let choiceText = type === HotOrNotEnums.HOT ? t("hot") : t("not");
 
   return (
-    <Pressable
+    <TouchableOpacity
+      activeOpacity={1}
       onPressIn={() => setIsPressing(true)}
       onPressOut={() => setIsPressing(false)}
       disabled={isVoted}
@@ -70,19 +71,26 @@ let choiceText = type === HotOrNotEnums.HOT ? t("hot") : t("not")
           ]}
         />
       )}
-      <View style={[styles.pollChoiceContent, {marginLeft: type === HotOrNotEnums.NOT ?  2: undefined}]}>
+      <View
+        style={[
+          styles.pollChoiceContent,
+          { marginLeft: type === HotOrNotEnums.NOT ? 2 : undefined },
+        ]}
+      >
         <Icon
-          width={type === HotOrNotEnums.NOT ?  18: 20}
-          height={type === HotOrNotEnums.NOT ?  18: 20}
+          width={type === HotOrNotEnums.NOT ? 18 : 20}
+          height={type === HotOrNotEnums.NOT ? 18 : 20}
         />
-        <Text style={[styles.pollChoiceText, { color: text }]}>{choiceText}</Text>
+        <Text style={[styles.pollChoiceText, { color: text }]}>
+          {choiceText}
+        </Text>
       </View>
       {isVoted && (
         <Text style={[styles.percentageText, { color: text }]}>
           {currentLanguage === "tr-TR" ? `%${percentage}` : `${percentage}%`}
         </Text>
       )}
-    </Pressable>
+    </TouchableOpacity>
   );
 };
 

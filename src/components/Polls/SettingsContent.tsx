@@ -1,4 +1,4 @@
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { SelectableList } from "../SelectableList";
 import DeletePollIcon from "@/assets/icons/delete-poll.svg";
 import BlockUserIcon from "@/assets/icons/block.svg";
@@ -73,13 +73,23 @@ const SettingsContent = ({
       {step === SettingsStep.Report && (
         <>
           <View style={styles.headerContainer}>
-            <Pressable onPress={() => setStep(SettingsStep.Main)} style={styles.backButton}>
+            <TouchableOpacity
+              activeOpacity={1}
+              onPress={() => setStep(SettingsStep.Main)}
+              style={styles.backButton}
+            >
               <BackIcon color={textColor} width={20} height={20} />
-            </Pressable>
-            <Text style={[styles.headerText, { color: textColor }]}>Reason for Reporting</Text>
+            </TouchableOpacity>
+            <Text style={[styles.headerText, { color: textColor }]}>
+              Reason for Reporting
+            </Text>
           </View>
 
-          <SelectableList toggleSelection={toggleSelection} selectedItems={selectedReasons} items={reportItems} />
+          <SelectableList
+            toggleSelection={toggleSelection}
+            selectedItems={selectedReasons}
+            items={reportItems}
+          />
           <GenericButton
             containerStyle={styles.buttonContainer}
             handlePress={() => setStep(SettingsStep.Thanks)}
@@ -90,12 +100,20 @@ const SettingsContent = ({
 
       {step === SettingsStep.Thanks && (
         <>
-          <Text style={[styles.headerText, { color: textColor }]}>Thank you for your help!</Text>
+          <Text style={[styles.headerText, { color: textColor }]}>
+            Thank you for your help!
+          </Text>
           <View style={styles.iconContainer}>
             <ThanksIcon width={200} height={200} />
           </View>
-          <Text style={[styles.infoText, { color: textColor }]}>Your report has been forwarded to our moderation team.</Text>
-          <GenericButton containerStyle={styles.buttonContainer} handlePress={handleDismiss} text={t("okay")} />
+          <Text style={[styles.infoText, { color: textColor }]}>
+            Your report has been forwarded to our moderation team.
+          </Text>
+          <GenericButton
+            containerStyle={styles.buttonContainer}
+            handlePress={handleDismiss}
+            text={t("okay")}
+          />
         </>
       )}
     </BottomSheetView>

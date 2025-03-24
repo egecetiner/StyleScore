@@ -824,4 +824,203 @@ export const pollData = [
       },
     ],
   },
+  {
+    pollType: PollType.HotOrNot,
+    title:
+      "Is it good party outfit? bir iki üç dört tamam daha da anlatamam belki durup dururken niye böyle oldu",
+    medias: [
+      {
+        type: "video",
+        uri: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+      },
+      {
+        type: "image",
+        uri: "https://oyster.ignimgs.com/mediawiki/apis.ign.com/the-legend-of-zelda-breath-of-the-wild-2/3/38/Link2.png",
+      },
+      {
+        type: "image",
+        uri: "https://preview.redd.it/i-might-get-criticized-for…o=webp&s=e76ad0d290d6c1309f2cadd5349e17766d110e7e",
+      },
+      { type: "image", uri: Person3 },
+    ],
+    votes: {
+      all: 125,
+      hot: {
+        all: 77,
+        men: 47,
+        women: 22,
+        others: 18,
+      },
+      not: {
+        all: 28,
+        men: 12,
+        women: 11,
+        others: 5,
+        nonbinary: 10,
+      },
+    },
+    id: 884,
+    createdAt: "2024-12-28T12:00:00Z",
+    creatorId: "asd",
+    creatorGender: "men",
+    comments: [
+      {
+        id: 9,
+        likeCount: 12,
+        commentorId: "user1",
+        comment:
+          "bu uzun bir yorum olsun aasdasdasdbu uzun bir yorum olsun aasdasdasdbu uzun bir yorum olsun aasdasdasdbu uzun bir yorum olsun aasdasdasdbu uzun bir yorum olsun aasdasdasd",
+      },
+      {
+        id: 8,
+        likeCount: 12,
+        commentorId: "user2",
+        comment: "bu da kısa yorum",
+      },
+      {
+        id: 7,
+        likeCount: 12,
+        commentorId: "user2",
+        comment: "bu da kısa yorum",
+      },
+      {
+        id: 6,
+        likeCount: 12,
+        commentorId: "user2",
+        comment: "bu da kısa yorum",
+      },
+      {
+        id: 5,
+        likeCount: 12,
+        commentorId: "user2",
+        comment: "bu da kısa yorum",
+      },
+      {
+        id: 4,
+        likeCount: 12,
+        commentorId: "user2",
+        comment: "bu da kısa yorum",
+      },
+      {
+        id: 3,
+        likeCount: 12,
+        commentorId: "user2",
+        comment: "bu da kısa yorum",
+      },
+      {
+        id: 2,
+        likeCount: 12,
+        commentorId: "user2",
+        comment: "bu da kısa yorum",
+      },
+      {
+        id: 1,
+        likeCount: 12123,
+        commentorId: "user2",
+        comment: "bu da kısa yorum",
+      },
+    ],
+  },
+  {
+    pollType: PollType.BestPiece,
+    title: "Which one is the best party outfit?",
+    medias: [
+      {
+        type: "video",
+        uri: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+      },
+      { type: "image", uri: Person1 },
+      { type: "image", uri: Person4 },
+      { type: "image", uri: Person4 },
+    ],
+    votes: {
+      all: 183,
+      first: {
+        all: 109,
+        men: 47,
+        women: 22,
+        others: 18,
+        nonbinary: 12,
+      },
+      second: {
+        all: 28,
+        men: 12,
+        women: 11,
+        others: 5,
+        nonbinary: 0,
+      },
+      third: {
+        all: 28,
+        men: 12,
+        others: 11,
+        nonbinary: 5,
+      },
+      fourth: {
+        all: 28,
+        men: 12,
+        others: 11,
+        nonbinary: 5,
+      },
+    },
+    id: 23,
+    createdAt: "2024-12-28T12:00:00Z",
+    creatorId: "asd",
+    comments: [
+      {
+        id: 9,
+        likeCount: 12,
+        commentorId: "user1",
+        comment:
+          "bu uzun bir yorum olsun aasdasdasdbu uzun bir yorum olsun aasdasdasdbu uzun bir yorum olsun aasdasdasdbu uzun bir yorum olsun aasdasdasdbu uzun bir yorum olsun aasdasdasd",
+      },
+      {
+        id: 8,
+        likeCount: 12,
+        commentorId: "user2",
+        comment: "bu da kısa yorum",
+      },
+      {
+        id: 7,
+        likeCount: 12,
+        commentorId: "user2",
+        comment: "bu da kısa yorum",
+      },
+      {
+        id: 6,
+        likeCount: 12,
+        commentorId: "user2",
+        comment: "bu da kısa yorum",
+      },
+      {
+        id: 5,
+        likeCount: 12,
+        commentorId: "user2",
+        comment: "bu da kısa yorum",
+      },
+      {
+        id: 4,
+        likeCount: 12,
+        commentorId: "user2",
+        comment: "bu da kısa yorum",
+      },
+      {
+        id: 3,
+        likeCount: 12,
+        commentorId: "user2",
+        comment: "bu da kısa yorum",
+      },
+      {
+        id: 2,
+        likeCount: 12,
+        commentorId: "user2",
+        comment: "bu da kısa yorum",
+      },
+      {
+        id: 1,
+        likeCount: 12123,
+        commentorId: "user2",
+        comment: "bu da kısa yorum",
+      },
+    ],
+  },
 ];

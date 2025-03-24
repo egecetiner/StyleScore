@@ -44,11 +44,19 @@ export const styles = StyleSheet.create({
   },
   filterIconContainer: {
     height: 45,
-    width: 50,
     alignItems: "flex-end",
     justifyContent: "flex-end",
     paddingBottom: 15,
-    paddingRight: 12,
+    paddingRight: 16,
+    paddingLeft:8,
+  },
+  chatIconContainer: {
+    height: 45,
+    alignItems: "flex-end",
+    justifyContent: "flex-end",
+    paddingBottom: 15,
+    paddingRight: 8,
+    paddingLeft:12,
   },
   semiHeaderText: {
     paddingBottom: 10,
