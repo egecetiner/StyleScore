@@ -50,17 +50,12 @@ export const styles = StyleSheet.create({
         fontSize: 16,
         fontFamily: "IBMPlexSansRegular",
         fontWeight: "medium",
-        width: "80%"
+        marginRight: 10,
+        flexShrink: 1, 
     },
     openProgressBarTextContainer: {
         flexDirection: "row",
         justifyContent: "space-between",
-        width: "100%",
-    },
-    arrow: {
-        width: 50,
-        display: "flex",
-        alignItems: "flex-end"
     },
 });
 

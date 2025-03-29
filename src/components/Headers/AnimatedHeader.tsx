@@ -1,9 +1,4 @@
-import {
-  TouchableOpacity,
-  Animated,
-  View,
-  Text,
-} from "react-native";
+import { TouchableOpacity, Animated, View, Text } from "react-native";
 import Logo from "@/assets/icons/logo.svg";
 import Filter from "@/assets/icons/filter.svg";
 import Chat from "@/assets/icons/chat.svg";
@@ -13,6 +8,7 @@ import BackIcon from "@/assets/icons/back.svg";
 import { router } from "expo-router";
 import { useLocalSearchParams } from "expo-router";
 import { styles } from "./Headers.styles";
+import { userData } from "@/utils/mockData";
 
 const AnimatedHeader = ({
   setOpenFilters,
@@ -53,9 +49,37 @@ const AnimatedHeader = ({
       <View style={{ flexDirection: "row" }}>
         {!title ? (
           <TouchableOpacity
-            onPress={()=> router.push("/chat")}
+            onPress={() => router.push("/chat")}
             style={styles.chatIconContainer}
           >
+            {userData.nonReadChatCount > 0 && (
+              <View
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  backgroundColor: "#A52A2A",
+                  width: 18,
+                  height: 18,
+                  borderRadius: 20,
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  zIndex: 100,
+                }}
+              >
+                <Text
+                  style={{
+                    color: textColor,
+                    fontSize: 12,
+                    fontFamily: "IBMPlexSansBold",
+                    textAlign: "center",
+                    lineHeight: 14
+                  }}
+                >
+                  {userData.nonReadChatCount}
+                </Text>
+              </View>
+            )}
             <Chat width={24} height={24} color={textColor} />
           </TouchableOpacity>
         ) : null}

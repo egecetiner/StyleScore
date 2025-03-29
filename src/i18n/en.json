@@ -56,5 +56,6 @@
   "sendMessage": "Send Message",
   "message": "Message",
   "report": "Report",
-  "pts": "Pts"
+  "pts": "Pts",
+  "messageConstraint": "You can send messages to 10 people daily, with up to 3 messages allowed for favorites."
 }

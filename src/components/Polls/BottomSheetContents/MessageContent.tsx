@@ -30,6 +30,8 @@ const MessageContent = ({
   const competitionBorderColor = useThemeColor("competitionBorderColor");
   const [message, setMessage] = useState<string>("");
   const textColor = useThemeColor("text");
+  const progressBar = useThemeColor("progressBar");
+  const progressBarBackground = useThemeColor("progressBarBackground");
   const inputBackground = useThemeColor("bottomSheetInputBackground");
   const borderColor = useThemeColor("borderColor");
   return (
@@ -45,6 +47,61 @@ const MessageContent = ({
         <View>
           {step === MessageStep.Main && (
             <>
+              <View
+                style={[
+                  {
+                    marginHorizontal: 12,
+                    marginVertical: 2,
+                    backgroundColor: progressBarBackground,
+                  },
+                  styles.container,
+                ]}
+              >
+                <View style={styles.openProgressBarContent}>
+                  <Text
+                    style={[styles.openProgressBarText, { color: textColor }]}
+                  >
+                    {t("messageConstraint")}
+                  </Text>
+                  <Text
+                    style={[styles.openProgressBarCount, { color: textColor }]}
+                  >
+                    4/10
+                  </Text>
+                  <View
+                    style={[
+                      styles.openProgressBarOutside,
+                      { backgroundColor: progressBar },
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.openProgressBarInside,
+                        { width: `${60}%`, backgroundColor: textColor },
+                      ]}
+                    ></View>
+                  </View>
+                  <Text
+                    style={[styles.openProgressBarCount, { color: textColor, marginTop: 8 }]}
+                  >
+                    1/3
+                  </Text>
+                  <View
+                    style={[
+                      styles.openProgressBarOutside,
+                      { backgroundColor: progressBar },
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.openProgressBarInside,
+                        { width: `${33}%`, backgroundColor: textColor },
+                      ]}
+                    ></View>
+                  </View>
+                </View>
+              </View>
+
               {bottomSheetPollItem?.pollType === PollType.Competition ? (
                 <>
                   <Text
@@ -52,7 +109,6 @@ const MessageContent = ({
                       color: textColor,
                       fontFamily: "SenBold",
                       marginHorizontal: 24,
-                      marginTop: 16,
                       fontSize: 16,
                       marginBottom: 6,
                     }}
@@ -130,7 +186,7 @@ const MessageContent = ({
                     marginTop:
                       bottomSheetPollItem?.pollType === PollType.Competition
                         ? 5
-                        : 20,
+                        : 0,
                   },
                 ]}
               />
@@ -230,6 +286,39 @@ const styles = StyleSheet.create({
     fontFamily: "Sen",
     borderWidth: 1,
     marginHorizontal: 24,
+  },
+  container: {
+    marginHorizontal: 24,
+    marginVertical: 14,
+    borderRadius: 15,
+    overflow: "hidden",
+    height: "auto",
+  },
+  openProgressBarContent: {
+    paddingVertical: 15,
+    paddingHorizontal: 25,
+  },
+  openProgressBarOutside: {
+    width: "100%",
+    height: 5,
+    borderRadius: 10,
+  },
+  openProgressBarInside: {
+    height: 5,
+    borderRadius: 10,
+  },
+  openProgressBarCount: {
+    marginBottom: 2,
+    fontSize: 14,
+    fontFamily: "IBMPlexSansRegular",
+    fontWeight: "medium",
+    textAlign: "right",
+  },
+  openProgressBarText: {
+    fontSize: 16,
+    fontFamily: "IBMPlexSansRegular",
+    fontWeight: "medium",
+    marginBottom: 8,
   },
 });
 

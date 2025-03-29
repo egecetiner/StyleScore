@@ -21,7 +21,7 @@
   "videoTimeLimitError": "Video 10 saniyeden uzun olamaz.",
   "videoSizeLimitError": "Video dosyasının boyutu 30 MB'ı geçemez.",
   "photoSizeLimitError": "Fotoğraf dosyasının boyutu 10 MB'ı geçemez.",
-  "galleryAccessError": "Galerinizin erişimine izin vermediniz!",
+  "galleryAccessError": "Galerinizin erişimine izin vermedin!",
   "mediaExistError": "Medya zaten mevcut.",
   "myPolls": "Anketlerim",
   "changeLanguage": "Dili Değiştir",
@@ -56,5 +56,6 @@
   "sendMessage": "Mesaj Gönder",
   "message": "Mesaj",
   "report": "Raporla",
-  "pts": "Puan"
+  "pts": "Puan",
+  "messageConstraint": "Günlük favorilerde en fazla 3 kişiye, toplamda 10 kişiye mesaj atabilirsin."
 }

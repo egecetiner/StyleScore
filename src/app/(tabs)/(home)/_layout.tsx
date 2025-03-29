@@ -24,6 +24,13 @@ export default function ProfileRouter() {
           },
         }}
       />
+
+      <Stack.Screen
+        name="messages"
+        options={{
+          headerShown: false,
+        }}
+      />
     </Stack>
   );
 }

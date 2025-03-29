@@ -25,9 +25,7 @@ const OpenProgressBarContent: React.FC<OpenProgressBarContentProps> = ({
         <Text style={[styles.openProgressBarText, { color: text }]}>
           {t("mustVoteTarget", { targetProgress })}
         </Text>
-        <View style={styles.arrow}>
-          <ArrowUp color={text} />
-        </View>
+        <ArrowUp color={text} />
       </View>
       <Text style={[styles.openProgressBarCount, { color: text }]}>
         {progress}/{targetProgress}
