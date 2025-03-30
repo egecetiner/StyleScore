@@ -47,7 +47,7 @@ export const styles = StyleSheet.create({
     alignItems: "flex-end",
     justifyContent: "flex-end",
     paddingBottom: 15,
-    paddingRight: 16,
+    paddingRight: 12,
     paddingLeft:8,
   },
   chatIconContainer: {

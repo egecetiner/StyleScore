@@ -11,7 +11,10 @@ export const userData = {
   polls: ["poll1", "poll2", "poll3"],
   id: 11,
   createdAt: "2024-12-28T12:00:00Z",
-  progress: 6,
+  progressPollVote: 6,
+  progressTotalMessage: 3,
+  progressFavMessage: 5,
+  progressDate: "2024-12-28T12:05:00Z", //bugüne eşit değilse progressleri 0la.
   blockedUsers: ["userId1", "userId2"],
   username: "egectnr", // optional
   name: "Ege Çetiner", // optional
@@ -226,79 +229,7 @@ export const pollData = [
     createdAt: "2024-12-28T12:00:00Z",
     creatorId: "asd",
     comments: [
-      {
-        id: 9,
-        likeCount: 12,
-        commentorId: "user",
-        commentorUsername: "username",
-        commentorGender: "men",
-        comment:
-          "bu uzun bir yorum olsun aasdasdasdbu uzun bir yorum olsun aasdasdasdbu uzun bir yorum olsun aasdasdasdbu uzun bir yorum olsun aasdasdasdbu uzun bir yorum olsun aasdasdasd",
-      },
-      {
-        id: 8,
-        likeCount: 12,
-        commentorId: "user",
-        commentorUsername: "username",
-        commentorGender: "men",
-        comment: "bu da kısa yorum",
-      },
-      {
-        id: 7,
-        likeCount: 12,
-        commentorId: "user",
-        commentorUsername: "username",
-        commentorGender: "men",
-        comment: "bu da kısa yorum",
-      },
-      {
-        id: 6,
-        likeCount: 12,
-        commentorId: "user",
-        commentorUsername: "username",
-        commentorGender: "men",
-        comment: "bu da kısa yorum",
-      },
-      {
-        id: 5,
-        likeCount: 12,
-        commentorId: "user",
-        commentorUsername: "username",
-        commentorGender: "men",
-        comment: "bu da kısa yorum",
-      },
-      {
-        id: 4,
-        likeCount: 12,
-        commentorId: "user",
-        commentorUsername: "username",
-        commentorGender: "men",
-        comment: "bu da kısa yorum",
-      },
-      {
-        id: 3,
-        likeCount: 12,
-        commentorId: "user",
-        commentorUsername: "username",
-        commentorGender: "men",
-        comment: "bu da kısa yorum",
-      },
-      {
-        id: 2,
-        likeCount: 12,
-        commentorId: "user",
-        commentorUsername: "username",
-        commentorGender: "men",
-        comment: "bu da kısa yorum",
-      },
-      {
-        id: 1,
-        likeCount: 12123,
-        commentorId: "user",
-        commentorUsername: "username",
-        commentorGender: "men",
-        comment: "bu da kısa yorum",
-      },
+     
     ],
   },
   {

@@ -64,24 +64,22 @@ const CommentContent = ({
   );
 
   const handleDismissReport = () => {
-    setCommentSettings(undefined)
+    setCommentSettings(undefined);
     commentRef.current?.dismiss();
   };
-
 
   const commentsRenderItem = ({ item }: { item: CommentItem }) => {
     const IconComponent =
       genderIcons[item.commentorGender as keyof typeof genderIcons];
     return (
       <TouchableOpacity
-        onLongPress={()=>{
+        onLongPress={() => {
           if (Platform.OS === "ios") {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
           }
           setCommentSettings(item);
           commentRef.current?.present();
         }}
-        activeOpacity={1}
         style={{
           marginBottom: 4,
           marginTop: 8,
@@ -142,7 +140,32 @@ const CommentContent = ({
             renderItem={commentsRenderItem}
             keyExtractor={(item) => item.id.toString()}
             disableScrollViewPanResponder={true}
-            style={{ maxHeight: 300 }}
+            style={{ height: 300, maxHeight: 300 }}
+            ListEmptyComponent={
+              <View style={{ height: 300, justifyContent: "center" }}>
+                <Text
+                  style={{
+                    textAlign: "center",
+                    fontFamily: "SenBold",
+                    fontSize: 20,
+                    color: textColor,
+                  }}
+                >
+                  Henüz yorum yok
+                </Text>
+                <Text
+                  style={{
+                    textAlign: "center",
+                    fontFamily: "Sen",
+                    fontSize: 14,
+                    color: textColor,
+                    marginTop: 10,
+                  }}
+                >
+                  Konuşmayı başlat.
+                </Text>
+              </View>
+            }
           />
 
           <View
@@ -209,7 +232,12 @@ const CommentContent = ({
         stackBehavior="push"
       >
         <BottomSheetView style={{ flex: 1 }}>
-          {<SettingsContent handleDismiss={handleDismissReport} commentItem={commentSettings} />}
+          {
+            <SettingsContent
+              handleDismiss={handleDismissReport}
+              commentItem={commentSettings}
+            />
+          }
         </BottomSheetView>
       </BottomSheetModal>
     </BottomSheetView>

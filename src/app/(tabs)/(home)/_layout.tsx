@@ -28,7 +28,9 @@ export default function ProfileRouter() {
       <Stack.Screen
         name="messages"
         options={{
-          headerShown: false,
+          header: (props) => {
+            return <DetailsHeader title={props?.route?.params?.username} gender={props?.route?.params?.gender} />;
+          },
         }}
       />
     </Stack>

@@ -3,11 +3,14 @@ import { View, Text, TouchableOpacity } from "react-native";
 import BackIcon from "@/assets/icons/back.svg";
 import { router } from "expo-router";
 import { styles } from "./Headers.styles";
+import { Genders } from "@/utils/types";
+import { genderIcons } from "@/utils/constants/BasicConstants";
 
-const DetailsHeader = ({ title }: { title: string }) => {
+const DetailsHeader = ({ title, gender }: { title: string, gender?: Genders }) => {
   const textColor = useThemeColor("text");
   const borderColor = useThemeColor("borderColor");
   const headerBackground = useThemeColor("headerBackground");
+   const IconComponent = genderIcons[gender as keyof typeof genderIcons];
   return (
     <View
       style={[
@@ -25,7 +28,12 @@ const DetailsHeader = ({ title }: { title: string }) => {
         </TouchableOpacity>
         <Text style={[styles.semiHeaderText, { color: textColor }]}>
           {title}
+         
         </Text>
+        
+        {IconComponent && <View style={{height: 42, paddingTop: 5, paddingLeft: 6}}>
+        <IconComponent width={20} height={20} />
+        </View>}
       </View>
     </View>
   );

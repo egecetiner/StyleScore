@@ -59,18 +59,15 @@ export default function TabLayout() {
             tabBarButton: (props) => (
               <Pressable
                 {...props}
-                onPress={() => {
+                onPress={(e) => {
                   if (pathname === "/") {
                     flatListRef.current?.scrollToOffset({
                       offset: 0,
                       animated: true,
                     });
-                  } else if (pathname === "/chat") {
-                    router.dismissAll();
-                    router.replace("/");
-                  } else {
-                    router.push("/");
                   }
+
+                  props.onPress?.(e);
                 }}
               />
             ),

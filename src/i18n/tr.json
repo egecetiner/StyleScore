@@ -57,5 +57,5 @@
   "message": "Mesaj",
   "report": "Raporla",
   "pts": "Puan",
-  "messageConstraint": "Günlük favorilerde en fazla 3 kişiye, toplamda 10 kişiye mesaj atabilirsin."
+  "messageConstraint": "Aynı gün içerisinde favorilerde 3 kişiye, toplamda 10 kişiye mesaj atabilirsin."
 }

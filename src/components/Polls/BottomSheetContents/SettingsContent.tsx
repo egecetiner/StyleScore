@@ -24,10 +24,12 @@ const SettingsContent = ({
   bottomSheetPollItem,
   handleDismiss,
   commentItem,
+  chatItem
 }: {
   bottomSheetPollItem?: Poll | undefined;
   handleDismiss?: any;
   commentItem?: any;
+  chatItem?: any
 }) => {
   const pathname = usePathname();
   const { t } = useTranslation();
@@ -43,6 +45,20 @@ const SettingsContent = ({
     );
   };
 
+
+  const chatSettingsItems = [
+    {
+      label: "Delete the Conversation",
+      icon: DeletePollIcon,
+      onPress: () => console.log("3"),
+    },
+    {
+      label: "Block User",
+      icon: BlockUserIcon,
+      onPress: () => console.log("3"),
+    },
+  ];
+
   const commentSettingsItems = [
     {
       label: "Report the Comment",
@@ -56,7 +72,7 @@ const SettingsContent = ({
     },
   ];
 
-  if (commentItem?.commentorUsername === "kendiusername") {
+  if (commentItem?.commentorId === "kendiId") {
     commentSettingsItems.unshift({
       label: "Delete comment",
       icon: DeletePollIcon,
@@ -87,6 +103,11 @@ const SettingsContent = ({
         ];
   const IconComponent =
     genderIcons[commentItem?.commentorGender as keyof typeof genderIcons];
+    const items = commentItem
+  ? commentSettingsItems
+  : chatItem
+  ? chatSettingsItems
+  : pollSettingsItems;
   return (
     <BottomSheetView>
       {step === SettingsStep.Main && (
@@ -120,7 +141,7 @@ const SettingsContent = ({
           ) : null}
 
           <SelectableList
-            items={commentItem ? commentSettingsItems : pollSettingsItems}
+            items={items}
           />
         </View>
       )}

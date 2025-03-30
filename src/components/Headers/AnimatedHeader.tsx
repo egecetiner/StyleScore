@@ -69,7 +69,7 @@ const AnimatedHeader = ({
               >
                 <Text
                   style={{
-                    color: textColor,
+                    color: "white",
                     fontSize: 12,
                     fontFamily: "IBMPlexSansBold",
                     textAlign: "center",

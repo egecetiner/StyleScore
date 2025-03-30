@@ -5,21 +5,56 @@ import {
   Text,
   TouchableOpacity,
   FlatList,
+  Platform,
 } from "react-native";
 import { userData } from "@/utils/mockData";
 import { genderIcons } from "@/utils/constants/BasicConstants";
 import { router } from "expo-router";
+import {
+  BottomSheetBackdrop,
+  BottomSheetModal,
+  BottomSheetView,
+} from "@gorhom/bottom-sheet";
+import SettingsContent from "@/components/Polls/BottomSheetContents/SettingsContent";
+import { useCallback, useRef, useState } from "react";
+import * as Haptics from "expo-haptics";
 
 export default function Chat() {
   const backgroundColor = useThemeColor("background");
   const borderColor = useThemeColor("borderColor");
   const textColor = useThemeColor("text");
+  const bottomSheetBackground = useThemeColor("bottomSheetBackground");
+  const chatRef = useRef<BottomSheetModal>(null);
+  const [chatSettings, setChatSettings] = useState(undefined);
+  const handleDismissReport = () => {
+    setChatSettings(undefined);
+    chatRef.current?.dismiss();
+  };
 
-  const renderItem = ({ item }: { item: (typeof userData.chats)[0] }) => {
+  const renderBackdrop = useCallback(
+    (props: any) => (
+      <BottomSheetBackdrop
+        {...props}
+        disappearsOnIndex={-1}
+        appearsOnIndex={0}
+        pressBehavior="close"
+      />
+    ),
+    []
+  );
+
+  const renderItem = ({ item }: { item: any }) => {
     const IconComponent = genderIcons[item.gender as keyof typeof genderIcons];
 
     return (
       <TouchableOpacity
+        onLongPress={() => {
+          if (Platform.OS === "ios") {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          }
+          setChatSettings(item);
+          chatRef.current?.present();
+        }}
         onPress={() => {
           router.push({
             pathname: "/(tabs)/(home)/messages",
@@ -73,6 +108,26 @@ export default function Chat() {
           <View style={[styles.footer, { backgroundColor: borderColor }]} />
         )}
       />
+      <BottomSheetModal
+        ref={chatRef}
+        backdropComponent={renderBackdrop}
+        index={0}
+        enableDynamicSizing={true}
+        backgroundStyle={{ backgroundColor: bottomSheetBackground }}
+        enableContentPanningGesture={false}
+        enablePanDownToClose={true}
+        enableOverDrag={true} // Üst üste açılmayı sağlar
+        stackBehavior="push"
+      >
+        <BottomSheetView style={{ flex: 1 }}>
+          {
+            <SettingsContent
+              handleDismiss={handleDismissReport}
+              chatItem={chatSettings}
+            />
+          }
+        </BottomSheetView>
+      </BottomSheetModal>
     </View>
   );
 }
@@ -84,9 +139,9 @@ const styles = StyleSheet.create({
   divider: {
     height: 1,
     width: "100%",
-    marginLeft: 16
+    marginLeft: 16,
   },
-  footer:  {
+  footer: {
     height: 1,
     width: "100%",
   },
