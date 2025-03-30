@@ -12,24 +12,30 @@ import ThanksIcon from "@/assets/icons/thanks-staff.svg";
 import { useTranslation } from "react-i18next";
 import { BottomSheetView } from "@gorhom/bottom-sheet";
 import BackIcon from "@/assets/icons/back.svg";
+import CopyIcon from "@/assets/icons/copy.svg";
 import { genderIcons, reportItems } from "@/utils/constants/BasicConstants";
+import * as Clipboard from 'expo-clipboard';
+import { Entypo } from "@expo/vector-icons";
 
 enum SettingsStep {
   Main,
   Report,
   Thanks,
+  Copied
 }
 
 const SettingsContent = ({
   bottomSheetPollItem,
   handleDismiss,
   commentItem,
-  chatItem
+  chatItem,
+  messageItem,
 }: {
   bottomSheetPollItem?: Poll | undefined;
   handleDismiss?: any;
   commentItem?: any;
-  chatItem?: any
+  chatItem?: any;
+  messageItem?: any;
 }) => {
   const pathname = usePathname();
   const { t } = useTranslation();
@@ -44,7 +50,26 @@ const SettingsContent = ({
         : [...prev, item]
     );
   };
-
+  const messageSettingsItems = [
+    {
+      label: "Copy Message",
+      icon: CopyIcon,
+      onPress: async () => {
+       await Clipboard.setStringAsync(messageItem.text)
+       setStep(SettingsStep.Copied)
+      },
+    },
+    {
+      label: "Delete the Message for Everyone",
+      icon: DeletePollIcon,
+      onPress: () => console.log("3"),
+    },
+    {
+      label: "Report the Message", // kendini reportlayamaz bunun varlığına id kontrolü
+      icon: ReportPollIcon,
+      onPress: () => setStep(SettingsStep.Report),
+    },
+  ];
 
   const chatSettingsItems = [
     {
@@ -103,46 +128,18 @@ const SettingsContent = ({
         ];
   const IconComponent =
     genderIcons[commentItem?.commentorGender as keyof typeof genderIcons];
-    const items = commentItem
-  ? commentSettingsItems
-  : chatItem
-  ? chatSettingsItems
-  : pollSettingsItems;
+  const items = messageItem
+    ? messageSettingsItems
+    : commentItem
+    ? commentSettingsItems
+    : chatItem
+    ? chatSettingsItems
+    : pollSettingsItems;
   return (
     <BottomSheetView>
       {step === SettingsStep.Main && (
         <View style={styles.settingsContainer}>
-          {commentItem ? (
-            <View
-              style={{
-                marginBottom: 16,
-                marginTop: 8,
-                marginLeft: 16,
-                marginRight: 16,
-                flexDirection: "row",
-                minHeight: 30,
-                display: "flex",
-                alignItems: "center",
-              }}
-            >
-              <View style={{ flex: 1 }}>
-                <View style={{ flexDirection: "row", alignItems: "center" }}>
-                  {IconComponent && <IconComponent width={14} height={14} />}
-                  <Text style={[styles.commentor, { color: textColor }]}>
-                    {commentItem.commentorUsername}
-                  </Text>
-                </View>
-
-                <Text style={[styles.commentText, { color: textColor }]}>
-                  {commentItem.comment}
-                </Text>
-              </View>
-            </View>
-          ) : null}
-
-          <SelectableList
-            items={items}
-          />
+          <SelectableList items={items} />
         </View>
       )}
 
@@ -185,6 +182,21 @@ const SettingsContent = ({
           <Text style={[styles.infoText, { color: textColor }]}>
             Your report has been forwarded to our moderation team.
           </Text>
+          <GenericButton
+            containerStyle={styles.buttonContainer}
+            handlePress={handleDismiss}
+            text={t("okay")}
+          />
+        </>
+      )}
+        {step === SettingsStep.Copied && (
+        <>
+          <Text style={[styles.headerText, { color: textColor }]}>
+            Copied!
+          </Text>
+          <View style={styles.iconContainer}>
+          <Entypo name="check" size={50} color="black" />
+          </View>
           <GenericButton
             containerStyle={styles.buttonContainer}
             handlePress={handleDismiss}

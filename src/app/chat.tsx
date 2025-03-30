@@ -42,6 +42,7 @@ export default function Chat() {
     ),
     []
   );
+  
 
   const renderItem = ({ item }: { item: any }) => {
     const IconComponent = genderIcons[item.gender as keyof typeof genderIcons];

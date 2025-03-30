@@ -1,6 +1,6 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { AntDesign } from "@expo/vector-icons";
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   StyleSheet,
   TextInput,
@@ -9,9 +9,17 @@ import {
   FlatList,
   Platform,
   KeyboardAvoidingView,
+  TouchableOpacity,
 } from "react-native";
 import { chatData } from "@/utils/mockData";
 import { useLocalSearchParams } from "expo-router";
+import {
+  BottomSheetBackdrop,
+  BottomSheetModal,
+  BottomSheetView,
+} from "@gorhom/bottom-sheet";
+import SettingsContent from "@/components/Polls/BottomSheetContents/SettingsContent";
+import * as Haptics from "expo-haptics";
 
 export default function Messages() {
   const params = useLocalSearchParams();
@@ -21,9 +29,28 @@ export default function Messages() {
   const borderColor = useThemeColor("borderColor");
   const senderChatMessages = useThemeColor("senderChatMessages");
   const userChatMessages = useThemeColor("userChatMessages");
+  const bottomSheetBackground = useThemeColor("bottomSheetBackground");
   const textColor = useThemeColor("text");
   const [message, setMessage] = useState<string>("");
   const flatlistData = [...chatData[1].messages].reverse();
+  const messageRef = useRef<BottomSheetModal>(null);
+  const [messageSettings, setMessageSettings] = useState<any>(undefined);
+  const handleDismissReport = () => {
+    setMessageSettings(undefined);
+    messageRef.current?.dismiss();
+  };
+
+  const renderBackdrop = useCallback(
+    (props: any) => (
+      <BottomSheetBackdrop
+        {...props}
+        disappearsOnIndex={-1}
+        appearsOnIndex={0}
+        pressBehavior="close"
+      />
+    ),
+    []
+  );
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -37,7 +64,14 @@ export default function Messages() {
         keyExtractor={(item) => item.id.toString()}
         renderItem={({ item, index }) => {
           return (
-            <View
+            <TouchableOpacity
+              onLongPress={() => {
+                if (Platform.OS === "ios") {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                }
+                setMessageSettings(item);
+                messageRef.current?.present();
+              }}
               style={{
                 maxWidth: "80%",
                 paddingVertical: 10,
@@ -55,7 +89,7 @@ export default function Messages() {
               >
                 {item.text}
               </Text>
-            </View>
+            </TouchableOpacity>
           );
         }}
       />
@@ -98,6 +132,26 @@ export default function Messages() {
           </View>
         )}
       </View>
+      <BottomSheetModal
+        ref={messageRef}
+        backdropComponent={renderBackdrop}
+        index={0}
+        enableDynamicSizing={true}
+        backgroundStyle={{ backgroundColor: bottomSheetBackground }}
+        enableContentPanningGesture={false}
+        enablePanDownToClose={true}
+        enableOverDrag={true} // Üst üste açılmayı sağlar
+        stackBehavior="push"
+      >
+        <BottomSheetView style={{ flex: 1 }}>
+          {
+            <SettingsContent
+              handleDismiss={handleDismissReport}
+              messageItem={messageSettings}
+            />
+          }
+        </BottomSheetView>
+      </BottomSheetModal>
     </KeyboardAvoidingView>
   );
 }
