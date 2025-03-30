@@ -11,12 +11,15 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AppProvider } from "@/context/AppContext";
 import { checkNetwork } from "@/utils/scripts/checkNetwork";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import DetailsHeader from "@/components/Headers/DetailsHeader";
+import { useThemeColor } from "@/hooks/useThemeColor";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
-
+  const headerBackground = useThemeColor("headerBackground");
   const [loaded] = useFonts({
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
     IBMPlexSans: require("../assets/fonts/IBMPlexSans-Regular.ttf"),
@@ -53,11 +56,32 @@ export default function RootLayout() {
         <ThemeProvider
           value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
         >
+             <SafeAreaView
+                style={{ flex: 1, backgroundColor: headerBackground }}
+                edges={["top"]}
+              >
           <Stack>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="+not-found" />
+            <Stack.Screen
+        name="chat"
+        options={{
+          header: () => {
+            return <DetailsHeader title="Mesajlar" />;
+          },
+        }}
+      />
+
+      <Stack.Screen
+        name="messages"
+        options={{
+          header: (props) => {
+            return <DetailsHeader title={props?.route?.params?.username} gender={props?.route?.params?.gender} />;
+          },
+        }}
+      />
           </Stack>
           <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
+          </SafeAreaView>
         </ThemeProvider>
         </BottomSheetModalProvider>
       </AppProvider>

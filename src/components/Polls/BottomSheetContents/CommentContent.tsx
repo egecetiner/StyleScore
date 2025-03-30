@@ -189,7 +189,7 @@ const CommentContent = ({
               ]}
             />
 
-            {comment !== "" && (
+            {comment.trim() !== "" && (
               <View
                 style={{
                   display: "flex",

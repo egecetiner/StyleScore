@@ -57,7 +57,7 @@ export default function Chat() {
         }}
         onPress={() => {
           router.push({
-            pathname: "/(tabs)/(home)/messages",
+            pathname: "/messages",
             params: {
               id: 1123123,
               username: "e.akbudak",
