@@ -29,7 +29,9 @@ export const Colors = {
     hotColor: "rgba(193, 184, 129, 0.4)",
     bottomSheetBackground: "#FAFAFA",
     bottomSheetInputBackground: "#F5F5F5",
-    buttonInsideInput: "#D9D9D9"
+    buttonInsideInput: "#D9D9D9",
+    userChatMessages: "rgba(161, 131, 102, 0.3)",
+    senderChatMessages: "rgba(193, 184, 129, 0.3)"
   },
   dark: {
     headerBackground: "#1E2124",
@@ -62,6 +64,8 @@ export const Colors = {
     hotColor: "rgba(193, 184, 129, 0.3)",
     competitionBorderColor: "#D1D5DB",
     bottomSheetBackground: "#3A3D40",
+     userChatMessages: "rgba(83, 72, 63, 0.6)",
+         senderChatMessages: "rgba(193, 184, 129, 0.3)"
   },
 };
 

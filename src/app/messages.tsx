@@ -1,17 +1,65 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { AntDesign } from "@expo/vector-icons";
-import { useState } from "react";
-import { StyleSheet, TextInput, View } from "react-native";
+import { useRef, useState } from "react";
+import {
+  StyleSheet,
+  TextInput,
+  View,
+  Text,
+  FlatList,
+  Platform,
+  KeyboardAvoidingView,
+} from "react-native";
+import { chatData } from "@/utils/mockData";
+import { useLocalSearchParams } from "expo-router";
 
 export default function Messages() {
+  const params = useLocalSearchParams();
   const backgroundColor = useThemeColor("background");
   const buttonBackground = useThemeColor("buttonInsideInput");
   const inputBackground = useThemeColor("inputBackground");
   const borderColor = useThemeColor("borderColor");
+  const senderChatMessages = useThemeColor("senderChatMessages");
+  const userChatMessages = useThemeColor("userChatMessages");
   const textColor = useThemeColor("text");
   const [message, setMessage] = useState<string>("");
+  const flatlistData = [...chatData[1].messages].reverse();
   return (
-    <View style={{ flex: 1, backgroundColor: backgroundColor }}>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={30}
+      style={{ flex: 1, backgroundColor: backgroundColor }}
+    >
+      <FlatList
+        inverted={true}
+        contentContainerStyle={{ paddingHorizontal: 12 }}
+        data={flatlistData}
+        keyExtractor={(item) => item.id.toString()}
+        renderItem={({ item, index }) => {
+          return (
+            <View
+              style={{
+                maxWidth: "80%",
+                paddingVertical: 10,
+                backgroundColor:
+                  item.senderId == 11 ? senderChatMessages : userChatMessages,
+                alignSelf: item.senderId == 11 ? "flex-start" : "flex-end",
+                paddingHorizontal: 12,
+                borderRadius: 10,
+                marginTop:
+                  flatlistData[index + 1]?.senderId === item.senderId ? 2 : 10,
+              }}
+            >
+              <Text
+                style={{ color: textColor, fontFamily: "IBMPlexSansRegular" }}
+              >
+                {item.text}
+              </Text>
+            </View>
+          );
+        }}
+      />
+
       <View
         style={[
           styles.textInputContainer,
@@ -20,7 +68,7 @@ export default function Messages() {
       >
         <TextInput
           multiline
-          placeholder={"Bir yorum yap"}
+          placeholder={"Bir mesaj yaz"}
           onChangeText={setMessage}
           value={message}
           style={[
@@ -50,7 +98,7 @@ export default function Messages() {
           </View>
         )}
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -67,8 +115,8 @@ const styles = StyleSheet.create({
     paddingVertical: "auto",
   },
   textInputContainer: {
+    marginBottom: 30,
     flexDirection: "row",
-    marginBottom: 20,
     marginTop: 10,
     marginHorizontal: 16,
     borderWidth: 1,
