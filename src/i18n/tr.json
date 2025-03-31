@@ -57,5 +57,11 @@
   "message": "Mesaj",
   "report": "Raporla",
   "pts": "Puan",
-  "messageConstraint": "Aynı gün içerisinde favorilerde 3 kişiye, toplamda 10 kişiye mesaj atabilirsin."
+  "messageConstraint": "Aynı gün içerisinde favorilerde 3 kişiye, toplamda 10 kişiye mesaj atabilirsin.",
+  "onboardTitle1": "Kombin Puanla\nTrendleri Keşfet",
+  "onboardText1": "Başkalarının tarzını değerlendir, yeni\nstiller keşfet.",
+  "onboardTitle2": "Stilinle\nFark Yarat",
+  "onboardText2": "Anket oluştur, kombinlerini tart ve yarıştır!",
+  "onboardTitle3": "Eğlenceye\nAdım At",
+  "onboardText3":"Tarzını sergile, moda tutkunlarıyla\netkileşime geç."
 }

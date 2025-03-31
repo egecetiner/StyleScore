@@ -6,7 +6,7 @@ import Svg, { Circle } from 'react-native-svg';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-const ProgressChart = ({ score, isVoted, isVoteRequired }: { score: number, isVoted: boolean, isVoteRequired: boolean }) => {
+const ProgressChart = ({ score, isVoted, isVoteRequired }: { score: number, isVoted: boolean, isVoteRequired?: boolean}) => {
     const strokeWidth = 4;
     const radius = useMemo(() => (58 - strokeWidth) / 2, [strokeWidth]);
     const circumference = useMemo(() => 2 * Math.PI * radius, [radius]);

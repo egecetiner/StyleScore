@@ -57,5 +57,11 @@
   "message": "Message",
   "report": "Report",
   "pts": "Pts",
-  "messageConstraint": "You can send messages to 10 people daily, with up to 3 messages allowed for favorites."
+  "messageConstraint": "You can send messages to 10 people daily, with up to 3 messages allowed for favorites.",
+  "onboardTitle1": "Score Outfits\nDiscover Trends",
+  "onboardText1": "Rate others' outfits and explore new\nstyles.",
+  "onboardTitle2": "Let your\nStyle Speak",
+  "onboardText2":"Create a poll and see the outfit\nscore or compete with others!",
+  "onboardTitle3": "Step Into\nthe Fun",
+  "onboardText3": "Engage with fashion lovers and\nshow off your unique style."
 }

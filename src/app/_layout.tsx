@@ -1,7 +1,7 @@
 import { DarkTheme } from "@/utils/constants/Colors";
 import { DefaultTheme, ThemeProvider } from "@react-navigation/native";
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { Stack, usePathname } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
@@ -20,6 +20,7 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   const headerBackground = useThemeColor("headerBackground");
+  const pathname = usePathname()
   const [loaded] = useFonts({
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
     IBMPlexSans: require("../assets/fonts/IBMPlexSans-Regular.ttf"),
@@ -52,37 +53,46 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView>
       <AppProvider>
-              <BottomSheetModalProvider>
-        <ThemeProvider
-          value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
-        >
-             <SafeAreaView
-                style={{ flex: 1, backgroundColor: headerBackground }}
-                edges={["top"]}
-              >
-          <Stack>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen
-        name="chat"
-        options={{
-          header: () => {
-            return <DetailsHeader title="Mesajlar" />;
-          },
-        }}
-      />
+        <BottomSheetModalProvider>
+          <ThemeProvider
+            value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
+          >
+            <SafeAreaView
+              style={{ flex: 1, backgroundColor: headerBackground }}
+              edges={pathname === "/" ?  [] : ["top"]}
+            >
+              <Stack>
+                <Stack.Screen
+                  name="index"
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                <Stack.Screen
+                  name="chat"
+                  options={{
+                    header: () => {
+                      return <DetailsHeader title="Mesajlar" />;
+                    },
+                  }}
+                />
 
-      <Stack.Screen
-        name="messages"
-        options={{
-          header: (props) => {
-            return <DetailsHeader title={props?.route?.params?.username} gender={props?.route?.params?.gender} />;
-          },
-        }}
-      />
-          </Stack>
-          <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
-          </SafeAreaView>
-        </ThemeProvider>
+                <Stack.Screen
+                  name="messages"
+                  options={{
+                    header: (props) => {
+                      return (
+                        <DetailsHeader
+                          title={props?.route?.params?.username}
+                          gender={props?.route?.params?.gender}
+                        />
+                      );
+                    },
+                  }}
+                />
+              </Stack>
+              <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
+            </SafeAreaView>
+          </ThemeProvider>
         </BottomSheetModalProvider>
       </AppProvider>
     </GestureHandlerRootView>

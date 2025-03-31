@@ -5,7 +5,7 @@ export default function ProfileRouter() {
   return (
     <Stack>
       <Tabs.Screen
-        name="index"
+        name="home"
         options={{
           headerShown: false,
         }}
