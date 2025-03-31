@@ -149,6 +149,7 @@ export type MediaContainerProps = {
   isVisible: boolean;
   selectMedia?: (selectedMedia: MediaItemType) => void;
   orderIndex?: number;
+  rateMedias?: any[]
 };
 
 export interface MediaItemProps {

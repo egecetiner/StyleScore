@@ -6,7 +6,6 @@ import {
   Text,
   TouchableOpacity,
   ScrollView,
-  Image,
   Dimensions,
 } from "react-native";
 import FirstOnboardImage from "@/assets/icons/onboard1.svg";

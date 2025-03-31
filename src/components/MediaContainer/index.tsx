@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import {
   View,
   Text,
@@ -28,11 +28,13 @@ function MediaContainer({
   isVisible,
   selectMedia,
   orderIndex,
+  rateMedias,
 }: MediaContainerProps) {
   const { t } = useTranslation();
   const { isMuted, setIsMuted } = useAppContext();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isStop, setIsStop] = useState(false);
+  const scrollViewRef = useRef<ScrollView>(null);
   const handleMomentumScrollEnd = useCallback((event: any) => {
     const newIndex = Math.round(event.nativeEvent.contentOffset.x / width);
     setCurrentIndex(newIndex);
@@ -56,6 +58,23 @@ function MediaContainer({
       setIsStop((prev) => !prev);
     }
   };
+
+  const onSelectMedia = () => {
+    selectCondition && selectMedia(medias[currentIndex]);
+    const newRateMedias = [...rateMedias!, medias[currentIndex]];
+    const ratedUris = newRateMedias.map((item) => item.uri);
+
+    const nextUnratedIndex = medias.findIndex(
+      (item) => !ratedUris?.includes(item.uri)
+    );
+    if (nextUnratedIndex !== -1) {
+      scrollViewRef.current?.scrollTo({
+        x: nextUnratedIndex * width,
+        animated: true,
+      });
+    }
+  };
+
   return (
     <View style={styles.carouselContainer}>
       {medias.length > 1 && (
@@ -126,7 +145,7 @@ function MediaContainer({
           >
             <TouchableOpacity
               activeOpacity={1}
-              onPress={() => selectMedia(medias[currentIndex])}
+              onPress={onSelectMedia}
               style={styles.selectPressable}
             >
               <Text style={styles.selectText}>{t("select")}</Text>
@@ -169,6 +188,7 @@ function MediaContainer({
         </TouchableOpacity>
       ) : (
         <ScrollView
+          ref={scrollViewRef}
           horizontal
           pagingEnabled
           showsHorizontalScrollIndicator={false}

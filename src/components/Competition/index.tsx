@@ -1,5 +1,5 @@
-import { memo, useCallback, useEffect, useState } from "react";
-import { View, Platform, Text, TouchableOpacity } from "react-native";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { View, Platform, Text, TouchableOpacity, ScrollView } from "react-native";
 import TitleContainer from "../TitleContainer";
 import { styles } from "./Competition.styles";
 import { CompetitionProps, MediaItemType, PollType } from "@/utils/types";
@@ -134,6 +134,7 @@ const Competition = memo(
           medias={item.medias}
           selectMedia={handleSelectMedia}
           orderIndex={orderIndex}
+          rateMedias={rateMedias}
         />
 
         <View
