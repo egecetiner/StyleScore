@@ -20,6 +20,7 @@ export default function SignUp() {
   const textColor = useThemeColor("text");
   const buttonBackground = useThemeColor("buttonBackground");
   const buttonText = useThemeColor("buttonText");
+  const continueButtonText = useThemeColor("continueButtonText");
   const onboardBackground = useThemeColor("onboardBackground");
   const inputBackground = useThemeColor("inputBackground");
   const borderColor = useThemeColor("borderColor");
@@ -72,7 +73,7 @@ export default function SignUp() {
               fontFamily: "IBMPlexSansBold",
               fontSize: 14,
               marginLeft: 10,
-              color: buttonText
+              color: continueButtonText
             }}
           >
             Continue with Google

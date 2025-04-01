@@ -1,5 +1,6 @@
 export const Colors = {
   light: {
+    continueButtonText: "#262626",
         continueGoogle: "#F1F5F9",
     onboardBackground: "#F3F1E6",
     onboardingTitleTextColor: "#262626",
@@ -42,6 +43,7 @@ export const Colors = {
   },
   dark: {
     continueGoogle: "#343638",
+    continueButtonText: "#D1D5DB",
     onboardBackground: "#0D0D0D",
     onboardingTitleTextColor: "white",
     onboardingTextColor:"#D1D5DB",

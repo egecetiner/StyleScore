@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   ScrollView,
   Dimensions,
-  Image
+  Image,
 } from "react-native";
 import FirstOnboardImage from "@/assets/images/onboard1.png";
 import SecondOnboardImage from "@/assets/images/onboard2.png";
@@ -18,8 +18,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function Onboarding() {
   const { width } = Dimensions.get("window");
+
   const { t } = useTranslation();
-  const router = useRouter()
+  const router = useRouter();
   const backgroundColor = useThemeColor("background");
   const onboarding1 = useThemeColor("onboarding1");
   const onboarding2 = useThemeColor("onboarding2");
@@ -57,9 +58,8 @@ export default function Onboarding() {
       scrollViewRef.current?.scrollTo({ x: newIndex * width, animated: true });
     } else {
       await AsyncStorage.setItem("isOnboarded", "true");
-      router.replace("/signup")
+      router.replace("/signup");
     }
-      
   };
 
   const handleMomentumScrollEnd = useCallback((event: any) => {
@@ -69,7 +69,7 @@ export default function Onboarding() {
   return (
     <View style={[styles.container, { backgroundColor }]}>
       <ScrollView
-           ref={scrollViewRef}
+        ref={scrollViewRef}
         showsHorizontalScrollIndicator={false}
         horizontal
         pagingEnabled
@@ -87,11 +87,11 @@ export default function Onboarding() {
                   { backgroundColor: slide.backgroundColor },
                 ]}
               >
-               <Image
-  source={slide.image}
-  resizeMode="contain"
-  style={{ position: "absolute", bottom: 0, height: 440 }}
-/>
+                <Image
+                  source={slide.image}
+                  resizeMode="contain"
+                  style={{ position: "absolute", bottom: 0, height: (Dimensions.get("window").height-352)*0.85 }}
+                />
               </View>
 
               <View style={{ marginTop: 34, marginLeft: 30 }}>
@@ -112,7 +112,7 @@ export default function Onboarding() {
                     lineHeight: 26,
                     color: textColor,
                     marginTop: 10,
-                    marginRight:60,
+                    marginRight: 60,
                   }}
                 >
                   {slide.text}
@@ -152,7 +152,7 @@ export default function Onboarding() {
           <Text
             style={{ fontFamily: "SenBold", fontSize: 18, color: buttonText }}
           >
-            {currentIndex === 2 ? "Get Started": "Next"}
+            {currentIndex === 2 ? "Get Started" : "Next"}
           </Text>
         </TouchableOpacity>
       </View>
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   slide: {
     justifyContent: "center",
     alignItems: "center",
-    height: 492,
+    height: Dimensions.get("window").height - 352,
     borderBottomLeftRadius: 34,
     borderBottomRightRadius: 34,
   },
