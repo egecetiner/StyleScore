@@ -14,6 +14,8 @@ import { router } from "expo-router";
 
 export default function SignUp() {
   const backgroundColor = useThemeColor("background");
+  const buttonDisabledBackground = useThemeColor("buttonDisabledBackground");
+  const buttonDisabledText = useThemeColor("buttonDisabledText");
   const continueGoogle = useThemeColor("continueGoogle");
   const textColor = useThemeColor("text");
   const buttonBackground = useThemeColor("buttonBackground");
@@ -29,6 +31,7 @@ export default function SignUp() {
   const handleChange = (key: keyof typeof formData, value: string) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
+  const isDisabled = formData.email.trim() === "" ||formData.password.trim() === ""
   return (
     <View style={[styles.container, { backgroundColor }]}>
       <Background
@@ -134,10 +137,11 @@ export default function SignUp() {
           onPress={() => {
             router.push("/(tabs)/(home)/home");
           }}
+          disabled={isDisabled}
           style={{
             marginHorizontal: 40,
             height: 48,
-            backgroundColor: buttonBackground,
+            backgroundColor: isDisabled ? buttonDisabledBackground : buttonBackground,
             borderRadius: 10,
             justifyContent: "center",
             alignItems: "center",
@@ -147,7 +151,7 @@ export default function SignUp() {
             style={{
               fontFamily: "IBMPlexSansBold",
               fontSize: 14,
-              color: buttonText,
+              color: isDisabled ? buttonDisabledText:  buttonText,
             }}
           >
             Sign Up

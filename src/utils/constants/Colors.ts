@@ -41,8 +41,8 @@ export const Colors = {
     senderChatMessages: "rgba(193, 184, 129, 0.3)"
   },
   dark: {
-    continueGoogle: "#575a5e",
-    onboardBackground: "#2C2A2A",
+    continueGoogle: "#343638",
+    onboardBackground: "#0D0D0D",
     onboardingTitleTextColor: "white",
     onboardingTextColor:"#D1D5DB",
     onboarding1:"#CDC496",
