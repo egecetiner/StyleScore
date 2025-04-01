@@ -20,7 +20,7 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   const headerBackground = useThemeColor("headerBackground");
-  const pathname = usePathname()
+  const pathname = usePathname();
   const [loaded] = useFonts({
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
     IBMPlexSans: require("../assets/fonts/IBMPlexSans-Regular.ttf"),
@@ -49,7 +49,8 @@ export default function RootLayout() {
   if (!loaded) {
     return null;
   }
-
+  const safeAreaCondition: any =
+    pathname === "/" || pathname === "/signup" ? [] : ["top"];
   return (
     <GestureHandlerRootView>
       <AppProvider>
@@ -59,13 +60,11 @@ export default function RootLayout() {
           >
             <SafeAreaView
               style={{ flex: 1, backgroundColor: headerBackground }}
-              edges={pathname === "/" ?  [] : ["top"]}
+              edges={safeAreaCondition}
             >
               <Stack>
-                <Stack.Screen
-                  name="index"
-                  options={{ headerShown: false }}
-                />
+                <Stack.Screen name="index" options={{ headerShown: false }} />
+                <Stack.Screen name="signup" options={{ headerShown: false }} />
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                 <Stack.Screen
                   name="chat"

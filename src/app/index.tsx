@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-export default function Chat() {
+export default function Onboarding() {
   const { width } = Dimensions.get("window");
   const { t } = useTranslation();
   const router = useRouter()
@@ -56,7 +56,7 @@ export default function Chat() {
       scrollViewRef.current?.scrollTo({ x: newIndex * width, animated: true });
     } else {
       await AsyncStorage.setItem("isOnboarded", "true");
-      router.replace("/(tabs)/(home)/home")
+      router.replace("/signup")
     }
       
   };

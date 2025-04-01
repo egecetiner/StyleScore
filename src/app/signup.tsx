@@ -1,0 +1,235 @@
+import { useThemeColor } from "@/hooks/useThemeColor";
+import { useState } from "react";
+import {
+  StyleSheet,
+  View,
+  Text,
+  TouchableOpacity,
+  Dimensions,
+  TextInput,
+} from "react-native";
+import Background from "@/assets/icons/background.svg";
+import GoogleIcon from "@/assets/icons/google.svg";
+import { router } from "expo-router";
+
+export default function SignUp() {
+  const backgroundColor = useThemeColor("background");
+  const textColor = useThemeColor("text");
+  const buttonBackground = useThemeColor("buttonBackground");
+  const buttonText = useThemeColor("buttonText");
+  const onboardBackground = useThemeColor("onboardBackground");
+  const inputBackground = useThemeColor("inputBackground");
+  const borderColor = useThemeColor("borderColor");
+  const { width } = Dimensions.get("window");
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+  });
+  const handleChange = (key: keyof typeof formData, value: string) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+  };
+  return (
+    <View style={[styles.container, { backgroundColor }]}>
+      <Background
+        style={{ marginTop: -220 }}
+        width={width}
+        height={650}
+        color={onboardBackground}
+      />
+
+      <View style={{ position: "absolute", bottom: 0 }}>
+        <View
+          style={{
+            alignItems: "center",
+            width: width,
+            marginBottom: 30,
+          }}
+        >
+          <Text
+            style={{ fontFamily: "SenBold", fontSize: 40, color: textColor }}
+          >
+            Sign Up
+          </Text>
+        </View>
+        <TouchableOpacity
+          style={{
+            marginHorizontal: 40,
+            height: 48,
+            backgroundColor: "#F1F5F9",
+            borderRadius: 10,
+            justifyContent: "center",
+            alignItems: "center",
+            flexDirection: "row",
+          }}
+        >
+          <GoogleIcon />
+          <Text
+            style={{
+              fontFamily: "IBMPlexSansBold",
+              fontSize: 14,
+              marginLeft: 10,
+            }}
+          >
+            Continue with Google
+          </Text>
+        </TouchableOpacity>
+        <View
+          style={{
+            flexDirection: "row",
+            marginVertical: 24,
+            marginHorizontal: 40,
+            alignItems: "center",
+          }}
+        >
+          <View
+            style={{ borderColor, borderWidth: 0.5, flex: 1, height: 0 }}
+          ></View>
+          <Text
+            style={{
+              marginHorizontal: 16,
+              fontFamily: "IBMPlexSansRegular",
+              fontSize: 12,
+              color: textColor,
+            }}
+          >
+            or
+          </Text>
+          <View
+            style={{ borderColor, borderWidth: 0.5, flex: 1, height: 0 }}
+          ></View>
+        </View>
+
+        <TextInput
+          placeholder={"Email"}
+          onChangeText={(text) => handleChange("email", text)}
+          value={formData.email}
+          style={[
+            styles.textInput,
+            {
+              color: textColor,
+              backgroundColor: inputBackground,
+              borderColor: borderColor,
+            },
+          ]}
+        />
+
+        <TextInput
+          placeholder={"Password"}
+          onChangeText={(text) => handleChange("password", text)}
+          value={formData.password}
+          style={[
+            styles.textInput,
+            {
+              color: textColor,
+              backgroundColor: inputBackground,
+              borderColor: borderColor,
+              marginBottom: 24,
+            },
+          ]}
+        />
+
+        <TouchableOpacity
+          onPress={() => {
+            router.push("/(tabs)/(home)/home");
+          }}
+          style={{
+            marginHorizontal: 40,
+            height: 48,
+            backgroundColor: buttonBackground,
+            borderRadius: 10,
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <Text
+            style={{
+              fontFamily: "IBMPlexSansBold",
+              fontSize: 14,
+              color: buttonText,
+            }}
+          >
+            Sign Up
+          </Text>
+        </TouchableOpacity>
+        <View
+          style={{
+            marginTop: 24,
+            flexDirection: "row",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <Text
+            style={{
+              lineHeight: 17,
+              fontFamily: "IBMPlexSansRegular",
+              fontSize: 14,
+              color: textColor,
+            }}
+          >
+            Have an account?
+          </Text>
+          <Text
+            style={{
+              color: "#4D81E7",
+              fontFamily: "IBMPlexSansBold",
+              lineHeight: 17,
+              fontSize: 14,
+              marginLeft: 6,
+            }}
+          >
+            Login
+          </Text>
+        </View>
+
+        <TouchableOpacity
+          style={{ marginTop: 12, alignItems: "center", marginBottom: 50 }}
+        >
+          <Text
+            style={{
+              fontFamily: "IBMPlexSansRegular",
+              fontSize: 14,
+
+              color: textColor,
+            }}
+          >
+            By signing up, you consent to our
+          </Text>
+          <Text
+            style={{
+              color: "#4D81E7",
+              fontFamily: "IBMPlexSansBold",
+              fontSize: 14,
+            }}
+          >
+            Terms and Data Policy
+          </Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  textInput: {
+    fontSize: 14,
+    fontFamily: "Sen",
+    alignSelf: "center",
+    paddingVertical: "auto",
+    marginRight: 40,
+    marginLeft: 40,
+    width: Dimensions.get("window").width - 80,
+    marginBottom: 16,
+    borderWidth: 0.5,
+    borderRadius: 8,
+    display: "flex",
+    paddingRight: 16,
+    paddingLeft: 16,
+    paddingBottom: 8,
+    paddingTop: 8,
+    height: 48,
+  },
+});

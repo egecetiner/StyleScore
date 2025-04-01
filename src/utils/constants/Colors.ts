@@ -1,12 +1,13 @@
 export const Colors = {
   light: {
+    onboardBackground: "#F3F1E6",
     onboardingTitleTextColor: "#262626",
     onboardingTextColor:"#8399A9",
     onboarding1:"#E6E2CB",
     onboarding2:"#DAD3B1",
     onboarding3:"#CDC496",
     headerBackground: "#FAFAFA",
-    text: "black",
+    text: "#262626",
     inputBackground: "#F5F5F5",
     background: "white",
     borderColor: "#B3B3B3",
@@ -39,6 +40,7 @@ export const Colors = {
     senderChatMessages: "rgba(193, 184, 129, 0.3)"
   },
   dark: {
+    onboardBackground: "#CCC3B0",
     onboardingTitleTextColor: "white",
     onboardingTextColor:"#D1D5DB",
     onboarding1:"#CDC496",

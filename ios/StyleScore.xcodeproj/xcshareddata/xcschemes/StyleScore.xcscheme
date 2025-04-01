@@ -16,7 +16,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
                BuildableName = "StyleScore.app"
-               BlueprintName = "StyleScore"
+               BlueprintName = "b"
                ReferencedContainer = "container:StyleScore.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -32,9 +32,20 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "00E356ED1AD99517003FC87E"
+               BlueprintIdentifier = "FF4462A62D9B788100A110CA"
                BuildableName = "StyleScoreTests.xctest"
                BlueprintName = "StyleScoreTests"
+               ReferencedContainer = "container:StyleScore.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "FF4462B02D9B788100A110CA"
+               BuildableName = "StyleScoreUITests.xctest"
+               BlueprintName = "StyleScoreUITests"
                ReferencedContainer = "container:StyleScore.xcodeproj">
             </BuildableReference>
          </TestableReference>
@@ -54,12 +65,21 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
+            BlueprintIdentifier = "FF4462962D9B787F00A110CA"
             BuildableName = "StyleScore.app"
             BlueprintName = "StyleScore"
             ReferencedContainer = "container:StyleScore.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
+      <MacroExpansion>
+         <BuildableReference
+            BuildableIdentifier = "primary"
+            BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
+            BuildableName = "StyleScore.app"
+            BlueprintName = "b"
+            ReferencedContainer = "container:StyleScore.xcodeproj">
+         </BuildableReference>
+      </MacroExpansion>
    </LaunchAction>
    <ProfileAction
       buildConfiguration = "Release"
@@ -73,10 +93,19 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
             BuildableName = "StyleScore.app"
-            BlueprintName = "StyleScore"
+            BlueprintName = "b"
             ReferencedContainer = "container:StyleScore.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
+      <MacroExpansion>
+         <BuildableReference
+            BuildableIdentifier = "primary"
+            BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
+            BuildableName = "StyleScore.app"
+            BlueprintName = "b"
+            ReferencedContainer = "container:StyleScore.xcodeproj">
+         </BuildableReference>
+      </MacroExpansion>
    </ProfileAction>
    <AnalyzeAction
       buildConfiguration = "Debug">
