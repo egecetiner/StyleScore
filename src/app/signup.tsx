@@ -14,6 +14,7 @@ import { router } from "expo-router";
 
 export default function SignUp() {
   const backgroundColor = useThemeColor("background");
+  const continueGoogle = useThemeColor("continueGoogle");
   const textColor = useThemeColor("text");
   const buttonBackground = useThemeColor("buttonBackground");
   const buttonText = useThemeColor("buttonText");
@@ -55,7 +56,7 @@ export default function SignUp() {
           style={{
             marginHorizontal: 40,
             height: 48,
-            backgroundColor: "#F1F5F9",
+            backgroundColor: continueGoogle,
             borderRadius: 10,
             justifyContent: "center",
             alignItems: "center",
@@ -68,6 +69,7 @@ export default function SignUp() {
               fontFamily: "IBMPlexSansBold",
               fontSize: 14,
               marginLeft: 10,
+              color: buttonText
             }}
           >
             Continue with Google

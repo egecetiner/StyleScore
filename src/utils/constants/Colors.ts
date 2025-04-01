@@ -1,5 +1,6 @@
 export const Colors = {
   light: {
+        continueGoogle: "#F1F5F9",
     onboardBackground: "#F3F1E6",
     onboardingTitleTextColor: "#262626",
     onboardingTextColor:"#8399A9",
@@ -40,7 +41,8 @@ export const Colors = {
     senderChatMessages: "rgba(193, 184, 129, 0.3)"
   },
   dark: {
-    onboardBackground: "#CCC3B0",
+    continueGoogle: "#575a5e",
+    onboardBackground: "#2C2A2A",
     onboardingTitleTextColor: "white",
     onboardingTextColor:"#D1D5DB",
     onboarding1:"#CDC496",

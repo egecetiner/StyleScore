@@ -7,10 +7,11 @@ import {
   TouchableOpacity,
   ScrollView,
   Dimensions,
+  Image
 } from "react-native";
-import FirstOnboardImage from "@/assets/icons/onboard1.svg";
-import SecondOnboardImage from "@/assets/icons/onboard2.svg";
-import ThirdOnboardImage from "@/assets/icons/onboard3.svg";
+import FirstOnboardImage from "@/assets/images/onboard1.png";
+import SecondOnboardImage from "@/assets/images/onboard2.png";
+import ThirdOnboardImage from "@/assets/images/onboard3.png";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -34,19 +35,19 @@ export default function Onboarding() {
       title: t("onboardTitle1"),
       text: t("onboardText1"),
       backgroundColor: onboarding1,
-      Icon: FirstOnboardImage,
+      image: FirstOnboardImage,
     },
     {
       title: t("onboardTitle2"),
       text: t("onboardText2"),
       backgroundColor: onboarding2,
-      Icon: SecondOnboardImage,
+      image: SecondOnboardImage,
     },
     {
       title: t("onboardTitle3"),
       text: t("onboardText3"),
       backgroundColor: onboarding3,
-      Icon: ThirdOnboardImage,
+      image: ThirdOnboardImage,
     },
   ];
 
@@ -78,7 +79,6 @@ export default function Onboarding() {
         contentOffset={{ x: currentIndex * width, y: 0 }}
       >
         {slides.map((slide, index) => {
-          const IconComponent = slide.Icon;
           return (
             <View key={index} style={{ width }}>
               <View
@@ -87,10 +87,11 @@ export default function Onboarding() {
                   { backgroundColor: slide.backgroundColor },
                 ]}
               >
-                <IconComponent
-                  height={440}
-                  style={{ position: "absolute", bottom: 0 }}
-                />
+               <Image
+  source={slide.image}
+  resizeMode="contain"
+  style={{ position: "absolute", bottom: 0, height: 440 }}
+/>
               </View>
 
               <View style={{ marginTop: 34, marginLeft: 30 }}>
