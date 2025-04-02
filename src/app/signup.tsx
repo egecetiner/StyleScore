@@ -11,8 +11,8 @@ import {
 import Background from "@/assets/icons/background.svg";
 import GoogleIcon from "@/assets/icons/google.svg";
 import { router } from "expo-router";
-import { ScrollView } from "react-native-gesture-handler";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
+import { FontAwesome5, Ionicons } from "@expo/vector-icons";
 
 export default function SignUp() {
   const backgroundColor = useThemeColor("background");
@@ -31,6 +31,7 @@ export default function SignUp() {
     email: "",
     password: "",
   });
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
   const handleChange = (key: keyof typeof formData, value: string) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
@@ -125,6 +126,7 @@ export default function SignUp() {
         </View>
 
         <TextInput
+        textContentType='oneTimeCode'
           placeholder={"Email"}
           onChangeText={(text) => handleChange("email", text)}
           value={formData.email}
@@ -138,21 +140,33 @@ export default function SignUp() {
           ]}
         />
 
-        <TextInput
-          secureTextEntry
-          placeholder={"Password"}
-          onChangeText={(text) => handleChange("password", text)}
-          value={formData.password}
-          style={[
-            styles.textInput,
-            {
-              color: textColor,
-              backgroundColor: inputBackground,
-              borderColor: borderColor,
-              marginBottom: 24,
-            },
-          ]}
-        />
+<View>
+<TextInput
+        textContentType='oneTimeCode'
+        secureTextEntry={!isPasswordVisible}
+        placeholder={"Password"}
+        onChangeText={(text) => handleChange("password", text)}
+        value={formData.password}
+        style={[
+          styles.textInput,
+          {
+            color: textColor,
+            backgroundColor: inputBackground,
+            borderColor: borderColor,
+            marginBottom: 24,
+            paddingRight:48
+          },
+        ]}
+      />
+       <TouchableOpacity
+       style={{position: "absolute", right: 42, top:0, height: 48,justifyContent: "center", width: 48, alignItems: "center" }}
+      onPress={()=>{
+        setIsPasswordVisible((prev)=>!prev)
+      }}>
+<Ionicons name={isPasswordVisible ? "eye-off": "eye"} size={20} color={buttonDisabledText} />
+  </TouchableOpacity>
+</View>
+       
 
         <TouchableOpacity
           onPress={() => {
