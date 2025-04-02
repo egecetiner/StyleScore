@@ -7,12 +7,14 @@ import {
   TouchableOpacity,
   Dimensions,
   TextInput,
+  Alert,
 } from "react-native";
 import Background from "@/assets/icons/background.svg";
 import GoogleIcon from "@/assets/icons/google.svg";
 import { router } from "expo-router";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
-import { FontAwesome5, Ionicons } from "@expo/vector-icons";
+import {  Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 
 export default function SignUp() {
   const backgroundColor = useThemeColor("background");
@@ -27,6 +29,7 @@ export default function SignUp() {
   const inputBackground = useThemeColor("inputBackground");
   const borderColor = useThemeColor("borderColor");
   const { width } = Dimensions.get("window");
+    const { t } = useTranslation();
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -63,19 +66,11 @@ export default function SignUp() {
               : 940 - Dimensions.get("window").height,
         }}
       >
-        <View
-          style={{
-            alignItems: "center",
-            width: width,
-            marginBottom: 30,
-          }}
-        >
-          <Text
-            style={{ fontFamily: "SenBold", fontSize: 40, color: textColor }}
+        <Text
+            style={{ fontFamily: "SenBold", fontSize: 40, color: textColor,   marginBottom: 30,textAlign: "center" }}
           >
             Sign Up
           </Text>
-        </View>
         <TouchableOpacity
           style={{
             marginHorizontal: 40,
@@ -171,7 +166,11 @@ export default function SignUp() {
 
         <TouchableOpacity
           onPress={() => {
-            router.push("/(tabs)/(home)/home");
+               Alert.alert(
+                   "Welcome",
+                   "A verification email has been sent. Once you verify, you can log in to your account.",
+                    [{ text: t("okay"), onPress: () => {router.replace("/login")} }]
+                  );
           }}
           disabled={isDisabled}
           style={{

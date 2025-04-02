@@ -63,5 +63,9 @@
   "onboardTitle2": "Stilinle\nFark Yarat",
   "onboardText2": "Anket oluştur, kombinlerini tart ve yarıştır!",
   "onboardTitle3": "Eğlenceye\nAdım At",
-  "onboardText3":"Tarzını sergile, moda tutkunlarıyla\netkileşime geç."
+  "onboardText3":"Tarzını sergile, moda tutkunlarıyla\netkileşime geç.",
+  "man": "Erkek",
+  "woman": "Kadın",
+  "nonbinary": "Nonbinary",
+  "other": "Diğer"
 }

@@ -1,5 +1,6 @@
 export const Colors = {
   light: {
+    placeholderColor: "rgba(60, 60, 67, 0.3)",
     continueButtonText: "#262626",
     continueGoogle: "#F1F5F9",
     onboardBackground: "#F3F1E6",
@@ -42,6 +43,7 @@ export const Colors = {
     senderChatMessages: "rgba(193, 184, 129, 0.3)",
   },
   dark: {
+    placeholderColor: "rgba(235, 235, 245, 0.3)",
     continueGoogle: "#343638",
     continueButtonText: "#D1D5DB",
     onboardBackground: "#0D0D0D",

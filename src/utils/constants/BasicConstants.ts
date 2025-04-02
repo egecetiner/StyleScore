@@ -44,7 +44,21 @@ export const genderLabels = () => {
       [Genders.Nonbinary]: t("nonbinarys"),
       [Genders.Others]: t("others"),
     }),
-    [t] // `t` değişirse nesne yeniden oluşturulur
+    [t]
+  );
+};
+
+export const genderSingularLabels = () => {
+  const { t } = useTranslation();
+
+  return useMemo(
+    () => ({
+      [Genders.Men]: t("man"),
+      [Genders.Women]: t("woman"),
+      [Genders.Nonbinary]: t("nonbinary"),
+      [Genders.Others]: t("other"),
+    }),
+    [t]
   );
 };
 

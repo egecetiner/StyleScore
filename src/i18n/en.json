@@ -63,5 +63,9 @@
   "onboardTitle2": "Let your\nStyle Speak",
   "onboardText2":"Create a poll and see the outfit\nscore or compete with others!",
   "onboardTitle3": "Step Into\nthe Fun",
-  "onboardText3": "Engage with fashion lovers and\nshow off your unique style."
+  "onboardText3": "Engage with fashion lovers and\nshow off your unique style.",
+  "man": "Man",
+  "woman": "Woman",
+  "nonbinary": "Nonbinary",
+  "other": "Other"
 }

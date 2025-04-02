@@ -1,5 +1,5 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -35,7 +35,6 @@ export default function ChangeLanguage() {
   };
 
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
-  const snapPoints = useMemo(() => [620, 620], []);
 
   const handleSnapPress = useCallback(() => {
     bottomSheetModalRef.current?.present();
@@ -66,7 +65,6 @@ export default function ChangeLanguage() {
       <CustomBottomSheet
         ref={bottomSheetModalRef}
         containerStyle={styles.contentContainer}
-        snapPoints={snapPoints}
       >
         <SelectableList
           items={languages}

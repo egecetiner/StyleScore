@@ -7,6 +7,7 @@ import Person4 from "@/assets/images/person4.webp";
 import { PollType } from "./types";
 
 export const userData = {
+  lastStepDone: false,
   gender: "men",
   polls: ["poll1", "poll2", "poll3"],
   id: 11,

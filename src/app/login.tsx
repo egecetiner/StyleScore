@@ -43,7 +43,7 @@ export default function Login() {
     <KeyboardAwareScrollView
       keyboardShouldPersistTaps="handled"
       extraScrollHeight={180}
-      contentContainerStyle={{ height: 800 - Dimensions.get("window").height > 0 ? 750 : 1100 }}
+      contentContainerStyle={{ height: 800 - Dimensions.get("window").height > 0 ? 750 : Dimensions.get("window").height }}
       style={[styles.container, { backgroundColor }]}
     >
       <Background
@@ -63,19 +63,12 @@ export default function Login() {
               : 940 - Dimensions.get("window").height,
         }}
       >
-        <View
-          style={{
-            alignItems: "center",
-            width: width,
-            marginBottom: 30,
-          }}
-        >
+ 
           <Text
-            style={{ fontFamily: "SenBold", fontSize: 40, color: textColor }}
+            style={{ fontFamily: "SenBold", fontSize: 40, color: textColor,   marginBottom: 30,textAlign: "center" }}
           >
             Login
           </Text>
-        </View>
         <TouchableOpacity
           style={{
             marginHorizontal: 40,
@@ -169,7 +162,7 @@ export default function Login() {
 </View>
        
 <TouchableOpacity
-        onPress={()=>{router.replace("/signup")}}
+        onPress={()=>{router.replace("/resetPassword")}}
           style={{
             marginBottom: 24,
             flexDirection: "row",
@@ -191,7 +184,7 @@ export default function Login() {
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => {
-            router.push("/(tabs)/(home)/home");
+            router.replace("/lastStep");
           }}
           disabled={isDisabled}
           style={{
