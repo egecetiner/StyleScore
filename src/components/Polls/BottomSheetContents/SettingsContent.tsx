@@ -13,7 +13,7 @@ import { useTranslation } from "react-i18next";
 import { BottomSheetView } from "@gorhom/bottom-sheet";
 import BackIcon from "@/assets/icons/back.svg";
 import CopyIcon from "@/assets/icons/copy.svg";
-import { genderIcons, reportItems } from "@/utils/constants/BasicConstants";
+import { genderIcons, reportItems } from "@/utils/constants/basicConstants";
 import * as Clipboard from 'expo-clipboard';
 import { Entypo } from "@expo/vector-icons";
 

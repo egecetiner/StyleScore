@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { BottomSheetView } from "@gorhom/bottom-sheet";
 import {  voteNumberCompetition } from "@/utils/scripts/voteNumber";
 import ResponsesIcon from "@/assets/icons/responses.svg";
-import { genderLabels, genderTypes } from "@/utils/constants/BasicConstants";
+import { genderLabels, genderTypes } from "@/utils/constants/basicConstants";
 import PollChoice from "@/components/Competition/PollChoice";
 import { SelectableList } from "@/components/SelectableList";
 import GenericButton from "@/components/GenericButton";

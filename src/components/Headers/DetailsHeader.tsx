@@ -4,7 +4,7 @@ import BackIcon from "@/assets/icons/back.svg";
 import { router } from "expo-router";
 import { styles } from "./Headers.styles";
 import { Genders } from "@/utils/types";
-import { genderIcons } from "@/utils/constants/BasicConstants";
+import { genderIcons } from "@/utils/constants/basicConstants";
 
 const DetailsHeader = ({ title, gender }: { title: string, gender?: Genders }) => {
   const textColor = useThemeColor("text");

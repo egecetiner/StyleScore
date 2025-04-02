@@ -1,4 +1,4 @@
-import { DarkTheme } from "@/utils/constants/Colors";
+import { DarkTheme } from "@/utils/constants/colors";
 import { DefaultTheme, ThemeProvider } from "@react-navigation/native";
 import { useFonts } from "expo-font";
 import { Stack, usePathname } from "expo-router";

@@ -15,6 +15,7 @@ import ThirdOnboardImage from "@/assets/images/onboard3.png";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { debounce } from "@/utils/scripts/basicScripts";
 
 export default function Onboarding() {
   const { width } = Dimensions.get("window");
@@ -61,6 +62,8 @@ export default function Onboarding() {
       router.replace("/signup");
     }
   };
+
+  const debouncedGoToNext = useCallback(debounce(goToNext, 200), [goToNext]);
 
   const handleMomentumScrollEnd = useCallback((event: any) => {
     const newIndex = Math.round(event.nativeEvent.contentOffset.x / width);
@@ -139,7 +142,7 @@ export default function Onboarding() {
           ))}
         </View>
         <TouchableOpacity
-          onPress={goToNext}
+          onPress={debouncedGoToNext}
           style={{
             width: 190,
             height: 70,

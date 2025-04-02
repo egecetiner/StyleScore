@@ -8,7 +8,7 @@ import {
   Platform,
 } from "react-native";
 import { userData } from "@/utils/mockData";
-import { genderIcons } from "@/utils/constants/BasicConstants";
+import { genderIcons } from "@/utils/constants/basicConstants";
 import { router } from "expo-router";
 import {
   BottomSheetBackdrop,

@@ -5,7 +5,7 @@ import { Asset } from 'expo-asset';
 import { PollType } from '@/utils/types';
 import FavBox from '@/components/FavBox';
 import { useThemeColor } from '@/hooks/useThemeColor';
-import { pollTypes } from '@/utils/constants/BasicConstants';
+import { pollTypes } from '@/utils/constants/basicConstants';
 
 const Favorites = () => {
   const [loading, setLoading] = useState(true);

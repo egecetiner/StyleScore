@@ -4,7 +4,7 @@ import { Entypo } from "@expo/vector-icons";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import PollIcon from "./Polls/PollIcon";
 import { PollType, SelectableListProps } from "@/utils/types";
-import { genderIcons } from "@/utils/constants/BasicConstants";
+import { genderIcons } from "@/utils/constants/basicConstants";
 
 export const SelectableList = <T,>({
   items,

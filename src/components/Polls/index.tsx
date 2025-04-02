@@ -11,7 +11,7 @@ import CustomBottomSheet from "@/components/CustomBottomSheet";
 import PollItem from "./PollItem";
 import { styles } from "./Polls.styles";
 import FilterContent from "./BottomSheetContents/FilterContent";
-import { genderTypes, pollTypes } from "@/utils/constants/BasicConstants";
+import { genderTypes, pollTypes } from "@/utils/constants/basicConstants";
 import AnimatedHeader from "../Headers/AnimatedHeader";
 import SettingsContent from "./BottomSheetContents/SettingsContent";
 import ResultHotOrNot from "./BottomSheetContents/ResultContents/ResultHotOrNot";

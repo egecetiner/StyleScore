@@ -6,7 +6,7 @@ import {
   genderTypes,
   pollTitles,
   pollTypes,
-} from "@/utils/constants/BasicConstants";
+} from "@/utils/constants/basicConstants";
 import { styles } from "../Polls.styles";
 import FilterSection from "./FilterSection";
 import { FilterContentProps } from "@/utils/types";

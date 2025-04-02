@@ -167,7 +167,7 @@ export default function SignUp() {
         <TouchableOpacity
           onPress={() => {
                Alert.alert(
-                   "Welcome",
+                   "Congrats",
                    "A verification email has been sent. Once you verify, you can log in to your account.",
                     [{ text: t("okay"), onPress: () => {router.replace("/login")} }]
                   );

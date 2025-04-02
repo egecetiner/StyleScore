@@ -19,7 +19,7 @@ import {
 } from "@gorhom/bottom-sheet";
 import { AntDesign, Entypo } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import { genderIcons } from "@/utils/constants/BasicConstants";
+import { genderIcons } from "@/utils/constants/basicConstants";
 import SettingsContent from "./SettingsContent";
 
 const CommentContent = ({

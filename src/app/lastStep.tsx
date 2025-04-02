@@ -16,7 +16,7 @@ import CustomBottomSheet from "@/components/CustomBottomSheet";
 import { SelectableList } from "@/components/SelectableList";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import ArrowDown from "@/assets/icons/arrow-down.svg";
-import { genderIcons, genderLabels, genderSingularLabels, genderTypes } from "@/utils/constants/BasicConstants";
+import { genderIcons, genderLabels, genderSingularLabels, genderTypes } from "@/utils/constants/basicConstants";
 import { Genders } from "@/utils/types";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
@@ -127,7 +127,7 @@ export default function LastStep() {
         onPress={handleSnapPress}
       >
       <View style={{flexDirection: "row", alignItems: "center"}}>
-      {IconComponent && <IconComponent width={18} height={18} />}
+      {IconComponent && <IconComponent width={18} height={18} style={{marginRight: 12}} />}
                    
                    <Text style={[styles.menuTextLabel, { color:formData.gender ?  textColor : placeholderColor
                     }]}>
@@ -234,7 +234,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
   },
   menuTextLabel: {
-    marginLeft: 16,
     fontSize: 14,
     fontFamily: "Sen",
   },

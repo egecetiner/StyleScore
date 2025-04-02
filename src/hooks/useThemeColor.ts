@@ -1,4 +1,4 @@
-import { Colors } from '@/utils/constants/Colors';
+import { Colors } from '@/utils/constants/colors';
 import { useColorScheme } from 'react-native';
 
 

@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { BottomSheetView } from "@gorhom/bottom-sheet";
 import { voteNumberHotorNot } from "@/utils/scripts/voteNumber";
 import ResponsesIcon from "@/assets/icons/responses.svg";
-import { genderLabels, genderTypes } from "@/utils/constants/BasicConstants";
+import { genderLabels, genderTypes } from "@/utils/constants/basicConstants";
 import PollChoice from "../../../HotOrNot/PollChoice";
 import Hot from "@/assets/icons/hot.svg";
 import Not from "@/assets/icons/ice.svg";
