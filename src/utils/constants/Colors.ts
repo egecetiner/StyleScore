@@ -1,13 +1,13 @@
 export const Colors = {
   light: {
     continueButtonText: "#262626",
-        continueGoogle: "#F1F5F9",
+    continueGoogle: "#F1F5F9",
     onboardBackground: "#F3F1E6",
     onboardingTitleTextColor: "#262626",
-    onboardingTextColor:"#8399A9",
-    onboarding1:"#E6E2CB",
-    onboarding2:"#DAD3B1",
-    onboarding3:"#CDC496",
+    onboardingTextColor: "#8399A9",
+    onboarding1: "#E6E2CB",
+    onboarding2: "#DAD3B1",
+    onboarding3: "#CDC496",
     headerBackground: "#FAFAFA",
     text: "#262626",
     inputBackground: "#F5F5F5",
@@ -39,17 +39,17 @@ export const Colors = {
     bottomSheetInputBackground: "#F5F5F5",
     buttonInsideInput: "#D9D9D9",
     userChatMessages: "rgba(161, 131, 102, 0.3)",
-    senderChatMessages: "rgba(193, 184, 129, 0.3)"
+    senderChatMessages: "rgba(193, 184, 129, 0.3)",
   },
   dark: {
     continueGoogle: "#343638",
     continueButtonText: "#D1D5DB",
     onboardBackground: "#0D0D0D",
     onboardingTitleTextColor: "white",
-    onboardingTextColor:"#D1D5DB",
-    onboarding1:"#CDC496",
-    onboarding2:"#ACA688",
-    onboarding3:"#999270",
+    onboardingTextColor: "#D1D5DB",
+    onboarding1: "#CDC496",
+    onboarding2: "#ACA688",
+    onboarding3: "#999270",
     headerBackground: "#1E2124",
     text: "#D1D5DB",
     inputBackground: "#1A1B1F",
@@ -80,8 +80,8 @@ export const Colors = {
     hotColor: "rgba(193, 184, 129, 0.3)",
     competitionBorderColor: "#D1D5DB",
     bottomSheetBackground: "#3A3D40",
-     userChatMessages: "rgba(83, 72, 63, 0.6)",
-         senderChatMessages: "rgba(193, 184, 129, 0.3)"
+    userChatMessages: "rgba(83, 72, 63, 0.6)",
+    senderChatMessages: "rgba(193, 184, 129, 0.3)",
   },
 };
 

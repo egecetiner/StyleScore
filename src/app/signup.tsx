@@ -1,5 +1,5 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   StyleSheet,
   View,
@@ -11,6 +11,8 @@ import {
 import Background from "@/assets/icons/background.svg";
 import GoogleIcon from "@/assets/icons/google.svg";
 import { router } from "expo-router";
+import { ScrollView } from "react-native-gesture-handler";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 
 export default function SignUp() {
   const backgroundColor = useThemeColor("background");
@@ -29,20 +31,37 @@ export default function SignUp() {
     email: "",
     password: "",
   });
+
   const handleChange = (key: keyof typeof formData, value: string) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
-  const isDisabled = formData.email.trim() === "" ||formData.password.trim() === ""
+  const isDisabled =
+    formData.email.trim() === "" || formData.password.trim() === "";
+
   return (
-    <View style={[styles.container, { backgroundColor }]}>
+    <KeyboardAwareScrollView
+      keyboardShouldPersistTaps="handled"
+      extraScrollHeight={160}
+      contentContainerStyle={{ height: 750 }}
+      style={[styles.container, { backgroundColor }]}
+    >
       <Background
-        style={{ marginTop: -220 }}
+        style={{
+          marginTop: 800 - Dimensions.get("window").height > 0 ? -300 : -220,
+        }}
         width={width}
         height={650}
         color={onboardBackground}
       />
 
-      <View style={{ position: "absolute", bottom: 0 }}>
+      <View
+        style={{
+          bottom:
+            800 - Dimensions.get("window").height > 0
+              ? 100
+              : 940 - Dimensions.get("window").height,
+        }}
+      >
         <View
           style={{
             alignItems: "center",
@@ -73,7 +92,7 @@ export default function SignUp() {
               fontFamily: "IBMPlexSansBold",
               fontSize: 14,
               marginLeft: 10,
-              color: continueButtonText
+              color: continueButtonText,
             }}
           >
             Continue with Google
@@ -120,6 +139,7 @@ export default function SignUp() {
         />
 
         <TextInput
+          secureTextEntry
           placeholder={"Password"}
           onChangeText={(text) => handleChange("password", text)}
           value={formData.password}
@@ -142,7 +162,9 @@ export default function SignUp() {
           style={{
             marginHorizontal: 40,
             height: 48,
-            backgroundColor: isDisabled ? buttonDisabledBackground : buttonBackground,
+            backgroundColor: isDisabled
+              ? buttonDisabledBackground
+              : buttonBackground,
             borderRadius: 10,
             justifyContent: "center",
             alignItems: "center",
@@ -152,7 +174,7 @@ export default function SignUp() {
             style={{
               fontFamily: "IBMPlexSansBold",
               fontSize: 14,
-              color: isDisabled ? buttonDisabledText:  buttonText,
+              color: isDisabled ? buttonDisabledText : buttonText,
             }}
           >
             Sign Up
@@ -213,7 +235,7 @@ export default function SignUp() {
           </Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </KeyboardAwareScrollView>
   );
 }
 
