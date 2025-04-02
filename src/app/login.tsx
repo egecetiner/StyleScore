@@ -1,0 +1,275 @@
+import { useThemeColor } from "@/hooks/useThemeColor";
+import { useEffect, useRef, useState } from "react";
+import {
+  StyleSheet,
+  View,
+  Text,
+  TouchableOpacity,
+  Dimensions,
+  TextInput,
+} from "react-native";
+import Background from "@/assets/icons/background.svg";
+import GoogleIcon from "@/assets/icons/google.svg";
+import { router } from "expo-router";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
+import { FontAwesome5, Ionicons } from "@expo/vector-icons";
+
+export default function Login() {
+  const backgroundColor = useThemeColor("background");
+  const buttonDisabledBackground = useThemeColor("buttonDisabledBackground");
+  const buttonDisabledText = useThemeColor("buttonDisabledText");
+  const continueGoogle = useThemeColor("continueGoogle");
+  const textColor = useThemeColor("text");
+  const buttonBackground = useThemeColor("buttonBackground");
+  const buttonText = useThemeColor("buttonText");
+  const continueButtonText = useThemeColor("continueButtonText");
+  const onboardBackground = useThemeColor("onboardBackground");
+  const inputBackground = useThemeColor("inputBackground");
+  const borderColor = useThemeColor("borderColor");
+  const { width } = Dimensions.get("window");
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+  });
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+
+  const handleChange = (key: keyof typeof formData, value: string) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+  };
+  const isDisabled =
+    formData.email.trim() === "" || formData.password.trim() === "";
+
+  return (
+    <KeyboardAwareScrollView
+      keyboardShouldPersistTaps="handled"
+      extraScrollHeight={180}
+      contentContainerStyle={{ height: 800 - Dimensions.get("window").height > 0 ? 750 : 1100 }}
+      style={[styles.container, { backgroundColor }]}
+    >
+      <Background
+        style={{
+          marginTop: 800 - Dimensions.get("window").height > 0 ? -300 : -220,
+        }}
+        width={width}
+        height={650}
+        color={onboardBackground}
+      />
+
+      <View
+        style={{
+          bottom:
+            800 - Dimensions.get("window").height > 0
+              ? 100
+              : 940 - Dimensions.get("window").height,
+        }}
+      >
+        <View
+          style={{
+            alignItems: "center",
+            width: width,
+            marginBottom: 30,
+          }}
+        >
+          <Text
+            style={{ fontFamily: "SenBold", fontSize: 40, color: textColor }}
+          >
+            Login
+          </Text>
+        </View>
+        <TouchableOpacity
+          style={{
+            marginHorizontal: 40,
+            height: 48,
+            backgroundColor: continueGoogle,
+            borderRadius: 10,
+            justifyContent: "center",
+            alignItems: "center",
+            flexDirection: "row",
+          }}
+        >
+          <GoogleIcon />
+          <Text
+            style={{
+              fontFamily: "IBMPlexSansBold",
+              fontSize: 14,
+              marginLeft: 10,
+              color: continueButtonText,
+            }}
+          >
+            Continue with Google
+          </Text>
+        </TouchableOpacity>
+        <View
+          style={{
+            flexDirection: "row",
+            marginVertical: 24,
+            marginHorizontal: 40,
+            alignItems: "center",
+          }}
+        >
+          <View
+            style={{ borderColor, borderWidth: 0.5, flex: 1, height: 0 }}
+          ></View>
+          <Text
+            style={{
+              marginHorizontal: 16,
+              fontFamily: "IBMPlexSansRegular",
+              fontSize: 12,
+              color: textColor,
+            }}
+          >
+            or
+          </Text>
+          <View
+            style={{ borderColor, borderWidth: 0.5, flex: 1, height: 0 }}
+          ></View>
+        </View>
+
+        <TextInput
+        keyboardType="email-address"
+        textContentType='oneTimeCode'
+          placeholder={"Email"}
+          onChangeText={(text) => handleChange("email", text)}
+          value={formData.email}
+          style={[
+            styles.textInput,
+            {
+              color: textColor,
+              backgroundColor: inputBackground,
+              borderColor: borderColor,
+            },
+          ]}
+        />
+
+<View>
+<TextInput
+        textContentType='oneTimeCode'
+        secureTextEntry={!isPasswordVisible}
+        placeholder={"Password"}
+        onChangeText={(text) => handleChange("password", text)}
+        value={formData.password}
+        style={[
+          styles.textInput,
+          {
+            color: textColor,
+            backgroundColor: inputBackground,
+            borderColor: borderColor,
+            marginBottom: 16,
+            paddingRight:48
+          },
+        ]}
+      />
+       <TouchableOpacity
+       style={{position: "absolute", right: 42, top:0, height: 48,justifyContent: "center", width: 48, alignItems: "center" }}
+      onPress={()=>{
+        setIsPasswordVisible((prev)=>!prev)
+      }}>
+<Ionicons name={isPasswordVisible ? "eye-off": "eye"} size={20} color={buttonDisabledText} />
+  </TouchableOpacity>
+</View>
+       
+<TouchableOpacity
+        onPress={()=>{router.replace("/signup")}}
+          style={{
+            marginBottom: 24,
+            flexDirection: "row",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+       <Text
+            style={{
+              color: "#4D81E7",
+              fontFamily: "IBMPlexSansBold",
+              lineHeight: 17,
+              fontSize: 14,
+              marginLeft: 6,
+            }}
+          >
+            Forgot Password?
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => {
+            router.push("/(tabs)/(home)/home");
+          }}
+          disabled={isDisabled}
+          style={{
+            marginHorizontal: 40,
+            height: 48,
+            backgroundColor: isDisabled
+              ? buttonDisabledBackground
+              : buttonBackground,
+            borderRadius: 10,
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <Text
+            style={{
+              fontFamily: "IBMPlexSansBold",
+              fontSize: 14,
+              color: isDisabled ? buttonDisabledText : buttonText,
+            }}
+          >
+           Login
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+        onPress={()=>{router.replace("/signup")}}
+          style={{
+            marginTop: 24,
+            flexDirection: "row",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <Text
+            style={{
+              lineHeight: 17,
+              fontFamily: "IBMPlexSansRegular",
+              fontSize: 14,
+              color: textColor,
+            }}
+          >Don't have an account?
+          </Text>
+          <Text
+            style={{
+              color: "#4D81E7",
+              fontFamily: "IBMPlexSansBold",
+              lineHeight: 17,
+              fontSize: 14,
+              marginLeft: 6,
+            }}
+          >
+            Sign Up
+          </Text>
+        </TouchableOpacity>
+      </View>
+    </KeyboardAwareScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  textInput: {
+    fontSize: 14,
+    fontFamily: "Sen",
+    alignSelf: "center",
+    paddingVertical: "auto",
+    marginRight: 40,
+    marginLeft: 40,
+    width: Dimensions.get("window").width - 80,
+    marginBottom: 16,
+    borderWidth: 0.5,
+    borderRadius: 8,
+    display: "flex",
+    paddingRight: 16,
+    paddingLeft: 16,
+    paddingBottom: 8,
+    paddingTop: 8,
+    height: 48,
+  },
+});

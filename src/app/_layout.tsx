@@ -50,7 +50,7 @@ export default function RootLayout() {
     return null;
   }
   const safeAreaCondition: any =
-    pathname === "/" || pathname === "/signup" ? [] : ["top"];
+    pathname === "/" || pathname === "/signup" || pathname === "/login" ? [] : ["top"];
   return (
     <GestureHandlerRootView>
       <AppProvider>
@@ -65,6 +65,7 @@ export default function RootLayout() {
               <Stack>
                 <Stack.Screen name="index" options={{ headerShown: false }} />
                 <Stack.Screen name="signup" options={{ headerShown: false }} />
+                <Stack.Screen name="login" options={{ headerShown: false }} />
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                 <Stack.Screen
                   name="chat"

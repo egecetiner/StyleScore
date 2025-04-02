@@ -43,7 +43,7 @@ export default function SignUp() {
     <KeyboardAwareScrollView
       keyboardShouldPersistTaps="handled"
       extraScrollHeight={160}
-      contentContainerStyle={{ height: 750 }}
+      contentContainerStyle={{ height: 800 - Dimensions.get("window").height > 0 ? 750 : Dimensions.get("window").height }}
       style={[styles.container, { backgroundColor }]}
     >
       <Background
@@ -126,6 +126,7 @@ export default function SignUp() {
         </View>
 
         <TextInput
+        keyboardType="email-address"
         textContentType='oneTimeCode'
           placeholder={"Email"}
           onChangeText={(text) => handleChange("email", text)}
@@ -194,7 +195,8 @@ export default function SignUp() {
             Sign Up
           </Text>
         </TouchableOpacity>
-        <View
+        <TouchableOpacity
+        onPress={()=>{router.replace("/login")}}
           style={{
             marginTop: 24,
             flexDirection: "row",
@@ -223,9 +225,10 @@ export default function SignUp() {
           >
             Login
           </Text>
-        </View>
+        </TouchableOpacity>
 
         <TouchableOpacity
+        onPress={()=>{console.log(1)}}
           style={{ marginTop: 12, alignItems: "center", marginBottom: 50 }}
         >
           <Text
