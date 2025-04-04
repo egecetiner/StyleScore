@@ -63,7 +63,6 @@ export default function Chat() {
               id: 1123123,
               username: "e.akbudak",
               userId: 1231234,
-              name: "ege akbudak",
               gender: "men",
             },
           });

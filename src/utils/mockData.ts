@@ -8,6 +8,7 @@ import { PollType } from "./types";
 
 export const userData = {
   lastStepDone: false,
+  welcomeDone: false,
   gender: "men",
   polls: ["poll1", "poll2", "poll3"],
   id: 11,
@@ -18,7 +19,6 @@ export const userData = {
   progressDate: "2024-12-28T12:05:00Z", //bugüne eşit değilse progressleri 0la.
   blockedUsers: ["userId1", "userId2"],
   username: "egectnr", // optional
-  name: "Ege Çetiner", // optional
   password: "123123123",
   banCount: 0,
   votedPollIds: ["poll1", "poll2"],
