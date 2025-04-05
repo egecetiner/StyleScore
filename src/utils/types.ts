@@ -9,7 +9,6 @@ import {
 } from "react-native";
 import { SvgProps } from "react-native-svg";
 
-// Enums
 export enum PollType {
   HotOrNot = "hot-or-not",
   BestPiece = "best-piece",
@@ -54,6 +53,9 @@ export enum HotOrNotEnums {
 
 // Base Interfaces
 export interface PollBase {
+  commentsAllowed: false,
+  messagesAllowed: false,
+  messageCount: number,
   pollType: PollType;
   medias: MediaItemType[];
   id: number;

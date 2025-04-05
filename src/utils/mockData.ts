@@ -18,7 +18,7 @@ export const userData = {
   progressFavMessage: 5,
   progressDate: "2024-12-28T12:05:00Z", //bugüne eşit değilse progressleri 0la.
   blockedUsers: ["userId1", "userId2"],
-  username: "egectnr", // optional
+  username: "egectnr", 
   password: "123123123",
   banCount: 0,
   votedPollIds: ["poll1", "poll2"],
@@ -366,6 +366,9 @@ export const pollData = [
     id: 2,
     createdAt: "2024-12-28T12:00:00Z",
     creatorId: "asd",
+    commentsAllowed: true,
+    messagesAllowed: true,
+    messageCount: 0,
     comments: [
      
     ],
@@ -389,6 +392,9 @@ export const pollData = [
       },
       { type: "image", uri: Person3 },
     ],
+    commentsAllowed: true,
+    messagesAllowed: true,
+    messageCount: 0,
     votes: {
       all: 125,
       hot: {
@@ -488,6 +494,9 @@ export const pollData = [
   {
     pollType: PollType.Competition,
     isReady: true,
+    commentsAllowed: true,
+    messagesAllowed: true,
+    messageCount: 0,
     participants: ["user1", "user2", "user3", "user4"],
     medias: [
       {
@@ -625,6 +634,9 @@ export const pollData = [
   {
     pollType: PollType.RateIt,
     title: "Rate It!",
+    commentsAllowed: true,
+    messagesAllowed: true,
+    messageCount: 0,
     medias: [
       {
         type: "video",

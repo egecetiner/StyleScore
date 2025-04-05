@@ -1,5 +1,5 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   StyleSheet,
   View,
@@ -8,14 +8,12 @@ import {
   Dimensions,
   TextInput,
 } from "react-native";
-import Background from "@/assets/icons/background.svg";
 import GoogleIcon from "@/assets/icons/google.svg";
 import { router } from "expo-router";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
-import { FontAwesome5, Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
+import ScrollWrapper from "@/components/ScrollWrapper";
 
 export default function Login() {
-  const backgroundColor = useThemeColor("background");
   const buttonDisabledBackground = useThemeColor("buttonDisabledBackground");
   const buttonDisabledText = useThemeColor("buttonDisabledText");
   const continueGoogle = useThemeColor("continueGoogle");
@@ -23,10 +21,8 @@ export default function Login() {
   const buttonBackground = useThemeColor("buttonBackground");
   const buttonText = useThemeColor("buttonText");
   const continueButtonText = useThemeColor("continueButtonText");
-  const onboardBackground = useThemeColor("onboardBackground");
   const inputBackground = useThemeColor("inputBackground");
   const borderColor = useThemeColor("borderColor");
-  const { width } = Dimensions.get("window");
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -40,21 +36,7 @@ export default function Login() {
     formData.email.trim() === "" || formData.password.trim() === "";
 
   return (
-    <KeyboardAwareScrollView
-      keyboardShouldPersistTaps="handled"
-      extraScrollHeight={180}
-      contentContainerStyle={{ height: 800 - Dimensions.get("window").height > 0 ? 750 : Dimensions.get("window").height }}
-      style={[styles.container, { backgroundColor }]}
-    >
-      <Background
-        style={{
-          marginTop: 800 - Dimensions.get("window").height > 0 ? -300 : -220,
-        }}
-        width={width}
-        height={650}
-        color={onboardBackground}
-      />
-
+    <ScrollWrapper scrollHeight={180}>
       <View
         style={{
           bottom:
@@ -63,12 +45,17 @@ export default function Login() {
               : 940 - Dimensions.get("window").height,
         }}
       >
- 
-          <Text
-            style={{ fontFamily: "SenBold", fontSize: 40, color: textColor,   marginBottom: 30,textAlign: "center" }}
-          >
-            Login
-          </Text>
+        <Text
+          style={{
+            fontFamily: "SenBold",
+            fontSize: 40,
+            color: textColor,
+            marginBottom: 30,
+            textAlign: "center",
+          }}
+        >
+          Login
+        </Text>
         <TouchableOpacity
           style={{
             marginHorizontal: 40,
@@ -119,8 +106,8 @@ export default function Login() {
         </View>
 
         <TextInput
-        keyboardType="email-address"
-        textContentType='oneTimeCode'
+          keyboardType="email-address"
+          textContentType="oneTimeCode"
           placeholder={"Email"}
           onChangeText={(text) => handleChange("email", text)}
           value={formData.email}
@@ -134,35 +121,50 @@ export default function Login() {
           ]}
         />
 
-<View>
-<TextInput
-        textContentType='oneTimeCode'
-        secureTextEntry={!isPasswordVisible}
-        placeholder={"Password"}
-        onChangeText={(text) => handleChange("password", text)}
-        value={formData.password}
-        style={[
-          styles.textInput,
-          {
-            color: textColor,
-            backgroundColor: inputBackground,
-            borderColor: borderColor,
-            marginBottom: 16,
-            paddingRight:48
-          },
-        ]}
-      />
-       <TouchableOpacity
-       style={{position: "absolute", right: 42, top:0, height: 48,justifyContent: "center", width: 48, alignItems: "center" }}
-      onPress={()=>{
-        setIsPasswordVisible((prev)=>!prev)
-      }}>
-<Ionicons name={isPasswordVisible ? "eye-off": "eye"} size={20} color={buttonDisabledText} />
-  </TouchableOpacity>
-</View>
-       
-<TouchableOpacity
-        onPress={()=>{router.replace("/resetPassword")}}
+        <View>
+          <TextInput
+            textContentType="oneTimeCode"
+            secureTextEntry={!isPasswordVisible}
+            placeholder={"Password"}
+            onChangeText={(text) => handleChange("password", text)}
+            value={formData.password}
+            style={[
+              styles.textInput,
+              {
+                color: textColor,
+                backgroundColor: inputBackground,
+                borderColor: borderColor,
+                marginBottom: 16,
+                paddingRight: 48,
+              },
+            ]}
+          />
+       {formData.password.trim() === "" ? null:  <TouchableOpacity
+            style={{
+              position: "absolute",
+              right: 42,
+              top: 0,
+              height: 48,
+              justifyContent: "center",
+              width: 48,
+              alignItems: "center",
+            }}
+            onPress={() => {
+              setIsPasswordVisible((prev) => !prev);
+            }}
+          >
+            <Ionicons
+              name={isPasswordVisible ? "eye-off" : "eye"}
+              size={20}
+              color={buttonDisabledText}
+            />
+          </TouchableOpacity>}
+        </View>
+
+        <TouchableOpacity
+          onPress={() => {
+            router.replace("/resetPassword");
+          }}
           style={{
             marginBottom: 24,
             flexDirection: "row",
@@ -170,7 +172,7 @@ export default function Login() {
             alignItems: "center",
           }}
         >
-       <Text
+          <Text
             style={{
               color: "#4D81E7",
               fontFamily: "IBMPlexSansBold",
@@ -205,11 +207,13 @@ export default function Login() {
               color: isDisabled ? buttonDisabledText : buttonText,
             }}
           >
-           Login
+            Login
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-        onPress={()=>{router.replace("/signup")}}
+          onPress={() => {
+            router.replace("/signup");
+          }}
           style={{
             marginTop: 24,
             flexDirection: "row",
@@ -224,7 +228,8 @@ export default function Login() {
               fontSize: 14,
               color: textColor,
             }}
-          >Don't have an account?
+          >
+            Don't have an account?
           </Text>
           <Text
             style={{
@@ -239,14 +244,11 @@ export default function Login() {
           </Text>
         </TouchableOpacity>
       </View>
-    </KeyboardAwareScrollView>
+    </ScrollWrapper>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
   textInput: {
     fontSize: 14,
     fontFamily: "Sen",

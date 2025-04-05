@@ -187,7 +187,7 @@ const HotOrNot = memo(
               {voteNumberHotorNot(item, resultGender)}
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity
+          {item.commentsAllowed && <TouchableOpacity
             activeOpacity={1}
             style={styles.iconButtonWithMargin}
             onPress={() => openComment(openBottomSheet, item, isVoted)}
@@ -196,9 +196,9 @@ const HotOrNot = memo(
             <Text style={[styles.voteNumber, { color: text }]}>
               {item.comments?.length ?? 0}
             </Text>
-          </TouchableOpacity>
+          </TouchableOpacity>}
 
-          {pathname === "/myPolls" ? null : (
+          {pathname === "/myPolls" ? null : item.messagesAllowed ?  (
             <TouchableOpacity
               activeOpacity={1}
               style={styles.iconButtonWithMargin}
@@ -209,7 +209,7 @@ const HotOrNot = memo(
                 {t("message")}
               </Text>
             </TouchableOpacity>
-          )}
+          ): null}
         </View>
       </View>
     );

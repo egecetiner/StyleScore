@@ -28,13 +28,7 @@ export default function ProfileRouter() {
           headerShown: false
         }}
       />
-      {/* <Stack.Screen name="changePassword" options={{
-                header: (props) => {
-                    return (
-                        <DetailsHeaderNoFilter title="Change Password"/>
-                    )
-                },
-            }} /> */}
+{/* 
       <Stack.Screen
         name="changeLanguage"
         options={{
@@ -42,7 +36,7 @@ export default function ProfileRouter() {
             return <DetailsHeader title={t("changeLanguage")} />;
           },
         }}
-      />
+      /> */}
     </Stack>
   );
 }

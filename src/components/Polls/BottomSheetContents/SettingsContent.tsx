@@ -4,7 +4,7 @@ import DeletePollIcon from "@/assets/icons/delete-poll.svg";
 import BlockUserIcon from "@/assets/icons/block.svg";
 import ReportPollIcon from "@/assets/icons/report.svg";
 import { usePathname } from "expo-router";
-import { Poll } from "@/utils/types";
+import { Poll, PollType } from "@/utils/types";
 import { useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import GenericButton from "../../GenericButton";
@@ -13,15 +13,15 @@ import { useTranslation } from "react-i18next";
 import { BottomSheetView } from "@gorhom/bottom-sheet";
 import BackIcon from "@/assets/icons/back.svg";
 import CopyIcon from "@/assets/icons/copy.svg";
-import { genderIcons, reportItems } from "@/utils/constants/basicConstants";
-import * as Clipboard from 'expo-clipboard';
+import { reportItems } from "@/utils/constants/basicConstants";
+import * as Clipboard from "expo-clipboard";
 import { Entypo } from "@expo/vector-icons";
 
 enum SettingsStep {
   Main,
   Report,
   Thanks,
-  Copied
+  Copied,
 }
 
 const SettingsContent = ({
@@ -55,8 +55,8 @@ const SettingsContent = ({
       label: "Copy Message",
       icon: CopyIcon,
       onPress: async () => {
-       await Clipboard.setStringAsync(messageItem.text)
-       setStep(SettingsStep.Copied)
+        await Clipboard.setStringAsync(messageItem.text);
+        setStep(SettingsStep.Copied);
       },
     },
     {
@@ -107,13 +107,21 @@ const SettingsContent = ({
 
   const pollSettingsItems =
     pathname === "/myPolls"
-      ? [
-          {
-            label: "Delete poll",
-            icon: DeletePollIcon,
-            onPress: () => console.log("1"),
-          },
-        ]
+      ? bottomSheetPollItem?.pollType === PollType.Competition
+        ? [
+            {
+              label: "Report the Poll",
+              icon: ReportPollIcon,
+              onPress: () => setStep(SettingsStep.Report),
+            },
+          ]
+        : [
+            {
+              label: "Delete poll",
+              icon: DeletePollIcon,
+              onPress: () => console.log("1"),
+            },
+          ]
       : [
           {
             label: "Report the Poll",
@@ -126,8 +134,7 @@ const SettingsContent = ({
             onPress: () => console.log("3"),
           },
         ];
-  const IconComponent =
-    genderIcons[commentItem?.commentorGender as keyof typeof genderIcons];
+
   const items = messageItem
     ? messageSettingsItems
     : commentItem
@@ -189,13 +196,11 @@ const SettingsContent = ({
           />
         </>
       )}
-        {step === SettingsStep.Copied && (
+      {step === SettingsStep.Copied && (
         <>
-          <Text style={[styles.headerText, { color: textColor }]}>
-            Copied!
-          </Text>
+          <Text style={[styles.headerText, { color: textColor }]}>Copied!</Text>
           <View style={styles.iconContainer}>
-          <Entypo name="check" size={50} color="black" />
+            <Entypo name="check" size={50} color="black" />
           </View>
           <GenericButton
             containerStyle={styles.buttonContainer}

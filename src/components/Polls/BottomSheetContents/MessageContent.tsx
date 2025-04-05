@@ -262,11 +262,11 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   iconContainer: {
-    marginTop: 10,
+    marginTop: 30,
     alignSelf: "center",
   },
   infoText: {
-    marginTop: 30,
+    marginTop: 20,
     textAlign: "center",
     fontFamily: "Sen",
     fontSize: 16,

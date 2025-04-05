@@ -1,7 +1,7 @@
 import MediaContainer from "@/components/MediaContainer";
 import TitleContainer from "@/components/TitleContainer";
 import { PollType } from "@/utils/types";
-import { useLocalSearchParams, usePathname } from "expo-router";
+import { router, useLocalSearchParams, usePathname } from "expo-router";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import GenericButton from "@/components/GenericButton";
@@ -19,8 +19,7 @@ export default function Preview() {
   });
 
   const handlePress = () => {
-    console.log("asd");
-    //mypollsa navigation ekle
+    router.replace("/(tabs)/(profile)/myPolls")
   };
 
   return (

@@ -105,7 +105,13 @@ const RateIt = memo(
     }, [calculateVotes, resultGender]);
 
     const memoizedProgressChart = useMemo(
-      () => <ProgressChart score={score} isVoted={isVoted} isVoteRequired={isVoteRequired}/>,
+      () => (
+        <ProgressChart
+          score={score}
+          isVoted={isVoted}
+          isVoteRequired={isVoteRequired}
+        />
+      ),
       [score, isVoted]
     );
 
@@ -162,17 +168,19 @@ const RateIt = memo(
                   {voteNumberRateIt(item, resultGender)}
                 </Text>
               </TouchableOpacity>
-              <TouchableOpacity
-                activeOpacity={1}
-                style={styles.iconButtonWithMargin}
-                onPress={() => openComment(openBottomSheet, item, isVoted)}
-              >
-                <CommentIcon width={20} height={20} color={text} />
-                <Text style={[styles.voteNumber, { color: text }]}>
-                  {item.comments?.length ?? 0}
-                </Text>
-              </TouchableOpacity>
-              {pathname === "/myPolls" ? null : (
+              {item.commentsAllowed && (
+                <TouchableOpacity
+                  activeOpacity={1}
+                  style={styles.iconButtonWithMargin}
+                  onPress={() => openComment(openBottomSheet, item, isVoted)}
+                >
+                  <CommentIcon width={20} height={20} color={text} />
+                  <Text style={[styles.voteNumber, { color: text }]}>
+                    {item.comments?.length ?? 0}
+                  </Text>
+                </TouchableOpacity>
+              )}
+              {pathname === "/myPolls" ? null : item.messagesAllowed ? (
                 <TouchableOpacity
                   activeOpacity={1}
                   style={styles.iconButtonWithMargin}
@@ -183,7 +191,7 @@ const RateIt = memo(
                     {t("message")}
                   </Text>
                 </TouchableOpacity>
-              )}
+              ) : null}
             </View>
           )}
 

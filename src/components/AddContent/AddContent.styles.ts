@@ -88,4 +88,24 @@ export const styles = StyleSheet.create({
       fontSize: 20,
       lineHeight: 20,
     },
+    contentContainer: {
+      paddingBottom: 20,
+    },
+    menuText: {
+      paddingRight: 16,
+      paddingLeft: 16,
+      height: 46,
+      marginBottom: 0,
+      borderRadius: 8,
+      borderWidth: 0.5,
+      marginHorizontal: 24,
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      flexDirection: "row",
+    },
+    menuTextLabel: {
+      fontSize: 14,
+      fontFamily: "Sen",
+    },
   });

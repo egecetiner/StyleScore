@@ -8,42 +8,23 @@ import {
   Dimensions,
   TextInput,
 } from "react-native";
-import Background from "@/assets/icons/background.svg";
 import { router } from "expo-router";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
+import ScrollWrapper from "@/components/ScrollWrapper";
 
 export default function ResetPassword() {
-  const backgroundColor = useThemeColor("background");
   const buttonDisabledBackground = useThemeColor("buttonDisabledBackground");
   const buttonDisabledText = useThemeColor("buttonDisabledText");
   const textColor = useThemeColor("text");
   const buttonBackground = useThemeColor("buttonBackground");
   const buttonText = useThemeColor("buttonText");
-  const onboardBackground = useThemeColor("onboardBackground");
   const inputBackground = useThemeColor("inputBackground");
   const borderColor = useThemeColor("borderColor");
-  const { width } = Dimensions.get("window");
   const [email, setEmail] = useState("");
 
-
-  const isDisabled = email.trim() === ""
+  const isDisabled = email.trim() === "";
 
   return (
-    <KeyboardAwareScrollView
-      keyboardShouldPersistTaps="handled"
-      extraScrollHeight={50}
-      contentContainerStyle={{ height: 800 - Dimensions.get("window").height > 0 ? 750 : Dimensions.get("window").height }}
-      style={[styles.container, { backgroundColor }]}
-    >
-      <Background
-        style={{
-          marginTop: 800 - Dimensions.get("window").height > 0 ? -300 : -220,
-        }}
-        width={width}
-        height={650}
-        color={onboardBackground}
-      />
-
+    <ScrollWrapper scrollHeight={50}>
       <View
         style={{
           bottom:
@@ -51,25 +32,37 @@ export default function ResetPassword() {
               ? 100
               : 940 - Dimensions.get("window").height,
         }}
-        
       >
-  
-          <Text
-            style={{ fontFamily: "SenBold", fontSize: 40, color: textColor, textAlign: "center",   }}
-          >
-            {"Reset\nPassword"}
-          </Text>
+        <Text
+          style={{
+            fontFamily: "SenBold",
+            fontSize: 40,
+            color: textColor,
+            textAlign: "center",
+          }}
+        >
+          {"Reset\nPassword"}
+        </Text>
 
-          <Text
-            style={{ fontFamily: "Sen", fontSize: 16, color: buttonDisabledText, textAlign: "justify",     marginTop: 20, marginBottom: 32, marginHorizontal: 40 }}
-          >
-            {"Please enter your email. We will send you a link to reset your password."}
-          </Text>
-
+        <Text
+          style={{
+            fontFamily: "Sen",
+            fontSize: 16,
+            color: buttonDisabledText,
+            textAlign: "justify",
+            marginTop: 20,
+            marginBottom: 32,
+            marginHorizontal: 40,
+          }}
+        >
+          {
+            "Please enter your email. We will send you a link to reset your password."
+          }
+        </Text>
 
         <TextInput
-        keyboardType="email-address"
-        textContentType='oneTimeCode'
+          keyboardType="email-address"
+          textContentType="oneTimeCode"
           placeholder={"Email"}
           onChangeText={(text) => setEmail(text)}
           value={email}
@@ -83,8 +76,6 @@ export default function ResetPassword() {
           ]}
         />
 
-
-       
         <TouchableOpacity
           onPress={() => {
             router.push("/(tabs)/(home)/home");
@@ -108,11 +99,13 @@ export default function ResetPassword() {
               color: isDisabled ? buttonDisabledText : buttonText,
             }}
           >
-           Send
+            Send
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-        onPress={()=>{router.replace("/login")}}
+          onPress={() => {
+            router.replace("/login");
+          }}
           style={{
             marginTop: 24,
             flexDirection: "row",
@@ -127,7 +120,8 @@ export default function ResetPassword() {
               fontSize: 14,
               color: textColor,
             }}
-          >You remember your password?
+          >
+            You remember your password?
           </Text>
           <Text
             style={{
@@ -142,14 +136,11 @@ export default function ResetPassword() {
           </Text>
         </TouchableOpacity>
       </View>
-    </KeyboardAwareScrollView>
+    </ScrollWrapper>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
   textInput: {
     fontSize: 14,
     fontFamily: "Sen",

@@ -1,7 +1,7 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { PollType } from "@/utils/types";
 import { useLocalSearchParams, usePathname, useRouter } from "expo-router";
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
   Platform,
   ScrollView,
   Alert,
+  Keyboard,
 } from "react-native";
 import ImagesIcon from "@/assets/icons/images.svg";
 import * as ImagePicker from "expo-image-picker";
@@ -18,6 +19,10 @@ import AddIcon from "@/assets/icons/circle-plus.svg";
 import { styles } from "./AddContent.styles";
 import { useTranslation } from "react-i18next";
 import GenericButton from "@/components/GenericButton";
+import CustomBottomSheet from "../CustomBottomSheet";
+import { SelectableList } from "../SelectableList";
+import { BottomSheetModal } from "@gorhom/bottom-sheet";
+import ArrowDown from "@/assets/icons/arrow-down.svg";
 
 export default function AddContentComponent() {
   const background = useThemeColor("background");
@@ -30,9 +35,14 @@ export default function AddContentComponent() {
   const router = useRouter();
   const pathname = usePathname();
   const { t } = useTranslation();
-
+  const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const [pollTitle, setPollTitle] = useState<string>("");
   const [media, setMedia] = useState<any[]>([]);
+  const [bottomSheetType, setBottomSheetType] = useState<string>("");
+  const [permissionComment, setPermissionComment] = useState<boolean>(true);
+  const [permissionMessage, setPermissionMessage] = useState<boolean>(true);
+
+const bottomSheetItems =[  {label: "Yes", value: true},{label: "No", value: false},]
 
   const checkMediaConstraints = (result: any) => {
     const { type, duration, fileSize } = result.assets[0];
@@ -77,7 +87,6 @@ export default function AddContentComponent() {
 
     let uri = result.assets[0].uri;
 
-    // Handle Android file URI
     if (Platform.OS === "android" && uri.startsWith("file://")) {
       uri = uri.replace("file://", "content://");
     }
@@ -93,6 +102,11 @@ export default function AddContentComponent() {
   const removeMedia = (uri: string) => {
     setMedia((prevMedia) => prevMedia.filter((item) => item.uri !== uri));
   };
+  const handleSnapPress = useCallback((type: string) => {
+    Keyboard.dismiss();
+    setBottomSheetType(type)
+    bottomSheetModalRef.current?.present();
+  }, []);
 
   const handlePress = () => {
     router.push({
@@ -117,9 +131,7 @@ export default function AddContentComponent() {
     >
       {params.type !== PollType.Competition && (
         <View style={styles.pollTitleContainer}>
-          <Text style={[styles.label, { color: textColor }]}>
-            {t("title")}
-          </Text>
+          <Text style={[styles.label, { color: textColor }]}>{t("title")}</Text>
           <TextInput
             placeholder={t("setPollTitle")}
             maxLength={100}
@@ -137,9 +149,7 @@ export default function AddContentComponent() {
         </View>
       )}
       <View style={styles.mediaContainer}>
-        <Text style={[styles.label, { color: textColor }]}>
-          {t("media")}
-        </Text>
+        <Text style={[styles.label, { color: textColor }]}>{t("media")}</Text>
 
         {media.length > 0 ? (
           <ScrollView
@@ -201,6 +211,74 @@ export default function AddContentComponent() {
           </TouchableOpacity>
         )}
       </View>
+      <Text
+        style={[
+          styles.label,
+          { color: textColor, marginTop: 16, marginBottom: 10 },
+        ]}
+      >
+        {"Kullanıcılar sana mesaj gönderebilisin mi?"}
+      </Text>
+
+      <TouchableOpacity
+        style={[
+          styles.menuText,
+          {
+            backgroundColor: inputBackground,
+            borderColor: borderColor,
+            marginBottom: 0,
+          },
+        ]}
+        onPress={()=>handleSnapPress("message")}
+      >
+        <Text style={[styles.menuTextLabel, { color: textColor }]}>
+          {permissionMessage ? "Yes" : "No"}
+        </Text>
+
+        <ArrowDown color={textColor} />
+      </TouchableOpacity>
+      {params.type !== PollType.Competition && (
+        <>
+          <Text
+            style={[
+              styles.label,
+              { color: textColor, marginTop: 16, marginBottom: 10 },
+            ]}
+          >
+            {"Kullanıcılar yorum yapabilsin mi?"}
+          </Text>
+          <TouchableOpacity
+            style={[
+              styles.menuText,
+              { backgroundColor: inputBackground, borderColor: borderColor },
+            ]}
+            onPress={()=>handleSnapPress("comment")}
+          >
+            <Text style={[styles.menuTextLabel, { color: textColor }]}>
+              {permissionComment ? "Yes" : "No"}
+            </Text>
+
+            <ArrowDown color={textColor} />
+          </TouchableOpacity>
+        </>
+      )}
+      <CustomBottomSheet
+      onDismiss={()=>{setBottomSheetType("")}}
+        ref={bottomSheetModalRef}
+        containerStyle={styles.contentContainer}
+      >
+        <SelectableList
+          items={bottomSheetItems}
+          toggleSelection={(item: any) => {
+            if(bottomSheetType === "message") {
+              setPermissionMessage(item.value)
+            } else {
+              setPermissionComment(item.value)
+            }
+            bottomSheetModalRef.current?.dismiss();
+          }}
+        />
+      </CustomBottomSheet>
 
       <GenericButton
         handlePress={handlePress}
