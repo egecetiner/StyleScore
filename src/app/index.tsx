@@ -19,7 +19,6 @@ export default function Index() {
 
         const userDataRaw = await AsyncStorage.getItem("userData");
         const userData = userDataRaw ? JSON.parse(userDataRaw) : null;
-
         if (!userData) {
           router.replace("/signup");
           return;

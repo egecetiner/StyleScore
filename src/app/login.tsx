@@ -1,5 +1,5 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import {
   StyleSheet,
   View,
@@ -12,6 +12,8 @@ import GoogleIcon from "@/assets/icons/google.svg";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import ScrollWrapper from "@/components/ScrollWrapper";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { userData } from "@/utils/mockData";
 
 export default function Login() {
   const buttonDisabledBackground = useThemeColor("buttonDisabledBackground");
@@ -28,6 +30,7 @@ export default function Login() {
     password: "",
   });
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const windowHeight = Dimensions.get("window").height;
 
   const handleChange = (key: keyof typeof formData, value: string) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
@@ -35,74 +38,37 @@ export default function Login() {
   const isDisabled =
     formData.email.trim() === "" || formData.password.trim() === "";
 
+  const handleLogin = useCallback(async () => {
+    await AsyncStorage.setItem("userData", JSON.stringify(userData));
+    if (!userData.lastStepDone) {
+      router.replace("/lastStep");
+    } else if (!userData.welcomeDone) {
+      router.replace("/welcome");
+    } else {
+      router.replace("/(tabs)/(home)/home");
+    }
+  }, []);
+
   return (
     <ScrollWrapper scrollHeight={180}>
       <View
         style={{
-          bottom:
-            800 - Dimensions.get("window").height > 0
-              ? 100
-              : 940 - Dimensions.get("window").height,
+          bottom: 800 - windowHeight > 0 ? 100 : 940 - windowHeight,
         }}
       >
-        <Text
-          style={{
-            fontFamily: "SenBold",
-            fontSize: 40,
-            color: textColor,
-            marginBottom: 30,
-            textAlign: "center",
-          }}
-        >
-          Login
-        </Text>
+        <Text style={[styles.title, { color: textColor }]}>Login</Text>
         <TouchableOpacity
-          style={{
-            marginHorizontal: 40,
-            height: 48,
-            backgroundColor: continueGoogle,
-            borderRadius: 10,
-            justifyContent: "center",
-            alignItems: "center",
-            flexDirection: "row",
-          }}
+          style={[styles.googleButton, { backgroundColor: continueGoogle }]}
         >
           <GoogleIcon />
-          <Text
-            style={{
-              fontFamily: "IBMPlexSansBold",
-              fontSize: 14,
-              marginLeft: 10,
-              color: continueButtonText,
-            }}
-          >
+          <Text style={[styles.buttonText, { color: continueButtonText }]}>
             Continue with Google
           </Text>
         </TouchableOpacity>
-        <View
-          style={{
-            flexDirection: "row",
-            marginVertical: 24,
-            marginHorizontal: 40,
-            alignItems: "center",
-          }}
-        >
-          <View
-            style={{ borderColor, borderWidth: 0.5, flex: 1, height: 0 }}
-          ></View>
-          <Text
-            style={{
-              marginHorizontal: 16,
-              fontFamily: "IBMPlexSansRegular",
-              fontSize: 12,
-              color: textColor,
-            }}
-          >
-            or
-          </Text>
-          <View
-            style={{ borderColor, borderWidth: 0.5, flex: 1, height: 0 }}
-          ></View>
+        <View style={styles.orWrapper}>
+          <View style={[styles.separator, { borderColor }]}></View>
+          <Text style={[styles.orText, { color: textColor }]}>or</Text>
+          <View style={[styles.separator, { borderColor }]}></View>
         </View>
 
         <TextInput
@@ -139,55 +105,41 @@ export default function Login() {
               },
             ]}
           />
-       {formData.password.trim() === "" ? null:  <TouchableOpacity
-            style={{
-              position: "absolute",
-              right: 42,
-              top: 0,
-              height: 48,
-              justifyContent: "center",
-              width: 48,
-              alignItems: "center",
-            }}
-            onPress={() => {
-              setIsPasswordVisible((prev) => !prev);
-            }}
-          >
-            <Ionicons
-              name={isPasswordVisible ? "eye-off" : "eye"}
-              size={20}
-              color={buttonDisabledText}
-            />
-          </TouchableOpacity>}
+          {formData.password.trim() === "" ? null : (
+            <TouchableOpacity
+              style={{
+                position: "absolute",
+                right: 42,
+                top: 0,
+                height: 48,
+                justifyContent: "center",
+                width: 48,
+                alignItems: "center",
+              }}
+              onPress={() => {
+                setIsPasswordVisible((prev) => !prev);
+              }}
+            >
+              <Ionicons
+                name={isPasswordVisible ? "eye-off" : "eye"}
+                size={20}
+                color={buttonDisabledText}
+              />
+            </TouchableOpacity>
+          )}
         </View>
 
         <TouchableOpacity
           onPress={() => {
             router.replace("/resetPassword");
           }}
-          style={{
-            marginBottom: 24,
-            flexDirection: "row",
-            justifyContent: "center",
-            alignItems: "center",
-          }}
+          style={styles.forgotPasswordWrapper}
         >
-          <Text
-            style={{
-              color: "#4D81E7",
-              fontFamily: "IBMPlexSansBold",
-              lineHeight: 17,
-              fontSize: 14,
-              marginLeft: 6,
-            }}
-          >
-            Forgot Password?
-          </Text>
+          <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
         </TouchableOpacity>
+
         <TouchableOpacity
-          onPress={() => {
-            router.replace("/lastStep");
-          }}
+          onPress={handleLogin}
           disabled={isDisabled}
           style={{
             marginHorizontal: 40,
@@ -210,38 +162,17 @@ export default function Login() {
             Login
           </Text>
         </TouchableOpacity>
+
         <TouchableOpacity
           onPress={() => {
             router.replace("/signup");
           }}
-          style={{
-            marginTop: 24,
-            flexDirection: "row",
-            justifyContent: "center",
-            alignItems: "center",
-          }}
+          style={styles.signUpWrapper}
         >
-          <Text
-            style={{
-              lineHeight: 17,
-              fontFamily: "IBMPlexSansRegular",
-              fontSize: 14,
-              color: textColor,
-            }}
-          >
+          <Text style={[styles.signUpText, { color: textColor }]}>
             Don't have an account?
           </Text>
-          <Text
-            style={{
-              color: "#4D81E7",
-              fontFamily: "IBMPlexSansBold",
-              lineHeight: 17,
-              fontSize: 14,
-              marginLeft: 6,
-            }}
-          >
-            Sign Up
-          </Text>
+          <Text style={styles.signUpLink}>Sign Up</Text>
         </TouchableOpacity>
       </View>
     </ScrollWrapper>
@@ -266,5 +197,71 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
     paddingTop: 8,
     height: 48,
+  },
+  signUpWrapper: {
+    marginTop: 24,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  signUpText: {
+    lineHeight: 17,
+    fontFamily: "IBMPlexSansRegular",
+    fontSize: 14,
+  },
+  signUpLink: {
+    color: "#4D81E7",
+    fontFamily: "IBMPlexSansBold",
+    lineHeight: 17,
+    fontSize: 14,
+    marginLeft: 6,
+  },
+  forgotPasswordWrapper: {
+    marginBottom: 24,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  forgotPasswordText: {
+    color: "#4D81E7",
+    fontFamily: "IBMPlexSansBold",
+    lineHeight: 17,
+    fontSize: 14,
+    marginLeft: 6,
+  },
+  orWrapper: {
+    flexDirection: "row",
+    marginVertical: 24,
+    marginHorizontal: 40,
+    alignItems: "center",
+  },
+  separator: {
+    borderWidth: 0.5,
+    flex: 1,
+    height: 0,
+  },
+  orText: {
+    marginHorizontal: 16,
+    fontFamily: "IBMPlexSansRegular",
+    fontSize: 12,
+  },
+  title: {
+    fontFamily: "SenBold",
+    fontSize: 40,
+    marginBottom: 30,
+    textAlign: "center",
+  },
+  googleButton: {
+    marginHorizontal: 40,
+    height: 48,
+    borderRadius: 10,
+    justifyContent: "center",
+    alignItems: "center",
+    flexDirection: "row",
+  },
+  buttonText: {
+    fontFamily: "IBMPlexSansBold",
+    fontSize: 14,
+    marginLeft: 10,
   },
 });
