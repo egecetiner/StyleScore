@@ -5,6 +5,7 @@ import { Entypo } from "@expo/vector-icons";
 import ScrollWrapper from "@/components/ScrollWrapper";
 import { useMemo } from "react";
 import { styles } from "./Welcome.styles";
+import { routerPathnames } from "@/utils/constants/routes";
 
 const rules = [
   {
@@ -53,7 +54,7 @@ export default function WelcomeComponent() {
         ))}
 
         <TouchableOpacity
-          onPress={() => router.push("/(tabs)/(home)/home")}
+          onPress={() => router.push(routerPathnames.home)}
           style={[styles.button, { backgroundColor: buttonBackground }]}
         >
           <Text style={[styles.buttonText, { color: buttonText }]}>Continue</Text>

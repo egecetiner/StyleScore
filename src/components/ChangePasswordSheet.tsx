@@ -11,7 +11,12 @@ import {
   StyleSheet,
 } from "react-native";
 import GenericButton from "./GenericButton";
-import { SheetStep } from "@/app/(tabs)/(profile)/profile";
+
+export enum SheetStep {
+  changePassword,
+  passwordChanged,
+  changeLanguage,
+}
 
 export const ChangePasswordSheet = memo(({ setBottomSheetType }: any) => {
   const textColor = useThemeColor("text");

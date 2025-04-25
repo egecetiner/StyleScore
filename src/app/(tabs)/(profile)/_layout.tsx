@@ -1,23 +1,11 @@
-import { Stack } from "expo-router";
-import { useTranslation } from "react-i18next";
-import DetailsHeader from "@/components/Headers/DetailsHeader";
 import BasicHeader from "@/components/Headers/BasicHeader";
-
+import { router, Stack } from "expo-router";
 export default function ProfileRouter() {
-  const { t } = useTranslation();
 
   return (
     <Stack>
       <Stack.Screen
         name="profile"
-        options={{
-          header: () => {
-            return <BasicHeader title={t("profile")} />;
-          },
-        }}
-      />
-      <Stack.Screen
-        name="myPolls"
         options={{
           headerShown: false
         }}
@@ -28,15 +16,14 @@ export default function ProfileRouter() {
           headerShown: false
         }}
       />
-{/* 
-      <Stack.Screen
-        name="changeLanguage"
+        <Stack.Screen
+        name="settings"
         options={{
           header: () => {
-            return <DetailsHeader title={t("changeLanguage")} />;
+            return <BasicHeader onPressBack={()=>router.back()} title={"Settings"} />;
           },
         }}
-      /> */}
+      />
     </Stack>
   );
 }

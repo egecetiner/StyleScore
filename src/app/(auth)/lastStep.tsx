@@ -21,6 +21,7 @@ import {
 } from "@/utils/constants/basicConstants";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import ScrollWrapper from "@/components/ScrollWrapper";
+import { routerPathnames } from "@/utils/constants/routes";
 
 export default function LastStep() {
   const buttonDisabledBackground = useThemeColor("buttonDisabledBackground");
@@ -145,7 +146,7 @@ export default function LastStep() {
 
           <TouchableOpacity
             onPress={() => {
-              router.push("/welcome");
+              router.push(routerPathnames.welcome);
             }}
             disabled={isDisabled}
             style={{
@@ -179,11 +180,9 @@ const styles = StyleSheet.create({
   textInput: {
     fontSize: 14,
     fontFamily: "Sen",
-    alignSelf: "center",
     paddingVertical: "auto",
-    marginRight: 40,
-    marginLeft: 40,
-    width: Dimensions.get("window").width - 80,
+    alignSelf: "stretch",
+    marginHorizontal: 40,
     marginBottom: 16,
     borderWidth: 0.5,
     borderRadius: 8,

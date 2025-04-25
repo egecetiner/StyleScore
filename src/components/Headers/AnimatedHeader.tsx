@@ -9,6 +9,7 @@ import { router } from "expo-router";
 import { useLocalSearchParams } from "expo-router";
 import { styles } from "./Headers.styles";
 import { userData } from "@/utils/mockData";
+import { routerPathnames } from "@/utils/constants/routes";
 
 const AnimatedHeader = ({
   setOpenFilters,
@@ -49,7 +50,7 @@ const AnimatedHeader = ({
       <View style={{ flexDirection: "row" }}>
         {!title ? (
           <TouchableOpacity
-            onPress={() => router.push("/chat")}
+            onPress={() => router.push(routerPathnames.chat)}
             style={styles.chatIconContainer}
           >
             {userData.nonReadChatCount > 0 && (

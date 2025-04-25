@@ -16,7 +16,6 @@ import { BottomSheetView } from "@gorhom/bottom-sheet";
 const FilterContent: FC<FilterContentProps> = ({
   filters,
   toggleSelection,
-  hasPollTypeFilter,
   hasPollbyGenderFilter,
   toggleState,
   openStates,
@@ -29,7 +28,7 @@ const FilterContent: FC<FilterContentProps> = ({
   return (
     <BottomSheetView>
       <View>
-        {hasPollTypeFilter ? (
+
           <FilterSection
             label={t("pollType")}
             isOpen={openStates.pollType}
@@ -40,7 +39,6 @@ const FilterContent: FC<FilterContentProps> = ({
             labels={titles}
             hasPollIcons={true}
           />
-        ) : null}
 
         <FilterSection
           label={t("resultGender")}

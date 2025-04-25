@@ -23,6 +23,7 @@ import CustomBottomSheet from "../CustomBottomSheet";
 import { SelectableList } from "../SelectableList";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import ArrowDown from "@/assets/icons/arrow-down.svg";
+import { routerPathnames } from "@/utils/constants/routes";
 
 export default function AddContentComponent() {
   const background = useThemeColor("background");
@@ -67,6 +68,7 @@ const bottomSheetItems =[  {label: "Yes", value: true},{label: "No", value: fals
   };
 
   const pickMedia = async () => {
+    Keyboard.dismiss()
     const { granted } = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (!granted) {
@@ -110,7 +112,7 @@ const bottomSheetItems =[  {label: "Yes", value: true},{label: "No", value: fals
 
   const handlePress = () => {
     router.push({
-      pathname: "/(tabs)/(createPoll)/preview",
+      pathname: routerPathnames.preview,
       params: {
         type: params.type,
         title: pollTitle,

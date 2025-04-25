@@ -1,7 +1,5 @@
 import { Stack } from "expo-router";
 import { useTranslation } from "react-i18next";
-import DetailsHeader from "@/components/Headers/DetailsHeader";
-import BasicHeader from "@/components/Headers/BasicHeader";
 
 export default function FavoritesRouter() {
   const { t } = useTranslation();
@@ -11,15 +9,7 @@ export default function FavoritesRouter() {
       <Stack.Screen
         name="favorites"
         options={{
-          header: () => {
-            return <BasicHeader title={t("favorites")} />;
-          },
-        }}
-      />
-      <Stack.Screen
-        name="details"
-        options={{
-         headerShown: false
+          headerShown: false
         }}
       />
     </Stack>

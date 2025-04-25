@@ -14,13 +14,8 @@ const initI18n = async () => {
   let savedLanguage = await AsyncStorage.getItem("language");
 
   if (!savedLanguage) {
-    if (Localization.getLocales()[0].languageTag === "tr-TR") {
-      await AsyncStorage.setItem("language", "tr-TR");
-      savedLanguage = "tr-TR";
-    } else {
-      await AsyncStorage.setItem("language", "en-US");
-      savedLanguage = "en-US";
-    }
+      savedLanguage = Localization.getLocales()[0].languageTag
+      await AsyncStorage.setItem("language",savedLanguage);
   }
 
   i18n.use(initReactI18next).init({

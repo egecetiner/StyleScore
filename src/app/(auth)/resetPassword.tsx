@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import ScrollWrapper from "@/components/ScrollWrapper";
+import { routerPathnames } from "@/utils/constants/routes";
 
 export default function ResetPassword() {
   const buttonDisabledBackground = useThemeColor("buttonDisabledBackground");
@@ -78,7 +79,7 @@ export default function ResetPassword() {
 
         <TouchableOpacity
           onPress={() => {
-            router.push("/(tabs)/(home)/home");
+            router.push(routerPathnames.home);
           }}
           disabled={isDisabled}
           style={{
@@ -102,10 +103,7 @@ export default function ResetPassword() {
             Send
           </Text>
         </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => {
-            router.replace("/login");
-          }}
+        <View
           style={{
             marginTop: 24,
             flexDirection: "row",
@@ -123,18 +121,24 @@ export default function ResetPassword() {
           >
             You remember your password?
           </Text>
-          <Text
-            style={{
-              color: "#4D81E7",
-              fontFamily: "IBMPlexSansBold",
-              lineHeight: 17,
-              fontSize: 14,
-              marginLeft: 6,
+          <TouchableOpacity
+            onPress={() => {
+              router.replace(routerPathnames.signup);
             }}
           >
-            Login
-          </Text>
-        </TouchableOpacity>
+            <Text
+              style={{
+                color: "#4D81E7",
+                fontFamily: "IBMPlexSansBold",
+                lineHeight: 17,
+                fontSize: 14,
+                marginLeft: 6,
+              }}
+            >
+              Login
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </ScrollWrapper>
   );
@@ -144,11 +148,9 @@ const styles = StyleSheet.create({
   textInput: {
     fontSize: 14,
     fontFamily: "Sen",
-    alignSelf: "center",
     paddingVertical: "auto",
-    marginRight: 40,
-    marginLeft: 40,
-    width: Dimensions.get("window").width - 80,
+    alignSelf: "stretch",
+    marginHorizontal: 40,
     marginBottom: 24,
     borderWidth: 0.5,
     borderRadius: 8,

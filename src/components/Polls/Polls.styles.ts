@@ -30,9 +30,6 @@ export const styles = StyleSheet.create({
     marginRight: 24,
     marginTop: 20,
   },
-  listStyle: {
-    paddingTop: 45
-  },
   header: {
     position: "absolute",
     top: 0,

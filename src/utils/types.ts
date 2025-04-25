@@ -168,6 +168,7 @@ export interface MediaItemProps {
 export interface VideoItemProps extends Omit<MediaItemProps, "media"> {
   uri: string;
   isSmall?: boolean;
+  smallStyle?: StyleProp<ViewStyle>
 }
 
 export type HotOrNotPollChoiceTypes = {
@@ -322,7 +323,6 @@ export interface FilterContentProps {
     pollGender: string[];
     resultGender: string[];
   };
-  hasPollTypeFilter: boolean;
   hasPollbyGenderFilter: boolean;
   toggleSelection: (
     key: "resultGender" | "pollGender" | "pollTypes",

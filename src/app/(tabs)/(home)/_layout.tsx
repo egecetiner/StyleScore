@@ -1,6 +1,6 @@
 import { Stack, Tabs } from "expo-router";
 
-export default function ProfileRouter() {
+export default function HomeRouter() {
 
   return (
     <Stack>

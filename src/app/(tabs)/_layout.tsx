@@ -1,4 +1,4 @@
-import { Tabs, usePathname } from "expo-router";
+import { Tabs, usePathname, useRouter } from "expo-router";
 import { Pressable, useColorScheme } from "react-native";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import TabIcon from "@/components/TabIcon";
@@ -14,6 +14,9 @@ import ActiveDarkAddNew from "@/assets/icons/active-add-new-dark.svg";
 import ActiveDarkBadge from "@/assets/icons/active-badge-dark.svg";
 import ActiveDarkProfile from "@/assets/icons/active-profile-dark.svg";
 import { useAppContext } from "@/context/AppContext";
+import { useAuthContext } from "@/context/AuthContext";
+import { useEffect } from "react";
+import { routerPathnames } from "@/utils/constants/routes";
 
 export default function TabLayout() {
   const textColor = useThemeColor("text");
@@ -23,6 +26,15 @@ export default function TabLayout() {
   const borderColor = useThemeColor("borderColor");
   const isDarkMode = useColorScheme() === "dark";
   const pathname = usePathname();
+
+  const { user } = useAuthContext();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!user) {
+      router.replace(routerPathnames.login);
+    }
+  }, [pathname]);
 
   const tabBarStyle = {
     borderColor,
@@ -55,7 +67,7 @@ export default function TabLayout() {
             <Pressable
               {...props}
               onPress={(e) => {
-                if (pathname === "/") {
+                if (pathname === "/home") {
                   flatListRef.current?.scrollToOffset({
                     offset: 0,
                     animated: true,

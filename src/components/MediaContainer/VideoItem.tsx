@@ -16,14 +16,18 @@ function VideoItem({
   isVisible,
   isSmall,
   size,
-  isStop
+  isStop,
+  smallStyle
 }: VideoItemProps) {
   const video = useRef<Video | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
-const { isMuted } = useAppContext();
+  const { isMuted } = useAppContext();
+
   useEffect(() => {
     const action =
-      !isStop && isVisible && itemIndex === currentIndex ? "playAsync" : "pauseAsync";
+      !isStop && isVisible && itemIndex === currentIndex
+        ? "playAsync"
+        : "pauseAsync";
     if (isLoaded) {
       video.current?.[action]?.();
     }
@@ -37,9 +41,8 @@ const { isMuted } = useAppContext();
     })();
   }, []);
 
-
   const styleCondition = isSmall
-    ? { width: size, borderRadius: 10, height: size }
+    ? smallStyle ? smallStyle :{ width: size, borderRadius: 10, height: size }
     : { width, borderRadius: 0, height: "100%" as DimensionValue };
 
   return (

@@ -1,8 +1,14 @@
-import { Animated, ViewToken } from "react-native";
+import {
+  Animated,
+  FlatList,
+  ViewToken,
+  Dimensions,
+  TouchableOpacity,
+} from "react-native";
 import { useState, useCallback, useRef, useEffect } from "react";
 import ProgressBar from "@/components/ProgressBar";
 
-import { pollData } from "@/utils/mockData";
+import { pollData, userData } from "@/utils/mockData";
 import { BottomSheetType, Genders, Poll, PollType } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -21,19 +27,28 @@ import CommentContent from "./BottomSheetContents/CommentContent";
 import MessageContent from "./BottomSheetContents/MessageContent";
 import ResultRateIt from "./BottomSheetContents/ResultContents/ResultRateIt";
 import ResultCompetition from "./BottomSheetContents/ResultContents/ResultCompetition";
+import SmallGridItem from "../MediaContainer/SmallGridItem";
+import Header from "../Headers/BasicHeader";
+import Filter from "@/assets/icons/filter.svg";
+import Hamburger from "@/assets/icons/hamburger.svg";
+import { router, usePathname } from "expo-router";
+import { routerPathnames } from "@/utils/constants/routes";
 
 export default function PollsComponent({
   isVoteRequired,
-  pollTypeFilter,
   pathname,
+  isGridList,
 }: {
   isVoteRequired?: boolean;
-  pollTypeFilter?: PollType;
   pathname: string;
+  isGridList: boolean;
 }) {
   const flatListRef = useAppContext();
   const backgroundColor = useThemeColor("background");
+  const textColor = useThemeColor("text");
   const [refreshing, setRefreshing] = useState(false);
+  const [originalIndex, setOriginalIndex] = useState<number | null>(null);
+  const [isGrid, setIsGrid] = useState(isGridList);
   const [fetchedPollData, setFetchedPollData] = useState<Poll[]>(
     pollData as Poll[]
   );
@@ -46,7 +61,7 @@ export default function PollsComponent({
     useState<boolean>(false);
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const [filters, setFilters] = useState({
-    pollTypes: pollTypeFilter ? [pollTypeFilter] : pollTypes,
+    pollTypes: pollTypes,
     pollGender: genderTypes,
     resultGender: genderTypes,
   });
@@ -132,7 +147,6 @@ export default function PollsComponent({
     setBottomSheetPollItem(undefined);
     bottomSheetModalRef.current?.dismiss();
   };
-
   const onScroll = Animated.event(
     [{ nativeEvent: { contentOffset: { y: scrollY } } }],
     { useNativeDriver: true }
@@ -143,9 +157,8 @@ export default function PollsComponent({
       case BottomSheetType.Filter:
         return (
           <FilterContent
-            hasPollTypeFilter={!!pollTypeFilter ? false : true}
             hasPollbyGenderFilter={
-              !pollTypeFilter && !isVoteRequired ? false : true
+             pathname==="/profile" ? false : true
             }
             filters={tempFilters}
             toggleSelection={toggleSelection}
@@ -241,9 +254,93 @@ export default function PollsComponent({
     setBottomSheetType(BottomSheetType.Filter);
   };
 
-  return (
+  const getItemLayout = (_: any, index: any) => ({
+    length: 600,
+    offset: 600 * index,
+  });
+
+  const getTitle = () => {
+    switch (pathname) {
+      case "/favorites":
+        return "Favorites";
+      case "/profile":
+        return userData.username;
+      case "/votedPolls":
+        return "Oyladığım Anketler";
+      default:
+        return "";
+    }
+  };
+
+  const renderGridItem = ({ item, index }: { item: any; index: number }) => (
+    <TouchableOpacity
+      style={{ marginBottom: 1 }}
+      onPress={() => {
+        const index = fetchedPollData.findIndex((poll) => poll.id === item.id);
+        const updatedPollData = [
+          fetchedPollData[index],
+          ...fetchedPollData.filter((poll) => poll.id !== item.id),
+        ];
+        setOriginalIndex(index);
+        setFetchedPollData(updatedPollData);
+        setIsGrid(false);
+      }}
+    >
+      <SmallGridItem
+        item={item}
+        visibleItemIds={visibleItemIds}
+        size={(Dimensions.get("window").width - 2) / 3}
+        pathname={pathname}
+      />
+    </TouchableOpacity>
+  );
+
+  return isGrid ? (
     <GestureHandlerRootView style={[styles.container, { backgroundColor }]}>
-      <AnimatedHeader setOpenFilters={openFilters} translateY={translateY} />
+      <Header
+        title={getTitle()}
+        onPressBack={pathname === "/votedPolls" ? () => router.back() : undefined}
+        icon={pathname==="/profile" ? <Hamburger width={24} height={24} color={textColor} /> : <Filter color={textColor} />}
+        onPressIcon={pathname==="/profile" ? ()=>{router.push(routerPathnames.settings)} :openFilters}
+      />
+      <FlatList
+        showsVerticalScrollIndicator={false}
+        data={fetchedPollData}
+        keyExtractor={(item) => item.id.toString()}
+        renderItem={renderGridItem}
+        numColumns={3}
+        columnWrapperStyle={{
+          justifyContent: "space-between",
+        }}
+      />
+      <CustomBottomSheet
+        ref={bottomSheetModalRef}
+        containerStyle={styles.contentContainer}
+        onDismiss={handleDismiss}
+      >
+        <BottomSheetContent />
+      </CustomBottomSheet>
+    </GestureHandlerRootView>
+  ) : (
+    <GestureHandlerRootView style={[styles.container, { backgroundColor }]}>
+      {pathname === "/" ? (
+        <AnimatedHeader setOpenFilters={openFilters} translateY={translateY} />
+      ) : (
+        <Header
+          title={getTitle()}
+          onPressBack={() => {
+            const updatedPollData = [...fetchedPollData];
+            const movedItem = updatedPollData.shift(); 
+            updatedPollData.splice(originalIndex, 0, movedItem); // eski yerine koy
+          
+            setFetchedPollData(updatedPollData);
+            setOriginalIndex(null)
+            setIsGrid(true);; 
+          }}
+          icon={<Filter color={textColor} />}
+          onPressIcon={openFilters}
+        />
+      )}
       <Animated.FlatList
         ref={flatListRef}
         initialNumToRender={10} // İlk başta sadece 10 öğe yükle
@@ -260,9 +357,10 @@ export default function PollsComponent({
         disableScrollViewPanResponder={true}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
-        style={styles.listStyle}
+        style={{ paddingTop: pathname === "/" ? 45 : 0 }}
         refreshing={refreshing} // Pull to refresh desteği için
         onRefresh={refetch}
+        getItemLayout={getItemLayout}
       />
 
       <CustomBottomSheet

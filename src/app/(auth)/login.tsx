@@ -1,5 +1,5 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import {
   StyleSheet,
   View,
@@ -7,15 +7,17 @@ import {
   TouchableOpacity,
   Dimensions,
   TextInput,
-  Alert,
 } from "react-native";
 import GoogleIcon from "@/assets/icons/google.svg";
-import { router } from "expo-router";
+import { router, usePathname } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { useTranslation } from "react-i18next";
 import ScrollWrapper from "@/components/ScrollWrapper";
+import { userData } from "@/utils/mockData";
+import { useAuthContext } from "@/context/AuthContext";
+import { routerPathnames } from "@/utils/constants/routes";
 
-export default function SignUp() {
+export default function Login() {
+  const { login } = useAuthContext();
   const buttonDisabledBackground = useThemeColor("buttonDisabledBackground");
   const buttonDisabledText = useThemeColor("buttonDisabledText");
   const continueGoogle = useThemeColor("continueGoogle");
@@ -25,12 +27,12 @@ export default function SignUp() {
   const continueButtonText = useThemeColor("continueButtonText");
   const inputBackground = useThemeColor("inputBackground");
   const borderColor = useThemeColor("borderColor");
-  const { t } = useTranslation();
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const windowHeight = Dimensions.get("window").height;
 
   const handleChange = (key: keyof typeof formData, value: string) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
@@ -38,74 +40,38 @@ export default function SignUp() {
   const isDisabled =
     formData.email.trim() === "" || formData.password.trim() === "";
 
+  const handleLogin = useCallback(async () => {
+    //backendden user çek (çekmiş farz edelim mockdata)
+    await login(userData);
+    if (!userData.lastStepDone) {
+      router.replace(routerPathnames.lastStep);
+    } else if (!userData.welcomeDone) {
+      router.replace(routerPathnames.welcome);
+    } else {
+      router.replace(routerPathnames.home);
+    }
+  }, []);
+
   return (
-    <ScrollWrapper scrollHeight={160}>
+    <ScrollWrapper scrollHeight={180}>
       <View
         style={{
-          bottom:
-            800 - Dimensions.get("window").height > 0
-              ? 100
-              : 940 - Dimensions.get("window").height,
+          bottom: 800 - windowHeight > 0 ? 100 : 940 - windowHeight,
         }}
       >
-        <Text
-          style={{
-            fontFamily: "SenBold",
-            fontSize: 40,
-            color: textColor,
-            marginBottom: 30,
-            textAlign: "center",
-          }}
-        >
-          Sign Up
-        </Text>
+        <Text style={[styles.title, { color: textColor }]}>Login</Text>
         <TouchableOpacity
-          style={{
-            marginHorizontal: 40,
-            height: 48,
-            backgroundColor: continueGoogle,
-            borderRadius: 10,
-            justifyContent: "center",
-            alignItems: "center",
-            flexDirection: "row",
-          }}
+          style={[styles.googleButton, { backgroundColor: continueGoogle }]}
         >
           <GoogleIcon />
-          <Text
-            style={{
-              fontFamily: "IBMPlexSansBold",
-              fontSize: 14,
-              marginLeft: 10,
-              color: continueButtonText,
-            }}
-          >
+          <Text style={[styles.buttonText, { color: continueButtonText }]}>
             Continue with Google
           </Text>
         </TouchableOpacity>
-        <View
-          style={{
-            flexDirection: "row",
-            marginVertical: 24,
-            marginHorizontal: 40,
-            alignItems: "center",
-          }}
-        >
-          <View
-            style={{ borderColor, borderWidth: 0.5, flex: 1, height: 0 }}
-          ></View>
-          <Text
-            style={{
-              marginHorizontal: 16,
-              fontFamily: "IBMPlexSansRegular",
-              fontSize: 12,
-              color: textColor,
-            }}
-          >
-            or
-          </Text>
-          <View
-            style={{ borderColor, borderWidth: 0.5, flex: 1, height: 0 }}
-          ></View>
+        <View style={styles.orWrapper}>
+          <View style={[styles.separator, { borderColor }]}></View>
+          <Text style={[styles.orText, { color: textColor }]}>or</Text>
+          <View style={[styles.separator, { borderColor }]}></View>
         </View>
 
         <TextInput
@@ -137,7 +103,7 @@ export default function SignUp() {
                 color: textColor,
                 backgroundColor: inputBackground,
                 borderColor: borderColor,
-                marginBottom: 24,
+                marginBottom: 16,
                 paddingRight: 48,
               },
             ]}
@@ -168,19 +134,15 @@ export default function SignUp() {
 
         <TouchableOpacity
           onPress={() => {
-            Alert.alert(
-              "Congrats",
-              "A verification email has been sent. Once you verify, you can log in to your account.",
-              [
-                {
-                  text: t("okay"),
-                  onPress: () => {
-                    router.replace("/login");
-                  },
-                },
-              ]
-            );
+            router.replace(routerPathnames.resetPassword);
           }}
+          style={styles.forgotPasswordWrapper}
+        >
+          <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={handleLogin}
           disabled={isDisabled}
           style={{
             marginHorizontal: 40,
@@ -200,69 +162,22 @@ export default function SignUp() {
               color: isDisabled ? buttonDisabledText : buttonText,
             }}
           >
-            Sign Up
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => {
-            router.replace("/login");
-          }}
-          style={{
-            marginTop: 24,
-            flexDirection: "row",
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <Text
-            style={{
-              lineHeight: 17,
-              fontFamily: "IBMPlexSansRegular",
-              fontSize: 14,
-              color: textColor,
-            }}
-          >
-            Have an account?
-          </Text>
-          <Text
-            style={{
-              color: "#4D81E7",
-              fontFamily: "IBMPlexSansBold",
-              lineHeight: 17,
-              fontSize: 14,
-              marginLeft: 6,
-            }}
-          >
             Login
           </Text>
         </TouchableOpacity>
 
-        <TouchableOpacity
-          onPress={() => {
-            console.log(1);
-          }}
-          style={{ marginTop: 12, alignItems: "center", marginBottom: 50 }}
-        >
-          <Text
-            style={{
-              fontFamily: "IBMPlexSansRegular",
-              fontSize: 14,
-
-              color: textColor,
+        <View style={styles.signUpWrapper}>
+          <Text style={[styles.signUpText, { color: textColor }]}>
+            Don't have an account?
+          </Text>
+          <TouchableOpacity
+            onPress={() => {
+              router.replace(routerPathnames.signup);
             }}
           >
-            By signing up, you consent to our
-          </Text>
-          <Text
-            style={{
-              color: "#4D81E7",
-              fontFamily: "IBMPlexSansBold",
-              fontSize: 14,
-            }}
-          >
-            Terms and Data Policy
-          </Text>
-        </TouchableOpacity>
+            <Text style={styles.signUpLink}>Sign Up</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </ScrollWrapper>
   );
@@ -272,11 +187,9 @@ const styles = StyleSheet.create({
   textInput: {
     fontSize: 14,
     fontFamily: "Sen",
-    alignSelf: "center",
+    alignSelf: "stretch",
+    marginHorizontal: 40,
     paddingVertical: "auto",
-    marginRight: 40,
-    marginLeft: 40,
-    width: Dimensions.get("window").width - 80,
     marginBottom: 16,
     borderWidth: 0.5,
     borderRadius: 8,
@@ -286,5 +199,71 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
     paddingTop: 8,
     height: 48,
+  },
+  signUpWrapper: {
+    marginTop: 24,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  signUpText: {
+    lineHeight: 17,
+    fontFamily: "IBMPlexSansRegular",
+    fontSize: 14,
+  },
+  signUpLink: {
+    color: "#4D81E7",
+    fontFamily: "IBMPlexSansBold",
+    lineHeight: 17,
+    fontSize: 14,
+    marginLeft: 6,
+  },
+  forgotPasswordWrapper: {
+    marginBottom: 24,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  forgotPasswordText: {
+    color: "#4D81E7",
+    fontFamily: "IBMPlexSansBold",
+    lineHeight: 17,
+    fontSize: 14,
+    marginLeft: 6,
+  },
+  orWrapper: {
+    flexDirection: "row",
+    marginVertical: 24,
+    marginHorizontal: 40,
+    alignItems: "center",
+  },
+  separator: {
+    borderWidth: 0.5,
+    flex: 1,
+    height: 0,
+  },
+  orText: {
+    marginHorizontal: 16,
+    fontFamily: "IBMPlexSansRegular",
+    fontSize: 12,
+  },
+  title: {
+    fontFamily: "SenBold",
+    fontSize: 40,
+    marginBottom: 30,
+    textAlign: "center",
+  },
+  googleButton: {
+    marginHorizontal: 40,
+    height: 48,
+    borderRadius: 10,
+    justifyContent: "center",
+    alignItems: "center",
+    flexDirection: "row",
+  },
+  buttonText: {
+    fontFamily: "IBMPlexSansBold",
+    fontSize: 14,
+    marginLeft: 10,
   },
 });

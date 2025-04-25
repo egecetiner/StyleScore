@@ -40,7 +40,7 @@ export const SelectableList = <T,>({
             index !== items.length - 1 && [
               styles.borderBottom,
               { borderBottomColor: borderColor },
-            ],
+            ],selectedItems && {justifyContent: "space-between"}
           ]}
         >
           <View style={styles.row}>
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     paddingTop: 15,
     height: 50,
     flexDirection: "row",
-    justifyContent: "space-between",
+    justifyContent: "center",
   },
   iconContainer: {
     marginRight: 16,

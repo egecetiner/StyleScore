@@ -1,10 +1,12 @@
+import { Poll } from "@/utils/types";
 import { createContext, useContext, useState, ReactNode, useRef, RefObject } from "react";
-import { FlatList } from "react-native";
+import { FlatList, FlatListProps } from "react-native";
+import { AnimatedProps } from "react-native-reanimated";
 
 interface AppContextType {
   isMuted: boolean;
   setIsMuted: React.Dispatch<React.SetStateAction<boolean>>;
-  flatListRef: RefObject<FlatList<any>>
+  flatListRef: RefObject<FlatList<any>> | Readonly<AnimatedProps<FlatListProps<Poll>>>
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);

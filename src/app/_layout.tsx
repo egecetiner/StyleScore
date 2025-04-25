@@ -14,6 +14,7 @@ import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import DetailsHeader from "@/components/Headers/DetailsHeader";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { AuthProvider } from "@/context/AuthContext";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -34,12 +35,6 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [loaded]);
-
-  useEffect(() => {
     checkNetwork();
     const intervalId = setInterval(checkNetwork, 10000);
 
@@ -50,53 +45,50 @@ export default function RootLayout() {
     return null;
   }
   const safeAreaCondition: any =
-    pathname === "/" || pathname === "/signup"|| pathname === "/welcome" || pathname === "/login"|| pathname === "/lastStep"|| pathname === "/resetPassword" ? [] : ["top"];
+    pathname === "/" ||
+    pathname === "/signup" ||
+    pathname === "/welcome" ||
+    pathname === "/login" ||
+    pathname === "/lastStep" ||
+    pathname === "/resetPassword"
+      ? []
+      : ["top"];
   return (
     <GestureHandlerRootView>
       <AppProvider>
-        <BottomSheetModalProvider>
-          <ThemeProvider
-            value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
-          >
-            <SafeAreaView
-              style={{ flex: 1, backgroundColor: headerBackground }}
-              edges={safeAreaCondition}
+        <AuthProvider>
+          <BottomSheetModalProvider>
+            <ThemeProvider
+              value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
             >
-              <Stack>
-                <Stack.Screen name="index" options={{ headerShown: false }} />
-                <Stack.Screen name="signup" options={{ headerShown: false }} />
-                <Stack.Screen name="login" options={{ headerShown: false }} />
-                <Stack.Screen name="resetPassword" options={{ headerShown: false }} />
-                <Stack.Screen name="lastStep" options={{ headerShown: false }} />
-                <Stack.Screen name="welcome" options={{ headerShown: false }} />
-                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                <Stack.Screen
-                  name="chat"
-                  options={{
-                    header: () => {
-                      return <DetailsHeader title="Mesajlar" />;
-                    },
-                  }}
-                />
-
-                <Stack.Screen
-                  name="messages"
-                  options={{
-                    header: (props) => {
-                      return (
-                        <DetailsHeader
-                          title={props?.route?.params?.username}
-                          gender={props?.route?.params?.gender}
-                        />
-                      );
-                    },
-                  }}
-                />
-              </Stack>
-              <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
-            </SafeAreaView>
-          </ThemeProvider>
-        </BottomSheetModalProvider>
+              <SafeAreaView
+                style={{ flex: 1, backgroundColor: headerBackground }}
+                edges={safeAreaCondition}
+              >
+                <Stack>
+                  <Stack.Screen name="index" options={{ headerShown: false }} />
+                  <Stack.Screen
+                    name="(auth)"
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="(tabs)"
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="(chats)"
+                    options={{
+                      header: () => {
+                        return <DetailsHeader title="Mesajlar" />;
+                      },
+                    }}
+                  />
+                </Stack>
+                <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
+              </SafeAreaView>
+            </ThemeProvider>
+          </BottomSheetModalProvider>
+        </AuthProvider>
       </AppProvider>
     </GestureHandlerRootView>
   );

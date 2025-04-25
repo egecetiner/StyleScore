@@ -1,8 +1,8 @@
 import { memo } from "react";
-import { Image} from "react-native";
 import VideoItem from "./VideoItem";
 import { styles } from "./MediaContainer.styles";
 import { MediaItemProps } from "@/utils/types";
+import { Image } from "expo-image";
 
 function SmallMediaItem({ media, isVisible, size }: MediaItemProps) {
   if (media.type === "video") {

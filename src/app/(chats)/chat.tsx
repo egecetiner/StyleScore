@@ -18,6 +18,7 @@ import {
 import SettingsContent from "@/components/Polls/BottomSheetContents/SettingsContent";
 import { useCallback, useRef, useState } from "react";
 import * as Haptics from "expo-haptics";
+import { routerPathnames } from "@/utils/constants/routes";
 
 export default function Chat() {
   const backgroundColor = useThemeColor("background");
@@ -58,7 +59,7 @@ export default function Chat() {
         }}
         onPress={() => {
           router.push({
-            pathname: "/messages",
+            pathname: routerPathnames.messages,
             params: {
               id: 1123123,
               username: "e.akbudak",
