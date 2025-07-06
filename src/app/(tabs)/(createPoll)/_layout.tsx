@@ -28,7 +28,7 @@ export default function CreatePollRouter() {
       <Stack.Screen
         name="preview"
         options={{
-          header: (props) => {
+          header: () => {
             return <DetailsHeader title={t("preview")} />;
           },
         }}

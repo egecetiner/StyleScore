@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   ScrollView,
   Dimensions,
+  Image,
   NativeSyntheticEvent,
   NativeScrollEvent,
 } from "react-native";
@@ -17,7 +18,6 @@ import { useRouter } from "expo-router";
 import { debounce } from "@/utils/scripts/basicScripts";
 import { styles } from "./Onboarding.styles";
 import { routerPathnames } from "@/utils/constants/routes";
-import { Image } from "expo-image";
 
 const { width, height } = Dimensions.get("window");
 
@@ -59,10 +59,7 @@ export default function Onboarding() {
 
   const goToNext = async () => {
     if (currentIndex < slides.length - 1) {
-      scrollViewRef.current?.scrollTo({
-        x: (currentIndex + 1) * width,
-        animated: true,
-      });
+      scrollViewRef.current?.scrollTo({ x: (currentIndex + 1) * width, animated: true });
     } else {
       // await AsyncStorage.setItem("isOnboarded", "true");
       router.replace(routerPathnames.signup);
@@ -71,13 +68,10 @@ export default function Onboarding() {
 
   const debouncedGoToNext = useCallback(debounce(goToNext, 200), [goToNext]);
 
-  const handleMomentumScrollEnd = useCallback(
-    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const newIndex = Math.round(event.nativeEvent.contentOffset.x / width);
-      setCurrentIndex(newIndex);
-    },
-    []
-  );
+  const handleMomentumScrollEnd = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const newIndex = Math.round(event.nativeEvent.contentOffset.x / width);
+    setCurrentIndex(newIndex);
+  }, []);
 
   return (
     <View style={[styles.container, { backgroundColor }]}>
@@ -91,22 +85,16 @@ export default function Onboarding() {
       >
         {slides.map((slide, index) => (
           <View key={index} style={{ width }}>
-            <View
-              style={[styles.slide, { backgroundColor: slide.backgroundColor }]}
-            >
+            <View style={[styles.slide, { backgroundColor: slide.backgroundColor }]}>
               <Image
                 source={slide.image}
-                contentFit="contain"
+                resizeMode="contain"
                 style={[styles.image, { height: (height - 352) * 0.85 }]}
               />
             </View>
             <View style={styles.textContainer}>
-              <Text style={[styles.title, { color: titleColor }]}>
-                {slide.title}
-              </Text>
-              <Text style={[styles.description, { color: textColor }]}>
-                {slide.text}
-              </Text>
+              <Text style={[styles.title, { color: titleColor }]}>{slide.title}</Text>
+              <Text style={[styles.description, { color: textColor }]}>{slide.text}</Text>
             </View>
           </View>
         ))}
@@ -120,8 +108,7 @@ export default function Onboarding() {
               style={[
                 styles.indicator,
                 {
-                  backgroundColor:
-                    index === currentIndex ? titleColor : textColor,
+                  backgroundColor: index === currentIndex ? titleColor : textColor,
                   width: index === currentIndex ? 10 : 5,
                 },
               ]}
@@ -141,3 +128,5 @@ export default function Onboarding() {
     </View>
   );
 }
+
+

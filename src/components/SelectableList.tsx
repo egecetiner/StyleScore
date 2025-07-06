@@ -13,6 +13,7 @@ export const SelectableList = <T,>({
   label,
   hasPollIcons,
   hasGenderIcons,
+  containerStyle,
 }: SelectableListProps<T>) => {
   const renderItem = useCallback(
     (item: any, index: number) => {
@@ -40,7 +41,8 @@ export const SelectableList = <T,>({
             index !== items.length - 1 && [
               styles.borderBottom,
               { borderBottomColor: borderColor },
-            ],selectedItems && {justifyContent: "space-between"}
+            ],
+            containerStyle,
           ]}
         >
           <View style={styles.row}>
@@ -82,7 +84,7 @@ const styles = StyleSheet.create({
     paddingTop: 15,
     height: 50,
     flexDirection: "row",
-    justifyContent: "center",
+    justifyContent: "space-between",
   },
   iconContainer: {
     marginRight: 16,

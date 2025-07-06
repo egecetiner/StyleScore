@@ -9,7 +9,7 @@ function SmallGridItem({ item, visibleItemIds, size, pathname }: any) {
   const isVisible =
     visibleItemIds?.includes(item.id) && pathname === actualPathName;
 
-  let maxIndex=0;
+  let maxIndex = 0;
   if (item.pollType === PollType.Competition) {
     const maxPopularity = Math.max(...item.popularity);
     maxIndex = item.popularity.indexOf(maxPopularity);
@@ -29,7 +29,8 @@ function SmallGridItem({ item, visibleItemIds, size, pathname }: any) {
 
   return (
     <Image
-      style={{ width: size, height: size, resizeMode: "cover" }}
+      contentFit="cover"
+      style={{ width: size, height: size }}
       source={typeof media.uri === "number" ? media.uri : { uri: media.uri }}
     />
   );

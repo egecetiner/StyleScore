@@ -351,6 +351,7 @@ export interface SelectableListProps<T> {
   label?: any;
   hasPollIcons?: boolean;
   hasGenderIcons?: boolean
+  containerStyle?: ViewStyle
 }
 
 export interface CreateBoxProps {

@@ -43,7 +43,10 @@ export default function AddContentComponent() {
   const [permissionComment, setPermissionComment] = useState<boolean>(true);
   const [permissionMessage, setPermissionMessage] = useState<boolean>(true);
 
-const bottomSheetItems =[  {label: "Yes", value: true},{label: "No", value: false},]
+  const bottomSheetItems = [
+    { label: "Yes", value: true },
+    { label: "No", value: false },
+  ];
 
   const checkMediaConstraints = (result: any) => {
     const { type, duration, fileSize } = result.assets[0];
@@ -68,7 +71,7 @@ const bottomSheetItems =[  {label: "Yes", value: true},{label: "No", value: fals
   };
 
   const pickMedia = async () => {
-    Keyboard.dismiss()
+    Keyboard.dismiss();
     const { granted } = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (!granted) {
@@ -106,7 +109,7 @@ const bottomSheetItems =[  {label: "Yes", value: true},{label: "No", value: fals
   };
   const handleSnapPress = useCallback((type: string) => {
     Keyboard.dismiss();
-    setBottomSheetType(type)
+    setBottomSheetType(type);
     bottomSheetModalRef.current?.present();
   }, []);
 
@@ -231,7 +234,7 @@ const bottomSheetItems =[  {label: "Yes", value: true},{label: "No", value: fals
             marginBottom: 0,
           },
         ]}
-        onPress={()=>handleSnapPress("message")}
+        onPress={() => handleSnapPress("message")}
       >
         <Text style={[styles.menuTextLabel, { color: textColor }]}>
           {permissionMessage ? "Yes" : "No"}
@@ -254,7 +257,7 @@ const bottomSheetItems =[  {label: "Yes", value: true},{label: "No", value: fals
               styles.menuText,
               { backgroundColor: inputBackground, borderColor: borderColor },
             ]}
-            onPress={()=>handleSnapPress("comment")}
+            onPress={() => handleSnapPress("comment")}
           >
             <Text style={[styles.menuTextLabel, { color: textColor }]}>
               {permissionComment ? "Yes" : "No"}
@@ -265,17 +268,20 @@ const bottomSheetItems =[  {label: "Yes", value: true},{label: "No", value: fals
         </>
       )}
       <CustomBottomSheet
-      onDismiss={()=>{setBottomSheetType("")}}
+        onDismiss={() => {
+          setBottomSheetType("");
+        }}
         ref={bottomSheetModalRef}
         containerStyle={styles.contentContainer}
       >
         <SelectableList
+          containerStyle={{ justifyContent: "center" }}
           items={bottomSheetItems}
           toggleSelection={(item: any) => {
-            if(bottomSheetType === "message") {
-              setPermissionMessage(item.value)
+            if (bottomSheetType === "message") {
+              setPermissionMessage(item.value);
             } else {
-              setPermissionComment(item.value)
+              setPermissionComment(item.value);
             }
             bottomSheetModalRef.current?.dismiss();
           }}

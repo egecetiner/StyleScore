@@ -41,7 +41,11 @@
           "image": "./src/assets/images/icon.png",
           "imageWidth": 178,
           "resizeMode": "contain",
-          "backgroundColor": "#F2F9FB"
+          "backgroundColor": "#F3F1E6",
+          "dark": {
+            "image": "./src/assets/images/icon.png",
+            "backgroundColor": "#121315"
+          }
         }
       ],
       [
@@ -52,7 +56,8 @@
       ],
       "expo-font",
       "expo-video",
-      "expo-localization"
+      "expo-localization",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true
