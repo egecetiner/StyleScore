@@ -10,6 +10,7 @@ import {
   Alert,
 } from "react-native";
 import GoogleIcon from "@/assets/icons/google.svg";
+import AppleIcon from "@/assets/icons/apple.svg";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
@@ -60,22 +61,23 @@ export default function SignUp() {
         >
           Sign Up
         </Text>
-        <TouchableOpacity
+        <View style={{display: "flex", alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginHorizontal: 40}}>
+       <TouchableOpacity
           style={{
-            marginHorizontal: 40,
             height: 48,
             backgroundColor: continueGoogle,
             borderRadius: 10,
             justifyContent: "center",
             alignItems: "center",
             flexDirection: "row",
+                      paddingHorizontal: 12
           }}
         >
           <GoogleIcon />
           <Text
             style={{
               fontFamily: "IBMPlexSansBold",
-              fontSize: 14,
+              fontSize: 12,
               marginLeft: 10,
               color: continueButtonText,
             }}
@@ -83,6 +85,31 @@ export default function SignUp() {
             Continue with Google
           </Text>
         </TouchableOpacity>
+            <TouchableOpacity
+          style={{
+            height: 48,
+            backgroundColor: continueGoogle,
+            borderRadius: 10,
+            justifyContent: "center",
+            alignItems: "center",
+            flexDirection: "row",
+            paddingHorizontal: 12,
+          }}
+        >
+          <AppleIcon width={18} color={continueButtonText} />
+          <Text
+            style={{
+              fontFamily: "IBMPlexSansBold",
+              fontSize: 12,
+              marginLeft: 10,
+              color: continueButtonText,
+            }}
+          >
+            Continue with Apple
+          </Text>
+        </TouchableOpacity>
+        </View>
+ 
         <View
           style={{
             flexDirection: "row",

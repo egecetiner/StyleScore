@@ -47,11 +47,11 @@ export default function PollsComponent({
   const backgroundColor = useThemeColor("background");
   const textColor = useThemeColor("text");
   const [refreshing, setRefreshing] = useState(false);
-  const [originalIndex, setOriginalIndex] = useState<number | null>(null);
   const [isGrid, setIsGrid] = useState(isGridList);
   const [fetchedPollData, setFetchedPollData] = useState<Poll[]>(
-    pollData as Poll[]
+    pollData
   );
+  const [prevPollData, setPrevPollData] = useState<Poll[] | null>(null);
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
   const [bottomSheetType, setBottomSheetType] = useState("");
   const [bottomSheetPollItem, setBottomSheetPollItem] = useState<
@@ -75,6 +75,11 @@ export default function PollsComponent({
   const translateY = scrollY.interpolate({
     inputRange: [0, 45],
     outputRange: [0, -45],
+    extrapolate: "clamp",
+  });
+  const contentOpacity = scrollY.interpolate({
+    inputRange: [0, 45],
+    outputRange: [1, 0],
     extrapolate: "clamp",
   });
 
@@ -158,7 +163,7 @@ export default function PollsComponent({
         return (
           <FilterContent
             hasPollbyGenderFilter={
-             pathname==="/profile" ? false : true
+              pathname === "/profile" ? false : true
             }
             filters={tempFilters}
             toggleSelection={toggleSelection}
@@ -261,8 +266,6 @@ export default function PollsComponent({
 
   const getTitle = () => {
     switch (pathname) {
-      case "/favorites":
-        return "Favorites";
       case "/profile":
         return userData.username;
       case "/votedPolls":
@@ -277,12 +280,8 @@ export default function PollsComponent({
       style={{ marginBottom: 1 }}
       onPress={() => {
         const index = fetchedPollData.findIndex((poll) => poll.id === item.id);
-        const updatedPollData = [
-          fetchedPollData[index],
-          ...fetchedPollData.filter((poll) => poll.id !== item.id),
-        ];
-        setOriginalIndex(index);
-        setFetchedPollData(updatedPollData);
+        setPrevPollData(fetchedPollData);
+        setFetchedPollData([fetchedPollData[index]]);
         setIsGrid(false);
       }}
     >
@@ -300,8 +299,8 @@ export default function PollsComponent({
       <Header
         title={getTitle()}
         onPressBack={pathname === "/votedPolls" ? () => router.back() : undefined}
-        icon={pathname==="/profile" ? <Hamburger width={24} height={24} color={textColor} /> : <Filter color={textColor} />}
-        onPressIcon={pathname==="/profile" ? ()=>{router.push(routerPathnames.settings)} :openFilters}
+        icon={pathname === "/profile" ? <Hamburger width={24} height={24} color={textColor} /> : <Filter color={textColor} />}
+        onPressIcon={pathname === "/profile" ? () => { router.push(routerPathnames.settings) } : openFilters}
       />
       <FlatList
         showsVerticalScrollIndicator={false}
@@ -324,18 +323,16 @@ export default function PollsComponent({
   ) : (
     <GestureHandlerRootView style={[styles.container, { backgroundColor }]}>
       {pathname === "/" ? (
-        <AnimatedHeader setOpenFilters={openFilters} translateY={translateY} />
+        <AnimatedHeader setOpenFilters={openFilters} translateY={translateY} contentOpacity={contentOpacity} />
       ) : (
         <Header
           title={getTitle()}
           onPressBack={() => {
-            const updatedPollData = [...fetchedPollData];
-            const movedItem = updatedPollData.shift(); 
-            updatedPollData.splice(originalIndex, 0, movedItem); // eski yerine koy
-          
-            setFetchedPollData(updatedPollData);
-            setOriginalIndex(null)
-            setIsGrid(true);; 
+            if (prevPollData) {               
+              setFetchedPollData(prevPollData);
+              setPrevPollData(null);
+              setIsGrid(true);;
+            }
           }}
           icon={<Filter color={textColor} />}
           onPressIcon={openFilters}

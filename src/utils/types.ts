@@ -365,5 +365,6 @@ export interface CreateBoxProps {
 
 export interface AnimatedHeaderTypes {
     setOpenFilters: () => void;
-    translateY: AnimatableNumericValue | `${number}%`
+    translateY: AnimatableNumericValue | `${number}%`;
+    contentOpacity: Animated.AnimatedInterpolation<any>;
 }

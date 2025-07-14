@@ -9,7 +9,8 @@ import {
   TextInput,
 } from "react-native";
 import GoogleIcon from "@/assets/icons/google.svg";
-import { router, usePathname } from "expo-router";
+import { router } from "expo-router";
+import AppleIcon from "@/assets/icons/apple.svg";
 import { Ionicons } from "@expo/vector-icons";
 import ScrollWrapper from "@/components/ScrollWrapper";
 import { userData } from "@/utils/mockData";
@@ -60,14 +61,54 @@ export default function Login() {
         }}
       >
         <Text style={[styles.title, { color: textColor }]}>Login</Text>
-        <TouchableOpacity
-          style={[styles.googleButton, { backgroundColor: continueGoogle }]}
-        >
-          <GoogleIcon />
-          <Text style={[styles.buttonText, { color: continueButtonText }]}>
-            Continue with Google
-          </Text>
-        </TouchableOpacity>
+        <View style={{ display: "flex", alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginHorizontal: 40 }}>
+          <TouchableOpacity
+            style={{
+              height: 48,
+              backgroundColor: continueGoogle,
+              borderRadius: 10,
+              justifyContent: "center",
+              alignItems: "center",
+              flexDirection: "row",
+              paddingHorizontal: 12
+            }}
+          >
+            <GoogleIcon />
+            <Text
+              style={{
+                fontFamily: "IBMPlexSansBold",
+                fontSize: 12,
+                marginLeft: 10,
+                color: continueButtonText,
+              }}
+            >
+              Continue with Google
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={{
+              height: 48,
+              backgroundColor: continueGoogle,
+              borderRadius: 10,
+              justifyContent: "center",
+              alignItems: "center",
+              flexDirection: "row",
+              paddingHorizontal: 12,
+            }}
+          >
+            <AppleIcon width={18} color={continueButtonText} />
+            <Text
+              style={{
+                fontFamily: "IBMPlexSansBold",
+                fontSize: 12,
+                marginLeft: 10,
+                color: continueButtonText,
+              }}
+            >
+              Continue with Apple
+            </Text>
+          </TouchableOpacity>
+        </View>
         <View style={styles.orWrapper}>
           <View style={[styles.separator, { borderColor }]}></View>
           <Text style={[styles.orText, { color: textColor }]}>or</Text>

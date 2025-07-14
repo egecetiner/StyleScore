@@ -61,10 +61,7 @@ export default function RootLayout() {
             <ThemeProvider
               value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
             >
-              <SafeAreaView
-                style={{ flex: 1, backgroundColor: headerBackground }}
-                edges={safeAreaCondition}
-              >
+     
                 <Stack>
                   <Stack.Screen name="index" options={{ headerShown: false }} />
                   <Stack.Screen
@@ -85,7 +82,6 @@ export default function RootLayout() {
                   />
                 </Stack>
                 <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
-              </SafeAreaView>
             </ThemeProvider>
           </BottomSheetModalProvider>
         </AuthProvider>

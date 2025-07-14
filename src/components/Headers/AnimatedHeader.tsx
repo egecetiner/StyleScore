@@ -14,84 +14,88 @@ import { routerPathnames } from "@/utils/constants/routes";
 const AnimatedHeader = ({
   setOpenFilters,
   translateY,
+  contentOpacity,
 }: AnimatedHeaderTypes) => {
   const textColor = useThemeColor("text");
   const borderColor = useThemeColor("borderColor");
   const headerBackground = useThemeColor("headerBackground");
   const { title } = useLocalSearchParams();
+
   return (
     <Animated.View
       style={[
         styles.animatedHeader,
         {
           borderColor,
-          backgroundColor: headerBackground,
+          backgroundColor: headerBackground, // Temadan gelen rengi kullan
           transform: [{ translateY }],
           paddingLeft: title ? 0 : 21,
+          paddingTop: 55,
         },
       ]}
     >
-      {!title ? (
-        <Logo color={textColor} />
-      ) : (
-        <View style={styles.animatedDetailsHeaderLeft}>
-          <TouchableOpacity
-            activeOpacity={1}
-            onPress={() => router.back()}
-            style={styles.animatedBackButton}
-          >
-            <BackIcon color={textColor} />
-          </TouchableOpacity>
-          <Text style={[styles.animatedSemiHeaderText, { color: textColor }]}>
-            {title}
-          </Text>
-        </View>
-      )}
-      <View style={{ flexDirection: "row" }}>
+      <Animated.View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between', width: '100%', opacity: contentOpacity }}>
         {!title ? (
-          <TouchableOpacity
-            onPress={() => router.push(routerPathnames.chat)}
-            style={styles.chatIconContainer}
-          >
-            {userData.nonReadChatCount > 0 && (
-              <View
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  backgroundColor: "#A52A2A",
-                  width: 18,
-                  height: 18,
-                  borderRadius: 20,
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  zIndex: 100,
-                }}
-              >
-                <Text
+          <Logo color={textColor} />
+        ) : (
+          <View style={styles.animatedDetailsHeaderLeft}>
+            <TouchableOpacity
+              activeOpacity={1}
+              onPress={() => router.back()}
+              style={styles.animatedBackButton}
+            >
+              <BackIcon color={textColor} />
+            </TouchableOpacity>
+            <Text style={[styles.animatedSemiHeaderText, { color: textColor }]}> 
+              {title}
+            </Text>
+          </View>
+        )}
+        <View style={{ flexDirection: "row" }}>
+          {!title ? (
+            <TouchableOpacity
+              onPress={() => router.push(routerPathnames.chat)}
+              style={styles.chatIconContainer}
+            >
+              {userData.nonReadChatCount > 0 && (
+                <View
                   style={{
-                    color: "white",
-                    fontSize: 12,
-                    fontFamily: "IBMPlexSansBold",
-                    textAlign: "center",
-                    lineHeight: 14
+                    position: "absolute",
+                    top: 0,
+                    backgroundColor: "#A52A2A",
+                    width: 18,
+                    height: 18,
+                    borderRadius: 20,
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    zIndex: 100,
                   }}
                 >
-                  {userData.nonReadChatCount}
-                </Text>
-              </View>
-            )}
-            <Chat width={24} height={24} color={textColor} />
+                  <Text
+                    style={{
+                      color: "white",
+                      fontSize: 12,
+                      fontFamily: "IBMPlexSansBold",
+                      textAlign: "center",
+                      lineHeight: 14
+                    }}
+                  >
+                    {userData.nonReadChatCount}
+                  </Text>
+                </View>
+              )}
+              <Chat width={24} height={24} color={textColor} />
+            </TouchableOpacity>
+          ) : null}
+          <TouchableOpacity
+            onPress={setOpenFilters}
+            style={styles.filterIconContainer}
+          >
+            <Filter color={textColor} />
           </TouchableOpacity>
-        ) : null}
-
-        <TouchableOpacity
-          onPress={setOpenFilters}
-          style={styles.filterIconContainer}
-        >
-          <Filter color={textColor} />
-        </TouchableOpacity>
-      </View>
+        </View>
+      </Animated.View>
     </Animated.View>
   );
 };

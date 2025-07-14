@@ -15,6 +15,7 @@ const CreatePollComponent = memo(() => {
   const textColor = useThemeColor("text");
   const backgroundColor = useThemeColor("background");
   const hotAddNew = useThemeColor("hotColor");
+    const continueGoogle = useThemeColor("continueGoogle");
   const bestAddNew = useThemeColor("bestColor");
   const rateAddNew = useThemeColor("rateColor");
   const competitionAddNew = useThemeColor("competitionColor");
