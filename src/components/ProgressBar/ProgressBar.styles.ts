@@ -3,7 +3,8 @@ import { StyleSheet } from 'react-native';
 export const styles = StyleSheet.create({
     container: {
         marginHorizontal: 12,
-        marginVertical: 14,
+        marginBottom: 14,
+        marginTop: 74,
         borderRadius: 15,
         overflow: "hidden",
     },
