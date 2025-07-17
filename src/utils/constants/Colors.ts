@@ -58,7 +58,7 @@ export const Colors = {
     bottomSheetInputBackground: "#4A4D50",
     background: "#121315",
     borderColor: "#262626",
-    progressBarBackground: "rgba(193, 184, 129, 0.12)",
+    progressBarBackground: "#262626",
     progressBar: "#50565C",
     titleBackground: "#2E3135",
     addMediaBackground: "#2E3135",

@@ -64,29 +64,34 @@ export default function Login() {
         <View style={{ display: "flex", alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginHorizontal: 40 }}>
           <TouchableOpacity
             style={{
+              flex: 1,
               height: 48,
               backgroundColor: continueGoogle,
               borderRadius: 10,
               justifyContent: "center",
               alignItems: "center",
               flexDirection: "row",
-              paddingHorizontal: 12
+              paddingHorizontal: 12,
+              marginRight: 5
             }}
           >
             <GoogleIcon />
             <Text
               style={{
                 fontFamily: "IBMPlexSansBold",
-                fontSize: 12,
-                marginLeft: 10,
+              fontSize: 14,
+              marginLeft: 8,
+              marginRight: 10,
                 color: continueButtonText,
               }}
             >
-              Continue with Google
+              Google
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={{
+              marginLeft: 5,
+              flex: 1,
               height: 48,
               backgroundColor: continueGoogle,
               borderRadius: 10,
@@ -96,16 +101,17 @@ export default function Login() {
               paddingHorizontal: 12,
             }}
           >
-            <AppleIcon width={18} color={continueButtonText} />
+            <AppleIcon width={20} color={continueButtonText} style={{marginBottom: 1.5}}  />
             <Text
               style={{
                 fontFamily: "IBMPlexSansBold",
-                fontSize: 12,
-                marginLeft: 10,
+                     fontSize: 14,
+              marginLeft: 8,
+              marginRight: 10,
                 color: continueButtonText,
               }}
             >
-              Continue with Apple
+              Apple
             </Text>
           </TouchableOpacity>
         </View>

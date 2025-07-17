@@ -30,7 +30,7 @@ const AnimatedHeader = ({
           backgroundColor: headerBackground, // Temadan gelen rengi kullan
           transform: [{ translateY }],
           paddingLeft: title ? 0 : 21,
-          paddingTop: 60,
+          paddingTop: 45,
         },
       ]}
     >

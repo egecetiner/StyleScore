@@ -14,11 +14,11 @@ const TALL_COMPONENT_WIDTH = width / 2 - 24;
 const CreatePollComponent = memo(() => {
   const textColor = useThemeColor("text");
   const backgroundColor = useThemeColor("background");
-  const hotAddNew = useThemeColor("hotColor");
-    const continueGoogle = useThemeColor("continueGoogle");
-  const bestAddNew = useThemeColor("bestColor");
-  const rateAddNew = useThemeColor("rateColor");
-  const competitionAddNew = useThemeColor("competitionColor");
+  const progressBarBackground = useThemeColor("progressBarBackground");
+  // const hotAddNew = useThemeColor("hotColor");
+  // const bestAddNew = useThemeColor("bestColor");
+  // const rateAddNew = useThemeColor("rateColor");
+  // const competitionAddNew = useThemeColor("competitionColor");
 
 
   const titles = pollTitles();
@@ -69,12 +69,12 @@ const CreatePollComponent = memo(() => {
       <View style={styles.topContainer}>
         <CreateBox
           {...pollItemsTop[0]}
-          backgroundColor={hotAddNew}
+          backgroundColor={progressBarBackground}
           textColor={textColor}
         />
         <CreateBox
           {...pollItemsTop[1]}
-          backgroundColor={bestAddNew}
+          backgroundColor={progressBarBackground}
           textColor={textColor}
         />
       </View>
@@ -82,12 +82,12 @@ const CreatePollComponent = memo(() => {
       <View style={styles.bottomContainer}>
         <CreateBox
           {...pollItemsBottom[0]}
-          backgroundColor={rateAddNew}
+          backgroundColor={progressBarBackground}
           textColor={textColor}
         />
         <CreateBox
           {...pollItemsBottom[1]}
-          backgroundColor={competitionAddNew}
+          backgroundColor={progressBarBackground}
           textColor={textColor}
         />
       </View>
