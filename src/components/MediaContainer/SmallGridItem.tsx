@@ -1,13 +1,12 @@
 import { memo } from "react";
 import VideoItem from "./VideoItem";
-import { usePathname } from "expo-router";
 import { PollType } from "@/utils/types";
 import { Image } from "expo-image";
 
-function SmallGridItem({ item, visibleItemIds, size, pathname }: any) {
-  const actualPathName = usePathname();
+function SmallGridItem({ item, visibleItemIds, size }: any) {
+
   const isVisible =
-    visibleItemIds?.includes(item.id) && pathname === actualPathName;
+    visibleItemIds?.includes(item.id)
 
   let maxIndex = 0;
   if (item.pollType === PollType.Competition) {

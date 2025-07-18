@@ -23,7 +23,7 @@ import CustomBottomSheet from "../CustomBottomSheet";
 import { SelectableList } from "../SelectableList";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import ArrowDown from "@/assets/icons/arrow-down.svg";
-import { routerPathnames } from "@/utils/constants/routes";
+import { hookPathnames, routerPathnames } from "@/utils/constants/routes";
 
 export default function AddContentComponent() {
   const background = useThemeColor("background");
@@ -192,7 +192,7 @@ export default function AddContentComponent() {
                 </View>
                 <SmallMediaItem
                   media={{ uri: item.uri, type: item.type }}
-                  isVisible={pathname === "/addContent"}
+                  isVisible={pathname === hookPathnames.addContent}
                   size={110}
                 />
               </TouchableOpacity>

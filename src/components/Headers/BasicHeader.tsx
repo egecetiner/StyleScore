@@ -3,6 +3,8 @@ import { View, Text, TouchableOpacity } from "react-native";
 import { styles } from "./Headers.styles";
 import BackIcon from "@/assets/icons/back.svg";
 import { usePathname } from "expo-router";
+import { hookPathnames } from "@/utils/constants/routes";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const Header = ({
   title,
@@ -19,6 +21,7 @@ const Header = ({
   const borderColor = useThemeColor("borderColor");
   const headerBackground = useThemeColor("headerBackground");
   const pathname = usePathname()
+  const insets = useSafeAreaInsets();
   if (onPressBack) {
     return (
       <View
@@ -27,6 +30,8 @@ const Header = ({
           {
             borderColor,
             backgroundColor: headerBackground,
+           paddingTop: insets.top-5,
+                height: 40 + insets.top,
           },
         ]}
       >
@@ -47,14 +52,14 @@ const Header = ({
               justifyContent: "center",
               alignItems: "center",
               height: 45,
-           paddingBottom:pathname === "/votedPolls" ? 6: 12,
+              paddingBottom: 6,
             }}
           >
-            <BackIcon color={textColor} />
+            <BackIcon width={18} height={18} color={textColor} />
           </TouchableOpacity>
           <Text
             style={[
-               pathname === "/votedPolls" ? styles.semiHeaderText : styles.basicHeaderText,
+              pathname === hookPathnames.votedPolls ? styles.semiHeaderText : styles.basicHeaderText,
               { color: textColor, paddingBottom: 10 },
             ]}
           >
@@ -85,12 +90,14 @@ const Header = ({
         {
           borderColor,
           backgroundColor: headerBackground,
+              paddingTop: insets.top-5,
+                height: 40 + insets.top,
         },
       ]}
     >
       <Text
         style={[
-          pathname === "/votedPolls" ? styles.semiHeaderText : styles.basicHeaderText,
+          pathname === hookPathnames.votedPolls ? styles.semiHeaderText : styles.basicHeaderText,
           {
             color: textColor,
             paddingLeft: 21,

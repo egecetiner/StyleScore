@@ -4,7 +4,6 @@ export const styles = StyleSheet.create({
     container: {
         marginHorizontal: 12,
         marginBottom: 14,
-        marginTop: 59,
         borderRadius: 15,
         overflow: "hidden",
     },

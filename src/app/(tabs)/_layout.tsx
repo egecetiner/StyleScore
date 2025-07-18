@@ -16,7 +16,7 @@ import ActiveDarkProfile from "@/assets/icons/active-profile-dark.svg";
 import { useAppContext } from "@/context/AppContext";
 import { useAuthContext } from "@/context/AuthContext";
 import { useEffect } from "react";
-import { routerPathnames } from "@/utils/constants/routes";
+import { hookPathnames, routerPathnames } from "@/utils/constants/routes";
 
 export default function TabLayout() {
   const textColor = useThemeColor("text");
@@ -67,7 +67,7 @@ export default function TabLayout() {
             <Pressable
               {...props}
               onPress={(e) => {
-                if (pathname === "/home") {
+                if (pathname === hookPathnames.home) {
                   flatListRef.current?.scrollToOffset({
                     offset: 0,
                     animated: true,

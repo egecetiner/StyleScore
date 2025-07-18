@@ -1,7 +1,7 @@
 import { DarkTheme } from "@/utils/constants/colors";
 import { DefaultTheme, ThemeProvider } from "@react-navigation/native";
 import { useFonts } from "expo-font";
-import { Stack, usePathname } from "expo-router";
+import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
@@ -12,16 +12,12 @@ import { AppProvider } from "@/context/AppContext";
 import { checkNetwork } from "@/utils/scripts/checkNetwork";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import DetailsHeader from "@/components/Headers/DetailsHeader";
-import { useThemeColor } from "@/hooks/useThemeColor";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { AuthProvider } from "@/context/AuthContext";
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
-  const headerBackground = useThemeColor("headerBackground");
-  const pathname = usePathname();
   const [loaded] = useFonts({
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
     IBMPlexSans: require("../assets/fonts/IBMPlexSans-Regular.ttf"),
@@ -44,15 +40,6 @@ export default function RootLayout() {
   if (!loaded) {
     return null;
   }
-  const safeAreaCondition: any =
-    pathname === "/" ||
-    pathname === "/signup" ||
-    pathname === "/welcome" ||
-    pathname === "/login" ||
-    pathname === "/lastStep" ||
-    pathname === "/resetPassword"
-      ? []
-      : ["top"];
   return (
     <GestureHandlerRootView>
       <AppProvider>
@@ -61,7 +48,6 @@ export default function RootLayout() {
             <ThemeProvider
               value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
             >
-     
                 <Stack>
                   <Stack.Screen name="index" options={{ headerShown: false }} />
                   <Stack.Screen

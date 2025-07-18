@@ -61,61 +61,61 @@ export default function SignUp() {
         >
           Sign Up
         </Text>
-        <View style={{display: "flex", alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginHorizontal: 40}}>
-       <TouchableOpacity
-          style={{
-            flex: 1,
-            height: 48,
-            backgroundColor: continueGoogle,
-            borderRadius: 10,
-            justifyContent: "center",
-            alignItems: "center",
-            flexDirection: "row",
-                      paddingHorizontal: 12,
-                      marginRight: 5
-          }}
-        >
-          <GoogleIcon />
-          <Text
+        <View style={{ display: "flex", alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginHorizontal: 40 }}>
+          <TouchableOpacity
             style={{
-              fontFamily: "IBMPlexSansBold",
-               fontSize: 14,
-              marginLeft: 8,
-              marginRight: 10,
-              color: continueButtonText,
+              flex: 1,
+              height: 48,
+              backgroundColor: continueGoogle,
+              borderRadius: 10,
+              justifyContent: "center",
+              alignItems: "center",
+              flexDirection: "row",
+              paddingHorizontal: 12,
+              marginRight: 5
             }}
           >
-            Google
-          </Text>
-        </TouchableOpacity>
-            <TouchableOpacity
-          style={{
-                    marginLeft: 5,
-                        flex: 1,
-            height: 48,
-            backgroundColor: continueGoogle,
-            borderRadius: 10,
-            justifyContent: "center",
-            alignItems: "center",
-            flexDirection: "row",
-            paddingHorizontal: 12,
-          }}
-        >
-          <AppleIcon width={20} color={continueButtonText} style={{marginBottom: 1.5}} />
-          <Text
+            <GoogleIcon />
+            <Text
+              style={{
+                fontFamily: "IBMPlexSansBold",
+                fontSize: 14,
+                marginLeft: 8,
+                marginRight: 10,
+                color: continueButtonText,
+              }}
+            >
+              Google
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
             style={{
-              fontFamily: "IBMPlexSansBold",
-              fontSize: 14,
-              marginLeft: 8,
-              marginRight: 10,
-              color: continueButtonText,
+              marginLeft: 5,
+              flex: 1,
+              height: 48,
+              backgroundColor: continueGoogle,
+              borderRadius: 10,
+              justifyContent: "center",
+              alignItems: "center",
+              flexDirection: "row",
+              paddingHorizontal: 12,
             }}
           >
-             Apple
-          </Text>
-        </TouchableOpacity>
+            <AppleIcon height={20} width={20} color={continueButtonText} style={{ marginBottom: 1.5 }} />
+            <Text
+              style={{
+                fontFamily: "IBMPlexSansBold",
+                fontSize: 14,
+                marginLeft: 8,
+                marginRight: 10,
+                color: continueButtonText,
+              }}
+            >
+              Apple
+            </Text>
+          </TouchableOpacity>
         </View>
- 
+
         <View
           style={{
             flexDirection: "row",
@@ -288,19 +288,19 @@ export default function SignUp() {
             By signing up, you consent to our
           </Text>
           <TouchableOpacity
-          onPress={() => {
-            console.log(1);
-          }}
-        >
-          <Text
-            style={{
-              color: "#4D81E7",
-              fontFamily: "IBMPlexSansBold",
-              fontSize: 14,
+            onPress={() => {
+              console.log(1);
             }}
           >
-            Terms and Data Policy
-          </Text>
+            <Text
+              style={{
+                color: "#4D81E7",
+                fontFamily: "IBMPlexSansBold",
+                fontSize: 14,
+              }}
+            >
+              Terms and Data Policy
+            </Text>
           </TouchableOpacity>
         </View>
       </View>

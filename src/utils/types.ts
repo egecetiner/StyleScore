@@ -340,7 +340,6 @@ export interface PollItemProps {
   item: Poll;
   visibleItemIds: number[];
   isVoteRequired?: boolean;
-  pathname: string
   openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
   resultGender: Genders[]
 }

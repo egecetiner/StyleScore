@@ -5,6 +5,7 @@ import CloseProgressBar from './CloseProgressBar';
 import OpenProgressBar from './OpenProgressBar';
 import React from 'react';
 import { useThemeColor } from '@/hooks/useThemeColor';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const ProgressBar = () => {
     const [isOpenProgressBar, setIsOpenProgressBar] = useState(true);
@@ -12,6 +13,7 @@ const ProgressBar = () => {
     const progressBarBackground = useThemeColor('progressBarBackground');
     const progress = 6;
     const targetProgress = 10;
+  const insets = useSafeAreaInsets();
 
     const toggleProgressBar = useCallback(() => {
         setIsOpenProgressBar((prev) => !prev);
@@ -45,7 +47,7 @@ const ProgressBar = () => {
     ), [progressPercentage, toggleProgressBar]);
 
     return (
-        <Animated.View style={[styles.container, { height: animatedHeight, backgroundColor: progressBarBackground }]}>
+        <Animated.View style={[styles.container, { height: animatedHeight, backgroundColor: progressBarBackground, marginTop:insets.top + 10 }]}>
             {isOpenProgressBar ? MemoizedOpenProgressBar : MemoizedCloseProgressBar}
         </Animated.View>
     );

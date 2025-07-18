@@ -329,9 +329,9 @@ export const pollData = [
     medias: [
       {
         type: "video",
-        uri: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
       },
-      { type: "image", uri: Person1 },
+      { type: "video", uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" },
       { type: "image", uri: Person4 },
       { type: "image", uri: Person4 },
     ],
@@ -382,7 +382,7 @@ export const pollData = [
     medias: [
       {
         type: "video",
-        uri: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
       },
       {
         type: "image",
@@ -1225,7 +1225,7 @@ export const pollData = [
     medias: [
       {
         type: "video",
-        uri: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
       },
       {
         type: "image",
@@ -1339,7 +1339,7 @@ export const pollData = [
     medias: [
       {
         type: "video",
-        uri: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
       },
       { type: "image", uri: Person1 },
       { type: "image", uri: Person4 },
@@ -1460,7 +1460,7 @@ export const pollData = [
     medias: [
       {
         type: "video",
-        uri: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
       },
       {
         type: "image",
@@ -1574,7 +1574,7 @@ export const pollData = [
     medias: [
       {
         type: "video",
-        uri: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
       },
       { type: "image", uri: Person1 },
       { type: "image", uri: Person4 },
@@ -1695,7 +1695,7 @@ export const pollData = [
     medias: [
       {
         type: "video",
-        uri: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
       },
       {
         type: "image",
@@ -1809,7 +1809,7 @@ export const pollData = [
     medias: [
       {
         type: "video",
-        uri: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
       },
       { type: "image", uri: Person1 },
       { type: "image", uri: Person4 },
@@ -1930,7 +1930,7 @@ export const pollData = [
     medias: [
       {
         type: "video",
-        uri: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
       },
       {
         type: "image",
@@ -2044,7 +2044,7 @@ export const pollData = [
     medias: [
       {
         type: "video",
-        uri: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
       },
       { type: "image", uri: Person1 },
       { type: "image", uri: Person4 },
@@ -2165,7 +2165,7 @@ export const pollData = [
     medias: [
       {
         type: "video",
-        uri: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
       },
       {
         type: "image",
@@ -2279,7 +2279,7 @@ export const pollData = [
     medias: [
       {
         type: "video",
-        uri: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
       },
       { type: "image", uri: Person1 },
       { type: "image", uri: Person4 },
@@ -2400,7 +2400,7 @@ export const pollData = [
     medias: [
       {
         type: "video",
-        uri: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
       },
       {
         type: "image",
@@ -2514,7 +2514,7 @@ export const pollData = [
     medias: [
       {
         type: "video",
-        uri: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
       },
       { type: "image", uri: Person1 },
       { type: "image", uri: Person4 },
@@ -2635,7 +2635,7 @@ export const pollData = [
     medias: [
       {
         type: "video",
-        uri: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
       },
       {
         type: "image",
@@ -2749,7 +2749,7 @@ export const pollData = [
     medias: [
       {
         type: "video",
-        uri: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
       },
       { type: "image", uri: Person1 },
       { type: "image", uri: Person4 },
@@ -2870,7 +2870,7 @@ export const pollData = [
     medias: [
       {
         type: "video",
-        uri: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
       },
       {
         type: "image",
@@ -2984,7 +2984,7 @@ export const pollData = [
     medias: [
       {
         type: "video",
-        uri: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
       },
       { type: "image", uri: Person1 },
       { type: "image", uri: Person4 },

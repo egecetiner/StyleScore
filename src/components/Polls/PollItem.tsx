@@ -11,21 +11,16 @@ import HotOrNot from "../HotOrNot";
 import BestPiece from "../BestPiece";
 import RateIt from "../RateIt";
 import Competition from "../Competition";
-import { usePathname } from "expo-router";
 
-const PollItem: FC<PollItemProps> = memo(
+const PollItem: FC<PollItemProps> = 
   ({
     item,
     visibleItemIds,
     isVoteRequired,
-    pathname,
     openBottomSheet,
     resultGender,
   }) => {
-    const actualPathName = usePathname();
-    const isVisible =
-      visibleItemIds?.includes(item.id) && pathname === actualPathName;
-
+    const isVisible = visibleItemIds?.includes(item.id)
     switch (item.pollType) {
       case PollType.HotOrNot:
         return (
@@ -70,13 +65,16 @@ const PollItem: FC<PollItemProps> = memo(
       default:
         return null;
     }
-  },
-  (prevProps: any, nextProps: any) =>
-    prevProps.visibleItemIds === nextProps.visibleItemIds &&
-    prevProps.pathname === nextProps.pathname &&
-    prevProps.item.id === nextProps.item.id &&
-    prevProps.isVoteRequired === nextProps.isVoteRequired &&
-    prevProps.resultGender === nextProps.resultGender
-);
+  }
 
-export default PollItem;
+function areEqual(prevProps: PollItemProps, nextProps: PollItemProps) {
+  return (
+    prevProps.item === nextProps.item &&
+    prevProps.isVoteRequired === nextProps.isVoteRequired &&
+    prevProps.openBottomSheet === nextProps.openBottomSheet &&
+    prevProps.resultGender === nextProps.resultGender &&
+    JSON.stringify(prevProps.visibleItemIds) === JSON.stringify(nextProps.visibleItemIds)
+  );
+}
+
+export default memo(PollItem, areEqual);

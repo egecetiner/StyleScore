@@ -101,7 +101,7 @@ export default function Login() {
               paddingHorizontal: 12,
             }}
           >
-            <AppleIcon width={20} color={continueButtonText} style={{marginBottom: 1.5}}  />
+            <AppleIcon height={20} width={20} color={continueButtonText} style={{marginBottom: 1.5}}  />
             <Text
               style={{
                 fontFamily: "IBMPlexSansBold",

@@ -5,10 +5,9 @@ import { router, usePathname } from "expo-router";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import GenericButton from "@/components/GenericButton";
-import { routerPathnames } from "@/utils/constants/routes";
+import { hookPathnames, routerPathnames } from "@/utils/constants/routes";
 
 export default function PreviewComponent({params}: any) {
-    console.log(params,"asd")
   const pathname = usePathname();
   const { t } = useTranslation();
 
@@ -27,7 +26,7 @@ export default function PreviewComponent({params}: any) {
     <View>
       <TitleContainer title={params.title as string} pollType={params.type as PollType} />
       <MediaContainer
-        isVisible={pathname === "/preview"}
+        isVisible={pathname === hookPathnames.preview}
         medias={media}
         isVoted={true}
       />

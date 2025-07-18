@@ -10,6 +10,7 @@ import { useLocalSearchParams } from "expo-router";
 import { styles } from "./Headers.styles";
 import { userData } from "@/utils/mockData";
 import { routerPathnames } from "@/utils/constants/routes";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const AnimatedHeader = ({
   setOpenFilters,
@@ -20,7 +21,7 @@ const AnimatedHeader = ({
   const borderColor = useThemeColor("borderColor");
   const headerBackground = useThemeColor("headerBackground");
   const { title } = useLocalSearchParams();
-
+  const insets = useSafeAreaInsets();
   return (
     <Animated.View
       style={[
@@ -30,7 +31,8 @@ const AnimatedHeader = ({
           backgroundColor: headerBackground, // Temadan gelen rengi kullan
           transform: [{ translateY }],
           paddingLeft: title ? 0 : 21,
-          paddingTop: 45,
+          paddingTop: insets.top, 
+          height: 40 + insets.top,
         },
       ]}
     >

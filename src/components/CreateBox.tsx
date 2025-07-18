@@ -2,6 +2,7 @@ import { CreateBoxProps } from "@/utils/types";
 import { Link } from "expo-router";
 import { Text, TouchableOpacity } from "react-native";
 import PollIcon from "./Polls/PollIcon";
+import { routerPathnames } from "@/utils/constants/routes";
 
 export function CreateBox({
   pollType,
@@ -15,7 +16,7 @@ export function CreateBox({
     <Link
       style={[containerStyle, { backgroundColor }]}
       href={{
-        pathname: "/(tabs)/(createPoll)/addContent",
+        pathname: routerPathnames.addContent,
         params: { type: pollType, title },
       }}
       asChild

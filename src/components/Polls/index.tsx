@@ -32,18 +32,18 @@ import Header from "../Headers/BasicHeader";
 import Filter from "@/assets/icons/filter.svg";
 import Hamburger from "@/assets/icons/hamburger.svg";
 import { router, usePathname } from "expo-router";
-import { routerPathnames } from "@/utils/constants/routes";
+import { hookPathnames, routerPathnames } from "@/utils/constants/routes";
 
 export default function PollsComponent({
   isVoteRequired,
-  pathname,
   isGridList,
 }: {
   isVoteRequired?: boolean;
-  pathname: string;
   isGridList: boolean;
 }) {
-  const flatListRef = useAppContext();
+  const pathname = usePathname();
+  // Get flatListRef from context for FlatList ref usage
+  const { flatListRef } = useAppContext();
   const backgroundColor = useThemeColor("background");
   const textColor = useThemeColor("text");
   const [refreshing, setRefreshing] = useState(false);
@@ -53,6 +53,7 @@ export default function PollsComponent({
   );
   const [prevPollData, setPrevPollData] = useState<Poll[] | null>(null);
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
+
   const [bottomSheetType, setBottomSheetType] = useState("");
   const [bottomSheetPollItem, setBottomSheetPollItem] = useState<
     Poll | undefined
@@ -82,7 +83,6 @@ export default function PollsComponent({
     outputRange: [1, 0],
     extrapolate: "clamp",
   });
-
   useEffect(() => {
     if (bottomSheetType !== "") {
       bottomSheetModalRef.current?.present();
@@ -108,7 +108,7 @@ export default function PollsComponent({
     setBottomSheetPollItem(pollItem);
     setBottomSheetPollItemIsVoted(isVoted);
   };
-
+  // Memoized render function for PollItem to avoid unnecessary re-renders
   const renderPollItem = useCallback(
     ({ item }: { item: Poll }) => {
       return (
@@ -116,13 +116,12 @@ export default function PollsComponent({
           visibleItemIds={visibleItemIds}
           item={item}
           isVoteRequired={isVoteRequired}
-          pathname={pathname}
           openBottomSheet={openBottomSheet}
           resultGender={filters.resultGender}
         />
       );
     },
-    [visibleItemIds, filters.resultGender]
+    [visibleItemIds, isVoteRequired, openBottomSheet, filters.resultGender]
   );
 
   const toggleSelection = (
@@ -163,7 +162,7 @@ export default function PollsComponent({
         return (
           <FilterContent
             hasPollbyGenderFilter={
-              pathname === "/profile" ? false : true
+              pathname === hookPathnames.profile ? false : true
             }
             filters={tempFilters}
             toggleSelection={toggleSelection}
@@ -259,16 +258,11 @@ export default function PollsComponent({
     setBottomSheetType(BottomSheetType.Filter);
   };
 
-  const getItemLayout = (_: any, index: any) => ({
-    length: 600,
-    offset: 600 * index,
-  });
-
   const getTitle = () => {
     switch (pathname) {
-      case "/profile":
+      case hookPathnames.profile:
         return userData.username;
-      case "/votedPolls":
+      case hookPathnames.votedPolls:
         return "Oyladığım Anketler";
       default:
         return "";
@@ -281,7 +275,7 @@ export default function PollsComponent({
       onPress={() => {
         const index = fetchedPollData.findIndex((poll) => poll.id === item.id);
         setPrevPollData(fetchedPollData);
-        setFetchedPollData([fetchedPollData[index]]);
+        setFetchedPollData([fetchedPollData[index]] as Poll[]);
         setIsGrid(false);
       }}
     >
@@ -289,7 +283,6 @@ export default function PollsComponent({
         item={item}
         visibleItemIds={visibleItemIds}
         size={(Dimensions.get("window").width - 2) / 3}
-        pathname={pathname}
       />
     </TouchableOpacity>
   );
@@ -298,9 +291,9 @@ export default function PollsComponent({
     <GestureHandlerRootView style={[styles.container, { backgroundColor }]}>
       <Header
         title={getTitle()}
-        onPressBack={pathname === "/votedPolls" ? () => router.back() : undefined}
-        icon={pathname === "/profile" ? <Hamburger width={24} height={24} color={textColor} /> : <Filter color={textColor} />}
-        onPressIcon={pathname === "/profile" ? () => { router.push(routerPathnames.settings) } : openFilters}
+        onPressBack={pathname === hookPathnames.votedPolls ? () => router.back() : undefined}
+        icon={pathname === hookPathnames.profile ? <Hamburger width={24} height={24} color={textColor} /> : <Filter color={textColor} />}
+        onPressIcon={pathname === hookPathnames.profile ? () => { router.push(routerPathnames.settings) } : openFilters}
       />
       <FlatList
         showsVerticalScrollIndicator={false}
@@ -311,6 +304,9 @@ export default function PollsComponent({
         columnWrapperStyle={{
           justifyContent: "space-between",
         }}
+        initialNumToRender={1} // İlk item'ın görünmesini garanti altına al
+        onViewableItemsChanged={onViewableItemsChanged}
+        viewabilityConfig={viewabilityConfig}
       />
       <CustomBottomSheet
         ref={bottomSheetModalRef}
@@ -322,7 +318,7 @@ export default function PollsComponent({
     </GestureHandlerRootView>
   ) : (
     <GestureHandlerRootView style={[styles.container, { backgroundColor }]}>
-      {pathname === "/" ? (
+      {pathname === hookPathnames.home ? (
         <AnimatedHeader setOpenFilters={openFilters} translateY={translateY} contentOpacity={contentOpacity} />
       ) : (
         <Header
@@ -339,8 +335,8 @@ export default function PollsComponent({
         />
       )}
       <Animated.FlatList
-        ref={flatListRef}
-        initialNumToRender={10} // İlk başta sadece 10 öğe yükle
+        ref={flatListRef as React.RefObject<FlatList<Poll>>}
+        initialNumToRender={1} // İlk item'ın görünmesini garanti altına al
         maxToRenderPerBatch={5} // Her seferinde 5 öğe render et
         windowSize={5} // Görünenin biraz üstü ve altını yükle
         removeClippedSubviews={true} // Ekran dışındaki öğeleri unmount et
@@ -354,10 +350,9 @@ export default function PollsComponent({
         disableScrollViewPanResponder={true}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
-        style={{ paddingTop: pathname === "/" ? 45 : 0 }}
+        style={{ paddingTop: pathname === hookPathnames.home ? 45 : 0 }}
         refreshing={refreshing} // Pull to refresh desteği için
         onRefresh={refetch}
-        getItemLayout={getItemLayout}
       />
 
       <CustomBottomSheet

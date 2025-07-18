@@ -29,6 +29,13 @@
       "favicon": "./src/assets/images/icon.png"
     },
     "plugins": [
+        [
+        "expo-video",
+        {
+          "supportsBackgroundPlayback": false,
+          "supportsPictureInPicture": false
+        }
+      ],
       [
         "expo-router",
         {
@@ -55,7 +62,6 @@
         }
       ],
       "expo-font",
-      "expo-video",
       "expo-localization",
       "expo-web-browser"
     ],
