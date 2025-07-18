@@ -4,6 +4,7 @@ import { styles } from "./MediaContainer.styles";
 import { VideoItemProps } from "@/utils/types";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useIsFocused } from "@react-navigation/native";
+import { useAppContext } from "@/context/AppContext";
 
 const { width } = Dimensions.get("window");
 
@@ -19,12 +20,12 @@ function VideoItem({
   isStop,
   smallStyle
 }: VideoItemProps) {
-  // VideoPlayer instance
+  const isFocused = useIsFocused();
+  const { isMuted } = useAppContext();
   const player = useVideoPlayer(uri, (player) => {
     player.loop = true;
+    player.muted = !!isSmall;
   });
-
-  const isFocused = useIsFocused();
 
   const shouldPlay = isFocused && !isStop && isVisible && itemIndex === currentIndex;
   useEffect(() => {
@@ -34,6 +35,14 @@ function VideoItem({
       player.pause();
     }
   }, [shouldPlay, player]);
+
+  useEffect(() => {
+    if (isMuted) {
+      player.muted = true;
+    } else {
+      player.muted = false;
+    }
+  }, [isMuted]);
 
   const styleCondition = isSmall
     ? smallStyle ? smallStyle : { width: size, borderRadius: 10, height: size }

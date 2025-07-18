@@ -123,7 +123,7 @@ export default function Login() {
 
         <TextInput
           keyboardType="email-address"
-          textContentType="oneTimeCode"
+          textContentType="emailAddress"
           placeholder={"Email"}
           onChangeText={(text) => handleChange("email", text)}
           value={formData.email}
@@ -139,7 +139,7 @@ export default function Login() {
 
         <View>
           <TextInput
-            textContentType="oneTimeCode"
+            textContentType="password"
             secureTextEntry={!isPasswordVisible}
             placeholder={"Password"}
             onChangeText={(text) => handleChange("password", text)}
@@ -236,7 +236,6 @@ const styles = StyleSheet.create({
     fontFamily: "Sen",
     alignSelf: "stretch",
     marginHorizontal: 40,
-    paddingVertical: "auto",
     marginBottom: 16,
     borderWidth: 0.5,
     borderRadius: 8,

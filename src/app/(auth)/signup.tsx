@@ -144,7 +144,7 @@ export default function SignUp() {
 
         <TextInput
           keyboardType="email-address"
-          textContentType="oneTimeCode"
+          textContentType="emailAddress"
           placeholder={"Email"}
           onChangeText={(text) => handleChange("email", text)}
           value={formData.email}
@@ -160,7 +160,7 @@ export default function SignUp() {
 
         <View>
           <TextInput
-            textContentType="oneTimeCode"
+            textContentType="password"
             secureTextEntry={!isPasswordVisible}
             placeholder={"Password"}
             onChangeText={(text) => handleChange("password", text)}
@@ -312,7 +312,6 @@ const styles = StyleSheet.create({
   textInput: {
     fontSize: 14,
     fontFamily: "Sen",
-    paddingVertical: "auto",
     alignSelf: "stretch",
     marginHorizontal: 40,
     marginBottom: 16,
