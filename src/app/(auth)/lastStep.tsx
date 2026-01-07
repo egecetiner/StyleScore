@@ -13,7 +13,6 @@ import { router } from "expo-router";
 import CustomBottomSheet from "@/components/CustomBottomSheet";
 import { SelectableList } from "@/components/SelectableList";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
-import ArrowDown from "@/assets/icons/arrow-down.svg";
 import {
   genderIcons,
   genderSingularLabels,
@@ -126,7 +125,6 @@ export default function LastStep() {
               </Text>
             </View>
 
-            <ArrowDown color={placeholderColor} />
           </TouchableOpacity>
 
           <CustomBottomSheet

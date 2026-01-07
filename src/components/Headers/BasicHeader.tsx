@@ -1,5 +1,5 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, Text, TouchableOpacity, ViewStyle } from "react-native";
 import { styles } from "./Headers.styles";
 import BackIcon from "@/assets/icons/back.svg";
 import { usePathname } from "expo-router";
@@ -11,11 +11,13 @@ const Header = ({
   icon,
   onPressIcon,
   onPressBack,
+  containerStyle
 }: {
   title: string;
   icon?: JSX.Element;
   onPressIcon?: () => void;
   onPressBack?: () => void;
+  containerStyle?: ViewStyle;
 }) => {
   const textColor = useThemeColor("text");
   const borderColor = useThemeColor("borderColor");
@@ -30,9 +32,11 @@ const Header = ({
           {
             borderColor,
             backgroundColor: headerBackground,
-           paddingTop: insets.top-5,
-                height: 40 + insets.top,
+            paddingTop: insets.top - 5,
+            height: 40 + insets.top,
+
           },
+          containerStyle,
         ]}
       >
         <View
@@ -55,7 +59,7 @@ const Header = ({
               paddingBottom: 6,
             }}
           >
-            <BackIcon width={18} height={18} color={textColor} />
+            <BackIcon width={18} height={18} color={textColor}  />
           </TouchableOpacity>
           <Text
             style={[
@@ -90,9 +94,11 @@ const Header = ({
         {
           borderColor,
           backgroundColor: headerBackground,
-              paddingTop: insets.top-5,
-                height: 40 + insets.top,
+          paddingTop: insets.top - 5,
+          height: 40 + insets.top,
+
         },
+        containerStyle,
       ]}
     >
       <Text
@@ -114,9 +120,9 @@ const Header = ({
           height: 45,
           alignItems: "flex-end",
           justifyContent: "center",
-          paddingBottom: 9,
-          paddingRight: 12,
-          paddingLeft: 8,
+          paddingBottom: 4,
+          paddingRight: 16,
+          paddingLeft: 8,                      
         }}
       >
         {icon}

@@ -1,5 +1,46 @@
+import Header from "@/components/Headers/BasicHeader";
 import PollsComponent from "@/components/Polls";
+import { View, Text } from "react-native";
+import Hamburger from "@/assets/icons/hamburger.svg";
+import { useThemeColor } from "@/hooks/useThemeColor";
+import { routerPathnames } from "@/utils/constants/routes";
+import { router } from "expo-router";
+import { userData } from "@/utils/mockData";
+import { Image } from 'expo-image';
+import RandomGirl from "@/assets/images/randomGirl.png";
 
 export default function Profile() {
-  return <PollsComponent isGridList={true}/>;
+  const textColor = useThemeColor("text");
+  const background = useThemeColor("background");
+
+  return (
+    <View style={{ flex: 1, backgroundColor: background }}>
+      <Header
+        containerStyle={{ borderWidth: 0, borderColor: "transparent", backgroundColor: background }}
+        title={userData.username}
+        icon={<Hamburger width={24} height={24} color={textColor} />}
+        onPressIcon={() => { router.push(routerPathnames.settings) }}
+      />
+      <View style={{ marginTop: 5, marginLeft: 21, flexDirection: "row" }}>
+        <Image contentFit="cover" style={{ borderRadius: 100, width: 85, height: 85, }} source={RandomGirl} />
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", flex: 1, marginHorizontal: 40 }}>
+          <View>
+            <Text style={{ fontFamily: "IBMPlexSansSemiBold", fontSize: 16, color: textColor }}>15</Text>
+            <Text style={{ fontFamily: "IBMPlexSansRegular", fontSize: 16,color: textColor  }}>anket</Text>
+          </View>
+          <View style={{ marginLeft: 24 }}>
+            <Text style={{ fontFamily: "IBMPlexSansSemiBold", fontSize: 16,color: textColor  }}>15</Text>
+            <Text style={{ fontFamily: "IBMPlexSansRegular", fontSize: 16,color: textColor  }}>takipçi</Text>
+          </View>
+          <View style={{ marginLeft: 24 }}>
+            <Text style={{ fontFamily: "IBMPlexSansSemiBold", fontSize: 16,color: textColor  }}>15</Text>
+            <Text style={{ fontFamily: "IBMPlexSansRegular", fontSize: 16,color: textColor  }}>takip</Text>
+          </View>
+        </View>
+
+      </View>
+    <Text style={{marginTop: 16, marginLeft: 21, fontFamily: "IBMPlexSansRegular", fontSize: 16, color: textColor }}>Bio</Text>
+      <PollsComponent isGridList={true} />
+    </View>
+  )
 }

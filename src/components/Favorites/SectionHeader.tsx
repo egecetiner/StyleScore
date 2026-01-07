@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
     },
     sectionTitle: {
         fontSize: 24,
-        fontFamily: 'IBMPlexSansBold',
+        fontFamily: 'IBMPlexSansSemiBold',
     }
 });
 

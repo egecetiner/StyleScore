@@ -8,7 +8,7 @@ import {
 import { useState, useCallback, useRef, useEffect } from "react";
 import ProgressBar from "@/components/ProgressBar";
 
-import { pollData, userData } from "@/utils/mockData";
+import { pollData } from "@/utils/mockData";
 import { BottomSheetType, Genders, Poll, PollType } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -30,9 +30,8 @@ import ResultCompetition from "./BottomSheetContents/ResultContents/ResultCompet
 import SmallGridItem from "../MediaContainer/SmallGridItem";
 import Header from "../Headers/BasicHeader";
 import Filter from "@/assets/icons/filter.svg";
-import Hamburger from "@/assets/icons/hamburger.svg";
-import { router, usePathname } from "expo-router";
-import { hookPathnames, routerPathnames } from "@/utils/constants/routes";
+import {  usePathname } from "expo-router";
+import { hookPathnames } from "@/utils/constants/routes";
 
 export default function PollsComponent({
   isVoteRequired,
@@ -258,17 +257,6 @@ export default function PollsComponent({
     setBottomSheetType(BottomSheetType.Filter);
   };
 
-  const getTitle = () => {
-    switch (pathname) {
-      case hookPathnames.profile:
-        return userData.username;
-      case hookPathnames.votedPolls:
-        return "Oyladığım Anketler";
-      default:
-        return "";
-    }
-  };
-
   const renderGridItem = ({ item, index }: { item: any; index: number }) => (
     <TouchableOpacity
       style={{ marginBottom: 1 }}
@@ -289,12 +277,6 @@ export default function PollsComponent({
 
   return isGrid ? (
     <GestureHandlerRootView style={[styles.container, { backgroundColor }]}>
-      <Header
-        title={getTitle()}
-        onPressBack={pathname === hookPathnames.votedPolls ? () => router.back() : undefined}
-        icon={pathname === hookPathnames.profile ? <Hamburger width={24} height={24} color={textColor} /> : <Filter color={textColor} />}
-        onPressIcon={pathname === hookPathnames.profile ? () => { router.push(routerPathnames.settings) } : openFilters}
-      />
       <FlatList
         showsVerticalScrollIndicator={false}
         data={fetchedPollData}
@@ -322,7 +304,7 @@ export default function PollsComponent({
         <AnimatedHeader setOpenFilters={openFilters} translateY={translateY} contentOpacity={contentOpacity} />
       ) : (
         <Header
-          title={getTitle()}
+          title={""}
           onPressBack={() => {
             if (prevPollData) {               
               setFetchedPollData(prevPollData);

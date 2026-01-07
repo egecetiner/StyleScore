@@ -28,10 +28,10 @@ const AnimatedHeader = ({
         styles.animatedHeader,
         {
           borderColor,
-          backgroundColor: headerBackground, // Temadan gelen rengi kullan
+          backgroundColor: headerBackground, 
           transform: [{ translateY }],
           paddingLeft: title ? 0 : 21,
-          paddingTop: insets.top, 
+          paddingTop: insets.top,
           height: 40 + insets.top,
         },
       ]}
@@ -48,7 +48,7 @@ const AnimatedHeader = ({
             >
               <BackIcon color={textColor} />
             </TouchableOpacity>
-            <Text style={[styles.animatedSemiHeaderText, { color: textColor }]}> 
+            <Text style={[styles.animatedSemiHeaderText, { color: textColor }]}>
               {title}
             </Text>
           </View>

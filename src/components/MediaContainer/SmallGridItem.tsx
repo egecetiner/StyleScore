@@ -5,8 +5,7 @@ import { Image } from "expo-image";
 
 function SmallGridItem({ item, visibleItemIds, size }: any) {
 
-  const isVisible =
-    visibleItemIds?.includes(item.id)
+  const isVisible = false
 
   let maxIndex = 0;
   if (item.pollType === PollType.Competition) {
