@@ -1,19 +1,20 @@
 import React, { useEffect } from "react";
-import { View, Text, TouchableOpacity } from "react-native";
-import SmallMediaItem from "../MediaContainer/SmallMediaItem";
-import { useThemeColor } from "@/hooks/useThemeColor";
-import { CompetitionPollChoiceProps } from "@/utils/types";
-import { styles } from "./Competition.styles";
+import { View, Text, TouchableOpacity, TextInput } from "react-native";
 import Animated, {
   useSharedValue,
   useAnimatedProps,
+  useAnimatedStyle,
   withTiming,
   Easing,
   withSequence,
   cancelAnimation,
 } from "react-native-reanimated";
-import { TextInput } from "react-native";
 import { useTranslation } from "react-i18next";
+
+import SmallMediaItem from "../MediaContainer/SmallMediaItem";
+import { useThemeColor } from "@/hooks/useThemeColor";
+import { CompetitionPollChoiceProps } from "@/utils/types";
+import { styles } from "./Competition.styles";
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
@@ -29,14 +30,20 @@ const PollChoice = ({
   isVoteRequired,
 }: CompetitionPollChoiceProps) => {
   const { t } = useTranslation();
+
   const buttonText = useThemeColor("buttonText");
   const competitionLayoutColor = useThemeColor("competitionLayoutColor");
   const text = useThemeColor("text");
   const competitionBorderColor = useThemeColor("competitionBorderColor");
-  const animatedPercentage = useSharedValue(percentage); 
+
+  const animatedPercentage = useSharedValue(percentage);
   const shakeAnim = useSharedValue(0);
+
   const ptsLabel = t("pts");
 
+  // -------------------------
+  // EFFECTS
+  // -------------------------
   useEffect(() => {
     if (isVoteRequired) {
       if (isVoted) {
@@ -62,10 +69,23 @@ const PollChoice = ({
     }
   }, [isVoted, percentage, orderIndex, isVoteRequired]);
 
+  // -------------------------
+  // ANIMATED PROPS (TEXT)
+  // -------------------------
   const animatedProps = useAnimatedProps(() => ({
     text: `${Math.round(animatedPercentage.value)} ${ptsLabel}`,
   }));
 
+  // -------------------------
+  // ANIMATED STYLE (SHAKE)
+  // -------------------------
+  const shakeStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: shakeAnim.value }],
+  }));
+
+  // -------------------------
+  // RENDER
+  // -------------------------
   if (rateMedias[index] !== 0) {
     return (
       <View>
@@ -77,9 +97,7 @@ const PollChoice = ({
           }}
           style={[
             styles.smallMediaContainer,
-            {
-              backgroundColor: competitionLayoutColor,
-            },
+            { backgroundColor: competitionLayoutColor },
           ]}
         >
           {isVoted ? (
@@ -109,34 +127,34 @@ const PollChoice = ({
         </TouchableOpacity>
       </View>
     );
-  } else {
-    return (
-      <TouchableOpacity
-        activeOpacity={1}
-        disabled={isVoted}
-        onPress={() => {
-          setOrderIndex && setOrderIndex(index);
-        }}
-      >
-        <Animated.View
-          style={[
-            styles.smallMediaContainer,
-            {
-              borderWidth: orderIndex === index ? 1.35 : 0,
-              borderColor:
-                orderIndex === index ? competitionBorderColor : "default",
-              backgroundColor: competitionLayoutColor,
-              transform: [{ translateX: shakeAnim }],
-            },
-          ]}
-        >
-          <Text style={[styles.pollChoiceNumber, { color: buttonText }]}>
-            {index + 1}
-          </Text>
-        </Animated.View>
-      </TouchableOpacity>
-    );
   }
+
+  return (
+    <TouchableOpacity
+      activeOpacity={1}
+      disabled={isVoted}
+      onPress={() => {
+        setOrderIndex && setOrderIndex(index);
+      }}
+    >
+      <Animated.View
+        style={[
+          styles.smallMediaContainer,
+          {
+            borderWidth: orderIndex === index ? 1.35 : 0,
+            borderColor:
+              orderIndex === index ? competitionBorderColor : undefined,
+            backgroundColor: competitionLayoutColor,
+          },
+          shakeStyle, // ✅ SADECE BURADA shared value
+        ]}
+      >
+        <Text style={[styles.pollChoiceNumber, { color: buttonText }]}>
+          {index + 1}
+        </Text>
+      </Animated.View>
+    </TouchableOpacity>
+  );
 };
 
 export default React.memo(PollChoice);

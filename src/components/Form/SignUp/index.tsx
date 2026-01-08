@@ -98,7 +98,12 @@ export default function SignUpComponent() {
                             { backgroundColor: continueGoogle },
                         ]}
                     >
-                        <AppleIcon height={20} width={20} />
+                        <AppleIcon
+                            height={20}
+                            width={20}
+                            color={continueButtonText}
+                            style={styles.appleIcon}
+                        />
                         <Text style={[styles.socialText, { color: continueButtonText }]}>
                             Apple
                         </Text>

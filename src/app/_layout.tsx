@@ -9,10 +9,10 @@ import { useColorScheme } from "react-native";
 import "@/i18n";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AppProvider } from "@/context/AppContext";
-import { checkNetwork } from "@/utils/scripts/checkNetwork";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import DetailsHeader from "@/components/Headers/DetailsHeader";
 import { AuthProvider } from "@/context/AuthContext";
+import { useCheckNetwork } from "@/utils/hooks/useCheckNetwork";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -29,7 +29,7 @@ export default function RootLayout() {
     SenRegular: require("../assets/fonts/Sen-Regular.ttf"),
     SenSemiBold: require("../assets/fonts/Sen-SemiBold.ttf"),
   });
-
+const { checkNetwork } = useCheckNetwork();
   useEffect(() => {
     checkNetwork();
     const intervalId = setInterval(checkNetwork, 10000);
