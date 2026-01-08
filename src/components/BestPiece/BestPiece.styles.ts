@@ -74,7 +74,6 @@ export const styles = StyleSheet.create({
     display: "flex",
     alignItems: "center",
     marginLeft: 16,
-    flex: 1,
   },
   iconButton: {
     paddingTop: 20,

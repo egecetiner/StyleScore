@@ -130,7 +130,7 @@ const CommentContent = ({
 
   return (
     <BottomSheetView>
-      <View style={styles.headerContainer}>
+   <View style={[styles.headerContainer, { borderColor }]}>
         <Text style={[styles.headerText, { color: textColor }]}>Yorumlar</Text>
       </View>
       {isVoted ? (

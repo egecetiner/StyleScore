@@ -148,7 +148,7 @@ export type MediaContainerProps = {
   overlayOpacity?: Animated.Value;
   setSelectedStars?: Dispatch<SetStateAction<number>>;
   isVoted?: boolean;
-  isVisible: boolean;
+  isVisible?: boolean;
   selectMedia?: (selectedMedia: MediaItemType) => void;
   orderIndex?: number;
   rateMedias?: any[]
@@ -161,7 +161,7 @@ export interface MediaItemProps {
   selectedStars?: number;
   currentIndex?: number;
   itemIndex?: number;
-  isVisible: boolean;
+  isVisible?: boolean;
   size?: number;
 }
 

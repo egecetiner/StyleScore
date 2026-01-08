@@ -3,10 +3,7 @@ import VideoItem from "./VideoItem";
 import { PollType } from "@/utils/types";
 import { Image } from "expo-image";
 
-function SmallGridItem({ item, visibleItemIds, size }: any) {
-
-  const isVisible = false
-
+function SmallGridItem({ item, size }: any) {
   let maxIndex = 0;
   if (item.pollType === PollType.Competition) {
     const maxPopularity = Math.max(...item.popularity);
@@ -17,7 +14,7 @@ function SmallGridItem({ item, visibleItemIds, size }: any) {
     return (
       <VideoItem
         uri={media.uri}
-        isVisible={isVisible}
+        isVisible={false}
         isSmall={true}
         smallStyle={{ width: size, height: size }}
         size={size}

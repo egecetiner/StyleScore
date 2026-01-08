@@ -1,5 +1,4 @@
 import Header from "@/components/Headers/BasicHeader";
-import PollsComponent from "@/components/Polls";
 import { View, Text } from "react-native";
 import Hamburger from "@/assets/icons/hamburger.svg";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -8,6 +7,7 @@ import { router } from "expo-router";
 import { userData } from "@/utils/mockData";
 import { Image } from 'expo-image';
 import RandomGirl from "@/assets/images/randomGirl.png";
+import GridPoll from "@/components/Polls/GridPoll";
 
 export default function Profile() {
   const textColor = useThemeColor("text");
@@ -39,8 +39,8 @@ export default function Profile() {
         </View>
 
       </View>
-    <Text style={{marginTop: 16, marginLeft: 21, fontFamily: "IBMPlexSansRegular", fontSize: 16, color: textColor }}>Bio</Text>
-      <PollsComponent isGridList={true} />
+    <Text style={{marginTop: 16, marginLeft: 21, fontFamily: "IBMPlexSansRegular", fontSize: 16, color: textColor, marginBottom :16 }}>Wait for it</Text>
+      <GridPoll />
     </View>
   )
 }

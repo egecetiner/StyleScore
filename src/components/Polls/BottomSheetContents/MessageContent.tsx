@@ -37,7 +37,7 @@ const MessageContent = ({
   return (
     <BottomSheetView>
       {step !== MessageStep.Done && (
-        <View style={styles.headerContainer}>
+      <View style={[styles.headerContainer, { borderColor }]}>
           <Text style={[styles.headerText, { color: textColor }]}>
             Mesaj Gönder
           </Text>

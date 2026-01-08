@@ -4,7 +4,6 @@ import {
   Text,
   Dimensions,
   ScrollView,
-  Platform,
   TouchableOpacity,
 } from "react-native";
 import { BlurView } from "expo-blur";
@@ -13,9 +12,6 @@ import MediaItem from "./MediaItem";
 import { styles } from "./MediaContainer.styles";
 import { MediaContainerProps } from "@/utils/types";
 import { useTranslation } from "react-i18next";
-import { FontAwesome6, Octicons } from "@expo/vector-icons";
-import { useAppContext } from "@/context/AppContext";
-import * as Haptics from "expo-haptics";
 
 const { width } = Dimensions.get("window");
 
@@ -25,15 +21,13 @@ function MediaContainer({
   setSelectedStars,
   overlayOpacity,
   isVoted,
-  isVisible,
+  isVisible = true,
   selectMedia,
   orderIndex,
   rateMedias,
 }: MediaContainerProps) {
   const { t } = useTranslation();
-  const { isMuted, setIsMuted } = useAppContext();
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isStop, setIsStop] = useState(false);
   const scrollViewRef = useRef<ScrollView>(null);
   const handleMomentumScrollEnd = useCallback((event: any) => {
     const newIndex = Math.round(event.nativeEvent.contentOffset.x / width);
@@ -50,14 +44,6 @@ function MediaContainer({
     selectedStars && !isVoted ? "light" : "systemChromeMaterialDark";
   const selectCondition = selectMedia && !isVoted && orderIndex !== -1;
 
-  const onPressContainer = () => {
-    if (medias[currentIndex].type === "video" && !selectedStars) {
-      if (Platform.OS === "ios") {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      }
-      setIsStop((prev) => !prev);
-    }
-  };
 
   const onSelectMedia = () => {
     selectCondition && selectMedia(medias[currentIndex]);
@@ -86,53 +72,6 @@ function MediaContainer({
           <Text style={styles.count}>
             {`${currentIndex + 1}/${medias.length}`}
           </Text>
-        </BlurView>
-      )}
-
-      {medias[currentIndex].type === "video" && isStop && (
-        <BlurView
-          intensity={100}
-          tint={tintCondition}
-          style={styles.muteContainer}
-        >
-          <TouchableOpacity
-            activeOpacity={1}
-            onPress={() => {
-              if (Platform.OS === "ios") {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-              }
-              setIsMuted((prev) => !prev);
-              setIsStop(false);
-            }}
-            style={styles.mutePressable}
-          >
-            {isMuted ? (
-              <Octicons name="mute" size={16} color="white" />
-            ) : (
-              <Octicons name="unmute" size={16} color="white" />
-            )}
-          </TouchableOpacity>
-        </BlurView>
-      )}
-
-      {medias[currentIndex].type === "video" && isStop && (
-        <BlurView
-          intensity={100}
-          tint={tintCondition}
-          style={styles.playContainer}
-        >
-          <TouchableOpacity
-            activeOpacity={1}
-            onPress={() => {
-              if (Platform.OS === "ios") {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-              }
-              setIsStop(false);
-            }}
-            style={styles.playPressable}
-          >
-            <FontAwesome6 name="play" size={20} color="white" />
-          </TouchableOpacity>
         </BlurView>
       )}
 
@@ -172,12 +111,10 @@ function MediaContainer({
       {isSingleMedia ? (
         <TouchableOpacity
           activeOpacity={1}
-          onLongPress={onPressContainer}
           delayLongPress={200}
           style={styles.container}
         >
           <MediaItem
-            isStop={isStop}
             media={medias[0]}
             overlayStyle={overlayStyle}
             selectedStars={selectedStars || 0}
@@ -198,13 +135,11 @@ function MediaContainer({
           {medias.map((media, index) => (
             <TouchableOpacity
               activeOpacity={1}
-              onLongPress={onPressContainer}
               delayLongPress={200}
               key={index}
               style={[styles.imageWrapper, { width }]}
             >
               <MediaItem
-                isStop={isStop}
                 media={media}
                 overlayStyle={overlayStyle}
                 selectedStars={selectedStars || 0}

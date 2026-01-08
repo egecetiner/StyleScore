@@ -4,9 +4,9 @@ import { styles } from "./MediaContainer.styles";
 import { MediaItemProps } from "@/utils/types";
 import { Image } from "expo-image";
 
-function SmallMediaItem({ media, isVisible, size }: MediaItemProps) {
+function SmallMediaItem({ media, size }: MediaItemProps) {
   if (media.type === "video") {
-    return <VideoItem uri={media.uri} isVisible={isVisible} isSmall={true} size={size} />;
+    return <VideoItem uri={media.uri} isSmall={true} size={size} />;
   }
 
   return (

@@ -23,7 +23,6 @@ import {
   openPollSettings,
   openResults,
 } from "@/utils/scripts/openBottomSheet";
-import { usePathname } from "expo-router";
 import CommentIcon from "@/assets/icons/comment.svg";
 import SendMessage from "@/assets/icons/send-message.svg";
 import ResponsesIcon from "@/assets/icons/responses.svg";
@@ -48,7 +47,6 @@ const BestPiece = memo(
     }));
 
     const [isVoted, setIsVoted] = useState(false);
-    const pathname = usePathname();
     const positionAnims = useMemo(
       () =>
         new Array(pollChoiceCount)
@@ -166,7 +164,7 @@ const BestPiece = memo(
     }, [pollChoiceCount]);
 
     return (
-      <View style={{ borderColor }}>
+      <View style={{ borderColor}}>
         <TitleContainer
           title={item.title}
           pollType={PollType.BestPiece}
@@ -211,7 +209,7 @@ const BestPiece = memo(
             </Text>
           </TouchableOpacity>}
 
-          {pathname === "/myPolls" ? null : item.messagesAllowed ? (
+        
             <TouchableOpacity
               activeOpacity={1}
               style={styles.iconButtonWithMargin}
@@ -222,7 +220,7 @@ const BestPiece = memo(
                 {t("message")}
               </Text>
             </TouchableOpacity>
-          ): null}
+   
         </View>
       </View>
     );

@@ -2,8 +2,6 @@ import {
   Animated,
   FlatList,
   ViewToken,
-  Dimensions,
-  TouchableOpacity,
 } from "react-native";
 import { useState, useCallback, useRef, useEffect } from "react";
 import ProgressBar from "@/components/ProgressBar";
@@ -27,7 +25,6 @@ import CommentContent from "./BottomSheetContents/CommentContent";
 import MessageContent from "./BottomSheetContents/MessageContent";
 import ResultRateIt from "./BottomSheetContents/ResultContents/ResultRateIt";
 import ResultCompetition from "./BottomSheetContents/ResultContents/ResultCompetition";
-import SmallGridItem from "../MediaContainer/SmallGridItem";
 import Header from "../Headers/BasicHeader";
 import Filter from "@/assets/icons/filter.svg";
 import {  usePathname } from "expo-router";
@@ -35,10 +32,8 @@ import { hookPathnames } from "@/utils/constants/routes";
 
 export default function PollsComponent({
   isVoteRequired,
-  isGridList,
 }: {
   isVoteRequired?: boolean;
-  isGridList: boolean;
 }) {
   const pathname = usePathname();
   // Get flatListRef from context for FlatList ref usage
@@ -46,13 +41,11 @@ export default function PollsComponent({
   const backgroundColor = useThemeColor("background");
   const textColor = useThemeColor("text");
   const [refreshing, setRefreshing] = useState(false);
-  const [isGrid, setIsGrid] = useState(isGridList);
   const [fetchedPollData, setFetchedPollData] = useState<Poll[]>(
     pollData
   );
   const [prevPollData, setPrevPollData] = useState<Poll[] | null>(null);
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
-
   const [bottomSheetType, setBottomSheetType] = useState("");
   const [bottomSheetPollItem, setBottomSheetPollItem] = useState<
     Poll | undefined
@@ -257,48 +250,7 @@ export default function PollsComponent({
     setBottomSheetType(BottomSheetType.Filter);
   };
 
-  const renderGridItem = ({ item, index }: { item: any; index: number }) => (
-    <TouchableOpacity
-      style={{ marginBottom: 1 }}
-      onPress={() => {
-        const index = fetchedPollData.findIndex((poll) => poll.id === item.id);
-        setPrevPollData(fetchedPollData);
-        setFetchedPollData([fetchedPollData[index]] as Poll[]);
-        setIsGrid(false);
-      }}
-    >
-      <SmallGridItem
-        item={item}
-        visibleItemIds={visibleItemIds}
-        size={(Dimensions.get("window").width - 2) / 3}
-      />
-    </TouchableOpacity>
-  );
-
-  return isGrid ? (
-    <GestureHandlerRootView style={[styles.container, { backgroundColor }]}>
-      <FlatList
-        showsVerticalScrollIndicator={false}
-        data={fetchedPollData}
-        keyExtractor={(item) => item.id.toString()}
-        renderItem={renderGridItem}
-        numColumns={3}
-        columnWrapperStyle={{
-          justifyContent: "space-between",
-        }}
-        initialNumToRender={1} // İlk item'ın görünmesini garanti altına al
-        onViewableItemsChanged={onViewableItemsChanged}
-        viewabilityConfig={viewabilityConfig}
-      />
-      <CustomBottomSheet
-        ref={bottomSheetModalRef}
-        containerStyle={styles.contentContainer}
-        onDismiss={handleDismiss}
-      >
-        <BottomSheetContent />
-      </CustomBottomSheet>
-    </GestureHandlerRootView>
-  ) : (
+  return  (
     <GestureHandlerRootView style={[styles.container, { backgroundColor }]}>
       {pathname === hookPathnames.home ? (
         <AnimatedHeader setOpenFilters={openFilters} translateY={translateY} contentOpacity={contentOpacity} />
@@ -309,7 +261,6 @@ export default function PollsComponent({
             if (prevPollData) {               
               setFetchedPollData(prevPollData);
               setPrevPollData(null);
-              setIsGrid(true);;
             }
           }}
           icon={<Filter color={textColor} />}
@@ -335,6 +286,7 @@ export default function PollsComponent({
         style={{ paddingTop: pathname === hookPathnames.home ? 45 : 0 }}
         refreshing={refreshing} // Pull to refresh desteği için
         onRefresh={refetch}
+
       />
 
       <CustomBottomSheet

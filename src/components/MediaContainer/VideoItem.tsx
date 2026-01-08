@@ -14,7 +14,7 @@ function VideoItem({
   selectedStars,
   currentIndex,
   itemIndex,
-  isVisible,
+  isVisible = true,
   isSmall,
   size,
   isStop,
@@ -37,12 +37,12 @@ function VideoItem({
   }, [shouldPlay, player]);
 
   useEffect(() => {
-    if (isMuted) {
+    if (isMuted || isSmall) {
       player.muted = true;
     } else {
       player.muted = false;
     }
-  }, [isMuted]);
+  }, [isMuted, isSmall]);
 
   const styleCondition = isSmall
     ? smallStyle ? smallStyle : { width: size, borderRadius: 10, height: size }

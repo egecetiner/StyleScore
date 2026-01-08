@@ -32,6 +32,7 @@ export const routerPathnames = {
   profile: "/(tabs)/(profile)/profile",
   settings: "/(tabs)/(profile)/settings",
   votedPolls: "/(tabs)/(profile)/votedPolls",
+  singlePoll: "/(tabs)/(profile)/singlePoll"
 } as const;
 
 export type RouterPathname =
