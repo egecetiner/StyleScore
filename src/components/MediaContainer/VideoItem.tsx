@@ -21,7 +21,6 @@ function VideoItem({
   smallStyle
 }: VideoItemProps) {
   const isFocused = useIsFocused();
-  const { isMuted } = useAppContext();
   const player = useVideoPlayer(uri, (player) => {
     player.loop = true;
     player.muted = !!isSmall;
@@ -37,12 +36,12 @@ function VideoItem({
   }, [shouldPlay, player]);
 
   useEffect(() => {
-    if (isMuted || isSmall) {
+    if (isSmall) {
       player.muted = true;
     } else {
       player.muted = false;
     }
-  }, [isMuted, isSmall]);
+  }, [ isSmall]);
 
   const styleCondition = isSmall
     ? smallStyle ? smallStyle : { width: size, borderRadius: 10, height: size }

@@ -3,7 +3,7 @@ import {
   FlatList,
   ViewToken,
 } from "react-native";
-import { useState, useCallback, useRef, useEffect, useMemo } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import ProgressBar from "@/components/ProgressBar";
 
 import { pollData } from "@/utils/mockData";
@@ -14,21 +14,11 @@ import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import CustomBottomSheet from "@/components/CustomBottomSheet";
 import PollItem from "./PollItem";
 import { styles } from "./Polls.styles";
-import FilterContent from "./BottomSheetContents/FilterContent";
 import { genderTypes, pollTypes } from "@/utils/constants/basicConstants";
 import AnimatedHeader from "../Headers/AnimatedHeader";
-import SettingsContent from "./BottomSheetContents/SettingsContent";
-import ResultHotOrNot from "./BottomSheetContents/ResultContents/ResultHotOrNot";
-import ResultBestPiece from "./BottomSheetContents/ResultContents/ResultBestPiece";
 import { useAppContext } from "@/context/AppContext";
-import CommentContent from "./BottomSheetContents/CommentContent";
-import MessageContent from "./BottomSheetContents/MessageContent";
-import ResultRateIt from "./BottomSheetContents/ResultContents/ResultRateIt";
-import ResultCompetition from "./BottomSheetContents/ResultContents/ResultCompetition";
-import Header from "../Headers/BasicHeader";
-import Filter from "@/assets/icons/filter.svg";
-import {  usePathname } from "expo-router";
-import { hookPathnames } from "@/utils/constants/routes";
+import { usePathname } from "expo-router";
+import { PollsBottomSheetContent } from "./BottomSheetContents";
 
 export default function PollsComponent({
   isVoteRequired,
@@ -36,17 +26,14 @@ export default function PollsComponent({
   isVoteRequired?: boolean;
 }) {
   const pathname = usePathname();
-  // Get flatListRef from context for FlatList ref usage
   const { flatListRef } = useAppContext();
   const backgroundColor = useThemeColor("background");
-  const textColor = useThemeColor("text");
   const [refreshing, setRefreshing] = useState(false);
   const [fetchedPollData, setFetchedPollData] = useState<Poll[]>(
     pollData
   );
-  const [prevPollData, setPrevPollData] = useState<Poll[] | null>(null);
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
-  const [bottomSheetType, setBottomSheetType] = useState("");
+  const [bottomSheetType, setBottomSheetType] = useState<BottomSheetType | "">("");
   const [bottomSheetPollItem, setBottomSheetPollItem] = useState<
     Poll | undefined
   >(undefined);
@@ -91,14 +78,14 @@ export default function PollsComponent({
     },
     []
   );
- const openBottomSheet = useCallback(
-  (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => {
-    setBottomSheetType(bottomSheetType);
-    setBottomSheetPollItem(pollItem);
-    setBottomSheetPollItemIsVoted(isVoted);
-  },
-  []
-);
+  const openBottomSheet = useCallback(
+    (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => {
+      setBottomSheetType(bottomSheetType);
+      setBottomSheetPollItem(pollItem);
+      setBottomSheetPollItemIsVoted(isVoted);
+    },
+    []
+  );
   // Memoized render function for PollItem to avoid unnecessary re-renders
   const renderPollItem = useCallback(
     ({ item }: { item: Poll }) => {
@@ -147,92 +134,6 @@ export default function PollsComponent({
     { useNativeDriver: true }
   );
 
-  const BottomSheetContent = useMemo(() => {
-    switch (bottomSheetType) {
-      case BottomSheetType.Filter:
-        return (
-          <FilterContent
-            hasPollbyGenderFilter={
-              pathname === hookPathnames.profile ? false : true
-            }
-            filters={tempFilters}
-            toggleSelection={toggleSelection}
-            toggleState={toggleState}
-            openStates={openStates}
-            onPressButton={() => {
-              setFilters(tempFilters);
-              handleDismiss();
-            }}
-          />
-        );
-      case BottomSheetType.PollSettings:
-        return (
-          <SettingsContent
-            bottomSheetPollItem={bottomSheetPollItem}
-            handleDismiss={handleDismiss}
-          />
-        );
-      case BottomSheetType.Message:
-        return (
-          <MessageContent
-            bottomSheetPollItem={bottomSheetPollItem}
-            handleDismiss={handleDismiss}
-            isVoted={bottomSheetPollItemIsVoted}
-          />
-        );
-      case BottomSheetType.Comment:
-        return (
-          <CommentContent
-            bottomSheetPollItem={bottomSheetPollItem}
-            handleDismiss={handleDismiss}
-            isVoted={bottomSheetPollItemIsVoted}
-          />
-        );
-      case BottomSheetType.Result:
-        switch (bottomSheetPollItem?.pollType) {
-          case PollType.HotOrNot:
-            return (
-              <ResultHotOrNot
-                item={bottomSheetPollItem}
-                isVoted={bottomSheetPollItemIsVoted}
-                handleDismiss={handleDismiss}
-                resultGender={filters.resultGender}
-              />
-            );
-          case PollType.BestPiece:
-            return (
-              <ResultBestPiece
-                item={bottomSheetPollItem}
-                isVoted={bottomSheetPollItemIsVoted}
-                handleDismiss={handleDismiss}
-                resultGender={filters.resultGender}
-              />
-            );
-
-          case PollType.RateIt:
-            return (
-              <ResultRateIt
-                item={bottomSheetPollItem}
-                isVoted={bottomSheetPollItemIsVoted}
-                handleDismiss={handleDismiss}
-                resultGender={filters.resultGender}
-              />
-            );
-          case PollType.Competition:
-            return (
-              <ResultCompetition
-                item={bottomSheetPollItem}
-                isVoted={bottomSheetPollItemIsVoted}
-                handleDismiss={handleDismiss}
-                resultGender={filters.resultGender}
-              />
-            );
-          default:
-            return null;
-        }
-    }
-  }, [bottomSheetType, bottomSheetPollItem, bottomSheetPollItemIsVoted, filters.resultGender]);
-
   const refetch = useCallback(async () => {
     setRefreshing(true);
     try {
@@ -249,23 +150,9 @@ export default function PollsComponent({
     setBottomSheetType(BottomSheetType.Filter);
   };
 
-  return  (
+  return (
     <GestureHandlerRootView style={[styles.container, { backgroundColor }]}>
-      {pathname === hookPathnames.home ? (
-        <AnimatedHeader setOpenFilters={openFilters} translateY={translateY} contentOpacity={contentOpacity} />
-      ) : (
-        <Header
-          title={""}
-          onPressBack={() => {
-            if (prevPollData) {               
-              setFetchedPollData(prevPollData);
-              setPrevPollData(null);
-            }
-          }}
-          icon={<Filter color={textColor} />}
-          onPressIcon={openFilters}
-        />
-      )}
+      <AnimatedHeader setOpenFilters={openFilters} translateY={translateY} contentOpacity={contentOpacity} />
       <Animated.FlatList
         ref={flatListRef as React.RefObject<FlatList<Poll>>}
         initialNumToRender={1} // İlk item'ın görünmesini garanti altına al
@@ -282,19 +169,32 @@ export default function PollsComponent({
         disableScrollViewPanResponder={true}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
-        style={{ paddingTop: pathname === hookPathnames.home ? 45 : 0 }}
+        style={{ paddingTop: 45 }}
         refreshing={refreshing} // Pull to refresh desteği için
         onRefresh={refetch}
-
       />
 
-     {bottomSheetType && BottomSheetContent &&  <CustomBottomSheet
-        ref={bottomSheetModalRef}
-        containerStyle={styles.contentContainer}
-        onDismiss={handleDismiss}
-      >
-        {BottomSheetContent}
-      </CustomBottomSheet>}
+      {bottomSheetType && (
+        <CustomBottomSheet
+          ref={bottomSheetModalRef}
+          containerStyle={styles.contentContainer}
+          onDismiss={handleDismiss}
+        >
+          <PollsBottomSheetContent
+            bottomSheetType={bottomSheetType}
+            bottomSheetPollItem={bottomSheetPollItem}
+            bottomSheetPollItemIsVoted={bottomSheetPollItemIsVoted}
+            filtersResultGender={filters.resultGender}
+            tempFilters={tempFilters}
+            toggleSelection={toggleSelection}
+            toggleState={toggleState}
+            openStates={openStates}
+            handleDismiss={handleDismiss}
+            pathname={pathname}
+            setFilters={setFilters}
+          />
+        </CustomBottomSheet>
+      )}
     </GestureHandlerRootView>
   );
 }
