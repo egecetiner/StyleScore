@@ -1,3 +1,4 @@
+import "@/i18n";
 import { DarkTheme } from "@/utils/constants/colors";
 import { DefaultTheme, ThemeProvider } from "@react-navigation/native";
 import { useFonts } from "expo-font";
@@ -6,7 +7,6 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { useColorScheme } from "react-native";
-import "@/i18n";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AppProvider } from "@/context/AppContext";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
