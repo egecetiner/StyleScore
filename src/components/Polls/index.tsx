@@ -3,7 +3,7 @@ import {
   FlatList,
   ViewToken,
 } from "react-native";
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import ProgressBar from "@/components/ProgressBar";
 
 import { pollData } from "@/utils/mockData";
@@ -91,15 +91,14 @@ export default function PollsComponent({
     },
     []
   );
-  const openBottomSheet = (
-    pollItem: Poll,
-    bottomSheetType: BottomSheetType,
-    isVoted: boolean
-  ) => {
+ const openBottomSheet = useCallback(
+  (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => {
     setBottomSheetType(bottomSheetType);
     setBottomSheetPollItem(pollItem);
     setBottomSheetPollItemIsVoted(isVoted);
-  };
+  },
+  []
+);
   // Memoized render function for PollItem to avoid unnecessary re-renders
   const renderPollItem = useCallback(
     ({ item }: { item: Poll }) => {
@@ -148,7 +147,7 @@ export default function PollsComponent({
     { useNativeDriver: true }
   );
 
-  const BottomSheetContent = () => {
+  const BottomSheetContent = useMemo(() => {
     switch (bottomSheetType) {
       case BottomSheetType.Filter:
         return (
@@ -232,7 +231,7 @@ export default function PollsComponent({
             return null;
         }
     }
-  };
+  }, [bottomSheetType, bottomSheetPollItem, bottomSheetPollItemIsVoted, filters.resultGender]);
 
   const refetch = useCallback(async () => {
     setRefreshing(true);
@@ -289,13 +288,13 @@ export default function PollsComponent({
 
       />
 
-      <CustomBottomSheet
+     {bottomSheetType && BottomSheetContent &&  <CustomBottomSheet
         ref={bottomSheetModalRef}
         containerStyle={styles.contentContainer}
         onDismiss={handleDismiss}
       >
-        <BottomSheetContent />
-      </CustomBottomSheet>
+        {BottomSheetContent}
+      </CustomBottomSheet>}
     </GestureHandlerRootView>
   );
 }
