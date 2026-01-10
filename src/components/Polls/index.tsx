@@ -4,11 +4,11 @@ import {
   RefreshControl,
   ViewToken,
 } from "react-native";
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useRef } from "react";
 import ProgressBar from "@/components/ProgressBar";
 
 import { pollData } from "@/utils/mockData";
-import { BottomSheetType, Genders, Poll, PollType } from "@/utils/types";
+import { BottomSheetType, Poll } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
@@ -26,30 +26,24 @@ export default function PollsComponent() {
   const { flatListRef } = useAppContext();
   const backgroundColor = useThemeColor("background");
   const [refreshing, setRefreshing] = useState(false);
-  const [fetchedPollData, setFetchedPollData] = useState<Poll[]>(
-    pollData
-  );
+  const [fetchedPollData, setFetchedPollData] = useState<Poll[]>(pollData);
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
   const [bottomSheetType, setBottomSheetType] = useState<BottomSheetType | "">("");
-  const [bottomSheetPollItem, setBottomSheetPollItem] = useState<
-    Poll | undefined
-  >(undefined);
-  const [bottomSheetPollItemIsVoted, setBottomSheetPollItemIsVoted] =
-    useState<boolean>(false);
+  const [bottomSheetPollItem, setBottomSheetPollItem] = useState<Poll | undefined>(undefined);
+  const [bottomSheetPollItemIsVoted, setBottomSheetPollItemIsVoted] = useState(false);
+
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
+  const isSheetOpenRef = useRef(false);
+
+  const pendingOpenRef = useRef<null | { type: BottomSheetType }>(null);
+
   const [filters, setFilters] = useState({
     pollTypes: pollTypes,
     pollGender: genderTypes,
     resultGender: genderTypes,
   });
- 
-  const scrollY = useRef(new Animated.Value(0)).current;
 
-  useEffect(() => {
-    if (bottomSheetType !== "") {
-      bottomSheetModalRef.current?.present();
-    }
-  }, [bottomSheetType]);
+  const scrollY = useRef(new Animated.Value(0)).current;
 
   const viewabilityConfig = useRef({
     itemVisiblePercentThreshold: 50,
@@ -61,14 +55,26 @@ export default function PollsComponent() {
     },
     []
   );
-  const openBottomSheet = useCallback(
-    (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => {
-      setBottomSheetType(bottomSheetType);
-      setBottomSheetPollItem(pollItem);
-      setBottomSheetPollItemIsVoted(isVoted);
-    },
-    []
-  );
+
+  const openBottomSheet = (
+    pollItem: Poll,
+    type: BottomSheetType,
+    isVoted: boolean
+  ) => {
+    if (isSheetOpenRef.current) {
+      pendingOpenRef.current = { type }; // sadece type beklemede
+      bottomSheetModalRef.current?.dismiss();
+      return;
+    }
+
+    isSheetOpenRef.current = true;
+    setBottomSheetPollItem(pollItem);
+    setBottomSheetPollItemIsVoted(isVoted);
+    setBottomSheetType(type);
+
+    bottomSheetModalRef.current?.present();
+  };
+
   const renderPollItem = useCallback(
     ({ item }: { item: Poll }) => {
       return (
@@ -84,13 +90,6 @@ export default function PollsComponent() {
     [visibleItemIds, openBottomSheet, filters.resultGender]
   );
 
-
-
-  const handleDismiss = () => {
-    setBottomSheetType("");
-    setBottomSheetPollItem(undefined);
-    bottomSheetModalRef.current?.dismiss();
-  };
   const onScroll = Animated.event(
     [{ nativeEvent: { contentOffset: { y: scrollY } } }],
     { useNativeDriver: true }
@@ -99,17 +98,45 @@ export default function PollsComponent() {
   const refetch = useCallback(async () => {
     setRefreshing(true);
     try {
-      const newData = [...fetchedPollData]; // Yeni veriyi çek
-      setFetchedPollData(newData); // State’i güncelle
+      const newData = [...fetchedPollData];
+      setFetchedPollData(newData);
     } catch (error) {
       console.error("Veri çekme hatası:", error);
     } finally {
       setRefreshing(false);
     }
-  }, []);
+  }, [fetchedPollData]);
 
   const openFilters = () => {
+    if (isSheetOpenRef.current) {
+      pendingOpenRef.current = { type: BottomSheetType.Filter };
+      bottomSheetModalRef.current?.dismiss();
+      return;
+    }
+
+    isSheetOpenRef.current = true;
     setBottomSheetType(BottomSheetType.Filter);
+    bottomSheetModalRef.current?.present();
+  };
+
+  const onSheetDismiss = () => {
+    if (pendingOpenRef.current) {
+      const nextType = pendingOpenRef.current.type;
+      pendingOpenRef.current = null;
+
+      setBottomSheetType(nextType);
+      bottomSheetModalRef.current?.present();
+      return;
+    }
+
+    isSheetOpenRef.current = false;
+    setBottomSheetType("");
+    setBottomSheetPollItem(undefined);
+    setBottomSheetPollItemIsVoted(false);
+  };
+
+  const handleDismiss = () => {
+    bottomSheetModalRef.current?.dismiss();
   };
 
   return (
@@ -117,10 +144,10 @@ export default function PollsComponent() {
       <AnimatedHeader setOpenFilters={openFilters} scrollY={scrollY} />
       <Animated.FlatList
         ref={flatListRef as React.RefObject<FlatList<Poll>>}
-        initialNumToRender={1} // İlk item'ın görünmesini garanti altına al
-        maxToRenderPerBatch={5} // Her seferinde 5 öğe render et
-        windowSize={5} // Görünenin biraz üstü ve altını yükle
-        removeClippedSubviews={true} // Ekran dışındaki öğeleri unmount et
+        initialNumToRender={1}
+        maxToRenderPerBatch={5}
+        windowSize={5}
+        removeClippedSubviews={true}
         onScroll={onScroll}
         scrollEventThrottle={16}
         ListHeaderComponent={<ProgressBar />}
@@ -132,34 +159,34 @@ export default function PollsComponent() {
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         style={{ paddingTop: 45 }}
-        refreshControl={<RefreshControl
-          refreshing={refreshing}
-          onRefresh={async () => {
-            setRefreshing(true);
-            refetch()
-            setRefreshing(false);
-          }}
-          progressViewOffset={90}
-        />}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={async () => {
+              setRefreshing(true);
+              await refetch();
+              setRefreshing(false);
+            }}
+            progressViewOffset={90}
+          />
+        }
       />
 
-      {bottomSheetType && (
-        <CustomBottomSheet
-          ref={bottomSheetModalRef}
-          containerStyle={styles.contentContainer}
-          onDismiss={handleDismiss}
-        >
-          <PollsBottomSheetContent
-            bottomSheetType={bottomSheetType}
-            bottomSheetPollItem={bottomSheetPollItem}
-            bottomSheetPollItemIsVoted={bottomSheetPollItemIsVoted}
-            filtersResultGender={filters.resultGender}
-            handleDismiss={handleDismiss}
-            pathname={pathname}
-            setFilters={setFilters}
-          />
-        </CustomBottomSheet>
-      )}
+      <CustomBottomSheet
+        ref={bottomSheetModalRef}
+        containerStyle={styles.contentContainer}
+        onDismiss={onSheetDismiss}
+      >
+        <PollsBottomSheetContent
+          bottomSheetType={bottomSheetType}
+          bottomSheetPollItem={bottomSheetPollItem}
+          bottomSheetPollItemIsVoted={bottomSheetPollItemIsVoted}
+          filtersResultGender={filters.resultGender}
+          handleDismiss={handleDismiss}
+          pathname={pathname}
+          setFilters={setFilters}
+        />
+      </CustomBottomSheet>
     </GestureHandlerRootView>
   );
 }

@@ -1,94 +1,106 @@
-import { useState, useRef, useEffect } from "react";
-
-import { singlePollData } from "@/utils/mockData";
-import { BottomSheetType, Genders, Poll } from "@/utils/types";
-import { useThemeColor } from "@/hooks/useThemeColor";
+import { useState, useRef } from "react";
+import { View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
-import CustomBottomSheet from "@/components/CustomBottomSheet";
-import { genderTypes, pollTypes } from "@/utils/constants/basicConstants";
+import { router } from "expo-router";
 
+import { singlePollData } from "@/utils/mockData";
+import { BottomSheetType, Poll } from "@/utils/types";
+import { useThemeColor } from "@/hooks/useThemeColor";
+import { genderTypes } from "@/utils/constants/basicConstants";
+
+import CustomBottomSheet from "@/components/CustomBottomSheet";
 import PollItem from "@/components/Polls/PollItem";
 import Header from "@/components/Headers/BasicHeader";
-import { View } from "react-native";
-import { router } from "expo-router";
 import { PollsBottomSheetContent } from "./BottomSheetContents";
 
 export default function SinglePollComponent() {
-    const backgroundColor = useThemeColor("background");
+  const backgroundColor = useThemeColor("background");
 
-    const [bottomSheetType, setBottomSheetType] = useState<BottomSheetType | "">("");
-    const [bottomSheetPollItem, setBottomSheetPollItem] = useState<
-        Poll | undefined
-    >(undefined);
-    const [bottomSheetPollItemIsVoted, setBottomSheetPollItemIsVoted] =
-        useState<boolean>(false);
-    const bottomSheetModalRef = useRef<BottomSheetModal>(null);
+  const bottomSheetModalRef = useRef<BottomSheetModal>(null);
+  const isSheetOpenRef = useRef(false);
 
-    useEffect(() => {
-        if (bottomSheetType !== "") {
-            bottomSheetModalRef.current?.present();
-        }
-    }, [bottomSheetType]);
+  const pendingOpenRef = useRef<null | {
+    pollItem: Poll;
+    type: BottomSheetType;
+    isVoted: boolean;
+  }>(null);
 
-    const openBottomSheet = (
-        pollItem: Poll,
-        bottomSheetType: BottomSheetType,
-        isVoted: boolean
-    ) => {
-        setBottomSheetType(bottomSheetType);
-        setBottomSheetPollItem(pollItem);
-        setBottomSheetPollItemIsVoted(isVoted);
-    };
+  const [bottomSheetType, setBottomSheetType] =
+    useState<BottomSheetType | "">("");
+  const [bottomSheetPollItem, setBottomSheetPollItem] =
+    useState<Poll | undefined>(undefined);
+  const [bottomSheetPollItemIsVoted, setBottomSheetPollItemIsVoted] =
+    useState(false);
 
+  const openBottomSheet = (
+    pollItem: Poll,
+    type: BottomSheetType,
+    isVoted: boolean
+  ) => {
+    if (isSheetOpenRef.current) {
+      pendingOpenRef.current = { pollItem, type, isVoted };
+      bottomSheetModalRef.current?.dismiss();
+      return;
+    }
 
-    const handleDismiss = () => {
-        setBottomSheetType("");
-        setBottomSheetPollItem(undefined);
-        bottomSheetModalRef.current?.dismiss();
-    };
+    isSheetOpenRef.current = true;
+    setBottomSheetPollItem(pollItem);
+    setBottomSheetPollItemIsVoted(isVoted);
+    setBottomSheetType(type);
 
-    return (
-        <GestureHandlerRootView style={{ flex: 1, backgroundColor }}>
+    bottomSheetModalRef.current?.present();
+  };
 
-            <Header
-                title={"Anket"}
-                onPressBack={() => {
-                    router.back()
-                }}
-            />
+  const handleDismiss = () => {
+    bottomSheetModalRef.current?.dismiss();
+  };
 
-            <View style={{ flex: 1 }}>
-                <PollItem
-                    visibleItemIds={[singlePollData.id]}
-                    item={singlePollData}
-                    isVoteRequired={false}
-                    openBottomSheet={openBottomSheet}
-                    resultGender={genderTypes}
-                />
-            </View>
+  const onSheetDismiss = () => {
+    if (pendingOpenRef.current) {
+      const next = pendingOpenRef.current;
+      pendingOpenRef.current = null;
 
-            {bottomSheetType && (
-                <CustomBottomSheet
-                    ref={bottomSheetModalRef}
-                    containerStyle={{
-                        paddingBottom: 30,
-                        flexGrow: 1,
-                    }}
-                    onDismiss={handleDismiss}
-                >
-                    <PollsBottomSheetContent
-                        bottomSheetType={bottomSheetType}
-                        bottomSheetPollItem={bottomSheetPollItem}
-                        bottomSheetPollItemIsVoted={bottomSheetPollItemIsVoted}
-                        filtersResultGender={genderTypes}
-                        handleDismiss={handleDismiss}
-                    />
-                </CustomBottomSheet>
-            )}
+      setBottomSheetPollItem(next.pollItem);
+      setBottomSheetPollItemIsVoted(next.isVoted);
+      setBottomSheetType(next.type);
 
+      bottomSheetModalRef.current?.present();
+      return;
+    }
 
+    isSheetOpenRef.current = false;
+    setBottomSheetType("");
+    setBottomSheetPollItem(undefined);
+    setBottomSheetPollItemIsVoted(false);
+  };
 
-        </GestureHandlerRootView>
-    );
+  return (
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor }}>
+      <Header title="Anket" onPressBack={() => router.back()} />
+
+      <View style={{ flex: 1 }}>
+        <PollItem
+          visibleItemIds={[singlePollData.id]}
+          item={singlePollData}
+          isVoteRequired={false}
+          openBottomSheet={openBottomSheet}
+          resultGender={genderTypes}
+        />
+      </View>
+
+      <CustomBottomSheet
+        ref={bottomSheetModalRef}
+        onDismiss={onSheetDismiss}
+      >
+        <PollsBottomSheetContent
+          bottomSheetType={bottomSheetType}
+          bottomSheetPollItem={bottomSheetPollItem}
+          bottomSheetPollItemIsVoted={bottomSheetPollItemIsVoted}
+          filtersResultGender={genderTypes}
+          handleDismiss={handleDismiss}
+        />
+      </CustomBottomSheet>
+    </GestureHandlerRootView>
+  );
 }
