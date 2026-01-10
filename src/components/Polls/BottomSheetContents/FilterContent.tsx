@@ -28,7 +28,6 @@ const FilterContent: FC<FilterContentProps> = ({
   return (
     <BottomSheetView>
       <View>
-
           <FilterSection
             label={t("pollType")}
             isOpen={openStates.pollType}

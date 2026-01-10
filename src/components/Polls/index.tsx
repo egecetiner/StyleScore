@@ -42,7 +42,6 @@ export default function PollsComponent() {
     pollGender: genderTypes,
     resultGender: genderTypes,
   });
-
   const scrollY = useRef(new Animated.Value(0)).current;
 
   const viewabilityConfig = useRef({
@@ -181,10 +180,10 @@ export default function PollsComponent() {
           bottomSheetType={bottomSheetType}
           bottomSheetPollItem={bottomSheetPollItem}
           bottomSheetPollItemIsVoted={bottomSheetPollItemIsVoted}
-          filtersResultGender={filters.resultGender}
           handleDismiss={handleDismiss}
           pathname={pathname}
           setFilters={setFilters}
+          filters={filters}
         />
       </CustomBottomSheet>
     </GestureHandlerRootView>
