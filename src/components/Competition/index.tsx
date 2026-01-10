@@ -187,7 +187,7 @@ const Competition = memo(
               </Text>
             </TouchableOpacity>}
 
-            {pathname === "/myPolls" ? null : item.messagesAllowed ? (
+            {item.messagesAllowed ? (
               <TouchableOpacity
                 activeOpacity={1}
                 style={styles.iconButtonWithMargin}

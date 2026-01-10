@@ -9,16 +9,15 @@ import ResultBestPiece from "./ResultContents/ResultBestPiece";
 import ResultRateIt from "./ResultContents/ResultRateIt";
 import ResultCompetition from "./ResultContents/ResultCompetition";
 import { hookPathnames } from "@/utils/constants/routes";
+import { genderTypes, pollTypes } from "@/utils/constants/basicConstants";
 
 interface Props {
   bottomSheetType: BottomSheetType | "";
   bottomSheetPollItem?: Poll;
   bottomSheetPollItemIsVoted: boolean;
   filtersResultGender: string[];
-  tempFilters: any;
-  toggleSelection: (key: "resultGender" | "pollGender" | "pollTypes", value: PollType & Genders) => void
   handleDismiss: () => void;
-  pathname: string;
+  pathname?: string;
   setFilters?: (filters: any) => void; // FilterContent için gerekli
 }
 
@@ -27,12 +26,26 @@ export const PollsBottomSheetContent = ({
   bottomSheetPollItem,
   bottomSheetPollItemIsVoted,
   filtersResultGender,
-  tempFilters,
-  toggleSelection,
   handleDismiss,
   pathname,
   setFilters,
 }: Props) => {
+   const [tempFilters, setTempFilters] = useState({
+       pollTypes: pollTypes,
+       pollGender: genderTypes,
+       resultGender: genderTypes,
+     });
+     const toggleSelection = (
+       key: keyof typeof tempFilters,
+       value: PollType & Genders
+     ) => {
+       setTempFilters((prev) => ({
+         ...prev,
+         [key]: prev[key].includes(value)
+           ? prev[key].filter((item) => item !== value)
+           : [...prev[key], value],
+       }));
+     };
   const [openStates, setOpenStates] = useState({
     pollType: false,
     resultGender: false,
@@ -67,6 +80,7 @@ export const PollsBottomSheetContent = ({
           <SettingsContent
             bottomSheetPollItem={bottomSheetPollItem}
             handleDismiss={handleDismiss}
+            bottomSheetPollItemIsVoted={bottomSheetPollItemIsVoted}
           />
         );
       case BottomSheetType.Message:

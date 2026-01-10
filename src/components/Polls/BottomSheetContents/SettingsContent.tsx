@@ -3,8 +3,7 @@ import { SelectableList } from "../../SelectableList";
 import DeletePollIcon from "@/assets/icons/delete-poll.svg";
 import BlockUserIcon from "@/assets/icons/block.svg";
 import ReportPollIcon from "@/assets/icons/report.svg";
-import { usePathname } from "expo-router";
-import { Poll, PollType } from "@/utils/types";
+import { Poll } from "@/utils/types";
 import { useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import GenericButton from "../../GenericButton";
@@ -15,7 +14,7 @@ import BackIcon from "@/assets/icons/back.svg";
 import CopyIcon from "@/assets/icons/copy.svg";
 import { reportItems } from "@/utils/constants/basicConstants";
 import * as Clipboard from "expo-clipboard";
-import { Entypo } from "@expo/vector-icons";
+import { Entypo, MaterialCommunityIcons } from "@expo/vector-icons";
 
 enum SettingsStep {
   Main,
@@ -25,19 +24,19 @@ enum SettingsStep {
 }
 
 const SettingsContent = ({
-  bottomSheetPollItem,
   handleDismiss,
   commentItem,
   chatItem,
   messageItem,
+  bottomSheetPollItemIsVoted
 }: {
   bottomSheetPollItem?: Poll | undefined;
   handleDismiss?: any;
   commentItem?: any;
   chatItem?: any;
   messageItem?: any;
+  bottomSheetPollItemIsVoted: boolean
 }) => {
-  const pathname = usePathname();
   const { t } = useTranslation();
   const [step, setStep] = useState(SettingsStep.Main);
   const [selectedReasons, setSelectedReasons] = useState([]);
@@ -105,43 +104,40 @@ const SettingsContent = ({
     });
   }
 
-  const pollSettingsItems =
-    pathname === "/myPolls"
-      ? bottomSheetPollItem?.pollType === PollType.Competition
-        ? [
-            {
-              label: "Report the Poll",
-              icon: ReportPollIcon,
-              onPress: () => setStep(SettingsStep.Report),
-            },
-          ]
-        : [
-            {
-              label: "Delete poll",
-              icon: DeletePollIcon,
-              onPress: () => console.log("1"),
-            },
-          ]
-      : [
-          {
-            label: "Report the Poll",
-            icon: ReportPollIcon,
-            onPress: () => setStep(SettingsStep.Report),
-          },
-          {
-            label: "Block User",
-            icon: BlockUserIcon,
-            onPress: () => console.log("3"),
-          },
-        ];
+ const pollSettingsItems = [
+  ...(bottomSheetPollItemIsVoted
+    ? [{
+        label: "Remove the vote",
+        icon: () => (
+          <MaterialCommunityIcons
+            name="archive-remove-outline"
+            size={22}
+            color={textColor}
+          />
+        ),
+        onPress: () => console.log(1),
+      }]
+    : []),
+
+  {
+    label: "Report the Poll",
+    icon: ReportPollIcon,
+    onPress: () => setStep(SettingsStep.Report),
+  },
+  {
+    label: "Block User",
+    icon: BlockUserIcon,
+    onPress: () => console.log("3"),
+  },
+];
 
   const items = messageItem
     ? messageSettingsItems
     : commentItem
-    ? commentSettingsItems
-    : chatItem
-    ? chatSettingsItems
-    : pollSettingsItems;
+      ? commentSettingsItems
+      : chatItem
+        ? chatSettingsItems
+        : pollSettingsItems;
   return (
     <BottomSheetView>
       {step === SettingsStep.Main && (
@@ -160,9 +156,12 @@ const SettingsContent = ({
             >
               <BackIcon color={textColor} width={20} height={20} />
             </TouchableOpacity>
-            <Text style={[styles.headerText, { color: textColor }]}>
-              Reason for Reporting
-            </Text>
+            <View style={{ flex: 1, marginRight: 65 }}>
+              <Text style={[styles.headerText, { color: textColor }]}>
+                Reason for Reporting
+              </Text>
+            </View>
+
           </View>
 
           <SelectableList
@@ -215,7 +214,7 @@ const SettingsContent = ({
 
 const styles = StyleSheet.create({
   headerContainer: {
-    flexDirection: "row",
+    flexDirection: "row"
   },
   backButton: {
     width: 70,

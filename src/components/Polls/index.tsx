@@ -42,7 +42,7 @@ export default function PollsComponent() {
     pollGender: genderTypes,
     resultGender: genderTypes,
   });
-  const [tempFilters, setTempFilters] = useState(filters);
+ 
   const scrollY = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -84,20 +84,9 @@ export default function PollsComponent() {
     [visibleItemIds, openBottomSheet, filters.resultGender]
   );
 
-  const toggleSelection = (
-    key: keyof typeof filters,
-    value: PollType & Genders
-  ) => {
-    setTempFilters((prev) => ({
-      ...prev,
-      [key]: prev[key].includes(value)
-        ? prev[key].filter((item) => item !== value)
-        : [...prev[key], value],
-    }));
-  };
+
 
   const handleDismiss = () => {
-    setTempFilters(filters);
     setBottomSheetType("");
     setBottomSheetPollItem(undefined);
     bottomSheetModalRef.current?.dismiss();
@@ -165,8 +154,6 @@ export default function PollsComponent() {
             bottomSheetPollItem={bottomSheetPollItem}
             bottomSheetPollItemIsVoted={bottomSheetPollItemIsVoted}
             filtersResultGender={filters.resultGender}
-            tempFilters={tempFilters}
-            toggleSelection={toggleSelection}
             handleDismiss={handleDismiss}
             pathname={pathname}
             setFilters={setFilters}
