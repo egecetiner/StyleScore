@@ -17,10 +17,11 @@ import { useAppContext } from "@/context/AppContext";
 import { useAuthContext } from "@/context/AuthContext";
 import { useEffect } from "react";
 import { hookPathnames, routerPathnames } from "@/utils/constants/routes";
+import { CommonActions } from "@react-navigation/native";
 
 export default function TabLayout() {
   const textColor = useThemeColor("text");
-  const {flatListRef} = useAppContext();
+  const { flatListRef } = useAppContext();
   const backgroundColor = useThemeColor("background");
 
   const borderColor = useThemeColor("borderColor");
@@ -51,7 +52,28 @@ export default function TabLayout() {
   };
 
   return (
-    <Tabs screenOptions={screenOptions}>
+    <Tabs
+      screenListeners={({ navigation, route }) => ({
+        tabPress: (e) => {
+          const tabNames = ['(profile)', '(favorites)', '(createPoll)', '(home)'];
+
+          if (!tabNames.includes(route.name)) return;
+
+          const tabState = navigation.getState().routes.find(r => r.name === route.name)?.state;
+
+          if (tabState?.index && tabState.index > 0) {
+            e.preventDefault();
+
+            navigation.dispatch(
+              CommonActions.reset({
+                index: 0,
+                routes: [{ name: route.name }],
+              })
+            );
+          }
+        },
+      })}
+      screenOptions={screenOptions}>
       <Tabs.Screen
         name="(home)"
         options={{
@@ -102,7 +124,7 @@ export default function TabLayout() {
       />
       <Tabs.Screen
         name="(createPoll)"
-        
+
         options={{
           freezeOnBlur: true,
           headerShown: false,

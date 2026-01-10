@@ -323,7 +323,6 @@ export interface FilterContentProps {
     pollGender: string[];
     resultGender: string[];
   };
-  hasPollbyGenderFilter: boolean;
   toggleSelection: (
     key: "resultGender" | "pollGender" | "pollTypes",
     value: PollType & Genders

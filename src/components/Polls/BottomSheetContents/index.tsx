@@ -67,7 +67,6 @@ export const PollsBottomSheetContent = ({
       case BottomSheetType.Filter:
         return (
           <FilterContent
-            hasPollbyGenderFilter={pathname !== hookPathnames.profile}
             filters={tempFilters}
             toggleSelection={toggleSelection}
             toggleState={toggleState}
