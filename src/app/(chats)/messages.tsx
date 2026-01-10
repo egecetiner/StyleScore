@@ -54,7 +54,7 @@ export default function Messages() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
-      keyboardVerticalOffset={30}
+      keyboardVerticalOffset={80}
       style={{ flex: 1, backgroundColor: backgroundColor }}
     >
       <FlatList
@@ -85,7 +85,7 @@ export default function Messages() {
               }}
             >
               <Text
-                style={{ color: textColor, fontFamily: "IBMPlexSansRegular" }}
+                style={{ color: textColor, fontFamily: "IBMPlexSansRegular", fontSize: 15 }}
               >
                 {item.text}
               </Text>
@@ -128,7 +128,7 @@ export default function Messages() {
               height: 30,
             }}
           >
-            <AntDesign name="arrowup" size={18} color={textColor} />
+            <AntDesign name="arrow-up" size={18} color={textColor} />
           </View>
         )}
       </View>
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
   },
   textInput: {
     paddingRight: 16,
-    fontSize: 14,
+    fontSize: 15,
     fontFamily: "Sen",
     flex: 1,
     alignSelf: "center",

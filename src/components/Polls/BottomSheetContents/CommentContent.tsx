@@ -136,7 +136,7 @@ const CommentContent = ({
       {isVoted ? (
         <View>
           <FlatList
-            data={bottomSheetPollItem.comments}
+            data={bottomSheetPollItem?.comments}
             renderItem={commentsRenderItem}
             keyExtractor={(item) => item.id.toString()}
             disableScrollViewPanResponder={true}
@@ -202,7 +202,7 @@ const CommentContent = ({
                   height: 30,
                 }}
               >
-                <AntDesign name="arrowup" size={18} color={textColor} />
+                <AntDesign name="arrow-up" size={18} color={textColor} />
               </View>
             )}
           </View>
