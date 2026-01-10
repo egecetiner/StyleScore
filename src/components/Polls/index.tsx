@@ -1,6 +1,7 @@
 import {
   Animated,
   FlatList,
+  RefreshControl,
   ViewToken,
 } from "react-native";
 import { useState, useCallback, useRef, useEffect } from "react";
@@ -142,8 +143,15 @@ export default function PollsComponent() {
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         style={{ paddingTop: 45 }}
-        refreshing={refreshing} // Pull to refresh desteği için
-        onRefresh={refetch}
+        refreshControl={<RefreshControl
+          refreshing={refreshing}
+          onRefresh={async () => {
+            setRefreshing(true);
+            refetch()
+            setRefreshing(false);
+          }}
+          progressViewOffset={90}
+        />}
       />
 
       {bottomSheetType && (
