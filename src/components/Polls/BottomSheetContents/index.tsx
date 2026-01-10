@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { BottomSheetType, Genders, Poll, PollType } from "@/utils/types";
 import FilterContent from "./FilterContent";
 import SettingsContent from "./SettingsContent";
@@ -17,8 +17,6 @@ interface Props {
   filtersResultGender: string[];
   tempFilters: any;
   toggleSelection: (key: "resultGender" | "pollGender" | "pollTypes", value: PollType & Genders) => void
-  toggleState: (key: "resultGender" | "pollGender" | "pollType") => void
-  openStates: any;
   handleDismiss: () => void;
   pathname: string;
   setFilters?: (filters: any) => void; // FilterContent için gerekli
@@ -31,12 +29,23 @@ export const PollsBottomSheetContent = ({
   filtersResultGender,
   tempFilters,
   toggleSelection,
-  toggleState,
-  openStates,
   handleDismiss,
   pathname,
   setFilters,
 }: Props) => {
+  const [openStates, setOpenStates] = useState({
+    pollType: false,
+    resultGender: false,
+    pollGender: false,
+  });
+  const toggleState = (key: keyof typeof openStates) => {
+    setOpenStates(
+      (prev) =>
+        Object.fromEntries(
+          Object.keys(prev).map((k) => [k, k === key ? !prev[key] : false])
+        ) as typeof openStates
+    );
+  };
   return useMemo(() => {
     switch (bottomSheetType) {
       case BottomSheetType.Filter:
@@ -127,8 +136,6 @@ export const PollsBottomSheetContent = ({
     filtersResultGender,
     tempFilters,
     toggleSelection,
-    toggleState,
-    openStates,
     handleDismiss,
     pathname,
     setFilters,

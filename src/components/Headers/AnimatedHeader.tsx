@@ -14,14 +14,26 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const AnimatedHeader = ({
   setOpenFilters,
-  translateY,
-  contentOpacity,
+  scrollY,
 }: AnimatedHeaderTypes) => {
+
   const textColor = useThemeColor("text");
   const borderColor = useThemeColor("borderColor");
   const headerBackground = useThemeColor("headerBackground");
   const { title } = useLocalSearchParams();
   const insets = useSafeAreaInsets();
+
+    const translateY = scrollY.interpolate({
+      inputRange: [0, 45],
+      outputRange: [0, -45],
+      extrapolate: "clamp",
+    });
+    const contentOpacity = scrollY.interpolate({
+      inputRange: [0, 45],
+      outputRange: [1, 0],
+      extrapolate: "clamp",
+    });
+
   return (
     <Animated.View
       style={[

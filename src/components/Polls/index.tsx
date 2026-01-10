@@ -20,11 +20,7 @@ import { useAppContext } from "@/context/AppContext";
 import { usePathname } from "expo-router";
 import { PollsBottomSheetContent } from "./BottomSheetContents";
 
-export default function PollsComponent({
-  isVoteRequired,
-}: {
-  isVoteRequired?: boolean;
-}) {
+export default function PollsComponent() {
   const pathname = usePathname();
   const { flatListRef } = useAppContext();
   const backgroundColor = useThemeColor("background");
@@ -46,22 +42,8 @@ export default function PollsComponent({
     resultGender: genderTypes,
   });
   const [tempFilters, setTempFilters] = useState(filters);
-  const [openStates, setOpenStates] = useState({
-    pollType: false,
-    resultGender: false,
-    pollGender: false,
-  });
   const scrollY = useRef(new Animated.Value(0)).current;
-  const translateY = scrollY.interpolate({
-    inputRange: [0, 45],
-    outputRange: [0, -45],
-    extrapolate: "clamp",
-  });
-  const contentOpacity = scrollY.interpolate({
-    inputRange: [0, 45],
-    outputRange: [1, 0],
-    extrapolate: "clamp",
-  });
+
   useEffect(() => {
     if (bottomSheetType !== "") {
       bottomSheetModalRef.current?.present();
@@ -86,20 +68,19 @@ export default function PollsComponent({
     },
     []
   );
-  // Memoized render function for PollItem to avoid unnecessary re-renders
   const renderPollItem = useCallback(
     ({ item }: { item: Poll }) => {
       return (
         <PollItem
           visibleItemIds={visibleItemIds}
           item={item}
-          isVoteRequired={isVoteRequired}
+          isVoteRequired={true}
           openBottomSheet={openBottomSheet}
           resultGender={filters.resultGender}
         />
       );
     },
-    [visibleItemIds, isVoteRequired, openBottomSheet, filters.resultGender]
+    [visibleItemIds, openBottomSheet, filters.resultGender]
   );
 
   const toggleSelection = (
@@ -112,15 +93,6 @@ export default function PollsComponent({
         ? prev[key].filter((item) => item !== value)
         : [...prev[key], value],
     }));
-  };
-
-  const toggleState = (key: keyof typeof openStates) => {
-    setOpenStates(
-      (prev) =>
-        Object.fromEntries(
-          Object.keys(prev).map((k) => [k, k === key ? !prev[key] : false])
-        ) as typeof openStates
-    );
   };
 
   const handleDismiss = () => {
@@ -152,7 +124,7 @@ export default function PollsComponent({
 
   return (
     <GestureHandlerRootView style={[styles.container, { backgroundColor }]}>
-      <AnimatedHeader setOpenFilters={openFilters} translateY={translateY} contentOpacity={contentOpacity} />
+      <AnimatedHeader setOpenFilters={openFilters} scrollY={scrollY} />
       <Animated.FlatList
         ref={flatListRef as React.RefObject<FlatList<Poll>>}
         initialNumToRender={1} // İlk item'ın görünmesini garanti altına al
@@ -161,7 +133,7 @@ export default function PollsComponent({
         removeClippedSubviews={true} // Ekran dışındaki öğeleri unmount et
         onScroll={onScroll}
         scrollEventThrottle={16}
-        ListHeaderComponent={isVoteRequired ? <ProgressBar /> : null}
+        ListHeaderComponent={<ProgressBar />}
         showsVerticalScrollIndicator={false}
         data={fetchedPollData}
         renderItem={renderPollItem}
@@ -187,8 +159,6 @@ export default function PollsComponent({
             filtersResultGender={filters.resultGender}
             tempFilters={tempFilters}
             toggleSelection={toggleSelection}
-            toggleState={toggleState}
-            openStates={openStates}
             handleDismiss={handleDismiss}
             pathname={pathname}
             setFilters={setFilters}
