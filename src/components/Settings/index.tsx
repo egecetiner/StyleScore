@@ -144,7 +144,7 @@ const SettingsComponent = () => {
       },
       title: t("deleteAccount"),
       icon: <DeleteAccountIcon color={textColor} />,
-      containerStyle: { paddingLeft: 38, marginLeft: 0 },
+      containerStyle: { paddingLeft: 48, marginLeft: 0 },
     },
   ];
 

@@ -32,7 +32,7 @@ export const styles = StyleSheet.create({
     row: {
       height: 70,
       borderBottomWidth: 1,
-      marginLeft: 38,
+      marginLeft: 48,
       paddingRight: 40,
       display: "flex",
       alignItems: "center",
@@ -40,8 +40,8 @@ export const styles = StyleSheet.create({
       justifyContent: "space-between",
     },
     containerTitle: {
-      fontFamily: "SenBold",
-      fontSize: 20,
+      fontFamily: "Sen",
+      fontSize: 18,
     },
     rightArrowContainer: {
       display: "flex",
