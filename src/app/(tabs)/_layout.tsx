@@ -20,7 +20,7 @@ import { hookPathnames, routerPathnames } from "@/utils/constants/routes";
 
 export default function TabLayout() {
   const textColor = useThemeColor("text");
-  const flatListRef = useAppContext();
+  const {flatListRef} = useAppContext();
   const backgroundColor = useThemeColor("background");
 
   const borderColor = useThemeColor("borderColor");
