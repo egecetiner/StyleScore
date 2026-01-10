@@ -20,7 +20,7 @@ import { hookPathnames, routerPathnames } from "@/utils/constants/routes";
 
 export default function TabLayout() {
   const textColor = useThemeColor("text");
-const { flatListRef } = useAppContext();
+  const flatListRef = useAppContext();
   const backgroundColor = useThemeColor("background");
 
   const borderColor = useThemeColor("borderColor");
@@ -46,8 +46,8 @@ const { flatListRef } = useAppContext();
     tabBarActiveTintColor: "black",
     tabBarStyle,
     tabBarShowLabel: false,
-          lazy: true,          // ekran açılana kadar yükleme
-        unmountOnBlur: true, // eski ekranı unmount et
+    lazy: true,          // ekran açılana kadar yükleme
+    unmountOnBlur: true, // eski ekranı unmount et
   };
 
   return (
@@ -55,6 +55,7 @@ const { flatListRef } = useAppContext();
       <Tabs.Screen
         name="(home)"
         options={{
+          freezeOnBlur: true,
           headerShown: false,
           tabBarIcon: ({ color }) => (
             <TabIcon
@@ -85,6 +86,7 @@ const { flatListRef } = useAppContext();
       <Tabs.Screen
         name="(favorites)"
         options={{
+          freezeOnBlur: true,
           headerShown: false,
           tabBarIcon: ({ color }) => (
             <TabIcon
@@ -100,7 +102,9 @@ const { flatListRef } = useAppContext();
       />
       <Tabs.Screen
         name="(createPoll)"
+        
         options={{
+          freezeOnBlur: true,
           headerShown: false,
           tabBarIcon: ({ color }) => (
             <TabIcon
@@ -117,6 +121,7 @@ const { flatListRef } = useAppContext();
       <Tabs.Screen
         name="(profile)"
         options={{
+          freezeOnBlur: true,
           headerShown: false,
           tabBarIcon: ({ color }) => (
             <TabIcon
