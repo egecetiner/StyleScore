@@ -14,14 +14,13 @@ const stilistler = [
 ];
 
 const stilistler2 = [
-  { name: "asddas1123", point: "334", rank: 3, image: Person2 },
-  { name: "egectnr", point: "312", rank: 4, image: Person2 },
-  { name: "oguzhan_kocmar", point: "268", rank: 5, image: Person2 },
-  { name: "oguzhan_kocmar", point: "254", rank: 6, image: Person2 },
-  { name: "oguzhan_kocmar", point: "212", rank: 7, image: Person2 },
-  { name: "oguzhan_kocmar", point: "174", rank: 8, image: Person2 },
-  { name: "oguzhan_kocmar", point: "168", rank: 9, image: Person2 },
-  { name: "oguzhan_kocmar", point: "112", rank: 10, image: Person2 },
+  { name: "asddas1123", point: "334", rank: 4, image: Person2 },
+  { name: "egectnr", point: "312", rank: 5, image: Person2 },
+  { name: "oguzhan_kocmar", point: "268", rank: 6, image: Person2 },
+  { name: "oguzhan_kocmar", point: "254", rank: 7, image: Person2 },
+  { name: "oguzhan_kocmar", point: "212", rank: 8, image: Person2 },
+  { name: "oguzhan_kocmar", point: "174", rank: 9, image: Person2 },
+  { name: "oguzhan_kocmar", point: "168", rank: 10, image: Person2 },
 ];
 
 const TabContent = ({type}: any) => {

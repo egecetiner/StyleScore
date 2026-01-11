@@ -1,4 +1,4 @@
-import { View, Text } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import { useThemeColor } from '@/hooks/useThemeColor';
 
@@ -12,15 +12,56 @@ interface FavoriteStylistBoxProps {
 
 const FavoriteStylistBox = ({ image, name, point, borderColor, textColor }: FavoriteStylistBoxProps) => {
   const background = useThemeColor("background");
+
   return (
-    <View style={{ alignItems: 'center', width: 100, justifyContent: 'flex-end' }}>
-      <View style={{ borderRadius: 100, borderWidth: 2, borderColor, width: 85, height: 85, marginBottom: 4 }}>
-        <Image contentFit="cover" style={{ width: '100%', height: '100%', borderRadius: 100, borderWidth: 1, borderColor: background }} source={image} />
+    <View style={styles.container}>
+      <View style={[styles.avatarWrapper, { borderColor }]}>
+        <Image
+          contentFit="cover"
+          source={image}
+          style={[styles.avatarImage, { borderColor: background }]}
+        />
       </View>
-      <Text numberOfLines={1} ellipsizeMode="tail" style={{ fontSize: 14, fontFamily: 'IBMPlexSansBold', color: textColor }}>{name}</Text>
-      <Text numberOfLines={1} ellipsizeMode="tail" style={{ fontSize: 12, fontFamily: 'IBMPlexSansLight', color: textColor, marginTop: 2 }}>{point} Puan</Text>
+
+      <Text numberOfLines={1} ellipsizeMode="tail" style={[styles.nameText, { color: textColor }]}>
+        {name}
+      </Text>
+      <Text numberOfLines={1} ellipsizeMode="tail" style={[styles.pointText, { color: textColor }]}>
+        {point} Puan
+      </Text>
     </View>
   );
 };
 
-export default FavoriteStylistBox; 
+export default FavoriteStylistBox;
+
+const styles = StyleSheet.create({
+  container: {
+    alignItems: 'center',
+    width: 100,
+    justifyContent: 'flex-end',
+  },
+  avatarWrapper: {
+    borderRadius: 100,
+    borderWidth: 3,
+    borderStyle: 'dotted', // ⬅️ dot border
+    width: 85,
+    height: 85,
+    marginBottom: 4,
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 100,
+    borderWidth: 2,
+  },
+  nameText: {
+    fontSize: 14,
+    fontFamily: 'IBMPlexSansBold',
+  },
+  pointText: {
+    fontSize: 12,
+    fontFamily: 'IBMPlexSansLight',
+    marginTop: 2,
+  },
+});

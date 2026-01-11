@@ -14,7 +14,7 @@ import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 
 export default function GridPoll() {
-    const backgroundColor = useThemeColor("background");
+    const backgroundColor = useThemeColor("progressBarBackground");
     const borderColor = useThemeColor("borderColor");
 
     const [fetchedPollData, setFetchedPollData] = useState<Poll[]>(
@@ -47,7 +47,7 @@ export default function GridPoll() {
     };
 
     return (
-        <GestureHandlerRootView style={[styles.container, { backgroundColor, borderColor, borderTopWidth: 1, paddingTop: 1 }]}>
+        <GestureHandlerRootView style={[styles.container, { backgroundColor , borderColor, borderTopWidth: 1, paddingTop: 1 }]}>
             <FlatList
                 removeClippedSubviews={true}
                 showsVerticalScrollIndicator={false}

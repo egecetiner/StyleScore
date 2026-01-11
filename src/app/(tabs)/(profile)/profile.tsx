@@ -26,20 +26,20 @@ export default function Profile() {
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", flex: 1, marginHorizontal: 40 }}>
           <View>
             <Text style={{ fontFamily: "IBMPlexSansSemiBold", fontSize: 16, color: textColor }}>15</Text>
-            <Text style={{ fontFamily: "IBMPlexSansRegular", fontSize: 16,color: textColor  }}>anket</Text>
+            <Text style={{ fontFamily: "IBMPlexSansRegular", fontSize: 16, color: textColor }}>anket</Text>
           </View>
           <View style={{ marginLeft: 24 }}>
-            <Text style={{ fontFamily: "IBMPlexSansSemiBold", fontSize: 16,color: textColor  }}>15</Text>
-            <Text style={{ fontFamily: "IBMPlexSansRegular", fontSize: 16,color: textColor  }}>takipçi</Text>
+            <Text style={{ fontFamily: "IBMPlexSansSemiBold", fontSize: 16, color: textColor }}>15</Text>
+            <Text style={{ fontFamily: "IBMPlexSansRegular", fontSize: 16, color: textColor }}>takipçi</Text>
           </View>
           <View style={{ marginLeft: 24 }}>
-            <Text style={{ fontFamily: "IBMPlexSansSemiBold", fontSize: 16,color: textColor  }}>15</Text>
-            <Text style={{ fontFamily: "IBMPlexSansRegular", fontSize: 16,color: textColor  }}>takip</Text>
+            <Text style={{ fontFamily: "IBMPlexSansSemiBold", fontSize: 16, color: textColor }}>15</Text>
+            <Text style={{ fontFamily: "IBMPlexSansRegular", fontSize: 16, color: textColor }}>takip</Text>
           </View>
         </View>
 
       </View>
-    <Text style={{marginTop: 16, marginLeft: 21, fontFamily: "IBMPlexSansRegular", fontSize: 16, color: textColor, marginBottom :16 }}>Wait for it</Text>
+      <Text style={{ marginTop: 16, marginLeft: 21, fontFamily: "IBMPlexSansRegular", fontSize: 16, color: textColor, marginBottom: 16 }}>Wait for it</Text>
       <GridPoll />
     </View>
   )
