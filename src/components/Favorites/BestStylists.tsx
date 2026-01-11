@@ -2,6 +2,7 @@ import { View, Text, Dimensions, StyleSheet, Pressable } from 'react-native';
 import SectionHeader from './SectionHeader';
 import { router } from 'expo-router';
 import { routerPathnames } from '@/utils/constants/routes';
+import { debounce } from '@/utils/scripts/basicScripts';
 
 const STYLISTS = [
   { name: 'egectnr', point: 567, color: '#EDBE1A' },
@@ -12,12 +13,12 @@ const STYLISTS = [
 const STYLIST_BOX_HEIGHT = (Dimensions.get('window').height - 674) / 5;
 
 const BestStylists = ({ textColor, progressBarBackground }: { textColor: string; progressBarBackground: string }) => (
-  <Pressable   onPress={() => {
-        router.push({
-          pathname: routerPathnames.stylists,
-          params: { title: "🏆  En İyi Stilistler" },
-        });
-      }} style={styles.sectionContainer}>
+  <Pressable onPress={debounce(() => {
+    router.push({
+      pathname: routerPathnames.stylists,
+      params: { title: "🏆  En İyi Stilistler" },
+    });
+  }, 500)} style={styles.sectionContainer}>
     <SectionHeader title="🏆  En İyi Stilistler" textColor={textColor} />
     <View style={[styles.stylistList, { backgroundColor: progressBarBackground }]}>
       {STYLISTS.map((stylist) => (

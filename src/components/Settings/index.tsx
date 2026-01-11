@@ -28,6 +28,7 @@ import GenericButton from "@/components/GenericButton";
 import { useAuthContext } from "@/context/AuthContext";
 import { routerPathnames } from "@/utils/constants/routes";
 import { styles } from "./Settings.styles";
+import { debounce } from "@/utils/scripts/basicScripts";
 
 export enum SheetStep {
   changePassword,
@@ -94,12 +95,12 @@ const SettingsComponent = () => {
 
   const items = [
     {
-      onPress: () => {
+      onPress: debounce(() => {
         router.push({
           pathname: routerPathnames.votedPolls,
           params: { title: "Oyladığım Anketler" },
         });
-      },
+      },500),
       title: "Oyladığım Anketler",
       icon: (
         <View style={styles.rightArrowContainer}>

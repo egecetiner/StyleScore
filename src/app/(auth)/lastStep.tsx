@@ -21,6 +21,7 @@ import {
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import ScrollWrapper from "@/components/ScrollWrapper";
 import { routerPathnames } from "@/utils/constants/routes";
+import { debounce } from "@/utils/scripts/basicScripts";
 
 export default function LastStep() {
   const buttonDisabledBackground = useThemeColor("buttonDisabledBackground");
@@ -143,9 +144,9 @@ export default function LastStep() {
           </CustomBottomSheet>
 
           <TouchableOpacity
-            onPress={() => {
+            onPress={debounce(() => {
               router.push(routerPathnames.welcome);
-            }}
+            },500)}
             disabled={isDisabled}
             style={{
               marginHorizontal: 40,
