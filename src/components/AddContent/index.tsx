@@ -1,6 +1,6 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { PollType } from "@/utils/types";
-import { useLocalSearchParams, usePathname, useRouter } from "expo-router";
+import { router, useLocalSearchParams} from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import {
   View,
@@ -33,8 +33,6 @@ export default function AddContentComponent() {
   const inputBackground = useThemeColor("inputBackground");
   const borderColor = useThemeColor("borderColor");
   const params = useLocalSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
   const { t } = useTranslation();
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const [pollTitle, setPollTitle] = useState<string>("");

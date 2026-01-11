@@ -1,6 +1,7 @@
-import React from 'react';
-import { View, Text, Dimensions, StyleSheet } from 'react-native';
+import { View, Text, Dimensions, StyleSheet, Pressable } from 'react-native';
 import SectionHeader from './SectionHeader';
+import { router } from 'expo-router';
+import { routerPathnames } from '@/utils/constants/routes';
 
 const STYLISTS = [
   { name: 'egectnr', point: 567, color: '#EDBE1A' },
@@ -11,7 +12,12 @@ const STYLISTS = [
 const STYLIST_BOX_HEIGHT = (Dimensions.get('window').height - 674) / 5;
 
 const BestStylists = ({ textColor, progressBarBackground }: { textColor: string; progressBarBackground: string }) => (
-  <View style={styles.sectionContainer}>
+  <Pressable   onPress={() => {
+        router.push({
+          pathname: routerPathnames.stylists,
+          params: { title: "🏆  En İyi Stilistler" },
+        });
+      }} style={styles.sectionContainer}>
     <SectionHeader title="🏆  En İyi Stilistler" textColor={textColor} />
     <View style={[styles.stylistList, { backgroundColor: progressBarBackground }]}>
       {STYLISTS.map((stylist) => (
@@ -27,7 +33,7 @@ const BestStylists = ({ textColor, progressBarBackground }: { textColor: string;
         </View>
       ))}
     </View>
-  </View>
+  </Pressable>
 );
 
 const styles = StyleSheet.create({

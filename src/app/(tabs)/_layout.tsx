@@ -1,4 +1,4 @@
-import { Tabs, usePathname, useRouter } from "expo-router";
+import { router, Tabs, usePathname } from "expo-router";
 import { Pressable, useColorScheme } from "react-native";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import TabIcon from "@/components/TabIcon";
@@ -29,7 +29,6 @@ export default function TabLayout() {
   const pathname = usePathname();
 
   const { user } = useAuthContext();
-  const router = useRouter();
 
   useEffect(() => {
     if (!user) {

@@ -11,9 +11,7 @@ export default function CreatePollRouter() {
       <Stack.Screen
         name="createPoll"
         options={{
-          header: () => {
-            return <Header title={t("createPoll")} />;
-          },
+             headerShown: false,
         }}
       />
       <Stack.Screen

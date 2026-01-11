@@ -15,10 +15,6 @@ const CreatePollComponent = memo(() => {
   const textColor = useThemeColor("text");
   const backgroundColor = useThemeColor("background");
   const progressBarBackground = useThemeColor("progressBarBackground");
-  // const hotAddNew = useThemeColor("hotColor");
-  // const bestAddNew = useThemeColor("bestColor");
-  // const rateAddNew = useThemeColor("rateColor");
-  // const competitionAddNew = useThemeColor("competitionColor");
 
 
   const titles = pollTitles();

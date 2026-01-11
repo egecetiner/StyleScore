@@ -39,6 +39,7 @@ export const styles = StyleSheet.create({
         height: 30
     },
     container: {
+        paddingTop: 50,
         flex: 1,
         justifyContent: "center",
     },

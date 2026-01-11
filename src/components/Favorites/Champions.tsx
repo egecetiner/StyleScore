@@ -1,9 +1,11 @@
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
 import FavoriteStylistBox from './FavoriteStylistBox';
 import RandomGirl from "@/assets/images/randomGirl.png";
 import Person1 from "@/assets/images/person1.webp";
 import Person2 from "@/assets/images/person2.webp";
 import SectionHeader from './SectionHeader';
+import { router } from 'expo-router';
+import { routerPathnames } from '@/utils/constants/routes';
 
 const CHAMPIONS = [
   { image: RandomGirl, name: 'egectnr', point: '688', borderColor: '#EDBE1A' },
@@ -12,7 +14,12 @@ const CHAMPIONS = [
 ];
 
 const Champions = ({ textColor }: { textColor: string }) => (
-  <View style={styles.sectionContainer}>
+  <Pressable onPress={() => {
+          router.push({
+            pathname: routerPathnames.champs,
+            params: { title: "👑  Yarışma Şampiyonası" },
+          });
+        }} style={styles.sectionContainer}>
     <SectionHeader title="👑  Yarışma Şampiyonası" textColor={textColor} />
     <View style={styles.rowBetween}>
       {CHAMPIONS.map((champ) => (
@@ -26,7 +33,7 @@ const Champions = ({ textColor }: { textColor: string }) => (
         />
       ))}
     </View>
-  </View>
+  </Pressable>
 );
 
 const styles = StyleSheet.create({

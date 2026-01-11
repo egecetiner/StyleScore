@@ -1,9 +1,10 @@
-import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
 import FavoriteStyleBox from './FavoriteStyleBox';
 import RandomGirl from "@/assets/images/randomGirl.png";
 import Person2 from "@/assets/images/person2.webp";
 import SectionHeader from './SectionHeader';
+import { router } from 'expo-router';
+import { routerPathnames } from '@/utils/constants/routes';
 
 const STYLES = [
   { image: RandomGirl, score: '8.8' },
@@ -11,7 +12,12 @@ const STYLES = [
 ];
 
 const BestStyles = ({ textColor }: { textColor: string }) => (
-  <View style={styles.sectionContainer}>
+ <Pressable onPress={() => {
+           router.push({
+             pathname: routerPathnames.bestStyles,
+             params: { title: "✨  En Yüksek Puanlı Stiller" },
+           });
+         }} style={styles.sectionContainer}>
     <SectionHeader title="✨  En Yüksek Puanlı Stiller" textColor={textColor} />
     <View style={styles.rowBetween}>
       {STYLES.map((style, idx) => (
@@ -23,7 +29,7 @@ const BestStyles = ({ textColor }: { textColor: string }) => (
         />
       ))}
     </View>
-  </View>
+  </Pressable>
 );
 
 const styles = StyleSheet.create({
