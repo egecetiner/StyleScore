@@ -11,7 +11,6 @@ import { styles } from "./Headers.styles";
 import { userData } from "@/utils/mockData";
 import { routerPathnames } from "@/utils/constants/routes";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { debounce } from "@/utils/scripts/basicScripts";
 
 const AnimatedHeader = ({
   setOpenFilters,
@@ -69,7 +68,7 @@ const AnimatedHeader = ({
         <View style={{ flexDirection: "row" }}>
           {!title ? (
             <TouchableOpacity
-              onPress={debounce(() => router.push(routerPathnames.chat),500)}
+              onPress={() => router.push(routerPathnames.chat)}
               style={styles.chatIconContainer}
             >
               {userData.nonReadChatCount > 0 && (

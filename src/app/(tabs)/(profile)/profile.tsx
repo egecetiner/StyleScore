@@ -8,7 +8,6 @@ import { userData } from "@/utils/mockData";
 import { Image } from 'expo-image';
 import RandomGirl from "@/assets/images/randomGirl.png";
 import GridPoll from "@/components/Polls/GridPoll";
-import { debounce } from "@/utils/scripts/basicScripts";
 
 export default function Profile() {
   const textColor = useThemeColor("text");
@@ -20,7 +19,7 @@ export default function Profile() {
         containerStyle={{ borderWidth: 0, borderColor: "transparent", backgroundColor: background }}
         title={userData.username}
         icon={<Hamburger width={24} height={24} color={textColor} />}
-        onPressIcon={debounce(() => { router.push(routerPathnames.settings) },500)}
+        onPressIcon={() => { router.push(routerPathnames.settings) }}
       />
       <View style={{ marginTop: 5, marginLeft: 21, flexDirection: "row" }}>
         <Image contentFit="cover" style={{ borderRadius: 100, width: 85, height: 85, }} source={RandomGirl} />

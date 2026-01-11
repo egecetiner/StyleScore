@@ -19,7 +19,6 @@ import SettingsContent from "@/components/Polls/BottomSheetContents/SettingsCont
 import { useCallback, useRef, useState } from "react";
 import * as Haptics from "expo-haptics";
 import { routerPathnames } from "@/utils/constants/routes";
-import { debounce } from "@/utils/scripts/basicScripts";
 
 export default function Chat() {
   const backgroundColor = useThemeColor("background");
@@ -58,7 +57,7 @@ export default function Chat() {
           setChatSettings(item);
           chatRef.current?.present();
         }}
-        onPress={debounce(() => {
+        onPress={() => {
           router.push({
             pathname: routerPathnames.messages,
             params: {
@@ -68,7 +67,7 @@ export default function Chat() {
               gender: "men",
             },
           });
-        },500)}
+        }}
         style={styles.itemContainer}
       >
         <View style={styles.itemContent}>

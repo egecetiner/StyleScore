@@ -24,7 +24,6 @@ import { SelectableList } from "../SelectableList";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import ArrowDown from "@/assets/icons/arrow-down.svg";
 import { routerPathnames } from "@/utils/constants/routes";
-import { debounce } from "@/utils/scripts/basicScripts";
 
 export default function AddContentComponent() {
   const background = useThemeColor("background");
@@ -112,7 +111,7 @@ export default function AddContentComponent() {
     bottomSheetModalRef.current?.present();
   }, []);
 
-  const handlePress = debounce(() => {
+  const handlePress = () => {
     router.push({
       pathname: routerPathnames.preview,
       params: {
@@ -121,7 +120,7 @@ export default function AddContentComponent() {
         media: JSON.stringify(media),
       },
     });
-  },500);
+  };
 
   const buttonDisabledCondition =
     media.length === 0 ||

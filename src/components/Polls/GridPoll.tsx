@@ -12,7 +12,6 @@ import { styles } from "./Polls.styles";
 import SmallGridItem from "../MediaContainer/SmallGridItem";
 import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
-import { debounce } from "@/utils/scripts/basicScripts";
 
 export default function GridPoll() {
     const backgroundColor = useThemeColor("progressBarBackground");
@@ -30,14 +29,14 @@ export default function GridPoll() {
         return (
             <TouchableOpacity
                 style={{ marginBottom: 1 }}
-               onPress={debounce(() => {
+               onPress={() => {
                         router.push({
                           pathname: routerPathnames.singlePoll,
                           params: {
                             id: 1123123,
                           },
                         });
-                      },500)}
+                      }}
             >
                 <SmallGridItem
                     item={item}

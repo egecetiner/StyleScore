@@ -5,7 +5,6 @@ import Person2 from "@/assets/images/person2.webp";
 import SectionHeader from './SectionHeader';
 import { router } from 'expo-router';
 import { routerPathnames } from '@/utils/constants/routes';
-import { debounce } from '@/utils/scripts/basicScripts';
 
 const STYLES = [
   { image: RandomGirl, score: '8.8' },
@@ -13,12 +12,12 @@ const STYLES = [
 ];
 
 const BestStyles = ({ textColor }: { textColor: string }) => (
- <Pressable onPress={debounce(() => {
+ <Pressable onPress={() => {
            router.push({
              pathname: routerPathnames.bestStyles,
              params: { title: "✨  En Yüksek Puanlı Stiller" },
            });
-         },500)} style={styles.sectionContainer}>
+         }} style={styles.sectionContainer}>
     <SectionHeader title="✨  En Yüksek Puanlı Stiller" textColor={textColor} />
     <View style={styles.rowBetween}>
       {STYLES.map((style, idx) => (

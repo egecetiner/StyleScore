@@ -6,7 +6,6 @@ import ScrollWrapper from "@/components/ScrollWrapper";
 import { useMemo } from "react";
 import { styles } from "./Welcome.styles";
 import { routerPathnames } from "@/utils/constants/routes";
-import { debounce } from "@/utils/scripts/basicScripts";
 
 const rules = [
   {
@@ -55,7 +54,7 @@ export default function WelcomeComponent() {
         ))}
 
         <TouchableOpacity
-          onPress={debounce(() => router.push(routerPathnames.home),500)}
+          onPress={() => router.push(routerPathnames.home)}
           style={[styles.button, { backgroundColor: buttonBackground }]}
         >
           <Text style={[styles.buttonText, { color: buttonText }]}>Continue</Text>
