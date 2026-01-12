@@ -1,6 +1,6 @@
 import { CreateBoxProps } from "@/utils/types";
 import { router } from "expo-router";
-import { Pressable, Text, TouchableOpacity } from "react-native";
+import { Pressable, Text } from "react-native";
 import PollIcon from "./Polls/PollIcon";
 import { routerPathnames } from "@/utils/constants/routes";
 
@@ -16,7 +16,7 @@ export function CreateBox({
     <Pressable
       style={[containerStyle, { backgroundColor }]}
       onPress={() => {
-        router.push({
+        router.navigate({
           pathname: routerPathnames.addContent,
           params: { type: pollType, title },
         });

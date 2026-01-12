@@ -68,7 +68,7 @@ const AnimatedHeader = ({
         <View style={{ flexDirection: "row" }}>
           {!title ? (
             <TouchableOpacity
-              onPress={() => router.push(routerPathnames.chat)}
+              onPress={() => router.navigate(routerPathnames.chat)}
               style={styles.chatIconContainer}
             >
               {userData.nonReadChatCount > 0 && (

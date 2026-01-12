@@ -30,7 +30,7 @@ export default function GridPoll() {
             <TouchableOpacity
                 style={{ marginBottom: 1 }}
                onPress={() => {
-                        router.push({
+                        router.navigate({
                           pathname: routerPathnames.singlePoll,
                           params: {
                             id: 1123123,

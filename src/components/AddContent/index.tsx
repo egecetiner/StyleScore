@@ -112,7 +112,7 @@ export default function AddContentComponent() {
   }, []);
 
   const handlePress = () => {
-    router.push({
+    router.navigate({
       pathname: routerPathnames.preview,
       params: {
         type: params.type,

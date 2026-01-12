@@ -58,7 +58,7 @@ export default function Chat() {
           chatRef.current?.present();
         }}
         onPress={() => {
-          router.push({
+          router.navigate({
             pathname: routerPathnames.messages,
             params: {
               id: 1123123,

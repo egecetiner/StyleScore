@@ -13,7 +13,7 @@ const STYLIST_BOX_HEIGHT = (Dimensions.get('window').height - 674) / 5;
 
 const BestStylists = ({ textColor, progressBarBackground }: { textColor: string; progressBarBackground: string }) => (
   <Pressable   onPress={() => {
-        router.push({
+        router.navigate({
           pathname: routerPathnames.stylists,
           params: { title: "🏆  En İyi Stilistler" },
         });

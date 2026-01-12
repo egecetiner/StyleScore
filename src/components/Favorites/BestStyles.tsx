@@ -13,7 +13,7 @@ const STYLES = [
 
 const BestStyles = ({ textColor }: { textColor: string }) => (
  <Pressable onPress={() => {
-           router.push({
+           router.navigate({
              pathname: routerPathnames.bestStyles,
              params: { title: "✨  En Yüksek Puanlı Stiller" },
            });

@@ -95,7 +95,7 @@ const SettingsComponent = () => {
   const items = [
     {
       onPress: () => {
-        router.push({
+        router.navigate({
           pathname: routerPathnames.votedPolls,
           params: { title: "Oyladığım Anketler" },
         });

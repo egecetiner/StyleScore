@@ -144,7 +144,7 @@ export default function LastStep() {
 
           <TouchableOpacity
             onPress={() => {
-              router.push(routerPathnames.welcome);
+              router.navigate(routerPathnames.welcome);
             }}
             disabled={isDisabled}
             style={{

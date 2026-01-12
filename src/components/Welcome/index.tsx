@@ -54,7 +54,7 @@ export default function WelcomeComponent() {
         ))}
 
         <TouchableOpacity
-          onPress={() => router.push(routerPathnames.home)}
+          onPress={() => router.navigate(routerPathnames.home)}
           style={[styles.button, { backgroundColor: buttonBackground }]}
         >
           <Text style={[styles.buttonText, { color: buttonText }]}>Continue</Text>

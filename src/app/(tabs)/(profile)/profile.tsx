@@ -19,7 +19,7 @@ export default function Profile() {
         containerStyle={{ borderWidth: 0, borderColor: "transparent", backgroundColor: background }}
         title={userData.username}
         icon={<Hamburger width={24} height={24} color={textColor} />}
-        onPressIcon={() => { router.push(routerPathnames.settings) }}
+        onPressIcon={() => { router.navigate(routerPathnames.settings) }}
       />
       <View style={{ marginTop: 5, marginLeft: 21, flexDirection: "row" }}>
         <Image contentFit="cover" style={{ borderRadius: 100, width: 85, height: 85, }} source={RandomGirl} />

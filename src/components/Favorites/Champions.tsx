@@ -15,7 +15,7 @@ const CHAMPIONS = [
 
 const Champions = ({ textColor }: { textColor: string }) => (
   <Pressable onPress={() => {
-          router.push({
+          router.navigate({
             pathname: routerPathnames.champs,
             params: { title: "👑  Yarışma Şampiyonası" },
           });
