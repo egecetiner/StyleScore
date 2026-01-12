@@ -10,3 +10,18 @@ export const debounce: DebounceFunction<any> = (func, delay) => {
     timer = setTimeout(() => func(...args), delay);
   };
 };
+
+export const formatRank = (rank: number | string) => {
+  const num = typeof rank === "string" ? parseInt(rank) : rank;
+  if (num >= 1000) {
+    return (num / 1000).toFixed(0) + "k"; // 2354 -> 2k
+  }
+  return num.toString();
+};
+
+export const truncateName = (name: string, maxLength: number) => {
+  if (name.length > maxLength) {
+    return name.slice(0, maxLength) + "...";
+  }
+  return name;
+};

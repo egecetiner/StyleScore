@@ -1,8 +1,9 @@
 import FavoritesComponent from '@/components/Favorites';
+import StylistsComponent from '@/components/Stylists';
 
 const Champs = () => {
     return (
-        <FavoritesComponent />
+       <StylistsComponent />
     )
 };
 

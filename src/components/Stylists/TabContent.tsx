@@ -5,7 +5,7 @@ import Person1 from "@/assets/images/person1.webp";
 import Person2 from "@/assets/images/person2.webp";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { ScrollView } from "react-native-gesture-handler";
-import { Image } from "expo-image";
+import ListComponent from "./ListComponent";
 
 const stilistler = [
   { image: Person2, name: "asddas1123", point: "477", borderColor: "#B8B8B8", rank: 2 },
@@ -14,20 +14,19 @@ const stilistler = [
 ];
 
 const stilistler2 = [
-  { name: "asddas1123", point: "334", rank: 4, image: Person2 },
-  { name: "egectnr", point: "312", rank: 5, image: Person2 },
-  { name: "oguzhan_kocmar", point: "268", rank: 6, image: Person2 },
-  { name: "oguzhan_kocmar", point: "254", rank: 7, image: Person2 },
-  { name: "oguzhan_kocmar", point: "212", rank: 8, image: Person2 },
-  { name: "oguzhan_kocmar", point: "174", rank: 9, image: Person2 },
-  { name: "oguzhan_kocmar", point: "168", rank: 10, image: Person2 },
+  { name: "asddas1123", point: 334, rank: 4, image: Person2, }, // id ve is you da içermeli
+  { name: "egectnr", point: 312, rank: 5, image: Person2 },
+  { name: "oguzhan_kocmar", point: 268, rank: 6, image: Person2 },
+  { name: "oguzhan_kocmar", point: 254, rank: 7, image: Person2 },
+  { name: "oguzhan_kocmar", point: 212, rank: 8, image: Person2 },
+  { name: "oguzhan_kocmar", point: 174, rank: 9, image: Person2 },
+  { name: "oguzhan_kocmar", point: 168, rank: 10, image: Person2 },
+  { name: "egectnr", point: 2, rank: 23546, image: Person2 },
 ];
 
-const TabContent = ({type}: any) => {
+const TabContent = ({ type }: any) => {
   const textColor = useThemeColor("text");
-  const background = useThemeColor("background");
   const viewBackground = useThemeColor("progressBarBackground");
-  const buttonDisabledText = useThemeColor("buttonDisabledText");
 
   return (
     <ScrollView showsVerticalScrollIndicator={false} style={styles.scroll}>
@@ -59,46 +58,7 @@ const TabContent = ({type}: any) => {
         ]}
       >
         {stilistler2.map((item, index) => (
-          <View
-            key={index}
-            style={[
-              styles.listItem,
-              { backgroundColor: background },
-            ]}
-          >
-            <Text
-              style={[
-                styles.rankText,
-                { color: buttonDisabledText },
-              ]}
-            >
-              {item.rank}
-            </Text>
-
-            <Image
-              contentFit="cover"
-              source={item.image}
-              style={styles.avatar}
-            />
-
-            <Text
-              style={[
-                styles.nameText,
-                { color: buttonDisabledText },
-              ]}
-            >
-              {item.name}
-            </Text>
-
-            <Text
-              style={[
-                styles.pointText,
-                { color: buttonDisabledText },
-              ]}
-            >
-              {item.point} Puan
-            </Text>
-          </View>
+          <ListComponent item={item} index={index} key={index} />
         ))}
       </View>
     </ScrollView>
@@ -151,8 +111,7 @@ const styles = StyleSheet.create({
   rankText: {
     fontSize: 14,
     marginRight: 16,
-    width: 16,
-    textAlign: "center",
+
   },
   avatar: {
     width: 32,
@@ -167,6 +126,6 @@ const styles = StyleSheet.create({
   },
   pointText: {
     fontSize: 14,
-    marginRight: 16,
+    marginRight: 8,
   },
 });
