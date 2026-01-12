@@ -1,85 +1,151 @@
 import { View, Text, StyleSheet } from "react-native";
-import RankBox from "./RankBox";
-import RandomGirl from "@/assets/images/randomGirl.png";
-import Person1 from "@/assets/images/person1.webp";
-import Person2 from "@/assets/images/person2.webp";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { ScrollView } from "react-native-gesture-handler";
-import ListComponent from "./ListComponent";
+import {
+  Animated,
+  ViewToken,
+} from "react-native";
+import { useState, useCallback, useRef } from "react";
 
-const stilistler = [
-  { image: Person2, name: "asddas1123", point: "477", borderColor: "#B8B8B8", rank: 2 },
-  { image: RandomGirl, name: "egectnr", point: "688", borderColor: "#EDBE1A", rank: 1 },
-  { image: Person1, name: "oguzhan_kocmar", point: "344", borderColor: "#E68A00", rank: 3 },
-];
-
-const stilistler2 = [
-  { name: "asddas1123", point: 334, rank: 4, image: Person2, }, // id ve is you da içermeli
-  { name: "egectnr", point: 312, rank: 5, image: Person2 },
-  { name: "oguzhan_kocmar", point: 268, rank: 6, image: Person2 },
-  { name: "oguzhan_kocmar", point: 254, rank: 7, image: Person2 },
-  { name: "oguzhan_kocmar", point: 212, rank: 8, image: Person2 },
-  { name: "oguzhan_kocmar", point: 174, rank: 9, image: Person2 },
-  { name: "oguzhan_kocmar", point: 168, rank: 10, image: Person2 },
-  { name: "egectnr", point: 2, rank: 23546, image: Person2 },
-];
+import { bestStylesData } from "@/utils/mockData";
+import { BottomSheetType, Poll } from "@/utils/types";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { BottomSheetModal } from "@gorhom/bottom-sheet";
+import CustomBottomSheet from "@/components/CustomBottomSheet";
+import { usePathname } from "expo-router";
+import { genderTypes } from "@/utils/constants/basicConstants";
+import PollItem from "@/components/Polls/PollItem";
+import { PollsBottomSheetContent } from "@/components/Polls/BottomSheetContents";
 
 const TabContent = ({ type }: any) => {
-  const textColor = useThemeColor("text");
-  const viewBackground = useThemeColor("progressBarBackground");
+  const pathname = usePathname();
+    const textColor = useThemeColor("text");
+  const backgroundColor = useThemeColor("background");
+  const [fetchedPollData, setFetchedPollData] = useState<Poll[]>(bestStylesData);
+  const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
+  const [bottomSheetType, setBottomSheetType] = useState<BottomSheetType | "">("");
+  const [bottomSheetPollItem, setBottomSheetPollItem] = useState<Poll | undefined>(undefined);
+  const [bottomSheetPollItemIsVoted, setBottomSheetPollItemIsVoted] = useState(false);
+
+  const bottomSheetModalRef = useRef<BottomSheetModal>(null);
+  const isSheetOpenRef = useRef(false);
+  const pendingOpenRef = useRef<null | { type: BottomSheetType }>(null);
+
+  const viewabilityConfig = useRef({
+    itemVisiblePercentThreshold: 50,
+  }).current;
+
+  const onViewableItemsChanged = useCallback(
+    ({ viewableItems }: { viewableItems: Array<ViewToken> }) => {
+      setVisibleItemIds(viewableItems.map((item) => item.item.id));
+    },
+    []
+  );
+
+  const openBottomSheet = (
+    pollItem: Poll,
+    type: BottomSheetType,
+    isVoted: boolean
+  ) => {
+    if (isSheetOpenRef.current) {
+      pendingOpenRef.current = { type }; // sadece type beklemede
+      bottomSheetModalRef.current?.dismiss();
+      return;
+    }
+
+    isSheetOpenRef.current = true;
+    setBottomSheetPollItem(pollItem);
+    setBottomSheetPollItemIsVoted(isVoted);
+    setBottomSheetType(type);
+
+    bottomSheetModalRef.current?.present();
+  };
+
+  const renderPollItem = useCallback(
+    ({ item, index }: { item: Poll, index: number }) => {
+      return (
+        <PollItem
+          visibleItemIds={visibleItemIds}
+          item={item}
+          isVoteRequired={false}
+          openBottomSheet={openBottomSheet}
+          resultGender={genderTypes}
+          rank={index+1}
+        />
+      );
+    },
+    [visibleItemIds, openBottomSheet]
+  );
+
+  const onSheetDismiss = () => {
+    if (pendingOpenRef.current) {
+      const nextType = pendingOpenRef.current.type;
+      pendingOpenRef.current = null;
+
+      setBottomSheetType(nextType);
+      bottomSheetModalRef.current?.present();
+      return;
+    }
+
+    isSheetOpenRef.current = false;
+    setBottomSheetType("");
+    setBottomSheetPollItem(undefined);
+  };
+
+  const handleDismiss = () => {
+    bottomSheetModalRef.current?.dismiss();
+  };
 
   return (
-    <ScrollView showsVerticalScrollIndicator={false} style={styles.scroll}>
-      <View style={styles.topRanks}>
-        {stilistler.map((champ, i) => (
-          <View key={champ.name} style={i === 1 && styles.centerLift}>
-            <RankBox
-              image={champ.image}
-              name={champ.name}
-              point={champ.point}
-              borderColor={champ.borderColor}
-              textColor={textColor}
-              rank={champ.rank}
-            />
-          </View>
-        ))}
-      </View>
+    <GestureHandlerRootView style={[styles.container, { backgroundColor }]}>
+       
+      <Animated.FlatList
+        initialNumToRender={1}
+        maxToRenderPerBatch={5}
+        windowSize={5}
+        removeClippedSubviews={true}
+        scrollEventThrottle={16}
+        showsVerticalScrollIndicator={false}
+        data={fetchedPollData}
+        ListHeaderComponent={  <View style={styles.timer}>
+              <Text style={[styles.timerText, { color: textColor }]}>
+                Kalan Zaman: 3h
+              </Text>
+            </View>}
+        renderItem={renderPollItem}
+        keyExtractor={(item) => item.id.toString()}
+        disableScrollViewPanResponder={true}
+        onViewableItemsChanged={onViewableItemsChanged}
+        viewabilityConfig={viewabilityConfig}
+      />
 
-      <View style={styles.timer}>
-        <Text style={[styles.timerText, { color: textColor }]}>
-          Kalan Zaman: 3h
-        </Text>
-      </View>
-
-      <View
-        style={[
-          styles.listContainer,
-          { backgroundColor: viewBackground },
-        ]}
+      <CustomBottomSheet
+        ref={bottomSheetModalRef}
+        containerStyle={styles.contentContainer}
+        onDismiss={onSheetDismiss}
       >
-        {stilistler2.map((item, index) => (
-          <ListComponent item={item} index={index} key={index} />
-        ))}
-      </View>
-    </ScrollView>
+        <PollsBottomSheetContent
+          bottomSheetType={bottomSheetType}
+          bottomSheetPollItem={bottomSheetPollItem}
+          bottomSheetPollItemIsVoted={bottomSheetPollItemIsVoted}
+          handleDismiss={handleDismiss}
+          pathname={pathname}
+        />
+      </CustomBottomSheet>
+    </GestureHandlerRootView>
   );
 };
 
 export default TabContent;
 
-const styles = StyleSheet.create({
-  scroll: {
-    paddingBottom: 8,
+
+
+export const styles = StyleSheet.create({
+  container: {
+    flex: 1,
   },
-  topRanks: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginHorizontal: 24,
-    marginTop: 50,
-  },
-  centerLift: {
-    marginTop: -50,
+  contentContainer: {
+    paddingBottom: 30,
+    flexGrow: 1,
   },
   timer: {
     justifyContent: "center",
@@ -92,40 +158,5 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontFamily: "Sen",
   },
-  listContainer: {
-    flex: 1,
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
-    paddingTop: 20,
-    paddingBottom: 20,
-  },
-  listItem: {
-    height: 48,
-    borderRadius: 16,
-    marginVertical: 4,
-    marginHorizontal: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 16,
-  },
-  rankText: {
-    fontSize: 14,
-    marginRight: 16,
-
-  },
-  avatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 100,
-    marginRight: 12,
-  },
-  nameText: {
-    fontSize: 14,
-    flex: 1,
-    marginRight: 16,
-  },
-  pointText: {
-    fontSize: 14,
-    marginRight: 8,
-  },
 });
+

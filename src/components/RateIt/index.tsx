@@ -37,11 +37,11 @@ const RateIt = memo(
     openBottomSheet,
     resultGender,
     isVoteRequired,
+    rank
   }: RateItProps) => {
     const [selectedStars, setSelectedStars] = useState(0);
     const [isVoted, setIsVoted] = useState(false);
     const [score, setScore] = useState(0);
-    const pathname = usePathname();
     const { t } = useTranslation();
     const overlayOpacity = useRef(new Animated.Value(0)).current;
     const text = useThemeColor("text");
@@ -71,11 +71,11 @@ const RateIt = memo(
           genders.length === 4
             ? item.votes.all.totalScore / item.votes.all.totalVotes
             : genders.reduce((acc, genderItem) => {
-                const votes = item.votes[genderItem];
-                return votes.totalVotes > 0
-                  ? acc + votes.totalScore / votes.totalVotes
-                  : acc;
-              }, 0) / genders.length;
+              const votes = item.votes[genderItem];
+              return votes.totalVotes > 0
+                ? acc + votes.totalScore / votes.totalVotes
+                : acc;
+            }, 0) / genders.length;
 
         setScore(isNaN(newScore) ? 0 : newScore);
       },
@@ -118,6 +118,7 @@ const RateIt = memo(
     return (
       <View>
         <TitleContainer
+          rank={rank}
           pollType={PollType.RateIt}
           title={item.title}
           openPollSettings={() =>

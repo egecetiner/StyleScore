@@ -5,7 +5,6 @@ import Person2 from "@/assets/images/person2.webp";
 import SectionHeader from './SectionHeader';
 import { router } from 'expo-router';
 import { routerPathnames } from '@/utils/constants/routes';
-import { useThemeColor } from '@/hooks/useThemeColor';
 
 const STYLES = [
   { image: RandomGirl, score: '8.8' },

@@ -193,7 +193,8 @@ export type GenericButtonTypes = {
 export type TitleContainerProps = {
   title: string;
   pollType: PollType;
-  openPollSettings?: ()=>void
+  openPollSettings?: ()=>void;
+  rank?: number
 };
 
 export type GenderSelectionProps = {
@@ -295,7 +296,8 @@ export interface RateItProps {
   isVisible: boolean;
   openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
   resultGender: Genders[];
-  isVoteRequired?: boolean
+  isVoteRequired?: boolean;
+  rank?: number
 }
 
 export type TabIconTypes = {
@@ -323,16 +325,6 @@ export interface FilterContentProps {
     pollGender: string[];
     resultGender: string[];
   };
-  toggleSelection: (
-    key: "resultGender" | "pollGender" | "pollTypes",
-    value: PollType & Genders
-  ) => void;
-  toggleState: (key: "pollType" | "pollGender" | "resultGender") => void;
-  openStates: {
-    pollType: boolean;
-    resultGender: boolean;
-    pollGender: boolean;
-  };
   onPressButton: () => void;
 }
 export interface PollItemProps {
@@ -340,7 +332,8 @@ export interface PollItemProps {
   visibleItemIds: number[];
   isVoteRequired?: boolean;
   openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
-  resultGender: Genders[]
+  resultGender: Genders[];
+  rank?: number
 }
 export interface SelectableListProps<T> {
   items: any[];

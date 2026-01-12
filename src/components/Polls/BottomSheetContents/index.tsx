@@ -28,51 +28,18 @@ export const PollsBottomSheetContent = ({
   handleDismiss,
   pathname,
   setFilters,
-  filters
+  filters,
 }: Props) => {
 
-  const [tempFilters, setTempFilters] = useState(() => ({
-    pollTypes: filters?.pollTypes ?? pollTypes,
-    pollGender: filters?.pollGender ?? genderTypes,
-    resultGender: filters?.resultGender ?? genderTypes,
-  }));
 
-
-  const toggleSelection = (
-    key: keyof typeof tempFilters,
-    value: PollType & Genders
-  ) => {
-    setTempFilters((prev) => ({
-      ...prev,
-      [key]: prev[key].includes(value)
-        ? prev[key].filter((item) => item !== value)
-        : [...prev[key], value],
-    }));
-  };
-  const [openStates, setOpenStates] = useState({
-    pollType: false,
-    resultGender: false,
-    pollGender: false,
-  });
-  const toggleState = (key: keyof typeof openStates) => {
-    setOpenStates(
-      (prev) =>
-        Object.fromEntries(
-          Object.keys(prev).map((k) => [k, k === key ? !prev[key] : false])
-        ) as typeof openStates
-    );
-  };
   return useMemo(() => {
     switch (bottomSheetType) {
       case BottomSheetType.Filter:
         return (
           <FilterContent
-            filters={tempFilters}
-            toggleSelection={toggleSelection}
-            toggleState={toggleState}
-            openStates={openStates}
+            filters={filters}
             onPressButton={() => {
-              if (setFilters) setFilters(tempFilters);
+              if (setFilters) setFilters(filters);
               handleDismiss();
             }}
           />
@@ -82,7 +49,6 @@ export const PollsBottomSheetContent = ({
           <SettingsContent
             bottomSheetPollItem={bottomSheetPollItem}
             handleDismiss={handleDismiss}
-            bottomSheetPollItemIsVoted={bottomSheetPollItemIsVoted}
           />
         );
       case BottomSheetType.Message:
@@ -109,7 +75,7 @@ export const PollsBottomSheetContent = ({
                 item={bottomSheetPollItem}
                 isVoted={bottomSheetPollItemIsVoted}
                 handleDismiss={handleDismiss}
-                resultGender={filters.resultGender}
+                resultGender={filters?.resultGender}
               />
             );
           case PollType.BestPiece:
@@ -118,7 +84,7 @@ export const PollsBottomSheetContent = ({
                 item={bottomSheetPollItem}
                 isVoted={bottomSheetPollItemIsVoted}
                 handleDismiss={handleDismiss}
-                resultGender={filters.resultGender}
+                resultGender={filters?.resultGender}
               />
             );
           case PollType.RateIt:
@@ -127,7 +93,7 @@ export const PollsBottomSheetContent = ({
                 item={bottomSheetPollItem}
                 isVoted={bottomSheetPollItemIsVoted}
                 handleDismiss={handleDismiss}
-                resultGender={filters.resultGender}
+                resultGender={filters?.resultGender}
               />
             );
           case PollType.Competition:
@@ -136,7 +102,7 @@ export const PollsBottomSheetContent = ({
                 item={bottomSheetPollItem}
                 isVoted={bottomSheetPollItemIsVoted}
                 handleDismiss={handleDismiss}
-                resultGender={filters.resultGender}
+                resultGender={filters?.resultGender}
               />
             );
           default:
@@ -150,8 +116,6 @@ export const PollsBottomSheetContent = ({
     bottomSheetPollItem,
     bottomSheetPollItemIsVoted,
     filters,
-    tempFilters,
-    toggleSelection,
     handleDismiss,
     pathname,
     setFilters,

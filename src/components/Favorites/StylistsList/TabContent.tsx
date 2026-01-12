@@ -56,7 +56,7 @@ const TabContent = ({ type }: any) => {
       <View
         style={[
           styles.stylistList,
-          { backgroundColor: viewBackground, marginBottom: 16 },
+          { backgroundColor: viewBackground, marginBottom: 24 },
         ]}
       >
         {stylists.map((stylist, i) => (

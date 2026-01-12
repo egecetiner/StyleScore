@@ -131,7 +131,6 @@ export default function PollsComponent() {
     isSheetOpenRef.current = false;
     setBottomSheetType("");
     setBottomSheetPollItem(undefined);
-    setBottomSheetPollItemIsVoted(false);
   };
 
   const handleDismiss = () => {

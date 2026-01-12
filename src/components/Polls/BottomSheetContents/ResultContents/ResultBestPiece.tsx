@@ -17,7 +17,7 @@ const ResultBestPiece = ({
   item,
   isVoted,
   handleDismiss,
-  resultGender,
+  resultGender = genderTypes,
 }: {
   item: any;
   isVoted: boolean;

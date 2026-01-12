@@ -14,7 +14,7 @@ const ResultRateIt = ({
   item,
   isVoted,
   handleDismiss,
-  resultGender,
+  resultGender = genderTypes,
 }: {
   item: any;
   isVoted: boolean;

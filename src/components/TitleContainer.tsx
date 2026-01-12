@@ -10,12 +10,22 @@ const TitleContainer = memo(({
   title,
   pollType,
   openPollSettings,
+  rank
 }: TitleContainerProps) => {
   const text = useThemeColor("text");
   const titleBackground = useThemeColor("titleBackground");
+  const getRankColor = (rank: number, text: string) => {
+    if (rank === 1) return "rgba(237,190,26)";
+    if (rank === 2) return "rgba(184,184,184)";
+    if (rank === 3) return "rgba(230,138,0)";
+    return text;
+  };
   return (
     <View style={[styles.titleContainer, { backgroundColor: titleBackground }]}>
-      <PollIcon pollType={pollType} size={24} />
+      {
+        rank ? <Text style={{ fontSize: 24, color: getRankColor(rank, text), marginRight: 6 }}>{rank}</Text> : <PollIcon pollType={pollType} size={24} />
+      }
+
       <Text style={[styles.title, { color: text }]}>{title}</Text>
       <TouchableOpacity
         activeOpacity={1}

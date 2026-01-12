@@ -28,14 +28,12 @@ const SettingsContent = ({
   commentItem,
   chatItem,
   messageItem,
-  bottomSheetPollItemIsVoted
 }: {
   bottomSheetPollItem?: Poll | undefined;
   handleDismiss?: any;
   commentItem?: any;
   chatItem?: any;
   messageItem?: any;
-  bottomSheetPollItemIsVoted: boolean
 }) => {
   const { t } = useTranslation();
   const [step, setStep] = useState(SettingsStep.Main);
@@ -105,20 +103,6 @@ const SettingsContent = ({
   }
 
  const pollSettingsItems = [
-  ...(bottomSheetPollItemIsVoted
-    ? [{
-        label: "Remove the vote",
-        icon: () => (
-          <MaterialCommunityIcons
-            name="archive-remove-outline"
-            size={22}
-            color={textColor}
-          />
-        ),
-        onPress: () => console.log(1),
-      }]
-    : []),
-
   {
     label: "Report the Poll",
     icon: ReportPollIcon,

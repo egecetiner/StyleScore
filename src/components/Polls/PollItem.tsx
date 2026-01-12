@@ -19,6 +19,7 @@ const PollItem: FC<PollItemProps> =
     isVoteRequired,
     openBottomSheet,
     resultGender,
+    rank
   }) => {
     const isVisible = visibleItemIds?.includes(item.id)
     switch (item.pollType) {
@@ -50,6 +51,7 @@ const PollItem: FC<PollItemProps> =
             openBottomSheet={openBottomSheet}
             resultGender={resultGender}
             isVoteRequired={isVoteRequired}
+            rank={rank}
           />
         );
       case PollType.Competition:
