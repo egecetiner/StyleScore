@@ -2,10 +2,10 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { useState } from "react";
 import { useWindowDimensions } from "react-native";
 import { TabView, SceneMap } from "react-native-tab-view";
-import FavTabBar from "./FavTabBar";
 import TabContent from "./TabContent";
+import FavTabBar from "../FavTabBar";
 
-const StylistsComponent = () => {
+const ChampionsList= () => {
     const backgroundColor = useThemeColor("background");
     const layout = useWindowDimensions();
     const [index, setIndex] = useState(0);
@@ -39,4 +39,4 @@ const StylistsComponent = () => {
     );
 }
 
-export default StylistsComponent;
+export default ChampionsList;

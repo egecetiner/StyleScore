@@ -1,9 +1,8 @@
-import FavoritesComponent from '@/components/Favorites';
-import StylistsComponent from '@/components/Stylists';
+import StylesList from '@/components/Favorites/StylesList';
 
 const BestStyles = () => {
     return (
-          <StylistsComponent />
+          <StylesList />
     )
 };
 

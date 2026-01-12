@@ -13,14 +13,14 @@ const CHAMPIONS = [
   { image: Person1, name: 'oguzhan_kocmar', point: '344', borderColor: '#E68A00' },
 ];
 
-const Champions = ({ textColor }: { textColor: string }) => (
+const Champions = () => (
   <Pressable onPress={() => {
           router.navigate({
             pathname: routerPathnames.champs,
             params: { title: "👑  Yarışma Şampiyonası" },
           });
         }} style={styles.sectionContainer}>
-    <SectionHeader title="👑  Yarışma Şampiyonası" textColor={textColor} />
+    <SectionHeader title="👑  Yarışma Şampiyonası" />
     <View style={styles.rowBetween}>
       {CHAMPIONS.map((champ) => (
         <FavoriteStylistBox
@@ -29,7 +29,6 @@ const Champions = ({ textColor }: { textColor: string }) => (
           name={champ.name}
           point={champ.point}
           borderColor={champ.borderColor}
-          textColor={textColor}
         />
       ))}
     </View>

@@ -1,8 +1,8 @@
-import StylistsComponent from '@/components/Stylists';
+import StylistsList from '@/components/Favorites/StylistsList';
 
 const Stylists = () => {
     return (
-        <StylistsComponent />
+        <StylistsList />
     )
 };
 

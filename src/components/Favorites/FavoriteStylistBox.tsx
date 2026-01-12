@@ -7,12 +7,11 @@ interface FavoriteStylistBoxProps {
   name: string;
   point: string;
   borderColor: string;
-  textColor: string;
 }
 
-const FavoriteStylistBox = ({ image, name, point, borderColor, textColor }: FavoriteStylistBoxProps) => {
+const FavoriteStylistBox = ({ image, name, point, borderColor }: FavoriteStylistBoxProps) => {
   const background = useThemeColor("background");
-
+const textColor = useThemeColor('text');
   return (
     <View style={styles.container}>
       <View style={[styles.avatarWrapper, { borderColor }]}>

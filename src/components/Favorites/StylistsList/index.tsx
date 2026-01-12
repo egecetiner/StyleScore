@@ -1,0 +1,42 @@
+import { useThemeColor } from "@/hooks/useThemeColor";
+import { useState } from "react";
+import { useWindowDimensions } from "react-native";
+import { TabView, SceneMap } from "react-native-tab-view";
+import FavTabBar from "../FavTabBar";
+import TabContent from "./TabContent";
+
+const StylistsList = () => {
+    const backgroundColor = useThemeColor("background");
+    const layout = useWindowDimensions();
+    const [index, setIndex] = useState(0);
+    const [routes] = useState([
+        { key: "daily", title: "Günlük" },
+        { key: "weekly", title: "Haftalık" },
+        { key: "monthly", title: "Aylık" },
+    ]);
+
+    const renderTab = (type: "daily" | "weekly" | "monthly") => () => (
+        <TabContent type={type} />
+    );
+
+    return (
+        <TabView
+            style={{ backgroundColor, paddingTop: 18 }}
+            lazy
+            swipeEnabled
+            removeClippedSubviews
+            navigationState={{ index, routes }}
+            renderScene={SceneMap({
+                daily: renderTab("daily"),
+                weekly: renderTab("weekly"),
+                monthly: renderTab("monthly"),
+            })}
+            onIndexChange={setIndex}
+            initialLayout={{ width: layout.width }}
+
+            renderTabBar={(props) => { return (<FavTabBar navigationState={props.navigationState} position={props.position} setIndex={setIndex} />) }}
+        />
+    );
+}
+
+export default StylistsList;

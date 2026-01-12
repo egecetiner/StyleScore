@@ -1,9 +1,8 @@
-import FavoritesComponent from '@/components/Favorites';
-import StylistsComponent from '@/components/Stylists';
+import ChampionsList from '@/components/Favorites/ChampionsList';
 
 const Champs = () => {
     return (
-       <StylistsComponent />
+       <ChampionsList />
     )
 };
 

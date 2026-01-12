@@ -5,32 +5,35 @@ import Person2 from "@/assets/images/person2.webp";
 import SectionHeader from './SectionHeader';
 import { router } from 'expo-router';
 import { routerPathnames } from '@/utils/constants/routes';
+import { useThemeColor } from '@/hooks/useThemeColor';
 
 const STYLES = [
   { image: RandomGirl, score: '8.8' },
   { image: Person2, score: '7.6' },
 ];
 
-const BestStyles = ({ textColor }: { textColor: string }) => (
- <Pressable onPress={() => {
-           router.navigate({
-             pathname: routerPathnames.bestStyles,
-             params: { title: "✨  En Yüksek Puanlı Stiller" },
-           });
-         }} style={styles.sectionContainer}>
-    <SectionHeader title="✨  En Yüksek Puanlı Stiller" textColor={textColor} />
-    <View style={styles.rowBetween}>
-      {STYLES.map((style, idx) => (
-        <FavoriteStyleBox
-          key={idx}
-          image={style.image}
-          score={style.score}
-          textColor={textColor}
-        />
-      ))}
-    </View>
-  </Pressable>
-);
+const BestStyles = () => {
+
+  return (
+    <Pressable onPress={() => {
+      router.navigate({
+        pathname: routerPathnames.bestStyles,
+        params: { title: "✨  En Yüksek Puanlı Stiller" },
+      });
+    }} style={styles.sectionContainer}>
+      <SectionHeader title="✨  En Yüksek Puanlı Stiller" />
+      <View style={styles.rowBetween}>
+        {STYLES.map((style, idx) => (
+          <FavoriteStyleBox
+            key={idx}
+            image={style.image}
+            score={style.score}
+          />
+        ))}
+      </View>
+    </Pressable>
+  )
+};
 
 const styles = StyleSheet.create({
   sectionContainer: {
