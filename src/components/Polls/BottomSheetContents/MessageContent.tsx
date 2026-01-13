@@ -47,7 +47,7 @@ const MessageContent = ({
         <View>
           {step === MessageStep.Main && (
             <>
-              <View
+              {/* <View
                 style={[
                   {
                     marginHorizontal: 12,
@@ -100,7 +100,7 @@ const MessageContent = ({
                     ></View>
                   </View>
                 </View>
-              </View>
+              </View> */}
 
               {bottomSheetPollItem?.pollType === PollType.Competition ? (
                 <>
@@ -191,7 +191,7 @@ const MessageContent = ({
                 ]}
               />
               <GenericButton
-                disabled={!receiverId || message === ""}
+                disabled={message === ""}
                 containerStyle={styles.buttonContainer}
                 handlePress={() => {
                   setStep(MessageStep.Done);
@@ -250,6 +250,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingBottom: 15,
     borderBottomWidth: 1,
+    marginBottom: 20
   },
   buttonContainer: {
     marginHorizontal: 24,

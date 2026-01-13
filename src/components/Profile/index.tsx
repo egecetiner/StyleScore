@@ -1,5 +1,11 @@
 import Header from "@/components/Headers/BasicHeader";
-import { View, Text, StyleSheet, useWindowDimensions, Pressable } from "react-native";
+import {
+    View,
+    Text,
+    StyleSheet,
+    useWindowDimensions,
+    Pressable,
+} from "react-native";
 import Hamburger from "@/assets/icons/hamburger.svg";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { routerPathnames } from "@/utils/constants/routes";
@@ -22,15 +28,21 @@ import ResponsesFillIcon from "@/assets/icons/responses-fill.svg";
 export default function ProfileComponent() {
     const textColor = useThemeColor("text");
     const background = useThemeColor("background");
-    const buttonBackground = useThemeColor("buttonBackground");
+    const buttonBackground = useThemeColor("pollChoiceBackground");
+    const buttonFollowBackground = useThemeColor("rateColor");
     const buttonText = useThemeColor("buttonText");
+
     const [index, setIndex] = useState(0);
+    const [isFollowed, setIsFollowed] = useState(false);
     const [routes] = useState([
         { key: "outfits", icon: GridIcon, activeIcon: GridFilledIcon },
         { key: "badges", icon: TrophyIcon, activeIcon: TrophyFilledIcon },
         { key: "votes", icon: ResponsesIcon, activeIcon: ResponsesFillIcon },
     ]);
+
     const layout = useWindowDimensions();
+
+    const isOtherProfile = true;
 
     return (
         <View style={[styles.container, { backgroundColor: background }]}>
@@ -42,12 +54,9 @@ export default function ProfileComponent() {
             />
 
             <View style={styles.profileRow}>
-                <Image
-                    source={RandomGirl}
-                    contentFit="cover"
-                    style={styles.avatar}
-                />
-                <View style={{ flex: 1, marginLeft: 40, marginRight: 40 }}>
+                <Image source={RandomGirl} contentFit="cover" style={styles.avatar} />
+
+                <View style={styles.profileContent}>
                     <ProfileStats
                         textColor={textColor}
                         stats={[
@@ -56,17 +65,51 @@ export default function ProfileComponent() {
                             { value: 15, label: "takip" },
                         ]}
                     />
-                    <Pressable style={{ backgroundColor: buttonBackground, paddingVertical: 6, borderWidth: 1, borderRadius: 10, display: "flex", justifyContent: "center", alignItems: "center", marginTop: 16, height: 32 }} onPress={() => { console.log(1) }}>
-                        <Text style={{ color: buttonText }}>Düzenle</Text>
-                    </Pressable>
+
+                    {isOtherProfile ? (
+                        <View style={styles.actionRow}>
+                            <Pressable
+                                onPress={() => setIsFollowed(prev => !prev)}
+
+                                style={[
+                                    styles.editButton,
+                                    styles.flexButton,
+                                    { backgroundColor: isFollowed ? buttonBackground : buttonFollowBackground },
+                                ]}
+                            >
+                                <Text style={[styles.editButtonText, { color: isFollowed ? textColor : textColor }]}>
+                                    {isFollowed ? "Takibi Bırak" : "Takip Et"}
+                                </Text>
+                            </Pressable>
+
+                            <Pressable
+                                style={[
+                                    styles.editButton,
+                                    styles.flexButton,
+                                    { backgroundColor: buttonBackground },
+                                ]}
+                            >
+                                <Text style={[styles.editButtonText, { color: textColor }]}>
+                                    Mesaj
+                                </Text>
+                            </Pressable>
+                        </View>
+                    ) : (
+                        <Pressable
+                            style={[
+                                styles.editButton,
+                                { backgroundColor: buttonBackground },
+                            ]}
+                        >
+                            <Text style={[styles.editButtonText, { color: textColor }]}>
+                                Düzenle
+                            </Text>
+                        </Pressable>
+                    )}
                 </View>
-
-
             </View>
 
-            <Text style={[styles.bioText, { color: textColor }]}>
-                Wait for it
-            </Text>
+            <Text style={[styles.bioText, { color: textColor }]}>Wait for it</Text>
 
             <TabView
                 lazy
@@ -80,9 +123,14 @@ export default function ProfileComponent() {
                 })}
                 onIndexChange={setIndex}
                 initialLayout={{ width: layout.width }}
-                renderTabBar={(props) => { return (<ProfileTabBar navigationState={props.navigationState} position={props.position} setIndex={setIndex} />) }}
+                renderTabBar={(props) => (
+                    <ProfileTabBar
+                        navigationState={props.navigationState}
+                        position={props.position}
+                        setIndex={setIndex}
+                    />
+                )}
             />
-
         </View>
     );
 }
@@ -109,26 +157,33 @@ const styles = StyleSheet.create({
         borderRadius: 100,
     },
 
-    statsRow: {
+    profileContent: {
         flex: 1,
-        marginHorizontal: 40,
+        marginLeft: 25,
+        marginRight: 30,
+    },
+
+    actionRow: {
         flexDirection: "row",
+        gap: 10,
+        marginTop: 16,
+    },
+
+    flexButton: {
+        flex: 1,
+    },
+
+    editButton: {
+        height: 32,
+        paddingVertical: 6,
+        borderRadius: 10,
+        justifyContent: "center",
         alignItems: "center",
-        justifyContent: "space-between",
     },
 
-    statItem: {
-        marginLeft: 24,
-    },
-
-    statValue: {
-        fontFamily: "IBMPlexSansSemiBold",
-        fontSize: 16,
-    },
-
-    statLabel: {
-        fontFamily: "IBMPlexSansRegular",
-        fontSize: 16,
+    editButtonText: {
+        opacity: 0.6,
+        fontFamily: "IBMPlexSansBold",
     },
 
     bioText: {
