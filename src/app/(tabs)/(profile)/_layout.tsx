@@ -10,14 +10,6 @@ export default function ProfileRouter() {
           headerShown: false
         }}
       />
-        <Stack.Screen
-        name="votedPolls"
-        options={{
-        header: () => {
-            return <BasicHeader onPressBack={()=>router.back()} title={"Oyladığım Anketler"} />;
-          }
-        }}
-      />
        <Stack.Screen
         name="singlePoll"
         options={{

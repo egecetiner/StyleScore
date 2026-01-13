@@ -14,7 +14,7 @@ import BackIcon from "@/assets/icons/back.svg";
 import CopyIcon from "@/assets/icons/copy.svg";
 import { reportItems } from "@/utils/constants/basicConstants";
 import * as Clipboard from "expo-clipboard";
-import { Entypo, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Entypo } from "@expo/vector-icons";
 
 enum SettingsStep {
   Main,

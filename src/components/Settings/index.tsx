@@ -95,20 +95,6 @@ const SettingsComponent = () => {
   const items = [
     {
       onPress: () => {
-        router.navigate({
-          pathname: routerPathnames.votedPolls,
-          params: { title: "Oyladığım Anketler" },
-        });
-      },
-      title: "Oyladığım Anketler",
-      icon: (
-        <View style={styles.rightArrowContainer}>
-          <RightArrow color={textColor} />
-        </View>
-      ),
-    },
-    {
-      onPress: () => {
         setBottomSheetType(SheetStep.changePassword);
         bottomSheetModalRef.current?.present();
       },

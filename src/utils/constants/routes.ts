@@ -13,7 +13,6 @@ export const hookPathnames = {
   favorites: "/favorites",
   profile: "/profile",
   settings: "/settings",
-  votedPolls: "/votedPolls",
 };
 
 export const routerPathnames = {
@@ -31,7 +30,6 @@ export const routerPathnames = {
   favorites: "/(tabs)/(favorites)/favorites",
   profile: "/(tabs)/(profile)/profile",
   settings: "/(tabs)/(profile)/settings",
-  votedPolls: "/(tabs)/(profile)/votedPolls",
   singlePoll: "/(tabs)/(profile)/singlePoll",
   bestStyles: "/(tabs)/(favorites)/bestStyles",
   champs: "/(tabs)/(favorites)/champs",
