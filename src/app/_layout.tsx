@@ -60,11 +60,10 @@ export default function RootLayout() {
                 />
                 <Stack.Screen
                   name="(chats)"
-                  options={{
-                    header: () => {
-                      return <DetailsHeader title="Mesajlar" />;
-                    },
+                   options={{
+                    headerShown: false
                   }}
+             
                 />
                 <Stack.Screen
                   name="otherProfile"
