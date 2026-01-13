@@ -96,7 +96,7 @@ const TabContent = ({ type }: any) => {
   };
 
   return (
-    <GestureHandlerRootView style={[styles.container, { backgroundColor }]}>
+    <View style={[styles.container, { backgroundColor }]}>
        
       <Animated.FlatList
         initialNumToRender={1}
@@ -131,7 +131,7 @@ const TabContent = ({ type }: any) => {
           pathname={pathname}
         />
       </CustomBottomSheet>
-    </GestureHandlerRootView>
+    </View>
   );
 };
 

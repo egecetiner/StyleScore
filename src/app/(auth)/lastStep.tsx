@@ -18,7 +18,6 @@ import {
   genderSingularLabels,
   genderTypes,
 } from "@/utils/constants/basicConstants";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
 import ScrollWrapper from "@/components/ScrollWrapper";
 import { routerPathnames } from "@/utils/constants/routes";
 
@@ -49,7 +48,7 @@ export default function LastStep() {
     bottomSheetModalRef.current?.present();
   }, []);
   return (
-    <GestureHandlerRootView>
+    <View>
       <ScrollWrapper scrollHeight={180}>
         <View
           style={{
@@ -170,7 +169,7 @@ export default function LastStep() {
           </TouchableOpacity>
         </View>
       </ScrollWrapper>
-    </GestureHandlerRootView>
+    </View>
   );
 }
 

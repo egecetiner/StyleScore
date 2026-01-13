@@ -1,5 +1,5 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { View, Text, TouchableOpacity, ViewStyle } from "react-native";
+import { View, Text, TouchableOpacity } from "react-native";
 import { styles } from "./Headers.styles";
 import BackIcon from "@/assets/icons/back.svg";
 import { usePathname } from "expo-router";
@@ -14,10 +14,10 @@ const Header = ({
   containerStyle
 }: {
   title: string;
-  icon?: JSX.Element;
+  icon?: any;
   onPressIcon?: () => void;
   onPressBack?: () => void;
-  containerStyle?: ViewStyle;
+  containerStyle?: any;
 }) => {
   const textColor = useThemeColor("text");
   const borderColor = useThemeColor("borderColor");

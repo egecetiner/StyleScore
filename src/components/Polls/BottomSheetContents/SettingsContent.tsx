@@ -3,7 +3,7 @@ import { SelectableList } from "../../SelectableList";
 import DeletePollIcon from "@/assets/icons/delete-poll.svg";
 import BlockUserIcon from "@/assets/icons/block.svg";
 import ReportPollIcon from "@/assets/icons/report.svg";
-import { Poll } from "@/utils/types";
+import { BottomSheetSettingsType, Poll } from "@/utils/types";
 import { useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import GenericButton from "../../GenericButton";
@@ -25,15 +25,14 @@ enum SettingsStep {
 
 const SettingsContent = ({
   handleDismiss,
+  type,
   commentItem,
-  chatItem,
-  messageItem,
+  messageItem
 }: {
-  bottomSheetPollItem?: Poll | undefined;
   handleDismiss?: any;
-  commentItem?: any;
-  chatItem?: any;
-  messageItem?: any;
+  commentItem?: any
+  messageItem?: any
+  type: BottomSheetSettingsType
 }) => {
   const { t } = useTranslation();
   const [step, setStep] = useState(SettingsStep.Main);
@@ -81,6 +80,20 @@ const SettingsContent = ({
     },
   ];
 
+
+  const profileSettingsItems = [
+    {
+      label: "Report User",
+      icon: ReportPollIcon,
+      onPress: () => setStep(SettingsStep.Report),
+    },
+    {
+      label: "Block User",
+      icon: BlockUserIcon,
+      onPress: () => console.log("3"),
+    },
+  ];
+
   const commentSettingsItems = [
     {
       label: "Report the Comment",
@@ -94,7 +107,7 @@ const SettingsContent = ({
     },
   ];
 
-  if (commentItem?.commentorId === "kendiId") {
+  if (type === BottomSheetSettingsType.Comment && commentItem?.commentorId === "kendiId") {
     commentSettingsItems.unshift({
       label: "Delete comment",
       icon: DeletePollIcon,
@@ -102,26 +115,42 @@ const SettingsContent = ({
     });
   }
 
- const pollSettingsItems = [
-  {
-    label: "Report the Poll",
-    icon: ReportPollIcon,
-    onPress: () => setStep(SettingsStep.Report),
-  },
-  {
-    label: "Block User",
-    icon: BlockUserIcon,
-    onPress: () => console.log("3"),
-  },
-];
+  const pollSettingsItems = [
+    {
+      label: "Report the Poll",
+      icon: ReportPollIcon,
+      onPress: () => setStep(SettingsStep.Report),
+    },
+    {
+      label: "Block User",
+      icon: BlockUserIcon,
+      onPress: () => console.log("3"),
+    },
+  ];
 
-  const items = messageItem
-    ? messageSettingsItems
-    : commentItem
-      ? commentSettingsItems
-      : chatItem
-        ? chatSettingsItems
-        : pollSettingsItems;
+  let items;
+
+  switch (type) {
+    case BottomSheetSettingsType.Message:
+      items = messageSettingsItems;
+      break;
+
+    case BottomSheetSettingsType.Comment:
+      items = commentSettingsItems;
+      break;
+
+    case BottomSheetSettingsType.Chat:
+      items = chatSettingsItems;
+      break;
+
+    case BottomSheetSettingsType.Profile:
+      items = profileSettingsItems;
+      break;
+
+    case BottomSheetSettingsType.Poll:
+    default:
+      items = pollSettingsItems;
+  }
   return (
     <BottomSheetView>
       {step === SettingsStep.Main && (

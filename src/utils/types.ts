@@ -1,6 +1,5 @@
 import React, { Dispatch, FC, SetStateAction } from "react";
 import {
-  AnimatableNumericValue,
   Animated,
   ImageSourcePropType,
   StyleProp,
@@ -22,6 +21,15 @@ export enum BottomSheetType {
   Message = "message",
   Result = "result",
   PollSettings = "poll-settings",
+  ProfileSettings = "profile-settings",
+}
+
+export enum BottomSheetSettingsType {
+  Comment = "comment",
+  Message = "message",
+  Poll = "poll",
+  Profile = "profile",
+  Chat = "chat",
 }
 
 export interface CustomBottomSheetProps {
@@ -193,7 +201,7 @@ export type GenericButtonTypes = {
 export type TitleContainerProps = {
   title: string;
   pollType: PollType;
-  openPollSettings?: ()=>void;
+  openPollSettings?: () => void;
   rank?: number
 };
 
@@ -346,15 +354,15 @@ export interface SelectableListProps<T> {
 }
 
 export interface CreateBoxProps {
-    pollType: PollType;
-    title: string;
-    containerStyle: any;
-    titleStyle: any;
-    backgroundColor: string;
-    textColor: string;
+  pollType: PollType;
+  title: string;
+  containerStyle: any;
+  titleStyle: any;
+  backgroundColor: string;
+  textColor: string;
 }
 
 export interface AnimatedHeaderTypes {
-    setOpenFilters: () => void;
-scrollY:Animated.Value
+  setOpenFilters: () => void;
+  scrollY: Animated.Value
 }

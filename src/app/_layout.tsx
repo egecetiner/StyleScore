@@ -41,7 +41,7 @@ const { checkNetwork } = useCheckNetwork();
     return null;
   }
   return (
-    <GestureHandlerRootView>
+ <GestureHandlerRootView style={{ flex: 1 }}>
       <AppProvider>
         <AuthProvider>
           <BottomSheetModalProvider>

@@ -146,7 +146,7 @@ const SettingsComponent = () => {
   ];
 
   return (
-    <GestureHandlerRootView
+    <View
       style={[styles.container, { backgroundColor: background }]}
     >
       {items.map(({ title, icon, onPress, containerStyle }, index) => (
@@ -170,7 +170,7 @@ const SettingsComponent = () => {
       >
         {bottomSheetType !== undefined && <BottomSheetContent />}
       </CustomBottomSheet>
-    </GestureHandlerRootView>
+    </View>
   );
 };
 

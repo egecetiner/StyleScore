@@ -1,15 +1,12 @@
-import { useMemo, useState } from "react";
-import { BottomSheetType, Genders, Poll, PollType } from "@/utils/types";
+import { useMemo } from "react";
+import { BottomSheetSettingsType, BottomSheetType, Poll, PollType } from "@/utils/types";
 import FilterContent from "./FilterContent";
 import SettingsContent from "./SettingsContent";
-import MessageContent from "./MessageContent";
 import CommentContent from "./CommentContent";
 import ResultHotOrNot from "./ResultContents/ResultHotOrNot";
 import ResultBestPiece from "./ResultContents/ResultBestPiece";
 import ResultRateIt from "./ResultContents/ResultRateIt";
 import ResultCompetition from "./ResultContents/ResultCompetition";
-import { hookPathnames } from "@/utils/constants/routes";
-import { genderTypes, pollTypes } from "@/utils/constants/basicConstants";
 
 interface Props {
   bottomSheetType: BottomSheetType | "";
@@ -47,16 +44,8 @@ export const PollsBottomSheetContent = ({
       case BottomSheetType.PollSettings:
         return (
           <SettingsContent
-            bottomSheetPollItem={bottomSheetPollItem}
+            type={BottomSheetSettingsType.Poll}
             handleDismiss={handleDismiss}
-          />
-        );
-      case BottomSheetType.Message:
-        return (
-          <MessageContent
-            bottomSheetPollItem={bottomSheetPollItem}
-            handleDismiss={handleDismiss}
-            isVoted={bottomSheetPollItemIsVoted}
           />
         );
       case BottomSheetType.Comment:

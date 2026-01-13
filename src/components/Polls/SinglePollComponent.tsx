@@ -76,7 +76,7 @@ export default function SinglePollComponent() {
   };
 
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor }}>
+    <View style={{ flex: 1, backgroundColor }}>
       <Header title="Anket" onPressBack={() => router.back()} />
 
       <View style={{ flex: 1 }}>
@@ -101,6 +101,6 @@ export default function SinglePollComponent() {
           handleDismiss={handleDismiss}
         />
       </CustomBottomSheet>
-    </GestureHandlerRootView>
+    </View>
   );
 }

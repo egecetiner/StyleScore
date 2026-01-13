@@ -2,6 +2,7 @@ import {
     FlatList,
     Dimensions,
     TouchableOpacity,
+    View,
 } from "react-native";
 import { useState, useRef } from "react";
 import { gridPollData } from "@/utils/mockData";
@@ -47,7 +48,7 @@ export default function GridPoll() {
     };
 
     return (
-        <GestureHandlerRootView style={[styles.container, { backgroundColor , borderColor, borderTopWidth: 1, paddingTop: 1 }]}>
+        <View style={[styles.container, { backgroundColor , borderColor, borderTopWidth: 1, paddingTop: 1 }]}>
             <FlatList
                 removeClippedSubviews={true}
                 showsVerticalScrollIndicator={false}
@@ -61,6 +62,6 @@ export default function GridPoll() {
                 initialNumToRender={1} // İlk item'ın görünmesini garanti altına al
                 viewabilityConfig={viewabilityConfig}
             />
-        </GestureHandlerRootView>
+        </View>
     )
 }

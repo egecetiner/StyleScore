@@ -19,6 +19,7 @@ import SettingsContent from "@/components/Polls/BottomSheetContents/SettingsCont
 import { useCallback, useRef, useState } from "react";
 import * as Haptics from "expo-haptics";
 import { routerPathnames } from "@/utils/constants/routes";
+import { BottomSheetSettingsType } from "@/utils/types";
 
 export default function Chat() {
   const backgroundColor = useThemeColor("background");
@@ -124,7 +125,7 @@ export default function Chat() {
           {
             <SettingsContent
               handleDismiss={handleDismissReport}
-              chatItem={chatSettings}
+              type={BottomSheetSettingsType.Chat}
             />
           }
         </BottomSheetView>

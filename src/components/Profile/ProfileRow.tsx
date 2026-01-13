@@ -5,12 +5,14 @@ import { useState } from "react";
 import RandomGirl from "@/assets/images/randomGirl.png";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import ProfileStats from "./ProfileStats";
+import { BottomSheetType } from "@/utils/types";
 
 interface Props {
     isOtherProfile?: boolean;
+    openSheet: (type: BottomSheetType) => void
 }
 
-export default function ProfileRow({ isOtherProfile = false }: Props) {
+export default function ProfileRow({ isOtherProfile = false, openSheet }: Props) {
     const [isFollowed, setIsFollowed] = useState(false);
 
     const textColor = useThemeColor("text");
@@ -59,7 +61,7 @@ export default function ProfileRow({ isOtherProfile = false }: Props) {
                             () => setIsFollowed(p => !p),
                             true
                         )}
-                        {renderButton("Mesaj", buttonBg, undefined, true)}
+                        {renderButton("Mesaj", buttonBg, ()=> openSheet(BottomSheetType.Message), true)}
                     </View>
                 ) : (
                     renderButton("Düzenle", buttonBg)

@@ -6,7 +6,7 @@ import {
   Platform,
   TouchableOpacity,
 } from "react-native";
-import { CommentItem, Poll } from "@/utils/types";
+import { BottomSheetSettingsType, CommentItem, Poll } from "@/utils/types";
 import { useCallback, useRef, useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import GenericButton from "../../GenericButton";
@@ -236,6 +236,7 @@ const CommentContent = ({
             <SettingsContent
               handleDismiss={handleDismissReport}
               commentItem={commentSettings}
+              type={BottomSheetSettingsType.Comment}
             />
           }
         </BottomSheetView>

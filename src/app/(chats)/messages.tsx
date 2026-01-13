@@ -20,6 +20,7 @@ import {
 } from "@gorhom/bottom-sheet";
 import SettingsContent from "@/components/Polls/BottomSheetContents/SettingsContent";
 import * as Haptics from "expo-haptics";
+import { BottomSheetSettingsType } from "@/utils/types";
 
 export default function Messages() {
   const params = useLocalSearchParams();
@@ -148,6 +149,7 @@ export default function Messages() {
             <SettingsContent
               handleDismiss={handleDismissReport}
               messageItem={messageSettings}
+              type={BottomSheetSettingsType.Message}
             />
           }
         </BottomSheetView>

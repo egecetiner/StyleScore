@@ -2,6 +2,7 @@ import {
   Animated,
   FlatList,
   RefreshControl,
+  View,
   ViewToken,
 } from "react-native";
 import { useState, useCallback, useRef } from "react";
@@ -10,7 +11,6 @@ import ProgressBar from "@/components/ProgressBar";
 import { pollData } from "@/utils/mockData";
 import { BottomSheetType, Poll } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import CustomBottomSheet from "@/components/CustomBottomSheet";
 import PollItem from "./PollItem";
@@ -138,7 +138,7 @@ export default function PollsComponent() {
   };
 
   return (
-    <GestureHandlerRootView style={[styles.container, { backgroundColor }]}>
+    <View style={[styles.container, { backgroundColor }]}>
       <AnimatedHeader setOpenFilters={openFilters} scrollY={scrollY} />
       <Animated.FlatList
         ref={flatListRef as React.RefObject<FlatList<Poll>>}
@@ -185,6 +185,6 @@ export default function PollsComponent() {
           filters={filters}
         />
       </CustomBottomSheet>
-    </GestureHandlerRootView>
+    </View>
   );
 }
