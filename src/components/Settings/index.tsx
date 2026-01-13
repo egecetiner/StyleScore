@@ -5,7 +5,9 @@ import {
   useColorScheme,
   TouchableOpacity,
 } from "react-native";
-import RightArrow from "@/assets/icons/right-arrow.svg";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { BottomSheetModal } from "@gorhom/bottom-sheet";
+
 import Shield from "@/assets/icons/shield.svg";
 import LogOutIcon from "@/assets/icons/log-out.svg";
 import DeleteAccountIcon from "@/assets/icons/delete-account.svg";
@@ -13,18 +15,19 @@ import TermsPolicy from "@/assets/icons/terms-policy.svg";
 import TermsPolicyDark from "@/assets/icons/terms-policy-dark.svg";
 import LanguageIcon from "@/assets/icons/language.svg";
 import ChangePasswordIcon from "@/assets/icons/change-password.svg";
+
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
-import CustomBottomSheet from "@/components/CustomBottomSheet";
-import { BottomSheetModal } from "@gorhom/bottom-sheet";
-import { SelectableList } from "@/components/SelectableList";
-import { languages } from "@/utils/scripts/localization";
-import i18n from "@/i18n";
+import { router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+
+import CustomBottomSheet from "@/components/CustomBottomSheet";
+import { SelectableList } from "@/components/SelectableList";
 import { ChangePasswordSheet } from "@/components/ChangePasswordSheet";
 import GenericButton from "@/components/GenericButton";
+
+import { languages } from "@/utils/scripts/localization";
+import i18n from "@/i18n";
 import { useAuthContext } from "@/context/AuthContext";
 import { routerPathnames } from "@/utils/constants/routes";
 import { styles } from "./Settings.styles";
@@ -36,16 +39,25 @@ export enum SheetStep {
 }
 
 const SettingsComponent = () => {
-      const { logout } = useAuthContext();
+  const { logout } = useAuthContext();
+  const { t } = useTranslation();
+
   const background = useThemeColor("background");
   const textColor = useThemeColor("text");
   const borderColor = useThemeColor("borderColor");
   const isDarkMode = useColorScheme() === "dark";
-  const { t } = useTranslation();
+
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const [bottomSheetType, setBottomSheetType] = useState<SheetStep | undefined>(
     undefined
   );
+
+  const openSheet = useCallback((type: SheetStep) => {
+    setBottomSheetType(type);
+    requestAnimationFrame(() => {
+      bottomSheetModalRef.current?.present();
+    });
+  }, []);
 
   const handleDismiss = useCallback(() => {
     bottomSheetModalRef.current?.dismiss();
@@ -55,7 +67,9 @@ const SettingsComponent = () => {
   const BottomSheetContent = () => {
     switch (bottomSheetType) {
       case SheetStep.changePassword:
-        return <ChangePasswordSheet setBottomSheetType={setBottomSheetType} />;
+        return (
+          <ChangePasswordSheet setBottomSheetType={setBottomSheetType} />
+        );
 
       case SheetStep.passwordChanged:
         return (
@@ -65,12 +79,15 @@ const SettingsComponent = () => {
             >
               Şifre Değiştirildi!
             </Text>
+
             <View style={styles.iconContainer}>
               <Shield height={100} />
             </View>
+
             <Text style={[styles.infoText, { color: textColor }]}>
               Şifreniz başarıyla değiştirildi.
             </Text>
+
             <GenericButton
               containerStyle={styles.buttonContainer}
               handlePress={handleDismiss}
@@ -78,6 +95,7 @@ const SettingsComponent = () => {
             />
           </>
         );
+
       case SheetStep.changeLanguage:
         return (
           <SelectableList
@@ -89,47 +107,40 @@ const SettingsComponent = () => {
             }}
           />
         );
+
+      default:
+        return null;
     }
   };
 
   const items = [
     {
-      onPress: () => {
-        setBottomSheetType(SheetStep.changePassword);
-        bottomSheetModalRef.current?.present();
-      },
       title: "Change Password",
       icon: <ChangePasswordIcon color={textColor} />,
+      onPress: () => openSheet(SheetStep.changePassword),
     },
     {
-      onPress: () => {
-        setBottomSheetType(SheetStep.changeLanguage);
-        bottomSheetModalRef.current?.present();
-      },
       title: t("changeLanguage"),
       icon: <LanguageIcon color={textColor} />,
+      onPress: () => openSheet(SheetStep.changeLanguage),
     },
     {
-      onPress: () => {
-        console.log("asd3");
-      },
       title: t("termsPolicy"),
       icon: isDarkMode ? <TermsPolicyDark /> : <TermsPolicy />,
+      onPress: () => { },
     },
     {
-      onPress: async () => {
-        await logout()
-        router.replace(routerPathnames.login);
-      },
       title: "Oturumu Kapat",
       icon: <LogOutIcon color={textColor} />,
+      onPress: async () => {
+        await logout();
+        router.replace(routerPathnames.login);
+      },
     },
     {
-      onPress: () => {
-        console.log("asd5");
-      },
       title: t("deleteAccount"),
       icon: <DeleteAccountIcon color={textColor} />,
+      onPress: () => { },
       containerStyle: { paddingLeft: 48, marginLeft: 0 },
     },
   ];
@@ -138,12 +149,12 @@ const SettingsComponent = () => {
     <GestureHandlerRootView
       style={[styles.container, { backgroundColor: background }]}
     >
-      {items.map(({ onPress, title, icon, containerStyle }, index) => (
+      {items.map(({ title, icon, onPress, containerStyle }, index) => (
         <TouchableOpacity
+          key={index}
           activeOpacity={1}
           onPress={onPress}
-          key={index}
-          style={[styles.row, { borderColor: borderColor }, containerStyle]}
+          style={[styles.row, { borderColor }, containerStyle]}
         >
           <Text style={[styles.containerTitle, { color: textColor }]}>
             {title}
@@ -151,12 +162,13 @@ const SettingsComponent = () => {
           {icon}
         </TouchableOpacity>
       ))}
+
       <CustomBottomSheet
         ref={bottomSheetModalRef}
         containerStyle={styles.contentContainer}
         onDismiss={handleDismiss}
       >
-        <BottomSheetContent />
+        {bottomSheetType !== undefined && <BottomSheetContent />}
       </CustomBottomSheet>
     </GestureHandlerRootView>
   );
