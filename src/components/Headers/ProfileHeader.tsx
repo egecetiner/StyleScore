@@ -1,19 +1,22 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import BackIcon from "@/assets/icons/back.svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-const ProfileHeader = ({
-  title,
-  icon,
-  onPressIcon,
-}: {
+type ProfileHeaderProps = {
   title: string;
-  icon: any;
+  icon?: any;
   onPressIcon?: () => void;
-}) => {
+  onPressBack?: () => void; // varsa OtherProfile davranışı aktif olur
+};
+
+const ProfileHeader = ({ title, icon, onPressIcon, onPressBack }: ProfileHeaderProps) => {
   const textColor = useThemeColor("text");
   const headerBackground = useThemeColor("background");
   const insets = useSafeAreaInsets();
+
+  // onPressBack varsa OtherProfile, yoksa Profile stilleri
+  const isOtherProfile = !!onPressBack;
 
   const headerStyle = [
     styles.profileHeader,
@@ -26,16 +29,31 @@ const ProfileHeader = ({
 
   return (
     <View style={headerStyle}>
-      <Text style={[styles.title, { color: textColor }]}>
-        {title}
-      </Text>
-
-      <TouchableOpacity
-        onPress={onPressIcon}
-        style={styles.rightIconContainer}
-      >
-        {icon}
-      </TouchableOpacity>
+      <View style={styles.leftContainer}>
+        {isOtherProfile && (
+          <TouchableOpacity
+            activeOpacity={1}
+            onPress={onPressBack}
+            style={styles.backButton}
+          >
+            <BackIcon width={18} height={18} color={textColor} />
+          </TouchableOpacity>
+        )}
+        <Text
+          style={[
+            styles.title,
+            { color: textColor },
+            isOtherProfile ? {} : { paddingLeft: 21 },
+          ]}
+        >
+          {title}
+        </Text>
+      </View>
+      {icon && (
+        <TouchableOpacity onPress={onPressIcon} style={styles.rightIconContainer}>
+          {icon}
+        </TouchableOpacity>
+      )}
     </View>
   );
 };
@@ -46,24 +64,27 @@ const styles = StyleSheet.create({
   profileHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
+  },
+  leftContainer: {
+    height: 45,
+    flexDirection: "row",
     alignItems: "center",
   },
-
+  backButton: {
+    width: 55,
+    height: 45,
+    justifyContent: "center",
+    alignItems: "center",
+  },
   title: {
-    paddingTop: 5,
-    paddingBottom: 10,
-    paddingLeft: 21,
-    paddingRight: 12,
     fontSize: 24,
     lineHeight: 30,
     fontFamily: "IBMPlexSansSemiBold",
+    justifyContent: "center",
   },
-
   rightIconContainer: {
     height: 45,
-    alignItems: "flex-end",
     justifyContent: "center",
-    paddingBottom: 4,
     paddingRight: 16,
     paddingLeft: 8,
   },

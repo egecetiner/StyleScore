@@ -17,9 +17,9 @@ import CustomBottomSheet from "../../CustomBottomSheet";
 import { BottomSheetSettingsType, BottomSheetType } from "@/utils/types";
 import MessageContent from "../../Polls/BottomSheetContents/MessageContent";
 import SettingsContent from "../../Polls/BottomSheetContents/SettingsContent";
-import OtherProfileHeader from "../../Headers/OtherProfileHeader";
 import ProfileTabBar from "../ProfileTabBar";
 import OtherProfileRow from "./OtherProfileRow";
+import ProfileHeader from "@/components/Headers/ProfileHeader";
 
 interface Props {
     userId?: string;
@@ -113,7 +113,7 @@ export default function OtherProfileComponent({ userId }: Props) {
 
     return (
         <View style={[styles.container, { backgroundColor: background }]}>
-            <OtherProfileHeader
+            <ProfileHeader
                 onPressBack={() => router.back()}
                 title={userData.username}
                 icon={<Hamburger width={24} height={24} color={textColor} />}
