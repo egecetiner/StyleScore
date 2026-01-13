@@ -29,6 +29,7 @@ import GoProfileIcon from "@/assets/icons/go-profile.svg";
 import ResponsesIcon from "@/assets/icons/responses.svg";
 import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
+import { truncateName } from "@/utils/scripts/basicScripts";
 
 const RateIt = memo(
   ({
@@ -185,7 +186,7 @@ const RateIt = memo(
                 activeOpacity={1}
                 style={styles.iconButtonWithMargin}
                 onPress={() => router.navigate({
-                  pathname: routerPathnames.otherProfileHome,
+                  pathname: routerPathnames.otherProfile,
                   params: {
                     id: 1123123
                   }
@@ -193,7 +194,7 @@ const RateIt = memo(
               >
                 <GoProfileIcon height={20} color={text} />
                 <Text style={[styles.voteNumber, { color: text }]}>
-                  Egectnr
+                  {truncateName("Egectnrasdasdasdasdasdasdasdasdas",10) }
                 </Text>
               </TouchableOpacity>
             </View>

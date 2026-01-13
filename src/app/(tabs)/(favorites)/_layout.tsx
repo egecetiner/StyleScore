@@ -38,12 +38,7 @@ export default function FavoritesRouter() {
           },
         }}
       />
-        <Stack.Screen
-        name="otherProfile"
-        options={{
-          headerShown: false
-        }}
-      />
+    
     </Stack>
   );
 }

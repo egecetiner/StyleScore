@@ -132,7 +132,7 @@ export default function OtherProfileComponent({ userId }: Props) {
                 lazy
                 swipeEnabled
                 removeClippedSubviews
-                navigationState={{ index, routes }}
+                navigationState={{ index, routes: routes as any }}
                 renderScene={renderScene}
                 onIndexChange={setIndex}
                 initialLayout={{ width: layout.width }}

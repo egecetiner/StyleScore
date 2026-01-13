@@ -29,7 +29,7 @@ export default function RootLayout() {
     SenRegular: require("../assets/fonts/Sen-Regular.ttf"),
     SenSemiBold: require("../assets/fonts/Sen-SemiBold.ttf"),
   });
-const { checkNetwork } = useCheckNetwork();
+  const { checkNetwork } = useCheckNetwork();
   useEffect(() => {
     checkNetwork();
     const intervalId = setInterval(checkNetwork, 10000);
@@ -41,33 +41,53 @@ const { checkNetwork } = useCheckNetwork();
     return null;
   }
   return (
- <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView style={{ flex: 1 }}>
       <AppProvider>
         <AuthProvider>
           <BottomSheetModalProvider>
             <ThemeProvider
               value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
             >
-                <Stack>
-                  <Stack.Screen name="index" options={{ headerShown: false }} />
-                  <Stack.Screen
-                    name="(auth)"
-                    options={{ headerShown: false }}
-                  />
-                  <Stack.Screen
-                    name="(tabs)"
-                    options={{ headerShown: false }}
-                  />
-                  <Stack.Screen
-                    name="(chats)"
-                    options={{
-                      header: () => {
-                        return <DetailsHeader title="Mesajlar" />;
-                      },
-                    }}
-                  />
-                </Stack>
-                <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
+              <Stack>
+                <Stack.Screen name="index" options={{ headerShown: false }} />
+                <Stack.Screen
+                  name="(auth)"
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="(tabs)"
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="(chats)"
+                  options={{
+                    header: () => {
+                      return <DetailsHeader title="Mesajlar" />;
+                    },
+                  }}
+                />
+                <Stack.Screen
+                  name="otherProfile"
+                  options={{
+                    headerShown: false
+                  }}
+                />
+                <Stack.Screen
+                  name="singlePoll"
+                  options={{
+                    headerShown: false
+                  }}
+                />
+                <Stack.Screen
+                  name="settings"
+                  options={{
+                    header: () => {
+                      return <DetailsHeader title={"Settings"} />;
+                    },
+                  }}
+                />
+              </Stack>
+              <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
             </ThemeProvider>
           </BottomSheetModalProvider>
         </AuthProvider>
