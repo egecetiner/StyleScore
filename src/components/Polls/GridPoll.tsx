@@ -8,7 +8,6 @@ import { useState, useRef } from "react";
 import { gridPollData } from "@/utils/mockData";
 import { Poll } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { styles } from "./Polls.styles";
 import SmallGridItem from "../MediaContainer/SmallGridItem";
 import { router } from "expo-router";

@@ -5,7 +5,6 @@ import {
   useColorScheme,
   TouchableOpacity,
 } from "react-native";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 
 import Shield from "@/assets/icons/shield.svg";

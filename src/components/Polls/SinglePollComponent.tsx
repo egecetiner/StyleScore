@@ -1,6 +1,5 @@
 import { useState, useRef } from "react";
 import { View } from "react-native";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { router } from "expo-router";
 
@@ -11,8 +10,9 @@ import { genderTypes } from "@/utils/constants/basicConstants";
 
 import CustomBottomSheet from "@/components/CustomBottomSheet";
 import PollItem from "@/components/Polls/PollItem";
-import Header from "@/components/Headers/BasicHeader";
 import { PollsBottomSheetContent } from "./BottomSheetContents";
+import BasicHeader from "@/components/Headers/BasicHeader";
+import DetailsHeader from "../Headers/DetailsHeader";
 
 export default function SinglePollComponent() {
   const backgroundColor = useThemeColor("background");
@@ -77,7 +77,7 @@ export default function SinglePollComponent() {
 
   return (
     <View style={{ flex: 1, backgroundColor }}>
-      <Header title="Anket" onPressBack={() => router.back()} />
+      <DetailsHeader title="Egectnr" />
 
       <View style={{ flex: 1 }}>
         <PollItem

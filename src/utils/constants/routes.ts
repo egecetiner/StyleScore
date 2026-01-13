@@ -29,6 +29,8 @@ export const routerPathnames = {
   home: "/(tabs)/(home)/home",
   favorites: "/(tabs)/(favorites)/favorites",
   profile: "/(tabs)/(profile)/profile",
+  otherProfileHome: "/(tabs)/(home)/otherProfile",
+  otherProfileFav: "/(tabs)/(favorites)/otherProfile",
   settings: "/(tabs)/(profile)/settings",
   singlePoll: "/(tabs)/(profile)/singlePoll",
   bestStyles: "/(tabs)/(favorites)/bestStyles",

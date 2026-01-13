@@ -1,34 +1,35 @@
-import Header from "@/components/Headers/BasicHeader";
 import { View, Text, StyleSheet, useWindowDimensions } from "react-native";
 import Hamburger from "@/assets/icons/hamburger.svg";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { routerPathnames } from "@/utils/constants/routes";
 import { router } from "expo-router";
 import { userData } from "@/utils/mockData";
 import GridPoll from "@/components/Polls/GridPoll";
 import { TabView } from "react-native-tab-view";
 import { useCallback, useRef, useState } from "react";
-import ProfileTabBar from "./ProfileTabBar";
 import TrophyIcon from "@/assets/icons/trophy.svg";
 import GridIcon from "@/assets/icons/grid.svg";
 import TrophyFilledIcon from "@/assets/icons/trophy-fill.svg";
 import GridFilledIcon from "@/assets/icons/grid-fill.svg";
 import ResponsesIcon from "@/assets/icons/responses.svg";
 import ResponsesFillIcon from "@/assets/icons/responses-fill.svg";
-import ProfileRow from "./ProfileRow";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
-import CustomBottomSheet from "../CustomBottomSheet";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
+import CustomBottomSheet from "../../CustomBottomSheet";
 import { BottomSheetSettingsType, BottomSheetType } from "@/utils/types";
-import MessageContent from "../Polls/BottomSheetContents/MessageContent";
-import SettingsContent from "../Polls/BottomSheetContents/SettingsContent";
+import MessageContent from "../../Polls/BottomSheetContents/MessageContent";
+import SettingsContent from "../../Polls/BottomSheetContents/SettingsContent";
+import OtherProfileHeader from "../../Headers/OtherProfileHeader";
+import ProfileTabBar from "../ProfileTabBar";
+import OtherProfileRow from "./OtherProfileRow";
 
-export default function ProfileComponent() {
+interface Props {
+    userId?: string;
+}
+
+export default function OtherProfileComponent({ userId }: Props) {
     const textColor = useThemeColor("text");
     const background = useThemeColor("background");
 
     const layout = useWindowDimensions();
-    const isOtherProfile = true;
 
     const [index, setIndex] = useState(0);
     const [routes] = useState([
@@ -111,22 +112,15 @@ export default function ProfileComponent() {
 
 
     return (
-        <GestureHandlerRootView style={[styles.container, { backgroundColor: background }]}>
-            <Header
-                containerStyle={[styles.header, { backgroundColor: background }]}
+        <View style={[styles.container, { backgroundColor: background }]}>
+            <OtherProfileHeader
+                onPressBack={() => router.back()}
                 title={userData.username}
                 icon={<Hamburger width={24} height={24} color={textColor} />}
-                onPressIcon={() => {
-                    if (isOtherProfile) {
-                        openSheet(BottomSheetType.ProfileSettings);
-                    } else {
-                        router.navigate(routerPathnames.settings);
-                    }
-                }}
+                onPressIcon={() => { openSheet(BottomSheetType.ProfileSettings); }}
             />
 
-            <ProfileRow
-                isOtherProfile={isOtherProfile}
+            <OtherProfileRow
                 openSheet={openSheet}
             />
 
@@ -158,7 +152,7 @@ export default function ProfileComponent() {
             >
                 <BottomSheetContent />
             </CustomBottomSheet>
-        </GestureHandlerRootView>
+        </View>
     );
 }
 

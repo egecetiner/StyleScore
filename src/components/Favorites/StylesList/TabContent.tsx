@@ -8,7 +8,6 @@ import { useState, useCallback, useRef } from "react";
 
 import { bestStylesData } from "@/utils/mockData";
 import { BottomSheetType, Poll } from "@/utils/types";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import CustomBottomSheet from "@/components/CustomBottomSheet";
 import { usePathname } from "expo-router";

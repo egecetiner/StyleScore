@@ -24,16 +24,16 @@ import MediaContainer from "@/components/MediaContainer";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { voteNumberHotorNot } from "@/utils/scripts/voteNumber";
 import CommentIcon from "@/assets/icons/comment.svg";
-import SendMessage from "@/assets/icons/send-message.svg";
+import GoProfileIcon from "@/assets/icons/go-profile.svg";
 import ResponsesIcon from "@/assets/icons/responses.svg";
 import {
   openComment,
-  openMessage,
   openPollSettings,
   openResults,
 } from "@/utils/scripts/openBottomSheet";
 import { useTranslation } from "react-i18next";
-import { usePathname } from "expo-router";
+import { router, usePathname } from "expo-router";
+import { routerPathnames } from "@/utils/constants/routes";
 
 const HotOrNot = memo(
   ({
@@ -62,7 +62,7 @@ const HotOrNot = memo(
       [componentWidth]
     );
     useEffect(() => {
-      if (!isVoteRequired) {   
+      if (!isVoteRequired) {
         positionAnims.forEach((anim, index) => {
           anim.setValue(voteData.positions[index]);
         });
@@ -198,18 +198,23 @@ const HotOrNot = memo(
             </Text>
           </TouchableOpacity>}
 
-        
-            <TouchableOpacity
-              activeOpacity={1}
-              style={styles.iconButtonWithMargin}
-              onPress={() => openMessage(openBottomSheet, item, isVoted)}
-            >
-              <SendMessage width={20} height={20} color={text} />
-              <Text style={[styles.voteNumber, { color: text }]}>
-                {t("message")}
-              </Text>
-            </TouchableOpacity>
-     
+
+          <TouchableOpacity
+            activeOpacity={1}
+            style={styles.iconButtonWithMargin}
+            onPress={() => router.navigate({
+              pathname: routerPathnames.otherProfileHome,
+              params: {
+                id: 1123123
+              }
+            })}
+          >
+            <GoProfileIcon height={20} color={text} />
+            <Text style={[styles.voteNumber, { color: text }]}>
+              Egectnr
+            </Text>
+          </TouchableOpacity>
+
         </View>
       </View>
     );

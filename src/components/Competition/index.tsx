@@ -11,8 +11,8 @@ import { voteNumberCompetition } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
 import GenericButton from "../GenericButton";
 import CommentIcon from "@/assets/icons/comment.svg";
-import SendMessage from "@/assets/icons/send-message.svg";
 import ResponsesIcon from "@/assets/icons/responses.svg";
+import GoProfileIcon from "@/assets/icons/go-profile.svg";
 import {
   openComment,
   openMessage,
@@ -193,9 +193,10 @@ const Competition = memo(
                 style={styles.iconButtonWithMargin}
                 onPress={() => openMessage(openBottomSheet, item, isVoted)}
               >
-                <SendMessage width={20} height={20} color={text} />
+                
+                <GoProfileIcon height={20}  color={text} />
                 <Text style={[styles.voteNumber, { color: text }]}>
-                  {t("message")}
+                  Profiller
                 </Text>
               </TouchableOpacity>
             ): null}

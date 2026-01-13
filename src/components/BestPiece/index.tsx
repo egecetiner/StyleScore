@@ -5,7 +5,7 @@ import {
   View,
   Animated,
   Dimensions,
-  Platform,
+  Platform, 
   Text,
   TouchableOpacity,
 } from "react-native";
@@ -19,13 +19,14 @@ import { voteNumberBestPiece } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
 import {
   openComment,
-  openMessage,
   openPollSettings,
   openResults,
 } from "@/utils/scripts/openBottomSheet";
 import CommentIcon from "@/assets/icons/comment.svg";
-import SendMessage from "@/assets/icons/send-message.svg";
+import GoProfileIcon from "@/assets/icons/go-profile.svg";
 import ResponsesIcon from "@/assets/icons/responses.svg";
+import { router } from "expo-router";
+import { routerPathnames } from "@/utils/constants/routes";
 
 const BestPiece = memo(
   ({
@@ -210,16 +211,21 @@ const BestPiece = memo(
           </TouchableOpacity>}
 
         
-            <TouchableOpacity
-              activeOpacity={1}
-              style={styles.iconButtonWithMargin}
-              onPress={() => openMessage(openBottomSheet, item, isVoted)}
-            >
-              <SendMessage width={20} height={20} color={text} />
-              <Text style={[styles.voteNumber, { color: text }]}>
-                {t("message")}
-              </Text>
-            </TouchableOpacity>
+                <TouchableOpacity
+            activeOpacity={1}
+            style={styles.iconButtonWithMargin}
+            onPress={() => router.navigate({
+              pathname: routerPathnames.otherProfileHome,
+              params: {
+                id: 1123123
+              }
+            })}
+          >
+            <GoProfileIcon height={20} color={text} />
+            <Text style={[styles.voteNumber, { color: text }]}>
+              Egectnr
+            </Text>
+          </TouchableOpacity>
    
         </View>
       </View>

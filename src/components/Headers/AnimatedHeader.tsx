@@ -1,13 +1,16 @@
-import { TouchableOpacity, Animated, View, Text } from "react-native";
+import {
+  TouchableOpacity,
+  Animated,
+  View,
+  Text,
+  StyleSheet,
+} from "react-native";
 import Logo from "@/assets/icons/logo.svg";
 import Filter from "@/assets/icons/filter.svg";
 import Chat from "@/assets/icons/chat.svg";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { AnimatedHeaderTypes } from "@/utils/types";
-import BackIcon from "@/assets/icons/back.svg";
-import { router } from "expo-router";
-import { useLocalSearchParams } from "expo-router";
-import { styles } from "./Headers.styles";
+import { router, useLocalSearchParams } from "expo-router";
 import { userData } from "@/utils/mockData";
 import { routerPathnames } from "@/utils/constants/routes";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -16,23 +19,23 @@ const AnimatedHeader = ({
   setOpenFilters,
   scrollY,
 }: AnimatedHeaderTypes) => {
-
   const textColor = useThemeColor("text");
   const borderColor = useThemeColor("borderColor");
   const headerBackground = useThemeColor("headerBackground");
   const { title } = useLocalSearchParams();
   const insets = useSafeAreaInsets();
 
-    const translateY = scrollY.interpolate({
-      inputRange: [0, 45],
-      outputRange: [0, -45],
-      extrapolate: "clamp",
-    });
-    const contentOpacity = scrollY.interpolate({
-      inputRange: [0, 45],
-      outputRange: [1, 0],
-      extrapolate: "clamp",
-    });
+  const translateY = scrollY.interpolate({
+    inputRange: [0, 45],
+    outputRange: [0, -45],
+    extrapolate: "clamp",
+  });
+
+  const contentOpacity = scrollY.interpolate({
+    inputRange: [0, 45],
+    outputRange: [1, 0],
+    extrapolate: "clamp",
+  });
 
   return (
     <Animated.View
@@ -40,7 +43,7 @@ const AnimatedHeader = ({
         styles.animatedHeader,
         {
           borderColor,
-          backgroundColor: headerBackground, 
+          backgroundColor: headerBackground,
           transform: [{ translateY }],
           paddingLeft: title ? 0 : 21,
           paddingTop: insets.top,
@@ -48,60 +51,26 @@ const AnimatedHeader = ({
         },
       ]}
     >
-      <Animated.View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between', width: '100%', opacity: contentOpacity }}>
-        {!title ? (
-          <Logo color={textColor} />
-        ) : (
-          <View style={styles.animatedDetailsHeaderLeft}>
-            <TouchableOpacity
-              activeOpacity={1}
-              onPress={() => router.back()}
-              style={styles.animatedBackButton}
-            >
-              <BackIcon color={textColor} />
-            </TouchableOpacity>
-            <Text style={[styles.animatedSemiHeaderText, { color: textColor }]}>
-              {title}
-            </Text>
-          </View>
-        )}
-        <View style={{ flexDirection: "row" }}>
-          {!title ? (
-            <TouchableOpacity
-              onPress={() => router.navigate(routerPathnames.chat)}
-              style={styles.chatIconContainer}
-            >
-              {userData.nonReadChatCount > 0 && (
-                <View
-                  style={{
-                    position: "absolute",
-                    top: 0,
-                    backgroundColor: "#A52A2A",
-                    width: 18,
-                    height: 18,
-                    borderRadius: 20,
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    zIndex: 100,
-                  }}
-                >
-                  <Text
-                    style={{
-                      color: "white",
-                      fontSize: 12,
-                      fontFamily: "IBMPlexSansBold",
-                      textAlign: "center",
-                      lineHeight: 14
-                    }}
-                  >
-                    {userData.nonReadChatCount}
-                  </Text>
-                </View>
-              )}
-              <Chat width={24} height={24} color={textColor} />
-            </TouchableOpacity>
-          ) : null}
+      <Animated.View
+        style={[styles.headerContent, { opacity: contentOpacity }]}
+      >
+        <Logo color={textColor} />
+
+        <View style={styles.rightIcons}>
+          <TouchableOpacity
+            onPress={() => router.navigate(routerPathnames.chat)}
+            style={styles.chatIconContainer}
+          >
+            {userData.nonReadChatCount > 0 && (
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>
+                  {userData.nonReadChatCount}
+                </Text>
+              </View>
+            )}
+            <Chat width={24} height={24} color={textColor} />
+          </TouchableOpacity>
+
           <TouchableOpacity
             onPress={setOpenFilters}
             style={styles.filterIconContainer}
@@ -115,3 +84,61 @@ const AnimatedHeader = ({
 };
 
 export default AnimatedHeader;
+
+const styles = StyleSheet.create({
+  animatedHeader: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    left: 0,
+    elevation: 4,
+    zIndex: 1,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    borderBottomWidth: 1,
+    overflow: "hidden",
+  },
+  headerContent: {
+    flex: 1,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    width: "100%",
+  },
+  rightIcons: {
+    flexDirection: "row",
+  },
+  filterIconContainer: {
+    height: 45,
+    alignItems: "flex-end",
+    justifyContent: "flex-end",
+    paddingBottom: 18,
+    paddingRight: 12,
+    paddingLeft: 8,
+  },
+  chatIconContainer: {
+    height: 45,
+    alignItems: "flex-end",
+    justifyContent: "flex-end",
+    paddingBottom: 18,
+    paddingRight: 10,
+    paddingLeft: 12,
+  },
+  badge: {
+    position: "absolute",
+    top: 0,
+    backgroundColor: "#A52A2A",
+    width: 18,
+    height: 18,
+    borderRadius: 20,
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: 100,
+  },
+  badgeText: {
+    color: "white",
+    fontSize: 12,
+    fontFamily: "IBMPlexSansBold",
+    textAlign: "center",
+    lineHeight: 14,
+  },
+});

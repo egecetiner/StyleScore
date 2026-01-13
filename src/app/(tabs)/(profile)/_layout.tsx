@@ -1,4 +1,5 @@
 import BasicHeader from "@/components/Headers/BasicHeader";
+import DetailsHeader from "@/components/Headers/DetailsHeader";
 import { router, Stack } from "expo-router";
 export default function ProfileRouter() {
 
@@ -20,7 +21,7 @@ export default function ProfileRouter() {
         name="settings"
         options={{
           header: () => {
-            return <BasicHeader onPressBack={()=>router.back()} title={"Settings"} />;
+            return <DetailsHeader  title={"Settings"} />;
           },
         }}
       />

@@ -1,0 +1,63 @@
+import { View, StyleSheet } from "react-native";
+import { Image } from "expo-image";
+import RandomGirl from "@/assets/images/randomGirl.png";
+import { useThemeColor } from "@/hooks/useThemeColor";
+import ProfileStats from "../ProfileStats";
+import ProfileActionButton from "../ProfileActionButton";
+
+export default function ProfileRow() {
+  const textColor = useThemeColor("text");
+  const buttonBg = useThemeColor("buttonBackground");
+
+  return (
+    <View style={styles.profileRow}>
+      <Image
+        source={RandomGirl}
+        contentFit="cover"
+        style={styles.avatar}
+      />
+
+      <View style={styles.profileContent}>
+        <ProfileStats
+          textColor={textColor}
+          stats={[
+            { value: 15, label: "anket" },
+            { value: 15, label: "takipçi" },
+            { value: 15, label: "takip" },
+          ]}
+        />
+
+        <View style={styles.buttonWrapper}>
+          <ProfileActionButton
+            label="Düzenle"
+            backgroundColor={buttonBg}
+          />
+        </View>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  profileRow: {
+    marginTop: 10,
+    marginLeft: 21,
+    flexDirection: "row",
+  },
+
+  avatar: {
+    width: 85,
+    height: 85,
+    borderRadius: 100,
+  },
+
+  profileContent: {
+    flex: 1,
+    marginLeft: 25,
+    marginRight: 30,
+  },
+
+  buttonWrapper: {
+    marginTop: 16,
+  },
+});

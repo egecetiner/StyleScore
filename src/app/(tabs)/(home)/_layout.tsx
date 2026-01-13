@@ -10,6 +10,12 @@ export default function HomeRouter() {
           headerShown: false,
         }}
       />
+         <Stack.Screen
+        name="otherProfile"
+        options={{
+          headerShown: false
+        }}
+      />
     </Stack>
   );
 }

@@ -1,0 +1,84 @@
+import { View, StyleSheet } from "react-native";
+import { Image } from "expo-image";
+import { useState } from "react";
+
+import RandomGirl from "@/assets/images/randomGirl.png";
+import { useThemeColor } from "@/hooks/useThemeColor";
+import { BottomSheetType } from "@/utils/types";
+import ProfileStats from "../ProfileStats";
+import ProfileActionButton from "../ProfileActionButton";
+
+interface Props {
+  openSheet: (type: BottomSheetType) => void;
+}
+
+export default function OtherProfileRow({ openSheet }: Props) {
+  const [isFollowed, setIsFollowed] = useState(false);
+
+  const textColor = useThemeColor("text");
+  const buttonBg = useThemeColor("buttonBackground");
+  const followBg = useThemeColor("rateColor");
+
+  return (
+    <View style={styles.profileRow}>
+      <Image
+        source={RandomGirl}
+        contentFit="cover"
+        style={styles.avatar}
+      />
+
+      <View style={styles.profileContent}>
+        <ProfileStats
+          textColor={textColor}
+          stats={[
+            { value: 15, label: "anket" },
+            { value: 15, label: "takipçi" },
+            { value: 15, label: "takip" },
+          ]}
+        />
+
+        <View style={styles.actionRow}>
+          <ProfileActionButton
+            label={isFollowed ? "Takibi Bırak" : "Takip Et"}
+            backgroundColor={isFollowed ? buttonBg : followBg}
+            onPress={() => setIsFollowed(p => !p)}
+            flex
+          />
+
+          <ProfileActionButton
+            label="Mesaj"
+            backgroundColor={buttonBg}
+            onPress={() => openSheet(BottomSheetType.Message)}
+            flex
+          />
+        </View>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  profileRow: {
+    marginTop: 10,
+    marginLeft: 21,
+    flexDirection: "row",
+  },
+
+  avatar: {
+    width: 85,
+    height: 85,
+    borderRadius: 100,
+  },
+
+  profileContent: {
+    flex: 1,
+    marginLeft: 25,
+    marginRight: 30,
+  },
+
+  actionRow: {
+    flexDirection: "row",
+    gap: 10,
+    marginTop: 16,
+  },
+});

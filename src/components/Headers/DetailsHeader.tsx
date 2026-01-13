@@ -1,13 +1,18 @@
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { View, Text, TouchableOpacity } from "react-native";
 import BackIcon from "@/assets/icons/back.svg";
 import { router } from "expo-router";
-import { styles } from "./Headers.styles";
 import { Genders } from "@/utils/types";
 import { genderIcons } from "@/utils/constants/basicConstants";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-const DetailsHeader = ({ title, gender }: { title: string, gender?: Genders }) => {
+const DetailsHeader = ({
+  title,
+  gender,
+}: {
+  title: string;
+  gender?: Genders;
+}) => {
   const textColor = useThemeColor("text");
   const borderColor = useThemeColor("borderColor");
   const headerBackground = useThemeColor("headerBackground");
@@ -21,8 +26,8 @@ const DetailsHeader = ({ title, gender }: { title: string, gender?: Genders }) =
         {
           borderColor,
           backgroundColor: headerBackground,
-          paddingTop: insets.top-5,
-                height: 40 + insets.top,
+          paddingTop: insets.top - 5,
+          height: 40 + insets.top,
         },
       ]}
     >
@@ -34,17 +39,49 @@ const DetailsHeader = ({ title, gender }: { title: string, gender?: Genders }) =
         >
           <BackIcon width={18} height={18} color={textColor} />
         </TouchableOpacity>
+
         <Text style={[styles.semiHeaderText, { color: textColor }]}>
           {title}
-
         </Text>
 
-        {IconComponent && <View style={{ height: 42, paddingTop: 5, paddingLeft: 6 }}>
-          <IconComponent width={20} height={20} />
-        </View>}
+        {IconComponent && (
+          <View style={{ height: 42, paddingTop: 5, paddingLeft: 6 }}>
+            <IconComponent width={20} height={20} />
+          </View>
+        )}
       </View>
     </View>
   );
 };
 
 export default DetailsHeader;
+
+const styles = StyleSheet.create({
+  detailsHeader: {
+    display: "flex",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    borderBottomWidth: 1,
+  },
+  semiHeaderText: {
+    paddingBottom: 12,
+    fontSize: 22,
+    lineHeight: 30,
+    fontFamily: "IBMPlexSansSemiBold",
+  },
+  detailsHeaderLeft: {
+    height: 49,
+    flexDirection: "row",
+    display: "flex",
+    alignItems: "flex-end",
+  },
+  backButton: {
+    width: 55,
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    height: 45,
+    paddingBottom: 10,
+  },
+});

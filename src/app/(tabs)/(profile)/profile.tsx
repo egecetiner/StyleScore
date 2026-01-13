@@ -1,4 +1,4 @@
-import ProfileComponent from "@/components/Profile";
+import ProfileComponent from "@/components/Profiles/Profile";
 
 const Profile = () => {
   return <ProfileComponent />;
