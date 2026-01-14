@@ -1,9 +1,5 @@
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, Animated, ViewToken } from "react-native";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import {
-  Animated,
-  ViewToken,
-} from "react-native";
 import { useState, useCallback, useRef } from "react";
 
 import { bestStylesData } from "@/utils/mockData";

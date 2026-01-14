@@ -42,21 +42,21 @@ const Competition = memo(
           gender.length === 4
             ? item.votes.all
             : gender.reduce(
-                (acc, gen) => {
-                  const genVotes = item.votes[gen] || {
-                    first: 0,
-                    second: 0,
-                    third: 0,
-                    fourth: 0,
-                  };
-                  acc.first += genVotes.first;
-                  acc.second += genVotes.second;
-                  acc.third += genVotes.third;
-                  acc.fourth += genVotes.fourth;
-                  return acc;
-                },
-                { first: 0, second: 0, third: 0, fourth: 0 }
-              );
+              (acc, gen) => {
+                const genVotes = item.votes[gen] || {
+                  first: 0,
+                  second: 0,
+                  third: 0,
+                  fourth: 0,
+                };
+                acc.first += genVotes.first;
+                acc.second += genVotes.second;
+                acc.third += genVotes.third;
+                acc.fourth += genVotes.fourth;
+                return acc;
+              },
+              { first: 0, second: 0, third: 0, fourth: 0 }
+            );
 
         // Kullanıcı sıralamasına göre voteData oluştur
         const percentages = rateMedias.map((media) => {
@@ -136,7 +136,7 @@ const Competition = memo(
     };
 
     return (
-      <View style={{ borderColor, marginBottom: isVoted ? 0 : 16 }}>
+      <View style={[styles.container, { borderColor, marginBottom: isVoted ? 0 : 16 }]}>
         <TitleContainer
           pollType={PollType.Competition}
           title={t("rankStyles")}

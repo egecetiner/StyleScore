@@ -1,10 +1,9 @@
 import { useEffect, memo } from "react";
-import { View, Text, Dimensions, Animated, DimensionValue } from "react-native";
+import { View, Text, Dimensions, DimensionValue } from "react-native";
 import { styles } from "./MediaContainer.styles";
 import { VideoItemProps } from "@/utils/types";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useIsFocused } from "@react-navigation/native";
-import { useAppContext } from "@/context/AppContext";
 
 const { width } = Dimensions.get("window");
 
@@ -27,6 +26,7 @@ function VideoItem({
   });
 
   const shouldPlay = isFocused && !isStop && isVisible && itemIndex === currentIndex;
+
   useEffect(() => {
     if (shouldPlay) {
       player.play();
@@ -41,14 +41,26 @@ function VideoItem({
     } else {
       player.muted = false;
     }
-  }, [ isSmall]);
+  }, [isSmall, player]);
 
+  // Cleanup player on unmount to prevent memory leak
+  useEffect(() => {
+    return () => {
+      player.pause();
+    };
+  }, [player]);
+
+  // Pre-calculate styles to avoid inline style objects
   const styleCondition = isSmall
     ? smallStyle ? smallStyle : { width: size, borderRadius: 10, height: size }
     : { width, borderRadius: 0, height: "100%" as DimensionValue };
 
+  const containerStyle = isSmall
+    ? { width: size, height: size }
+    : { width, height: "100%" as DimensionValue };
+
   return (
-    <View style={{ width: size, height: size }}>
+    <View style={containerStyle}>
       <VideoView
         player={player}
         style={[styles.video, styleCondition]}
@@ -56,9 +68,9 @@ function VideoItem({
         contentFit="cover"
       />
       {(selectedStars as number) > 0 && (
-        <Animated.View style={overlayStyle}>
+        <View style={overlayStyle}>
           <Text style={styles.text}>{String(selectedStars)}</Text>
-        </Animated.View>
+        </View>
       )}
     </View>
   );

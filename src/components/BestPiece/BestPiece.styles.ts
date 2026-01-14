@@ -90,4 +90,7 @@ export const styles = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 16,
   },
+  container: {
+    // Base container for poll - borderColor applied dynamically
+  },
 });

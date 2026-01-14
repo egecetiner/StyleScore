@@ -36,6 +36,8 @@ import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 import { truncateName } from "@/utils/scripts/basicScripts";
 
+const { width } = Dimensions.get("window");
+
 const HotOrNot = memo(
   ({
     item,
@@ -44,10 +46,9 @@ const HotOrNot = memo(
     openBottomSheet,
     resultGender,
   }: HotOrNotProps) => {
-    const { width } = Dimensions.get("window");
     const borderColor = useThemeColor("borderColor");
     const text = useThemeColor("text");
-    const componentWidth = useMemo(() => width - 32, [width]);
+    const componentWidth = useMemo(() => width - 32, []);
     const [isVoted, setIsVoted] = useState(false);
     const { t } = useTranslation();
     const [voteData, setVoteData] = useState(() => ({
@@ -167,7 +168,7 @@ const HotOrNot = memo(
     );
 
     return (
-      <View style={{ borderColor }}>
+      <View style={[styles.container, { borderColor }]}>
         <TitleContainer
           title={item.title}
           pollType={PollType.HotOrNot}
@@ -213,7 +214,7 @@ const HotOrNot = memo(
           >
             <GoProfileIcon height={20} color={text} />
             <Text style={[styles.voteNumber, { color: text }]}>
-             {truncateName("Egectnrasdasdasdasdasdasdasdasdas",7) }
+              {truncateName("Egectnrasdasdasdasdasdasdasdasdas", 7)}
             </Text>
           </TouchableOpacity>
 

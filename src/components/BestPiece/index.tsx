@@ -5,7 +5,7 @@ import {
   View,
   Animated,
   Dimensions,
-  Platform, 
+  Platform,
   Text,
   TouchableOpacity,
 } from "react-native";
@@ -29,6 +29,8 @@ import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 import { truncateName } from "@/utils/scripts/basicScripts";
 
+const { width } = Dimensions.get("window");
+
 const BestPiece = memo(
   ({
     item,
@@ -37,7 +39,6 @@ const BestPiece = memo(
     openBottomSheet,
     resultGender,
   }: BestPieceProps) => {
-    const { width } = Dimensions.get("window");
     const borderColor = useThemeColor("borderColor");
     const text = useThemeColor("text");
     const { t } = useTranslation();
@@ -167,7 +168,7 @@ const BestPiece = memo(
     }, [pollChoiceCount]);
 
     return (
-      <View style={{ borderColor}}>
+      <View style={[styles.container, { borderColor }]}>
         <TitleContainer
           title={item.title}
           pollType={PollType.BestPiece}
@@ -201,7 +202,7 @@ const BestPiece = memo(
               {voteNumberBestPiece(item, resultGender)}
             </Text>
           </TouchableOpacity>
-         {item.commentsAllowed && <TouchableOpacity
+          {item.commentsAllowed && <TouchableOpacity
             activeOpacity={1}
             style={styles.iconButtonWithMargin}
             onPress={() => openComment(openBottomSheet, item, isVoted)}
@@ -212,8 +213,8 @@ const BestPiece = memo(
             </Text>
           </TouchableOpacity>}
 
-        
-                <TouchableOpacity
+
+          <TouchableOpacity
             activeOpacity={1}
             style={styles.iconButtonWithMargin}
             onPress={() => router.navigate({
@@ -225,10 +226,10 @@ const BestPiece = memo(
           >
             <GoProfileIcon height={20} color={text} />
             <Text style={[styles.voteNumber, { color: text }]}>
-         {truncateName("Egectnrasdasdasdasdasdasdasdasdas",7) }
+              {truncateName("Egectnrasdasdasdasdasdasdasdasdas", 7)}
             </Text>
           </TouchableOpacity>
-   
+
         </View>
       </View>
     );
