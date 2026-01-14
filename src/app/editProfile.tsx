@@ -1,11 +1,11 @@
-import { View, Text, TextInput, StyleSheet, TouchableOpacity, ScrollView, Alert } from "react-native";
+import { View, Text, TextInput, StyleSheet, TouchableOpacity, ScrollView, Alert, Platform } from "react-native";
 import { useState } from "react";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
 
-import DetailsHeader from "@/components/Headers/DetailsHeader";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { userData } from "@/utils/mockData";
 import ProfileActionButton from "@/components/Profiles/ProfileActionButton";
@@ -15,11 +15,13 @@ export default function EditProfile() {
     const [avatar, setAvatar] = useState(userData.avatar);
     const bgColor = useThemeColor("background");
     const textColor = useThemeColor("text");
+    const borderColor = useThemeColor("borderColor");
     const buttonBg = useThemeColor("buttonBackground");
     const insets = useSafeAreaInsets();
 
+    const BIO_MAX_LENGTH = 150;
+
     const pickImage = async () => {
-        // No permissions request is necessary for launching the image library
         let result = await ImagePicker.launchImageLibraryAsync({
             mediaTypes: ImagePicker.MediaTypeOptions.Images,
             allowsEditing: true,
@@ -34,44 +36,65 @@ export default function EditProfile() {
 
     const handleSave = () => {
         try {
-            // Direct mutation of mock object for demo purposes
             // @ts-ignore
             userData.bio = bio;
             // @ts-ignore
             userData.avatar = avatar;
-
             router.back();
         } catch (error) {
-            Alert.alert("Error", "Could not save profile");
+            Alert.alert("Hata", "Profil kaydedilemedi");
         }
     };
 
     return (
         <View style={[styles.container, { backgroundColor: bgColor }]}>
             <ScrollView contentContainerStyle={styles.content}>
-                <View style={styles.avatarSection}>
-                    <Image
-                        source={avatar}
-                        style={styles.avatar}
-                        contentFit="cover"
-                    />
-                    <TouchableOpacity onPress={pickImage} style={styles.changePhotoButton}>
-                        <Text style={[styles.changePhotoText, { color: textColor }]}>
-                            Fotoğrafı Değiştir
-                        </Text>
+
+                {/* Avatar Section */}
+                <View style={styles.avatarContainer}>
+                    <TouchableOpacity onPress={pickImage} activeOpacity={0.8}>
+                        <View style={styles.avatarWrapper}>
+                            <Image
+                                source={avatar}
+                                style={[styles.avatar, { borderColor }]}
+                                contentFit="cover"
+                            />
+                            <View style={[styles.cameraIconContainer, { backgroundColor: buttonBg, borderColor: bgColor }]}>
+                                <Ionicons name="camera" size={20} color="#FFF" />
+                            </View>
+                        </View>
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={pickImage}>
+                        <Text style={[styles.changePhotoText, { color: textColor }]}>Fotoğrafı Değiştir</Text>
                     </TouchableOpacity>
                 </View>
 
-                <View style={styles.inputSection}>
-                    <Text style={[styles.label, { color: textColor }]}>Bio</Text>
+                {/* Bio Section */}
+                <View style={styles.inputContainer}>
+                    <View style={styles.labelRow}>
+                        <Text style={[styles.label, { color: textColor }]}>Bio</Text>
+                        <Text style={[styles.counter, { color: textColor }]}>{bio.length}/{BIO_MAX_LENGTH}</Text>
+                    </View>
+
                     <TextInput
-                        style={[styles.input, { color: textColor, borderColor: useThemeColor("borderColor") }]}
+                        style={[
+                            styles.input,
+                            {
+                                color: textColor,
+                                borderColor: borderColor,
+                                backgroundColor: bgColor
+                            }
+                        ]}
                         value={bio}
-                        onChangeText={setBio}
+                        onChangeText={(text) => setBio(text.slice(0, BIO_MAX_LENGTH))}
                         placeholder="Kendinden bahset..."
                         placeholderTextColor="#888"
                         multiline
+                        textAlignVertical="top"
                     />
+                    <Text style={styles.helperText}>
+                        Profilinizde görünecek kısa bir açıklama ekleyin.
+                    </Text>
                 </View>
 
                 <View style={styles.saveButtonContainer}>
@@ -80,8 +103,15 @@ export default function EditProfile() {
                         backgroundColor={buttonBg}
                         onPress={handleSave}
                         flex
+                        containerStyle={{
+                            height: 48,
+                            borderRadius: 10,
+                            justifyContent: "center",
+                            alignItems: "center",
+                        }}
                     />
                 </View>
+
             </ScrollView>
         </View>
     );
@@ -93,44 +123,82 @@ const styles = StyleSheet.create({
     },
     content: {
         padding: 20,
+        alignItems: 'center',
     },
-    avatarSection: {
+    avatarContainer: {
         alignItems: "center",
         marginBottom: 30,
+        marginTop: 10,
+    },
+    avatarWrapper: {
+        position: 'relative',
+        marginBottom: 16,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.1,
+        shadowRadius: 10,
+        elevation: 5,
     },
     avatar: {
         width: 120,
         height: 120,
         borderRadius: 60,
-        marginBottom: 10,
+        borderWidth: 1,
     },
-    changePhotoButton: {
-        padding: 10,
+    cameraIconContainer: {
+        position: 'absolute',
+        bottom: 0,
+        right: 0,
+        width: 36,
+        height: 36,
+        borderRadius: 18,
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderWidth: 3,
     },
     changePhotoText: {
-        fontSize: 16,
+        fontSize: 15,
         fontFamily: "IBMPlexSansSemiBold",
-        color: "#007AFF",
+        opacity: 0.8,
     },
-    inputSection: {
+    inputContainer: {
+        width: '100%',
         marginBottom: 30,
     },
+    labelRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        marginBottom: 8,
+        paddingHorizontal: 4,
+    },
     label: {
-        fontSize: 16,
+        fontSize: 14,
         fontFamily: "IBMPlexSansSemiBold",
-        marginBottom: 10,
-        marginLeft: 4,
+        opacity: 0.8,
+    },
+    counter: {
+        fontSize: 12,
+        fontFamily: "IBMPlexSans",
+        opacity: 0.5,
     },
     input: {
         borderWidth: 1,
-        borderRadius: 12,
-        padding: 15,
+        borderRadius: 16,
+        padding: 16,
         fontSize: 16,
         fontFamily: "IBMPlexSans",
-        minHeight: 100,
-        textAlignVertical: "top",
+        minHeight: 120,
+        lineHeight: 24,
+    },
+    helperText: {
+        marginTop: 8,
+        fontSize: 13,
+        color: '#888',
+        fontFamily: "IBMPlexSans",
+        paddingHorizontal: 4,
     },
     saveButtonContainer: {
+        width: '100%',
         marginTop: 10,
     },
 });

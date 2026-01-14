@@ -1,9 +1,9 @@
 import { View, StyleSheet } from "react-native";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import RandomGirl from "@/assets/images/randomGirl.png";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { userData } from "@/utils/mockData";
+import { routerPathnames } from "@/utils/constants/routes";
 import ProfileStats from "../ProfileStats";
 import ProfileActionButton from "../ProfileActionButton";
 
@@ -27,23 +27,21 @@ export default function ProfileRow() {
             {
               value: userData.followers.length,
               label: "takipçi",
-              onPress: () => router.navigate("/followers"),
+              onPress: () => router.navigate(routerPathnames.followers),
             },
             {
               value: userData.following.length,
               label: "takip",
-              onPress: () => router.navigate("/following"),
+              onPress: () => router.navigate(routerPathnames.following),
             },
           ]}
         />
 
-        <View style={styles.buttonWrapper}>
-          <ProfileActionButton
-            label="Düzenle"
-            backgroundColor={buttonBg}
-            onPress={() => router.navigate("/editProfile")}
-          />
-        </View>
+        <ProfileActionButton
+          label="Düzenle"
+          backgroundColor={buttonBg}
+          onPress={() => router.navigate(routerPathnames.editProfile)}
+        />
       </View>
     </View>
   );

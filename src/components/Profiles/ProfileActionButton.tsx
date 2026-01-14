@@ -6,6 +6,7 @@ interface Props {
   backgroundColor: string;
   onPress?: () => void;
   flex?: boolean;
+  containerStyle?: any
 }
 
 export default function ProfileActionButton({
@@ -13,6 +14,7 @@ export default function ProfileActionButton({
   backgroundColor,
   onPress,
   flex = false,
+  containerStyle
 }: Props) {
   const textColor = useThemeColor("text");
 
@@ -23,12 +25,14 @@ export default function ProfileActionButton({
         styles.button,
         flex && styles.flexButton,
         { backgroundColor },
+        containerStyle
       ]}
     >
       <Text style={[styles.buttonText, { color: textColor }]}>
         {label}
       </Text>
     </Pressable>
+    
   );
 }
 

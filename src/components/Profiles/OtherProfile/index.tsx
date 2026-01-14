@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     bioText: {
         marginTop: 20,
         marginLeft: 21,
-        marginBottom: 8,
+     marginBottom: 10,
         fontFamily: "IBMPlexSansRegular",
         fontSize: 16,
     },
