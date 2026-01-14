@@ -108,6 +108,7 @@ export default function EditProfile() {
                             borderRadius: 10,
                             justifyContent: "center",
                             alignItems: "center",
+                            marginTop: 0
                         }}
                     />
                 </View>

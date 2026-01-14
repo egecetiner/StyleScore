@@ -43,6 +43,7 @@ export default function OtherProfileRow({ openSheet }: Props) {
             backgroundColor={isFollowed ? buttonBg : followBg}
             onPress={() => setIsFollowed(p => !p)}
             flex
+            containerStyle={{ marginTop: 0 }}
           />
 
           <ProfileActionButton
@@ -50,7 +51,9 @@ export default function OtherProfileRow({ openSheet }: Props) {
             backgroundColor={buttonBg}
             onPress={() => openSheet(BottomSheetType.Message)}
             flex
+            containerStyle={{ marginTop: 0 }}
           />
+
         </View>
       </View>
     </View>

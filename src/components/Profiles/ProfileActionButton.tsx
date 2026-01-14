@@ -47,6 +47,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     justifyContent: "center",
     alignItems: "center",
+    marginTop: 16
   },
 
   buttonText: {
