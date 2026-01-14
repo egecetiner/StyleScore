@@ -28,6 +28,25 @@ export const userData = {
   avatar: RandomGirl,
   //yeni mesaj atacağında buranın sıralamasını karşındaki için de düzenlemen lazım.
   nonReadChatCount: 2,
+  badges: [
+    // Champion Daily - Earned Multiple Times (x3)
+    { id: 10, category: 'Champion', timeframe: 'Daily', rank: 1, date: '12.01.2024' },
+    { id: 11, category: 'Champion', timeframe: 'Daily', rank: 1, date: '11.01.2024' },
+    { id: 12, category: 'Champion', timeframe: 'Daily', rank: 1, date: '10.01.2024' },
+
+    // Champion Weekly - Earned Once
+    { id: 13, category: 'Champion', timeframe: 'Weekly', rank: 2, date: '12.01.2024' },
+
+    // Stylist - Earned Mixed
+    { id: 1, category: 'Stylist', timeframe: 'Daily', rank: 1, date: '12.01.2024' },
+    { id: 2, category: 'Stylist', timeframe: 'Monthly', rank: 3, date: '12.01.2024' },
+
+    // Style - Earned Multiple (x2)
+    { id: 20, category: 'Style', timeframe: 'Daily', rank: 2, date: '12.01.2024' },
+    { id: 21, category: 'Style', timeframe: 'Daily', rank: 2, date: '13.01.2024' },
+
+    // Many other badges missing to show "locked" state
+  ],
   followers: [
     {
       id: 101,

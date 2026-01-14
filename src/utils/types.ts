@@ -406,3 +406,16 @@ export interface ProfileActionButtonProps {
   flex?: boolean;
   containerStyle?: any
 }
+
+// Badge Types
+export type BadgeCategory = 'Stylist' | 'Champion' | 'Style';
+export type BadgeTimeframe = 'Daily' | 'Weekly' | 'Monthly';
+export type BadgeRank = 1 | 2 | 3;
+
+export type Badge = {
+  id: number;
+  category: BadgeCategory;
+  timeframe: BadgeTimeframe;
+  rank: BadgeRank;
+  date: string;
+};

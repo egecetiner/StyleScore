@@ -17,10 +17,10 @@ const Champions = () => (
   <Pressable onPress={() => {
           router.navigate({
             pathname: routerPathnames.champs,
-            params: { title: "👑  Yarışma Şampiyonası" },
+            params: { title: "🏆  Yarışma Şampiyonası" },
           });
         }} style={styles.sectionContainer}>
-    <SectionHeader title="👑  Yarışma Şampiyonası" />
+    <SectionHeader title="🏆  Yarışma Şampiyonası" />
     <View style={styles.rowBetween}>
       {CHAMPIONS.map((champ) => (
         <FavoriteStylistBox

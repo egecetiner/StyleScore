@@ -18,6 +18,7 @@ import SettingsContent from "../../Polls/BottomSheetContents/SettingsContent";
 import OtherProfileRow from "./OtherProfileRow";
 import ProfileHeader from "@/components/Headers/ProfileHeader";
 import OtherProfileTabBar from "./OtherProfileTabBar";
+import BadgesList from "../Badges/BadgesList";
 
 interface Props {
     userId?: string;
@@ -99,7 +100,7 @@ export default function OtherProfileComponent({ userId }: Props) {
             case "outfits":
                 return <GridPoll />;
             case "badges":
-                return <GridPoll />;
+                return <BadgesList badges={userData.badges} />;
             default:
                 return null;
         }

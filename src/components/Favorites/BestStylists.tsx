@@ -26,10 +26,10 @@ const BestStylists = () => {
     <Pressable onPress={() => {
       router.navigate({
         pathname: routerPathnames.stylists,
-        params: { title: "🏆  En İyi Stilistler" },
+        params: { title: "👑  En İyi Stilistler" },
       });
     }} style={styles.sectionContainer}>
-      <SectionHeader title="🏆  En İyi Stilistler" />
+      <SectionHeader title="👑  En İyi Stilistler" />
       <View style={[styles.stylistList, { backgroundColor: progressBarBackground }]}>
         {STYLISTS.map((stylist) => (
           <Pressable

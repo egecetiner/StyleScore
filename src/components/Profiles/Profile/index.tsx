@@ -19,6 +19,7 @@ import GridPoll from "@/components/Polls/GridPoll";
 import ProfileHeader from "../../Headers/ProfileHeader";
 import ProfileRow from "./ProfileRow";
 import ProfileTabBar from "./ProfileTabBar";
+import BadgesList from "../Badges/BadgesList";
 
 export default function ProfileComponent() {
   const textColor = useThemeColor("text");
@@ -35,7 +36,9 @@ export default function ProfileComponent() {
   const renderScene = useCallback(({ route }: any) => {
     switch (route.key) {
       case "outfits":
+        return <GridPoll />;
       case "badges":
+        return <BadgesList badges={userData.badges} />;
       case "votes":
         return <GridPoll />;
       default:
