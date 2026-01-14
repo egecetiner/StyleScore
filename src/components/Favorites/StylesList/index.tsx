@@ -15,8 +15,8 @@ const StylesList = () => {
         { key: "monthly", title: "Aylık" },
     ]);
 
-    const renderTab = (type: "daily" | "weekly" | "monthly") => () => (
-        <TabContent type={type} />
+    const renderTab = (type: "daily" | "weekly" | "monthly", tabIndex: number) => () => (
+        <TabContent type={type} isActive={index === tabIndex} />
     );
 
     return (
@@ -27,9 +27,9 @@ const StylesList = () => {
             removeClippedSubviews
             navigationState={{ index, routes }}
             renderScene={SceneMap({
-                daily: renderTab("daily"),
-                weekly: renderTab("weekly"),
-                monthly: renderTab("monthly"),
+                daily: renderTab("daily", 0),
+                weekly: renderTab("weekly", 1),
+                monthly: renderTab("monthly", 2),
             })}
             onIndexChange={setIndex}
             initialLayout={{ width: layout.width }}

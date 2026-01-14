@@ -20,11 +20,15 @@ const PollItem: FC<PollItemProps> =
     openBottomSheet,
     resultGender,
     rank,
+    isTabActive = true, // Default true for non-tab contexts (main Polls screen)
   }) => {
     // Use useMemo to avoid recalculating isVisible on every render
+    // isVisible requires BOTH:
+    // 1. Item is in viewable items list
+    // 2. Tab is active (for TabView contexts)
     const isVisible = useMemo(
-      () => visibleItemIds?.includes(item.id) ?? false,
-      [visibleItemIds, item.id]
+      () => (visibleItemIds?.includes(item.id) ?? false) && isTabActive,
+      [visibleItemIds, item.id, isTabActive]
     );
 
     switch (item.pollType) {
@@ -75,16 +79,14 @@ const PollItem: FC<PollItemProps> =
   };
 
 // OPTIMIZED: Only re-render if THIS specific item's visibility changed
-// Instead of comparing entire visibleItemIds array (expensive with JSON.stringify),
-// we only check if this item's visibility status changed
+// Visibility depends on: item in viewable list AND tab is active
 function areEqual(prevProps: PollItemProps, nextProps: PollItemProps) {
-  // Check if THIS item was visible before and after
-  const wasVisible = prevProps.visibleItemIds?.includes(prevProps.item.id) ?? false;
-  const isVisibleNow = nextProps.visibleItemIds?.includes(nextProps.item.id) ?? false;
+  const wasVisible = (prevProps.visibleItemIds?.includes(prevProps.item.id) ?? false) && (prevProps.isTabActive ?? true);
+  const isVisibleNow = (nextProps.visibleItemIds?.includes(nextProps.item.id) ?? false) && (nextProps.isTabActive ?? true);
 
   return (
     prevProps.item === nextProps.item &&
-    wasVisible === isVisibleNow && // Only this item's visibility matters
+    wasVisible === isVisibleNow &&
     prevProps.isVoteRequired === nextProps.isVoteRequired &&
     prevProps.rank === nextProps.rank
   );

@@ -71,7 +71,7 @@ export interface PollBase {
   createdAt: string;
   comments: CommentItem[];
   creatorId?: number
-votedChoice?: any
+  votedChoice?: any
 }
 
 export interface CommentItem {
@@ -273,7 +273,7 @@ export interface CompetitionPollChoiceProps {
   orderIndex?: number;
   setOrderIndex?: Dispatch<SetStateAction<number>>;
   isVoteRequired?: boolean;
-    votedChoice?: any
+  votedChoice?: any
 }
 
 export type MediaTypes = {
@@ -347,6 +347,7 @@ export interface PollItemProps {
   openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
   resultGender: Genders[];
   rank?: number;
+  isTabActive?: boolean;
 }
 export interface SelectableListProps<T> {
   items: any[];

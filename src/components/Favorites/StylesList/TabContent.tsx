@@ -15,9 +15,9 @@ import { genderTypes } from "@/utils/constants/basicConstants";
 import PollItem from "@/components/Polls/PollItem";
 import { PollsBottomSheetContent } from "@/components/Polls/BottomSheetContents";
 
-const TabContent = ({ type }: any) => {
+const TabContent = ({ type, isActive }: { type: any; isActive: boolean }) => {
   const pathname = usePathname();
-    const textColor = useThemeColor("text");
+  const textColor = useThemeColor("text");
   const backgroundColor = useThemeColor("background");
   const [fetchedPollData, setFetchedPollData] = useState<Poll[]>(bestStylesData);
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
@@ -68,7 +68,8 @@ const TabContent = ({ type }: any) => {
           isVoteRequired={false}
           openBottomSheet={openBottomSheet}
           resultGender={genderTypes}
-          rank={index+1}
+          rank={index + 1}
+          isTabActive={isActive}
         />
       );
     },
@@ -96,7 +97,7 @@ const TabContent = ({ type }: any) => {
 
   return (
     <View style={[styles.container, { backgroundColor }]}>
-       
+
       <Animated.FlatList
         initialNumToRender={1}
         maxToRenderPerBatch={5}
@@ -105,11 +106,11 @@ const TabContent = ({ type }: any) => {
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         data={fetchedPollData}
-        ListHeaderComponent={  <View style={styles.timer}>
-              <Text style={[styles.timerText, { color: textColor }]}>
-                Kalan Zaman: 3h
-              </Text>
-            </View>}
+        ListHeaderComponent={<View style={styles.timer}>
+          <Text style={[styles.timerText, { color: textColor }]}>
+            Kalan Zaman: 3h
+          </Text>
+        </View>}
         renderItem={renderPollItem}
         keyExtractor={(item) => item.id.toString()}
         disableScrollViewPanResponder={true}
