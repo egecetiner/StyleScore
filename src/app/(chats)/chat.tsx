@@ -6,9 +6,9 @@ import {
   TouchableOpacity,
   FlatList,
   Platform,
+  Image,
 } from "react-native";
 import { userData } from "@/utils/mockData";
-import { genderIcons } from "@/utils/constants/basicConstants";
 import { router } from "expo-router";
 import {
   BottomSheetBackdrop,
@@ -44,10 +44,34 @@ export default function Chat() {
     ),
     []
   );
-  
+
+
+  const getTimeAgo = (timestamp: string) => {
+    const now = new Date();
+    const messageTime = new Date(timestamp);
+    const diffInMs = now.getTime() - messageTime.getTime();
+    const diffInMins = Math.floor(diffInMs / 60000);
+    const diffInHours = Math.floor(diffInMs / 3600000);
+    const diffInDays = Math.floor(diffInMs / 86400000);
+
+    if (diffInMins < 1) return "Now";
+    if (diffInMins < 60) return `${diffInMins}m`;
+    if (diffInHours < 24) return `${diffInHours}h`;
+    if (diffInDays < 7) return `${diffInDays}d`;
+    return messageTime.toLocaleDateString();
+  };
+
+  const getInitials = (name: string) => {
+    const names = name.split(" ");
+    if (names.length >= 2) {
+      return (names[0][0] + names[1][0]).toUpperCase();
+    }
+    return name.substring(0, 2).toUpperCase();
+  };
 
   const renderItem = ({ item }: { item: any }) => {
-    const IconComponent = genderIcons[item.gender as keyof typeof genderIcons];
+    const initials = getInitials(item.name || item.username);
+    const timestamp = item.timestamp || item.createdAt || new Date().toISOString();
 
     return (
       <TouchableOpacity
@@ -69,33 +93,85 @@ export default function Chat() {
             },
           });
         }}
-        style={styles.itemContainer}
+        style={[
+          styles.itemContainer,
+          !item.isRead && { backgroundColor: backgroundColor },
+        ]}
       >
-        <View style={styles.itemContent}>
-          {IconComponent && <IconComponent width={14} height={14} />}
-          <Text
-            style={[
-              styles.username,
-              { color: textColor, fontFamily: item.isRead ? "Sen" : "SenBold" },
-            ]}
-          >
-            {item.username}
-          </Text>
+        {/* Avatar on the left */}
+        <View style={[styles.avatarContainer, { backgroundColor: borderColor }]}>
+          {item.avatar ? (
+            <Image source={item.avatar} style={styles.avatarImage} />
+          ) : (
+            <Text style={[styles.avatarText, { color: textColor }]}>
+              {initials}
+            </Text>
+          )}
         </View>
 
-        <Text
-          style={[
-            styles.lastMessage,
-            { color: textColor, fontFamily: item.isRead ? "Sen" : "SenBold" },
-          ]}
-          numberOfLines={1}
-          ellipsizeMode="tail"
-        >
-          {item.lastMessage}
-        </Text>
+        {/* Content in the middle */}
+        <View style={styles.contentContainer}>
+          {/* Username and timestamp on top */}
+          <View style={styles.topRow}>
+            <Text
+              style={[
+                styles.username,
+                {
+                  color: textColor,
+                  fontFamily: item.isRead ? "Sen" : "SenBold"
+                },
+              ]}
+              numberOfLines={1}
+            >
+              {item.username}
+            </Text>
+            <Text
+              style={[
+                styles.timestamp,
+                {
+                  color: textColor,
+                  opacity: 0.6,
+                  fontFamily: item.isRead ? "Sen" : "SenBold"
+                },
+              ]}
+            >
+              {getTimeAgo(timestamp)}
+            </Text>
+          </View>
+
+          {/* Last message at the bottom */}
+          <View style={styles.bottomRow}>
+            <Text
+              style={[
+                styles.lastMessage,
+                {
+                  color: textColor,
+                  fontFamily: item.isRead ? "Sen" : "SenBold",
+                  opacity: item.isRead ? 0.7 : 1
+                },
+              ]}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+            >
+              {item.lastMessage}
+            </Text>
+            {!item.isRead && (
+              <View style={styles.unreadBadge}>
+                <View style={styles.unreadDot} />
+              </View>
+            )}
+          </View>
+        </View>
       </TouchableOpacity>
     );
   };
+
+  // Sort chats by timestamp (most recent first)
+  const sortedChats = [...userData.chats].sort((a, b) => {
+    const timeA = new Date(a.timestamp || a.createdAt || 0).getTime();
+    const timeB = new Date(b.timestamp || b.createdAt || 0).getTime();
+    return timeB - timeA; // Descending order
+  });
 
   return (
     <View style={[styles.container, { backgroundColor }]}>
@@ -103,7 +179,7 @@ export default function Chat() {
         ItemSeparatorComponent={() => (
           <View style={[styles.divider, { backgroundColor: borderColor }]} />
         )}
-        data={userData.chats}
+        data={sortedChats}
         renderItem={renderItem}
         keyExtractor={(item) => item.id.toString()}
         ListFooterComponent={() => (
@@ -141,26 +217,76 @@ const styles = StyleSheet.create({
   divider: {
     height: 1,
     width: "100%",
-    marginLeft: 16,
+    marginLeft: 72, // Align with content, accounting for avatar
   },
   footer: {
     height: 1,
     width: "100%",
   },
   itemContainer: {
+    flexDirection: "row",
     paddingHorizontal: 16,
     paddingVertical: 12,
+    alignItems: "flex-start",
+  },
+  avatarContainer: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 12,
+    position: "relative",
+  },
+  avatarText: {
+    fontSize: 16,
+    fontFamily: "SenBold",
+  },
+  avatarImage: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+  },
+  contentContainer: {
+    flex: 1,
+    justifyContent: "center",
+  },
+  topRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 4,
+  },
+  username: {
+    fontSize: 16,
+  },
+  timestamp: {
+    fontSize: 12,
+    marginLeft: 8,
+  },
+  bottomRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+  },
+  lastMessage: {
+    fontSize: 14,
+    flex: 1,
+    lineHeight: 20,
+  },
+  unreadBadge: {
+    marginLeft: 8,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  unreadDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: "#E4B362", // Golden color matching app theme
   },
   itemContent: {
     flexDirection: "row",
     alignItems: "center",
-  },
-  username: {
-    fontSize: 16,
-    marginLeft: 6,
-  },
-  lastMessage: {
-    fontSize: 14,
-    marginTop: 2,
   },
 });
