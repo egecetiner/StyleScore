@@ -3,27 +3,14 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import RandomGirl from "@/assets/images/randomGirl.png";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { truncateName } from "@/utils/scripts/basicScripts";
+import { FollowUserItemProps } from "@/utils/types";
 
-type FollowUser = {
-    id: number;
-    username: string;
-    name: string;
-    gender: string;
-    isFollowing?: boolean;
-};
-
-type Props = {
-    user: FollowUser;
-    showFollowButton?: boolean;
-    buttonLabel?: string;
-    following?: boolean
-};
-
-export default function FollowUserItem({ user, showFollowButton = true, buttonLabel, following=false }: Props) {
+export default function FollowUserItem({ user, showFollowButton = true, buttonLabel, following = false }: FollowUserItemProps) {
     const textColor = useThemeColor("text");
     const buttonBg = useThemeColor("buttonBackground");
     const backgroundColor = useThemeColor("background");
- const followBg = useThemeColor("rateColor");
+    const followBg = useThemeColor("rateColor");
     const handlePress = () => {
         // Navigate to other profile
         router.navigate({
@@ -50,10 +37,10 @@ export default function FollowUserItem({ user, showFollowButton = true, buttonLa
                 />
                 <View style={styles.userInfo}>
                     <Text style={[styles.username, { color: textColor }]}>
-                        {user.username}
+                        {truncateName(user.username, 13)}
                     </Text>
                     <Text style={[styles.name, { color: textColor }]}>
-                        {user.name}
+                        {truncateName(user.bio, 13)}
                     </Text>
                 </View>
             </View>

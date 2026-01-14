@@ -2,13 +2,7 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import BackIcon from "@/assets/icons/back.svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
-type ProfileHeaderProps = {
-  title: string;
-  icon?: any;
-  onPressIcon?: () => void;
-  onPressBack?: () => void; // varsa OtherProfile davranışı aktif olur
-};
+import { ProfileHeaderProps } from "@/utils/types";
 
 const ProfileHeader = ({ title, icon, onPressIcon, onPressBack }: ProfileHeaderProps) => {
   const textColor = useThemeColor("text");

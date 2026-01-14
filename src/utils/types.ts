@@ -374,3 +374,35 @@ export interface AnimatedHeaderTypes {
   setOpenFilters: () => void;
   scrollY: Animated.Value
 }
+
+// Profile Types
+export type FollowUser = {
+  id: number;
+  username: string;
+  name: string;
+  gender: string;
+  isFollowing?: boolean;
+  bio: string
+};
+
+export type FollowUserItemProps = {
+  user: FollowUser;
+  showFollowButton?: boolean;
+  buttonLabel?: string;
+  following?: boolean
+};
+
+export type ProfileHeaderProps = {
+  title: string;
+  icon?: any;
+  onPressIcon?: () => void;
+  onPressBack?: () => void;
+};
+
+export interface ProfileActionButtonProps {
+  label: string;
+  backgroundColor: string;
+  onPress?: () => void;
+  flex?: boolean;
+  containerStyle?: any
+}

@@ -1,13 +1,6 @@
 import { Pressable, Text, StyleSheet } from "react-native";
 import { useThemeColor } from "@/hooks/useThemeColor";
-
-interface Props {
-  label: string;
-  backgroundColor: string;
-  onPress?: () => void;
-  flex?: boolean;
-  containerStyle?: any
-}
+import { ProfileActionButtonProps } from "@/utils/types";
 
 export default function ProfileActionButton({
   label,
@@ -15,7 +8,7 @@ export default function ProfileActionButton({
   onPress,
   flex = false,
   containerStyle
-}: Props) {
+}: ProfileActionButtonProps) {
   const textColor = useThemeColor("text");
 
   return (
@@ -32,7 +25,7 @@ export default function ProfileActionButton({
         {label}
       </Text>
     </Pressable>
-    
+
   );
 }
 

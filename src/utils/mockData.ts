@@ -31,10 +31,11 @@ export const userData = {
   followers: [
     {
       id: 101,
-      username: "sarah.johnson",
+      username: "sarah.johnsonasdasdasdasdasda",
       name: "Sarah Johnson",
       gender: "women",
       isFollowing: true,
+      bio: "Fashion lover 🌸",
     },
     {
       id: 102,
@@ -42,6 +43,7 @@ export const userData = {
       name: "Mike Wilson",
       gender: "men",
       isFollowing: false,
+      bio: "Street style vibes",
     },
     {
       id: 103,
@@ -49,6 +51,7 @@ export const userData = {
       name: "Alex Taylor",
       gender: "nonbinary",
       isFollowing: true,
+      bio: "Creative mind 🎨",
     },
     {
       id: 104,
@@ -56,6 +59,7 @@ export const userData = {
       name: "Emma Brown",
       gender: "women",
       isFollowing: true,
+      bio: "Vintage soul",
     },
     {
       id: 105,
@@ -63,6 +67,7 @@ export const userData = {
       name: "David Lee",
       gender: "men",
       isFollowing: false,
+      bio: "Minimalist",
     },
     {
       id: 106,
@@ -70,6 +75,7 @@ export const userData = {
       name: "Olivia Garcia",
       gender: "women",
       isFollowing: true,
+      bio: "Chic & styles",
     },
     {
       id: 107,
@@ -77,6 +83,7 @@ export const userData = {
       name: "James Martinez",
       gender: "men",
       isFollowing: true,
+      bio: "Sneakerhead 👟",
     },
     {
       id: 108,
@@ -84,6 +91,7 @@ export const userData = {
       name: "Sophia Anderson",
       gender: "women",
       isFollowing: false,
+      bio: "Boho dreams",
     },
     {
       id: 109,
@@ -91,6 +99,7 @@ export const userData = {
       name: "Ryan Thomas",
       gender: "men",
       isFollowing: true,
+      bio: "Suit up!",
     },
     {
       id: 110,
@@ -98,51 +107,58 @@ export const userData = {
       name: "Mia Jackson",
       gender: "women",
       isFollowing: true,
+      bio: "Denim lover",
     },
   ],
   following: [
     {
       id: 201,
-      username: "alice.cooper",
+      username: "asdasdasdasdasdas.cooper",
       name: "Alice Cooper",
       gender: "women",
-
+      bio: "Rock n roll 🎸",
     },
     {
       id: 202,
       username: "bob.dylan",
       name: "Bob Dylan",
       gender: "men",
+      bio: "Poet & musician",
     },
     {
       id: 203,
       username: "charlie.parker",
       name: "Charlie Parker",
       gender: "men",
+      bio: "Jazz vibes 🎷",
     },
     {
       id: 204,
       username: "diana.ross",
       name: "Diana Ross",
       gender: "women",
+      bio: "Supreme style",
     },
     {
       id: 205,
       username: "eric.clapton",
       name: "Eric Clapton",
       gender: "men",
+      bio: "Guitar hero",
     },
     {
       id: 206,
       username: "fiona.apple",
       name: "Fiona Apple",
       gender: "women",
+      bio: "Alternative beats",
     },
     {
       id: 207,
       username: "george.harrison",
       name: "George Harrison",
       gender: "men",
+      bio: "Quiet Beatle",
     },
   ],
   chats: [{
