@@ -9,7 +9,7 @@ import ProfileActionButton from "../ProfileActionButton";
 
 export default function ProfileRow() {
   const textColor = useThemeColor("text");
-  const buttonBg = useThemeColor("buttonBackground");
+  const buttonBg = useThemeColor("buttonDisabledBackground");
 
   return (
     <View style={styles.profileRow}>

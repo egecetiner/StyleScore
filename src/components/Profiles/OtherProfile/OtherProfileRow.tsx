@@ -16,7 +16,7 @@ export default function OtherProfileRow({ openSheet }: Props) {
   const [isFollowed, setIsFollowed] = useState(false);
 
   const textColor = useThemeColor("text");
-  const buttonBg = useThemeColor("buttonBackground");
+  const buttonBg = useThemeColor("buttonDisabledBackground");
   const followBg = useThemeColor("rateColor");
 
   return (

@@ -16,8 +16,7 @@ export default function EditProfile() {
     const bgColor = useThemeColor("background");
     const textColor = useThemeColor("text");
     const borderColor = useThemeColor("borderColor");
-    const buttonBg = useThemeColor("buttonBackground");
-    const insets = useSafeAreaInsets();
+    const buttonBg = useThemeColor("rateColor");
 
     const BIO_MAX_LENGTH = 150;
 
