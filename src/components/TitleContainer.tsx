@@ -14,16 +14,21 @@ const TitleContainer = memo(({
 }: TitleContainerProps) => {
   const text = useThemeColor("text");
   const titleBackground = useThemeColor("titleBackground");
-  const getRankColor = (rank: number, text: string) => {
-    if (rank === 1) return "rgba(237,190,26)";
-    if (rank === 2) return "rgba(184,184,184)";
-    if (rank === 3) return "rgba(230,138,0)";
-    return text;
+
+  const isTop3 = (rank: number) => rank >= 1 && rank <= 3;
+  const getMargin = (rank: number) => (isTop3(rank) ? -5 : 0);
+  const getMarginRight = (rank: number) => (isTop3(rank) ? 1 : 6);
+
+  const getRankEmoji = (rank: number) => {
+    if (rank === 1) return "🥇";
+    if (rank === 2) return "🥈";
+    if (rank === 3) return "🥉";
+    return rank
   };
   return (
     <View style={[styles.titleContainer, { backgroundColor: titleBackground }]}>
       {
-        rank ? <Text style={{ fontSize: 24, color: getRankColor(rank, text), marginRight: 6 }}>{rank}</Text> : <PollIcon pollType={pollType} size={24} />
+        rank ? <Text style={{ fontSize: 24, color: text, marginRight: getMarginRight(rank), marginLeft: getMargin(rank) }}>{getRankEmoji(rank)}</Text> : <PollIcon pollType={pollType} size={24} />
       }
 
       <Text style={[styles.title, { color: text }]}>{title}</Text>
