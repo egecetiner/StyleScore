@@ -9,7 +9,7 @@ import {
   FlatList,
   Platform,
   KeyboardAvoidingView,
-  TouchableOpacity,
+  Pressable,
 } from "react-native";
 import { chatData } from "@/utils/mockData";
 import { useLocalSearchParams } from "expo-router";
@@ -52,45 +52,133 @@ export default function Messages() {
     ),
     []
   );
+
+  const formatTime = (timestamp: string) => {
+    const date = new Date(timestamp);
+    const hours = date.getHours().toString().padStart(2, '0');
+    const minutes = date.getMinutes().toString().padStart(2, '0');
+    return `${hours}:${minutes}`;
+  };
+
+  const formatDateHeader = (timestamp: string) => {
+    const messageDate = new Date(timestamp);
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    // Reset time parts for comparison
+    const resetTime = (date: Date) => {
+      date.setHours(0, 0, 0, 0);
+      return date;
+    };
+
+    const messageDateReset = resetTime(new Date(messageDate));
+    const todayReset = resetTime(new Date(today));
+    const yesterdayReset = resetTime(new Date(yesterday));
+
+    // Check if today
+    if (messageDateReset.getTime() === todayReset.getTime()) {
+      return "Bugün";
+    }
+
+    // Check if yesterday
+    if (messageDateReset.getTime() === yesterdayReset.getTime()) {
+      return "Dün";
+    }
+
+    // Check if within last week
+    const diffTime = todayReset.getTime() - messageDateReset.getTime();
+    const diffDays = diffTime / (1000 * 60 * 60 * 24);
+
+    if (diffDays < 7) {
+      const dayNames = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+      return dayNames[messageDate.getDay()];
+    }
+
+    // Show full date for older messages
+    const day = messageDate.getDate();
+    const month = messageDate.getMonth() + 1;
+    const year = messageDate.getFullYear();
+    return `${day}.${month}.${year}`;
+  };
+
+  const shouldShowDateHeader = (currentItem: any, prevItem: any) => {
+    if (!prevItem) return true; // Always show for the first item (most recent)
+
+    const currentDate = new Date(currentItem.createdAt);
+    const prevDate = new Date(prevItem.createdAt);
+
+    // Reset time parts
+    currentDate.setHours(0, 0, 0, 0);
+    prevDate.setHours(0, 0, 0, 0);
+
+    // Show header if different days
+    return currentDate.getTime() !== prevDate.getTime();
+  };
+
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
-      keyboardVerticalOffset={80}
+      keyboardVerticalOffset={-20}
       style={{ flex: 1, backgroundColor: backgroundColor }}
     >
       <FlatList
         inverted={true}
-        contentContainerStyle={{ paddingHorizontal: 12 }}
+        contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 12 }}
         data={flatlistData}
         keyExtractor={(item) => item.id.toString()}
         renderItem={({ item, index }) => {
+          const showDateHeader = shouldShowDateHeader(item, flatlistData[index - 1]);
+          const dateHeader = showDateHeader ? formatDateHeader(item.createdAt) : null;
+          const isSender = item.senderId == 11;
+          const isSameSenderAsPrevious = flatlistData[index + 1]?.senderId === item.senderId;
+          const isSameSenderAsNext = flatlistData[index - 1]?.senderId === item.senderId;
+          const isSameDayAsPrevious = flatlistData[index + 1] ?
+            new Date(item.createdAt).setHours(0, 0, 0, 0) === new Date(flatlistData[index + 1].createdAt).setHours(0, 0, 0, 0) :
+            false;
+          const isSameDayAsNext = flatlistData[index - 1] ?
+            new Date(item.createdAt).setHours(0, 0, 0, 0) === new Date(flatlistData[index - 1].createdAt).setHours(0, 0, 0, 0) :
+            false;
+
           return (
-            <TouchableOpacity
-              onLongPress={() => {
-                if (Platform.OS === "ios") {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                }
-                setMessageSettings(item);
-                messageRef.current?.present();
-              }}
-              style={{
-                maxWidth: "80%",
-                paddingVertical: 10,
-                backgroundColor:
-                  item.senderId == 11 ? senderChatMessages : userChatMessages,
-                alignSelf: item.senderId == 11 ? "flex-start" : "flex-end",
-                paddingHorizontal: 12,
-                borderRadius: 10,
-                marginTop:
-                  flatlistData[index + 1]?.senderId === item.senderId ? 2 : 10,
-              }}
-            >
-              <Text
-                style={{ color: textColor, fontFamily: "IBMPlexSansRegular", fontSize: 15 }}
+            <View>
+              {dateHeader && (
+                <View style={styles.dateHeaderContainer}>
+                  <Text style={[styles.dateHeader, { color: textColor }]}>
+                    {dateHeader}
+                  </Text>
+                </View>
+              )}
+
+              <Pressable
+                onLongPress={() => {
+                  if (Platform.OS === "ios") {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  }
+                  setMessageSettings(item);
+                  messageRef.current?.present();
+                }}
+                style={[
+                  styles.messageContainer,
+                  {
+                    backgroundColor: isSender ? senderChatMessages : userChatMessages,
+                    alignSelf: isSender ? "flex-start" : "flex-end",
+                    marginTop: (isSameSenderAsPrevious && isSameDayAsPrevious) ? 1 : 6,
+                    borderTopLeftRadius: (isSender && isSameSenderAsPrevious && isSameDayAsPrevious) ? 4 : 16,
+                    borderTopRightRadius: (!isSender && isSameSenderAsPrevious && isSameDayAsPrevious) ? 4 : 16,
+                    borderBottomLeftRadius: (isSender && isSameSenderAsNext && isSameDayAsNext) ? 4 : 16,
+                    borderBottomRightRadius: (!isSender && isSameSenderAsNext && isSameDayAsNext) ? 4 : 16,
+                  },
+                ]}
               >
-                {item.text}
-              </Text>
-            </TouchableOpacity>
+                <Text style={[styles.messageText, { color: textColor }]}>
+                  {item.text}
+                </Text>
+                <Text style={[styles.timestampInBubble, { color: textColor }]}>
+                  {formatTime(item.createdAt)}
+                </Text>
+              </Pressable>
+            </View>
           );
         }}
       />
@@ -161,6 +249,42 @@ export default function Messages() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  messageContainer: {
+    maxWidth: "80%",
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    paddingBottom: 18,
+    borderRadius: 16,
+  },
+  messageText: {
+    fontFamily: "Sen",
+    fontSize: 15,
+    lineHeight: 20,
+    marginBottom: 2,
+  },
+  timestampInBubble: {
+    fontSize: 10,
+    opacity: 0.6,
+    fontFamily: "Sen",
+    position: "absolute",
+    bottom: 4,
+    right: 8,
+  },
+  dateHeaderContainer: {
+    alignItems: "center",
+    marginVertical: 10,
+    marginBottom: 4,
+  },
+  dateHeader: {
+    fontSize: 11,
+    fontFamily: "SenBold",
+    opacity: 0.65,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    backgroundColor: "rgba(128, 128, 128, 0.12)",
+    borderRadius: 10,
+    overflow: "hidden",
   },
   textInput: {
     paddingRight: 16,

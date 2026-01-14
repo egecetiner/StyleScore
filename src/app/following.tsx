@@ -1,14 +1,10 @@
-import { View, Text, StyleSheet, FlatList } from "react-native";
-import { router } from "expo-router";
-import BackIcon from "@/assets/icons/back.svg";
+import { View, StyleSheet, FlatList } from "react-native";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { userData } from "@/utils/mockData";
-import ProfileHeader from "@/components/Headers/ProfileHeader";
 import FollowUserItem from "@/components/Profiles/FollowUserItem";
 
 export default function Following() {
     const backgroundColor = useThemeColor("background");
-    const textColor = useThemeColor("text");
 
     return (
         <View style={[styles.container, { backgroundColor }]}>
@@ -20,6 +16,7 @@ export default function Following() {
                         user={item}
                         showFollowButton={true}
                         buttonLabel="Takipten Çık"
+                        following={true}
                     />
                 )}
                 contentContainerStyle={styles.listContent}

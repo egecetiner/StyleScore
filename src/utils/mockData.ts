@@ -104,6 +104,7 @@ export const userData = {
       username: "alice.cooper",
       name: "Alice Cooper",
       gender: "women",
+
     },
     {
       id: 202,
@@ -234,153 +235,172 @@ export const chatData = [
     id: 1123123,
     messages: [
       {
-        text: "naber",
-        id: 12,
+        id: 1,
+        text: "Selam! Nasılsın?",
         senderId: 11,
-        createdAt: "2024-12-28T12:05:00Z",
+        createdAt: new Date(Date.now() - 10 * 60000).toISOString(), // 10 min ago
       },
       {
-        id: 13,
-        text: "iyi sen?",
+        id: 2,
+        text: "İyiyim sen nasılsın?",
         senderId: 1231234,
-        createdAt: "2024-12-28T12:06:00Z",
+        createdAt: new Date(Date.now() - 8 * 60000).toISOString(),
+      },
+      {
+        id: 3,
+        text: "İyiyim teşekkürler 😊",
+        senderId: 11,
+        createdAt: new Date(Date.now() - 5 * 60000).toISOString(),
       },
     ],
   },
   {
     id: 11231213,
     messages: [
+      // 10 days ago - Show full date format
       {
-        text: "nabesdksşadfkadsfjkasdfjasdfjapsdfkjaspdfpasdfkpasdfkpasdfkapsdfokpsodfkpsdokfpasdfkapsdkfasdpfaskdpfokaspdfpkoasdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjapsdfkjaspdfpasdfkpasdfkpasdfkapsdfokpsodfkpsdokfpasdfkapsdkfasdpfaskdpfokaspdfpkoasdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjapsdfkjaspdfpasdfkpasdfkpasdfkapsdfokpsodfkpsdokfpasdfkapsdkfasdpfaskdpfokaspdfpkoasdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjapsdfkjaspdfpasdfkpasdfkpasdfkapsdfokpsodfkpsdokfpasdfkapsdkfasdpfaskdpfokaspdfpkoasdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjapsdfkjaspdfpasdfkpasdfkpasdfkapsdfokpsodfkpsdokfpasdfkapsdkfasdpfaskdpfokaspdfpkoasdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjapsdfkjaspdfpasdfkpasdfkpasdfkapsdfokpsodfkpsdokfpasdfkapsdkfasdpfaskdpfokaspdfpkoasdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjapsdfkjaspdfpasdfkpasdfkpasdfkapsdfokpsodfkpsdokfpasdfkapsdkfasdpfaskdpfokaspdfpkoasdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjapsdfkjaspdfpasdfkpasdfkpasdfkapsdfokpsodfkpsdokfpasdfkapsdkfasdpfaskdpfokaspdfpkoasdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjapsdfkjaspdfpasdfkpasdfkpasdfkapsdfokpsodfkpsdokfpasdfkapsdkfasdpfaskdpfokaspdfpkoasdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjapsdfkjaspdfpasdfkpasdfkpasdfkapsdfokpsodfkpsdokfpasdfkapsdkfasdpfaskdpfokaspdfpkoasdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjapsdfkjaspdfpasdfkpasdfkpasdfkapsdfokpsodfkpsdokfpasdfkapsdkfasdpfaskdpfokaspdfpkoasdpfokaspodkfpasodkfr",
-        id: 99,
-        senderId: 11,
-        createdAt: "2024-12-28T12:05:00Z",
+        id: 0,
+        text: "O yeni koleksiyonu gördün mü?",
+        senderId: 1231234,
+        createdAt: new Date(Date.now() - 10 * 86400000 - 5 * 3600000).toISOString(), // 10 days ago
       },
       {
-        text: "nabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfr",
-        id: 98,
+        id: 0.5,
+        text: "Evet çok beğendim! Özellikle o siyah ceket harika 😍",
         senderId: 11,
-        createdAt: "2024-12-28T12:05:00Z",
+        createdAt: new Date(Date.now() - 10 * 86400000 - 4.9 * 3600000).toISOString(),
       },
+
+      // 3 days ago - Pazartesi/Salı conversation
       {
         id: 1,
-        text: "iyi nabesdksşadfkadsfjkasdfjasdfjapsdfkjaspdfpasdfkpasdfkpasdfkapsdfokpsodfkpsdokfpasdfkapsdkfasdpfaskdpfokaspdfpkoasdpfokaspodkfpasodkfr?",
+        text: "Merhaba! Yeni kombini nasıl buldun?",
         senderId: 1231234,
-        createdAt: "2024-12-28T12:06:00Z",
+        createdAt: new Date(Date.now() - 3 * 86400000 - 2 * 3600000).toISOString(), // 3 days ago, 14:00
       },
       {
         id: 2,
-        text: "iyi sen?",
-        senderId: 1231234,
-        createdAt: "2024-12-28T12:06:00Z",
+        text: "Çok güzel olmuş! O ayakkabıları nereden aldın?",
+        senderId: 11,
+        createdAt: new Date(Date.now() - 3 * 86400000 - 1.9 * 3600000).toISOString(),
       },
       {
         id: 3,
-        text: "iyi senabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfrn?",
+        text: "Teşekkürler 😊 Zara'dan aldım, indirimdeydiler",
         senderId: 1231234,
-        createdAt: "2024-12-28T12:06:00Z",
+        createdAt: new Date(Date.now() - 3 * 86400000 - 1.8 * 3600000).toISOString(),
       },
       {
         id: 4,
-        text: "iyi snabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfren?",
-        senderId: 1231234,
-        createdAt: "2024-12-28T12:06:00Z",
+        text: "Harika! Ben de bir bakmam lazım",
+        senderId: 11,
+        createdAt: new Date(Date.now() - 3 * 86400000 - 1.7 * 3600000).toISOString(),
       },
+
+      // Yesterday
       {
         id: 5,
-        text: "iyi senabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfrn?",
+        text: "Bugün akşam dışarı çıkacak mısın?",
         senderId: 1231234,
-        createdAt: "2024-12-28T12:06:00Z",
+        createdAt: new Date(Date.now() - 86400000 - 8 * 3600000).toISOString(), // Yesterday, 10:00
       },
       {
         id: 6,
-        text: "iyi senabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfrn?",
-        senderId: 1231234,
-        createdAt: "2024-12-28T12:06:00Z",
+        text: "Evet düşünüyorum, sen?",
+        senderId: 11,
+        createdAt: new Date(Date.now() - 86400000 - 7.9 * 3600000).toISOString(),
       },
       {
         id: 7,
-        text: "iyi snabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfren?",
+        text: "Ben de çıkacağım. O yeni kıyafetimi giyeceğim 👗",
         senderId: 1231234,
-        createdAt: "2024-12-28T12:06:00Z",
+        createdAt: new Date(Date.now() - 86400000 - 7.8 * 3600000).toISOString(),
       },
       {
         id: 8,
-        text: "iyi snabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfrnabesdksşadfkadsfjkasdfjasdfjdpfokaspodkfpasodkfren?",
-        senderId: 1231234,
-        createdAt: "2024-12-28T12:06:00Z",
+        text: "Süper! Fotoğraf atarsın umarım",
+        senderId: 11,
+        createdAt: new Date(Date.now() - 86400000 - 7.7 * 3600000).toISOString(),
       },
       {
         id: 9,
-        text: "iyi sen?",
+        text: "Tabii ki! Sen de at",
         senderId: 1231234,
-        createdAt: "2024-12-28T12:06:00Z",
+        createdAt: new Date(Date.now() - 86400000 - 7.6 * 3600000).toISOString(),
       },
       {
         id: 10,
-        text: "iyi sen?",
-        senderId: 1231234,
-        createdAt: "2024-12-28T12:06:00Z",
+        text: "Tamam 😄",
+        senderId: 11,
+        createdAt: new Date(Date.now() - 86400000 - 7.5 * 3600000).toISOString(),
       },
       {
         id: 11,
-        text: "iyi sen?",
-        senderId: 1231234,
-        createdAt: "2024-12-28T12:06:00Z",
+        text: "Bu arada o mağaza çok iyi",
+        senderId: 11,
+        createdAt: new Date(Date.now() - 86400000 - 4 * 3600000).toISOString(), // Yesterday afternoon
       },
       {
         id: 12,
-        text: "iyi sen?",
+        text: "Hangi mağaza?",
         senderId: 1231234,
-        createdAt: "2024-12-28T12:06:00Z",
+        createdAt: new Date(Date.now() - 86400000 - 3.9 * 3600000).toISOString(),
       },
       {
         id: 13,
-        text: "iyi sen?",
-        senderId: 1231234,
-        createdAt: "2024-12-28T12:06:00Z",
+        text: "Önceki gittiğimizgittiğimizgittiğimizgittiğimizgittiğimizgittiğimizgittiğimizgittiğimizgittiğimizgittiğimizgittiğimiz",
+        senderId: 11,
+        createdAt: new Date(Date.now() - 86400000 - 3.8 * 3600000).toISOString(),
       },
       {
         id: 14,
-        text: "iyi sen?",
+        text: "Aa evet! Süper bir yerdi",
         senderId: 1231234,
-        createdAt: "2024-12-28T12:06:00Z",
+        createdAt: new Date(Date.now() - 86400000 - 3.7 * 3600000).toISOString(),
       },
+
+      // Today
       {
         id: 15,
-        text: "iyi sen?",
+        text: "Tekrar gidelim mi?",
         senderId: 1231234,
-        createdAt: "2024-12-28T12:06:00Z",
+        createdAt: new Date(Date.now() - 2 * 3600000).toISOString(), // 2 hours ago
       },
       {
         id: 16,
-        text: "iyi sen?",
-        senderId: 1231234,
-        createdAt: "2024-12-28T12:06:00Z",
+        text: "Olur! Yarın müsait misin?",
+        senderId: 11,
+        createdAt: new Date(Date.now() - 1.9 * 3600000).toISOString(),
       },
       {
         id: 17,
-        text: "iyi sen?",
+        text: "Yarın çalışıyorum ama cumartesi olur",
         senderId: 1231234,
-        createdAt: "2024-12-28T12:06:00Z",
+        createdAt: new Date(Date.now() - 1.8 * 3600000).toISOString(),
       },
       {
         id: 18,
-        text: "iyi sen?",
-        senderId: 1231234,
-        createdAt: "2024-12-28T12:06:00Z",
+        text: "Tamam cumartesi o zaman! 🎉",
+        senderId: 11,
+        createdAt: new Date(Date.now() - 30 * 60000).toISOString(), // 30 min ago
       },
       {
         id: 19,
-        text: "iyi sen?",
+        text: "Harika! Saat kaçta?",
         senderId: 1231234,
-        createdAt: "2024-12-28T12:06:00Z",
+        createdAt: new Date(Date.now() - 15 * 60000).toISOString(), // 15 min ago
       },
       {
         id: 20,
-        text: "iyi sen?",
+        text: "Öğleden sonra 3 gibi?",
+        senderId: 11,
+        createdAt: new Date(Date.now() - 10 * 60000).toISOString(), // 10 min ago
+      },
+      {
+        id: 21,
+        text: "Mükemmel! Görüşürüz o zaman 👋",
         senderId: 1231234,
-        createdAt: "2024-12-28T12:06:00Z",
+        createdAt: new Date(Date.now() - 5 * 60000).toISOString(), // 5 min ago
       },
     ],
   },

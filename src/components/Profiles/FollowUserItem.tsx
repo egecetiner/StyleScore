@@ -16,13 +16,14 @@ type Props = {
     user: FollowUser;
     showFollowButton?: boolean;
     buttonLabel?: string;
+    following?: boolean
 };
 
-export default function FollowUserItem({ user, showFollowButton = true, buttonLabel }: Props) {
+export default function FollowUserItem({ user, showFollowButton = true, buttonLabel, following=false }: Props) {
     const textColor = useThemeColor("text");
     const buttonBg = useThemeColor("buttonBackground");
     const backgroundColor = useThemeColor("background");
-
+ const followBg = useThemeColor("rateColor");
     const handlePress = () => {
         // Navigate to other profile
         router.push({
@@ -34,9 +35,8 @@ export default function FollowUserItem({ user, showFollowButton = true, buttonLa
     const getButtonLabel = () => {
         if (buttonLabel) return buttonLabel;
         if (user.isFollowing === undefined) return "Takipten Çık";
-        return user.isFollowing ? "Takiptesin" : "Takip Et";
+        return user.isFollowing ? "Takipten Çık" : "Takip Et";
     };
-
     return (
         <Pressable
             style={[styles.container, { backgroundColor }]}
@@ -60,7 +60,7 @@ export default function FollowUserItem({ user, showFollowButton = true, buttonLa
 
             {showFollowButton && (
                 <Pressable
-                    style={[styles.followButton, { backgroundColor: buttonBg }]}
+                    style={[styles.followButton, { backgroundColor: user.isFollowing || following ? buttonBg : followBg }]}
                     onPress={(e) => {
                         e.stopPropagation();
                         // Handle follow/unfollow action
@@ -123,5 +123,7 @@ const styles = StyleSheet.create({
     followButtonText: {
         fontFamily: "IBMPlexSansSemiBold",
         fontSize: 14,
+        width: 90,
+        textAlign: "center"
     },
 });
