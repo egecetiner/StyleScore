@@ -14,8 +14,6 @@
 		C534E0EBDF5F25AE3DFF4044 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 760D359D738A78F7DFEAE8DE /* PrivacyInfo.xcprivacy */; };
 		EDEF0BF8749D338C78FE6E12 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FA0A455A6FE4951FA9A1D20 /* ExpoModulesProvider.swift */; };
 		F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11748412D0307B40044C1D9 /* AppDelegate.swift */; };
-		FF42133D2F1765F50012C7DB /* NativeVideoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF42133C2F1765F20012C7DB /* NativeVideoView.swift */; };
-		FF4213412F1767CB0012C7DB /* NativeVideoViewComponent in Resources */ = {isa = PBXBuildFile; fileRef = FF4213402F1767C30012C7DB /* NativeVideoViewComponent */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -25,16 +23,13 @@
 		340BE03B13EC7AC6F40BCD61 /* Pods-StyleScore.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-StyleScore.release.xcconfig"; path = "Target Support Files/Pods-StyleScore/Pods-StyleScore.release.xcconfig"; sourceTree = "<group>"; };
 		3D9E8EBB74094E6784414DBC /* Pods-StyleScore.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-StyleScore.debug.xcconfig"; path = "Target Support Files/Pods-StyleScore/Pods-StyleScore.debug.xcconfig"; sourceTree = "<group>"; };
 		4FA0A455A6FE4951FA9A1D20 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-StyleScore/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
-		760D359D738A78F7DFEAE8DE /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = StyleScore/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		760D359D738A78F7DFEAE8DE /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = StyleScore/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = StyleScore/SplashScreen.storyboard; sourceTree = "<group>"; };
 		B7E7E3F196C2D8681C8ADCE7 /* libPods-StyleScore.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-StyleScore.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		F11748412D0307B40044C1D9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = StyleScore/AppDelegate.swift; sourceTree = "<group>"; };
 		F11748442D0722820044C1D9 /* StyleScore-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "StyleScore-Bridging-Header.h"; path = "StyleScore/StyleScore-Bridging-Header.h"; sourceTree = "<group>"; };
-		FF42133B2F1765220012C7DB /* VideoPlaybackCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoPlaybackCoordinator.swift; sourceTree = "<group>"; };
-		FF42133C2F1765F20012C7DB /* NativeVideoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeVideoView.swift; sourceTree = "<group>"; };
-		FF4213402F1767C30012C7DB /* NativeVideoViewComponent */ = {isa = PBXFileReference; lastKnownFileType = text; path = NativeVideoViewComponent; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -52,13 +47,10 @@
 		13B07FAE1A68108700A75B9A /* StyleScore */ = {
 			isa = PBXGroup;
 			children = (
-				FF4213402F1767C30012C7DB /* NativeVideoViewComponent */,
-				FF42133C2F1765F20012C7DB /* NativeVideoView.swift */,
 				F11748412D0307B40044C1D9 /* AppDelegate.swift */,
 				F11748442D0722820044C1D9 /* StyleScore-Bridging-Header.h */,
 				BB2F792B24A3F905000567C9 /* Supporting */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
-				FF42133B2F1765220012C7DB /* VideoPlaybackCoordinator.swift */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */,
 				760D359D738A78F7DFEAE8DE /* PrivacyInfo.xcprivacy */,
@@ -136,6 +128,7 @@
 				3D9E8EBB74094E6784414DBC /* Pods-StyleScore.debug.xcconfig */,
 				340BE03B13EC7AC6F40BCD61 /* Pods-StyleScore.release.xcconfig */,
 			);
+			name = Pods;
 			path = Pods;
 			sourceTree = "<group>";
 		};
@@ -200,7 +193,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				FF4213412F1767CB0012C7DB /* NativeVideoViewComponent in Resources */,
 				BB2F792D24A3F905000567C9 /* Expo.plist in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */,
@@ -339,7 +331,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				FF42133D2F1765F50012C7DB /* NativeVideoView.swift in Sources */,
 				F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */,
 				EDEF0BF8749D338C78FE6E12 /* ExpoModulesProvider.swift in Sources */,
 			);

@@ -1,13 +1,5 @@
 {
   "name": "stylescore",
-  "codegenConfig": {
-    "name": "NativeVideoView",
-    "type": "components",
-    "jsSrcsDir": "./src/native",
-    "android": {
-      "javaPackageName": "com.stylescore"
-    }
-  },
   "main": "expo-router/entry",
   "version": "1.0.0",
   "scripts": {
