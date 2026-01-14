@@ -1,8 +1,9 @@
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, Pressable } from "react-native";
 
 type StatItem = {
   value: number | string;
   label: string;
+  onPress?: () => void;
 };
 
 type Props = {
@@ -13,16 +14,23 @@ type Props = {
 export default function ProfileStats({ stats, textColor }: Props) {
   return (
     <View style={styles.container}>
-      {stats.map((item, index) => (
-        <View key={item.label} style={index !== 0 && styles.statItem}>
-          <Text style={[styles.value, { color: textColor }]}>
-            {item.value}
-          </Text>
-          <Text style={[styles.label, { color: textColor }]}>
-            {item.label}
-          </Text>
-        </View>
-      ))}
+      {stats.map((item, index) => {
+        const StatWrapper = item.onPress ? Pressable : View;
+        return (
+          <StatWrapper
+            key={item.label}
+            style={index !== 0 && styles.statItem}
+            onPress={item.onPress}
+          >
+            <Text style={[styles.value, { color: textColor }]}>
+              {item.value}
+            </Text>
+            <Text style={[styles.label, { color: textColor }]}>
+              {item.label}
+            </Text>
+          </StatWrapper>
+        );
+      })}
     </View>
   );
 }

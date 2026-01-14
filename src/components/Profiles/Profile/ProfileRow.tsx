@@ -1,7 +1,9 @@
 import { View, StyleSheet } from "react-native";
 import { Image } from "expo-image";
+import { router } from "expo-router";
 import RandomGirl from "@/assets/images/randomGirl.png";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { userData } from "@/utils/mockData";
 import ProfileStats from "../ProfileStats";
 import ProfileActionButton from "../ProfileActionButton";
 
@@ -21,9 +23,17 @@ export default function ProfileRow() {
         <ProfileStats
           textColor={textColor}
           stats={[
-            { value: 15, label: "anket" },
-            { value: 15, label: "takipçi" },
-            { value: 15, label: "takip" },
+            { value: userData.polls.length, label: "anket" },
+            {
+              value: userData.followers.length,
+              label: "takipçi",
+              onPress: () => router.push("/followers"),
+            },
+            {
+              value: userData.following.length,
+              label: "takip",
+              onPress: () => router.push("/following"),
+            },
           ]}
         />
 

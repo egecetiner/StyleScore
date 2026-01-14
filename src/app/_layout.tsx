@@ -85,6 +85,22 @@ export default function RootLayout() {
                     },
                   }}
                 />
+                   <Stack.Screen
+                  name="following"
+                  options={{
+                    header: () => {
+                      return <DetailsHeader title={"Following"} />;
+                    },
+                  }}
+                />
+                     <Stack.Screen
+                  name="followers"
+                  options={{
+                    header: () => {
+                      return <DetailsHeader title={"Followers"} />;
+                    },
+                  }}
+                />
               </Stack>
               <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
             </ThemeProvider>
