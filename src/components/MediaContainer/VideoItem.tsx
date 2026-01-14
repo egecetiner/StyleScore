@@ -46,7 +46,11 @@ function VideoItem({
   // Cleanup player on unmount to prevent memory leak
   useEffect(() => {
     return () => {
-      player.pause();
+      try {
+        player.pause();
+      } catch (error) {
+        // Player already released, ignore
+      }
     };
   }, [player]);
 
