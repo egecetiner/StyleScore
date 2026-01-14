@@ -58,7 +58,7 @@ export default function ProfileComponent() {
       <ProfileRow />
 
       <Text style={[styles.bioText, { color: textColor }]}>
-        Wait for it
+        {userData.bio}
       </Text>
 
       <TabView

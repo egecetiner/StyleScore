@@ -101,6 +101,14 @@ export default function RootLayout() {
                     },
                   }}
                 />
+                  <Stack.Screen
+                  name="editProfile"
+                  options={{
+                    header: () => {
+                      return <DetailsHeader title={"Edit Profile"} />;
+                    },
+                  }}
+                />
               </Stack>
               <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
             </ThemeProvider>

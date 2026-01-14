@@ -14,7 +14,7 @@ export default function ProfileRow() {
   return (
     <View style={styles.profileRow}>
       <Image
-        source={RandomGirl}
+        source={userData.avatar}
         contentFit="cover"
         style={styles.avatar}
       />
@@ -41,6 +41,7 @@ export default function ProfileRow() {
           <ProfileActionButton
             label="Düzenle"
             backgroundColor={buttonBg}
+            onPress={() => router.navigate("/editProfile")}
           />
         </View>
       </View>
