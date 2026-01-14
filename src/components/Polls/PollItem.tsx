@@ -6,13 +6,13 @@ import {
   PollType,
   RateItPoll,
 } from "@/utils/types";
-import { FC, memo } from "react";
+import { FC, memo, useMemo } from "react";
 import HotOrNot from "../HotOrNot";
 import BestPiece from "../BestPiece";
 import RateIt from "../RateIt";
 import Competition from "../Competition";
 
-const PollItem: FC<PollItemProps> = 
+const PollItem: FC<PollItemProps> =
   ({
     item,
     visibleItemIds,
@@ -21,7 +21,12 @@ const PollItem: FC<PollItemProps> =
     resultGender,
     rank,
   }) => {
-    const isVisible = visibleItemIds?.includes(item.id)
+    // Use useMemo to avoid recalculating isVisible on every render
+    const isVisible = useMemo(
+      () => visibleItemIds?.includes(item.id) ?? false,
+      [visibleItemIds, item.id]
+    );
+
     switch (item.pollType) {
       case PollType.HotOrNot:
         return (
@@ -67,15 +72,21 @@ const PollItem: FC<PollItemProps> =
       default:
         return null;
     }
-  }
+  };
 
+// OPTIMIZED: Only re-render if THIS specific item's visibility changed
+// Instead of comparing entire visibleItemIds array (expensive with JSON.stringify),
+// we only check if this item's visibility status changed
 function areEqual(prevProps: PollItemProps, nextProps: PollItemProps) {
+  // Check if THIS item was visible before and after
+  const wasVisible = prevProps.visibleItemIds?.includes(prevProps.item.id) ?? false;
+  const isVisibleNow = nextProps.visibleItemIds?.includes(nextProps.item.id) ?? false;
+
   return (
     prevProps.item === nextProps.item &&
+    wasVisible === isVisibleNow && // Only this item's visibility matters
     prevProps.isVoteRequired === nextProps.isVoteRequired &&
-    prevProps.openBottomSheet === nextProps.openBottomSheet &&
-    prevProps.resultGender === nextProps.resultGender &&
-    JSON.stringify(prevProps.visibleItemIds) === JSON.stringify(nextProps.visibleItemIds)
+    prevProps.rank === nextProps.rank
   );
 }
 
