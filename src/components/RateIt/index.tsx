@@ -134,11 +134,12 @@ const RateIt = memo(
           setSelectedStars={setSelectedStars}
           overlayOpacity={overlayOpacity}
         />
-        {isVoteRequired ? (
+        {isVoteRequired || item.votedChoice ? (
           <Stars
             isVoted={isVoted}
             handlePress={handlePress}
             selectedStars={selectedStars}
+            votedChoice={item.votedChoice}
           />
         ) : null}
 

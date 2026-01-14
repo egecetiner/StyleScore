@@ -145,6 +145,7 @@ const BestPiece = memo(
           text={`${t("media")}#${index + 1}`}
           isVoted={isVoted}
           handleVote={handleVote}
+          votedChoice={item.votedChoice}
           style={[
             { width: componentWidth },
             index % 2 === 0

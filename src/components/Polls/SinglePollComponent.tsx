@@ -4,7 +4,7 @@ import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { router } from "expo-router";
 
 import { singlePollData } from "@/utils/mockData";
-import { BottomSheetType, Poll } from "@/utils/types";
+import { BottomSheetType, HotOrNotEnums, Poll } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { genderTypes } from "@/utils/constants/basicConstants";
 

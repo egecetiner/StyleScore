@@ -5,7 +5,7 @@ import Star from "@/assets/icons/star.svg";
 import DarkStar from "@/assets/icons/star-dark.svg";
 import { useThemeColor } from "@/hooks/useThemeColor";
 
-const Stars = ({ isVoted, handlePress, selectedStars }: any) => {
+const Stars = ({ isVoted, handlePress, selectedStars, votedChoice }: any) => {
   const isDarkMode = useColorScheme() === "dark";
   const starSelected = useThemeColor("starSelected");
   const starUnselected = useThemeColor("starUnselected");
@@ -16,12 +16,12 @@ const Stars = ({ isVoted, handlePress, selectedStars }: any) => {
         <TouchableOpacity
           activeOpacity={1}
           key={index}
-          disabled={isVoted}
+          disabled={isVoted || votedChoice !== undefined}
           onPress={() => handlePress(index)}
         >
           {(isDarkMode ? DarkStar : Star)({
             style: { marginHorizontal: 5 },
-            color: index < selectedStars ? starSelected : starUnselected,
+            color: index < (votedChoice ?? selectedStars) ? starSelected : starUnselected,
           })}
         </TouchableOpacity>
       )),
@@ -29,6 +29,7 @@ const Stars = ({ isVoted, handlePress, selectedStars }: any) => {
       isVoted,
       handlePress,
       selectedStars,
+      votedChoice,
       isDarkMode,
       starSelected,
       starUnselected,
@@ -37,5 +38,6 @@ const Stars = ({ isVoted, handlePress, selectedStars }: any) => {
 
   return <View style={styles.starsContainer}>{memoizedStars}</View>;
 };
+
 
 export default React.memo(Stars);

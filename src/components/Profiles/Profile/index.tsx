@@ -18,7 +18,7 @@ import { userData } from "@/utils/mockData";
 import GridPoll from "@/components/Polls/GridPoll";
 import ProfileHeader from "../../Headers/ProfileHeader";
 import ProfileRow from "./ProfileRow";
-import ProfileTabBar from "../ProfileTabBar";
+import ProfileTabBar from "./ProfileTabBar";
 
 export default function ProfileComponent() {
   const textColor = useThemeColor("text");

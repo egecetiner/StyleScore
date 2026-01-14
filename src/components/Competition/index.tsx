@@ -1,5 +1,5 @@
-import { memo, useCallback, useEffect, useRef, useState } from "react";
-import { View, Platform, Text, TouchableOpacity, ScrollView } from "react-native";
+import { memo, useCallback, useEffect, useState } from "react";
+import { View, Platform, Text, TouchableOpacity } from "react-native";
 import TitleContainer from "../TitleContainer";
 import { styles } from "./Competition.styles";
 import { CompetitionProps, MediaItemType, PollType } from "@/utils/types";
@@ -19,7 +19,6 @@ import {
   openPollSettings,
   openResults,
 } from "@/utils/scripts/openBottomSheet";
-import { usePathname } from "expo-router";
 
 const Competition = memo(
   ({
@@ -36,14 +35,6 @@ const Competition = memo(
     const [voteData, setVoteData] = useState(Array(4).fill("0"));
     const [rateMedias, setRateMedias] = useState<any[]>(Array(4).fill(0));
     const [orderIndex, setOrderIndex] = useState(0);
-    const pathname = usePathname();
-
-    useEffect(() => {
-      if (!isVoteRequired || isVoted) {
-        setIsVoted(true);
-        calculateVotes(resultGender);
-      }
-    }, [isVoteRequired, resultGender]);
 
     const calculateVotes = useCallback(
       (gender: Array<string>) => {
@@ -67,16 +58,43 @@ const Competition = memo(
                 { first: 0, second: 0, third: 0, fourth: 0 }
               );
 
-        const percentages = [
-          totalVotes.first,
-          totalVotes.second,
-          totalVotes.third,
-          totalVotes.fourth,
-        ];
+        // Kullanıcı sıralamasına göre voteData oluştur
+        const percentages = rateMedias.map((media) => {
+          if (!media) return 0;
+          const mediaIndex = item.medias.findIndex((m) => m.uri === media.uri);
+          switch (mediaIndex) {
+            case 0:
+              return totalVotes.first;
+            case 1:
+              return totalVotes.second;
+            case 2:
+              return totalVotes.third;
+            case 3:
+              return totalVotes.fourth;
+            default:
+              return 0;
+          }
+        });
+
         setVoteData(percentages);
       },
-      [item.votes, resultGender]
+      [item.votes, rateMedias, resultGender]
     );
+
+    useEffect(() => {
+      if (item.votedChoice && item.votedChoice.length) {
+        // Daha önce oy verilmişse
+        setRateMedias(item.votedChoice);
+        const firstZeroIndex = item.votedChoice.indexOf(0);
+        setOrderIndex(firstZeroIndex !== -1 ? firstZeroIndex : item.votedChoice.length);
+        setIsVoted(true);
+        calculateVotes(resultGender);
+      } else if (!isVoteRequired) {
+        // Oy zorunlu değilse
+        setIsVoted(true);
+        calculateVotes(resultGender);
+      }
+    }, [item.votedChoice, isVoteRequired, resultGender, calculateVotes]);
 
     const openPollSettingsCallback = useCallback(() => {
       openPollSettings(openBottomSheet, item, isVoted);
@@ -88,13 +106,12 @@ const Competition = memo(
       }
       setIsVoted(true);
       calculateVotes(resultGender);
-    }, [calculateVotes, resultGender]);
+    }, [calculateVotes, resultGender, isVoted]);
 
     const handleSelectMedia = (selectedMedia: MediaItemType) => {
       const shallowCopy = [...rateMedias];
-      const mediaIndex = shallowCopy.findIndex(
-        (media) => media === selectedMedia
-      );
+      const mediaIndex = shallowCopy.findIndex((media) => media === selectedMedia);
+
       if (mediaIndex !== -1 && orderIndex !== -1) {
         shallowCopy[mediaIndex] = 0;
         shallowCopy[orderIndex] = selectedMedia;
@@ -109,18 +126,15 @@ const Competition = memo(
 
     const removeMedia = (selectedMedia: MediaItemType) => {
       const shallowCopy = [...rateMedias];
-      const removeItemByUri = (arr: any, uri: string) => {
-        return arr.map((item: any) => {
-          if (item.uri !== uri) return item;
-          else return 0;
-        });
-      };
-      const newArray = removeItemByUri(shallowCopy, selectedMedia.uri);
+      const newArray = shallowCopy.map((item: any) =>
+        item.uri !== selectedMedia.uri ? item : 0
+      );
 
       const firstZeroIndex = newArray.indexOf(0);
       setOrderIndex(firstZeroIndex);
       setRateMedias(newArray);
     };
+
     return (
       <View style={{ borderColor, marginBottom: isVoted ? 0 : 16 }}>
         <TitleContainer
@@ -143,27 +157,26 @@ const Competition = memo(
             { marginBottom: isVoted ? 0 : 8 },
           ]}
         >
-          {voteData.map((_, index) => {
-            return (
-              <PollChoice
-                key={index}
-                index={index}
-                isVoted={isVoted}
-                percentage={voteData[index]}
-                isVoteRequired={isVoteRequired}
-                isVisible={isVisible}
-                rateMedias={
-                  rateMedias.every((val) => val === 0) && isVoted
-                    ? item.medias
-                    : rateMedias
-                }
-                removeMedia={removeMedia}
-                orderIndex={orderIndex}
-                setOrderIndex={setOrderIndex}
-              />
-            );
-          })}
+          {voteData.map((_, index) => (
+            <PollChoice
+              key={index}
+              index={index}
+              isVoted={isVoted}
+              percentage={voteData[index]}
+              isVoteRequired={isVoteRequired}
+              isVisible={isVisible}
+              rateMedias={
+                rateMedias.every((val) => val === 0) && isVoted
+                  ? item.medias
+                  : rateMedias
+              }
+              removeMedia={removeMedia}
+              orderIndex={orderIndex}
+              setOrderIndex={setOrderIndex}
+            />
+          ))}
         </View>
+
         {isVoted ? (
           <View style={styles.actionContainer}>
             <TouchableOpacity
@@ -176,30 +189,30 @@ const Competition = memo(
                 {voteNumberCompetition(item, resultGender)}
               </Text>
             </TouchableOpacity>
-            {item.commentsAllowed && <TouchableOpacity
-              activeOpacity={1}
-              style={styles.iconButtonWithMargin}
-              onPress={() => openComment(openBottomSheet, item, isVoted)}
-            >
-              <CommentIcon width={20} height={20} color={text} />
-              <Text style={[styles.voteNumber, { color: text }]}>
-                {item.comments?.length ?? 0}
-              </Text>
-            </TouchableOpacity>}
 
-            {item.messagesAllowed ? (
+            {item.commentsAllowed && (
+              <TouchableOpacity
+                activeOpacity={1}
+                style={styles.iconButtonWithMargin}
+                onPress={() => openComment(openBottomSheet, item, isVoted)}
+              >
+                <CommentIcon width={20} height={20} color={text} />
+                <Text style={[styles.voteNumber, { color: text }]}>
+                  {item.comments?.length ?? 0}
+                </Text>
+              </TouchableOpacity>
+            )}
+
+            {item.messagesAllowed && (
               <TouchableOpacity
                 activeOpacity={1}
                 style={styles.iconButtonWithMargin}
                 onPress={() => openGoProfile(openBottomSheet, item, isVoted)}
               >
-                
-                <GoProfileIcon height={20}  color={text} />
-                <Text style={[styles.voteNumber, { color: text }]}>
-                  Profiller
-                </Text>
+                <GoProfileIcon height={20} color={text} />
+                <Text style={[styles.voteNumber, { color: text }]}>Profiller</Text>
               </TouchableOpacity>
-            ): null}
+            )}
           </View>
         ) : (
           <GenericButton

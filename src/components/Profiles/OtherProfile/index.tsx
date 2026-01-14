@@ -10,16 +10,14 @@ import TrophyIcon from "@/assets/icons/trophy.svg";
 import GridIcon from "@/assets/icons/grid.svg";
 import TrophyFilledIcon from "@/assets/icons/trophy-fill.svg";
 import GridFilledIcon from "@/assets/icons/grid-fill.svg";
-import ResponsesIcon from "@/assets/icons/responses.svg";
-import ResponsesFillIcon from "@/assets/icons/responses-fill.svg";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import CustomBottomSheet from "../../CustomBottomSheet";
 import { BottomSheetSettingsType, BottomSheetType } from "@/utils/types";
 import MessageContent from "../../Polls/BottomSheetContents/MessageContent";
 import SettingsContent from "../../Polls/BottomSheetContents/SettingsContent";
-import ProfileTabBar from "../ProfileTabBar";
 import OtherProfileRow from "./OtherProfileRow";
 import ProfileHeader from "@/components/Headers/ProfileHeader";
+import OtherProfileTabBar from "./OtherProfileTabBar";
 
 interface Props {
     userId?: string;
@@ -35,7 +33,6 @@ export default function OtherProfileComponent({ userId }: Props) {
     const [routes] = useState([
         { key: "outfits", icon: GridIcon, activeIcon: GridFilledIcon },
         { key: "badges", icon: TrophyIcon, activeIcon: TrophyFilledIcon },
-        { key: "votes", icon: ResponsesIcon, activeIcon: ResponsesFillIcon },
     ]);
 
     const bottomSheetModalRef = useRef<BottomSheetModal>(null);
@@ -103,8 +100,6 @@ export default function OtherProfileComponent({ userId }: Props) {
                 return <GridPoll />;
             case "badges":
                 return <GridPoll />;
-            case "votes":
-                return <GridPoll />;
             default:
                 return null;
         }
@@ -137,7 +132,7 @@ export default function OtherProfileComponent({ userId }: Props) {
                 onIndexChange={setIndex}
                 initialLayout={{ width: layout.width }}
                 renderTabBar={(props) => (
-                    <ProfileTabBar
+                    <OtherProfileTabBar
                         navigationState={props.navigationState}
                         position={props.position}
                         setIndex={setIndex}

@@ -14,9 +14,10 @@ const PollChoice = ({
   percentage,
   isVoted,
   handleVote,
+  votedChoice
 }: HotOrNotPollChoiceTypes) => {
   const { t } = useTranslation();
-  const [pressChoice, setPressChoice] = useState("");
+  const [pressChoice, setPressChoice] = useState(votedChoice);
   const [isPressing, setIsPressing] = useState(false);
   const text = useThemeColor("text");
   const pollChoiceBackground = useThemeColor("pollChoiceBackground");
@@ -44,7 +45,7 @@ const PollChoice = ({
 
   const handleVoteAgain = useCallback(() => {
     setPressChoice(type);
-    handleVote();
+    handleVote && handleVote();
   }, [handleVote]);
 
   let choiceText = type === HotOrNotEnums.HOT ? t("hot") : t("not");

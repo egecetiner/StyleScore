@@ -506,22 +506,18 @@ export const pollData = [
       {
         type: "image",
         uri: "https://www.bellaajans.com/wp-content/uploads/2021/09/WhatsApp-Image-2022-03-08-at-11.13.32.jpeg",
-        userId: "123"
       },
       {
         type: "image",
         uri: "https://d.antalyasonhaber.com/other/2018/04/05/guzel-manken-genc-kadroda.jpg",
-        userId: "555"
       },
       {
         type: "video",
         uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-                userId: "666"
       },
       {
         type: "image",
         uri: "https://oyster.ignimgs.com/mediawiki/apis.ign.com/the-legend-of-zelda-breath-of-the-wild-2/3/38/Link2.png",
-                userId: "777"
       },
     ],
     votes: {
@@ -1099,22 +1095,18 @@ export const pollData = [
       {
         type: "image",
         uri: "https://www.bellaajans.com/wp-content/uploads/2021/09/WhatsApp-Image-2022-03-08-at-11.13.32.jpeg",
-        userId: "123"
       },
       {
         type: "image",
         uri: "https://d.antalyasonhaber.com/other/2018/04/05/guzel-manken-genc-kadroda.jpg",
-        userId: "222"
       },
       {
-        type: "video",
-        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-                userId: "333"
+        type: "image",
+        uri: "https://www.bellaajans.com/wp-content/uploads/2021/09/WhatsApp-Image-2022-03-08-at-11.13.32.jpeg",
       },
       {
         type: "image",
         uri: "https://oyster.ignimgs.com/mediawiki/apis.ign.com/the-legend-of-zelda-breath-of-the-wild-2/3/38/Link2.png",
-                userId: "444"
       },
     ],
     votes: {
@@ -4321,50 +4313,94 @@ export const gridPollData = [
   },
 ]
 
-export const singlePollData =  {
-    pollType: PollType.RateIt,
-    title: "Rate It!",
-    commentsAllowed: true,
-    messagesAllowed: true,
-    popularity: 8.2, // messageCount/geçen gün rateit puanından hangisi yüksekse her mesajdan sonra güncelle.
-    messageCount: 0,
-    medias: [
+export const singlePollData =   {
+  votedChoice:  [
+      {
+        type: "image",
+        uri: "https://www.bellaajans.com/wp-content/uploads/2021/09/WhatsApp-Image-2022-03-08-at-11.13.32.jpeg",
+      },
+      {
+        type: "image",
+        uri: "https://d.antalyasonhaber.com/other/2018/04/05/guzel-manken-genc-kadroda.jpg",
+      },
       {
         type: "video",
         uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
       },
-      { type: "image", uri: RandomGirl },
-      { type: "image", uri: Person1 },
+      {
+        type: "image",
+        uri: "https://oyster.ignimgs.com/mediawiki/apis.ign.com/the-legend-of-zelda-breath-of-the-wild-2/3/38/Link2.png",
+      },
+    ],
+    pollType: PollType.Competition,
+    isReady: true,
+    commentsAllowed: true,
+    messagesAllowed: true,
+    popularity: [8.2, 5,7,5], // messageCount/geçen gün her mesajdan sonra güncelle.
+    messageCount: [0, 2,3,4],
+    participants: ["user1", "user2", "user3", "user4"],
+    medias: [
+      {
+        type: "image",
+        uri: "https://www.bellaajans.com/wp-content/uploads/2021/09/WhatsApp-Image-2022-03-08-at-11.13.32.jpeg",
+      },
+      {
+        type: "image",
+        uri: "https://d.antalyasonhaber.com/other/2018/04/05/guzel-manken-genc-kadroda.jpg",
+      },
+      {
+        type: "video",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+      },
+      {
+        type: "image",
+        uri: "https://oyster.ignimgs.com/mediawiki/apis.ign.com/the-legend-of-zelda-breath-of-the-wild-2/3/38/Link2.png",
+      },
     ],
     votes: {
       all: {
-        totalVotes: 92,
-        totalScore: 620,
+        first: 370,
+        second: 40000,
+        third: 125,
+        fourth: 185,
+        count: 220,
       },
       men: {
-        totalVotes: 33,
-        totalScore: 254,
+        first: 210,
+        second: 70,
+        third: 70,
+        fourth: 70,
+        count: 70,
       },
       women: {
-        totalVotes: 54,
-        totalScore: 326,
+        first: 140,
+        second: 210,
+        third: 35,
+        fourth: 35,
+        count: 70,
       },
       nonbinary: {
-        totalVotes: 2,
-        totalScore: 20,
+        first: 20,
+        second: 120,
+        third: 20,
+        fourth: 80,
+        count: 40,
       },
       others: {
-        totalVotes: 3,
-        totalScore: 20,
+        first: 20,
+        second: 120,
+        third: 20,
+        fourth: 80,
+        count: 40,
       },
     },
-    id: 3,
+    id: 4,
     createdAt: "2024-12-28T12:00:00Z",
     // comments: [
     //   {
     //     id: 9,
     //     likeCount: 12,
-    //     commentorId: "Truwabeygiri",
+    //     commentorId: "user",
     //     commentorUsername: "username",
     //     commentorGender: "men",
     //     comment:
@@ -4373,7 +4409,7 @@ export const singlePollData =  {
     //   {
     //     id: 8,
     //     likeCount: 12,
-    //     commentorId: "egectnr",
+    //     commentorId: "user",
     //     commentorUsername: "username",
     //     commentorGender: "men",
     //     comment: "bu da kısa yorum",
@@ -4381,7 +4417,7 @@ export const singlePollData =  {
     //   {
     //     id: 7,
     //     likeCount: 12,
-    //     commentorId: "senem.akbudak",
+    //     commentorId: "user",
     //     commentorUsername: "username",
     //     commentorGender: "men",
     //     comment: "bu da kısa yorum",
@@ -4389,7 +4425,7 @@ export const singlePollData =  {
     //   {
     //     id: 6,
     //     likeCount: 12,
-    //     commentorId: "oguzhan_kocmar",
+    //     commentorId: "user",
     //     commentorUsername: "username",
     //     commentorGender: "men",
     //     comment: "bu da kısa yorum",

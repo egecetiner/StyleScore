@@ -32,7 +32,7 @@ import {
   openResults,
 } from "@/utils/scripts/openBottomSheet";
 import { useTranslation } from "react-i18next";
-import { router, usePathname } from "expo-router";
+import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 import { truncateName } from "@/utils/scripts/basicScripts";
 
@@ -50,7 +50,6 @@ const HotOrNot = memo(
     const componentWidth = useMemo(() => width - 32, [width]);
     const [isVoted, setIsVoted] = useState(false);
     const { t } = useTranslation();
-    const pathname = usePathname();
     const [voteData, setVoteData] = useState(() => ({
       percentages: Array(2).fill("0"), // [hotPercentage, notPercentage]
       positions: Array(2).fill(componentWidth), // [hotPosition, notPosition]
@@ -146,6 +145,7 @@ const HotOrNot = memo(
           percentage={voteData.percentages[0]}
           isVoted={isVoted}
           handleVote={handleVoteHot}
+          votedChoice={item.votedChoice}
         />
       ),
       [positionAnims[0], voteData.percentages[0], isVoted, handleCommonEvents]
@@ -160,6 +160,7 @@ const HotOrNot = memo(
           percentage={voteData.percentages[1]}
           isVoted={isVoted}
           handleVote={handleVoteNot}
+          votedChoice={item.votedChoice}
         />
       ),
       [positionAnims[1], voteData.percentages[1], isVoted, handleCommonEvents]

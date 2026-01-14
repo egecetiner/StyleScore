@@ -14,8 +14,9 @@ const PollChoice = ({
   style,
   text,
   index,
+  votedChoice
 }: BestPiecePollChoiceProps) => {
-  const [pressChoice, setPressChoice] = useState<undefined | number>(undefined);
+  const [pressChoice, setPressChoice] = useState<undefined | number>(votedChoice);
   const [isPressing, setIsPressing] = useState(false);
   const currentLanguage = i18n.language;
   const layoutCondition = useMemo(() => {

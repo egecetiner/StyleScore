@@ -13,9 +13,9 @@ interface TabBarProps {
   setIndex: (index: number) => void;
 }
 
-const TAB_COUNT = 3;
+const TAB_COUNT = 2; // 2 tab
 
-const ProfileTabBar = ({
+const OtherProfileTabBar = ({
   navigationState,
   position,
   setIndex,
@@ -25,7 +25,7 @@ const ProfileTabBar = ({
   const layout = useWindowDimensions();
 
   const tabWidth = layout.width / TAB_COUNT;
-  const indicatorWidth = tabWidth / 2;
+  const indicatorWidth = tabWidth / 2; // istenirse değiştirilebilir
 
   const inputRange = navigationState.routes.map((_: any, i: number) => i);
 
@@ -37,7 +37,7 @@ const ProfileTabBar = ({
   });
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
+    <View style={{ backgroundColor }}>
       <View style={styles.row}>
         {navigationState.routes.map((route: any, i: number) => {
           const focused = navigationState.index === i;
@@ -78,10 +78,9 @@ const ProfileTabBar = ({
   );
 };
 
-export default ProfileTabBar;
+export default OtherProfileTabBar;
 
 const styles = StyleSheet.create({
-  container: {},
   row: {
     flexDirection: "row",
   },

@@ -19,7 +19,7 @@ const PollItem: FC<PollItemProps> =
     isVoteRequired,
     openBottomSheet,
     resultGender,
-    rank
+    rank,
   }) => {
     const isVisible = visibleItemIds?.includes(item.id)
     switch (item.pollType) {
