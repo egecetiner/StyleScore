@@ -22,6 +22,7 @@ export enum BottomSheetType {
   Result = "result",
   PollSettings = "poll-settings",
   ProfileSettings = "profile-settings",
+  GoProfile = "go-profile"
 }
 
 export enum BottomSheetSettingsType {
@@ -84,6 +85,7 @@ export interface CommentItem {
 export interface MediaItemType {
   uri: string;
   type: "image" | "video";
+  userId?: string | number
 }
 
 // Poll Types

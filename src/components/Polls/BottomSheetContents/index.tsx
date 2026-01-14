@@ -7,6 +7,7 @@ import ResultHotOrNot from "./ResultContents/ResultHotOrNot";
 import ResultBestPiece from "./ResultContents/ResultBestPiece";
 import ResultRateIt from "./ResultContents/ResultRateIt";
 import ResultCompetition from "./ResultContents/ResultCompetition";
+import GoProfileContent from "./GoProfileContent";
 
 interface Props {
   bottomSheetType: BottomSheetType | "";
@@ -54,6 +55,13 @@ export const PollsBottomSheetContent = ({
             bottomSheetPollItem={bottomSheetPollItem}
             handleDismiss={handleDismiss}
             isVoted={bottomSheetPollItemIsVoted}
+          />
+        );
+      case BottomSheetType.GoProfile:
+        return (
+          <GoProfileContent
+          handleDismiss={handleDismiss}
+            bottomSheetPollItem={bottomSheetPollItem}
           />
         );
       case BottomSheetType.Result:

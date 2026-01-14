@@ -74,10 +74,6 @@ const ResultRateIt = ({
   return (
     <BottomSheetView>
       <View style={[styles.headerContainer, { borderColor }]}>
-        <View style={{ display: "flex", justifyContent: "center" }}>
-          <ResponsesIcon width={18} height={18} color={textColor} />
-        </View>
-
         <Text style={[styles.headerText, { color: textColor }]}>
           {voteNumberRateIt(item, selectedGender)} Votes
         </Text>
@@ -127,7 +123,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   headerText: {
-    marginLeft: 15,
     textAlign: "center",
     fontFamily: "SenBold",
     fontSize: 20,

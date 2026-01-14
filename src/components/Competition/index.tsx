@@ -15,7 +15,7 @@ import ResponsesIcon from "@/assets/icons/responses.svg";
 import GoProfileIcon from "@/assets/icons/go-profile.svg";
 import {
   openComment,
-  openMessage,
+  openGoProfile,
   openPollSettings,
   openResults,
 } from "@/utils/scripts/openBottomSheet";
@@ -191,7 +191,7 @@ const Competition = memo(
               <TouchableOpacity
                 activeOpacity={1}
                 style={styles.iconButtonWithMargin}
-                onPress={() => openMessage(openBottomSheet, item, isVoted)}
+                onPress={() => openGoProfile(openBottomSheet, item, isVoted)}
               >
                 
                 <GoProfileIcon height={20}  color={text} />

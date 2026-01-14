@@ -7,12 +7,12 @@ export const openPollSettings = (
 ) => {
   openBottomSheet(item, BottomSheetType.PollSettings, isVoted);
 };
-export const openMessage = (
+export const openGoProfile = (
   openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void,
   item: Poll,
   isVoted: boolean
 ) => {
-  openBottomSheet(item, BottomSheetType.Message, isVoted);
+  openBottomSheet(item, BottomSheetType.GoProfile, isVoted);
 };
 export const openResults = (
   openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean,   calculateVotes?:(gender: Genders[]) => void) => void,

@@ -506,18 +506,22 @@ export const pollData = [
       {
         type: "image",
         uri: "https://www.bellaajans.com/wp-content/uploads/2021/09/WhatsApp-Image-2022-03-08-at-11.13.32.jpeg",
+        userId: "123"
       },
       {
         type: "image",
         uri: "https://d.antalyasonhaber.com/other/2018/04/05/guzel-manken-genc-kadroda.jpg",
+        userId: "555"
       },
       {
         type: "video",
         uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+                userId: "666"
       },
       {
         type: "image",
         uri: "https://oyster.ignimgs.com/mediawiki/apis.ign.com/the-legend-of-zelda-breath-of-the-wild-2/3/38/Link2.png",
+                userId: "777"
       },
     ],
     votes: {
@@ -1095,18 +1099,22 @@ export const pollData = [
       {
         type: "image",
         uri: "https://www.bellaajans.com/wp-content/uploads/2021/09/WhatsApp-Image-2022-03-08-at-11.13.32.jpeg",
+        userId: "123"
       },
       {
         type: "image",
         uri: "https://d.antalyasonhaber.com/other/2018/04/05/guzel-manken-genc-kadroda.jpg",
+        userId: "222"
       },
       {
-        type: "image",
-        uri: "https://www.bellaajans.com/wp-content/uploads/2021/09/WhatsApp-Image-2022-03-08-at-11.13.32.jpeg",
+        type: "video",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+                userId: "333"
       },
       {
         type: "image",
         uri: "https://oyster.ignimgs.com/mediawiki/apis.ign.com/the-legend-of-zelda-breath-of-the-wild-2/3/38/Link2.png",
+                userId: "444"
       },
     ],
     votes: {
