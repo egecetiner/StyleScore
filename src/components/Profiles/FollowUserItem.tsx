@@ -26,7 +26,7 @@ export default function FollowUserItem({ user, showFollowButton = true, buttonLa
  const followBg = useThemeColor("rateColor");
     const handlePress = () => {
         // Navigate to other profile
-        router.push({
+        router.navigate({
             pathname: "/otherProfile",
             params: { userId: user.id },
         });

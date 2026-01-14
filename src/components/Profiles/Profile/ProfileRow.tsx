@@ -27,12 +27,12 @@ export default function ProfileRow() {
             {
               value: userData.followers.length,
               label: "takipçi",
-              onPress: () => router.push("/followers"),
+              onPress: () => router.navigate("/followers"),
             },
             {
               value: userData.following.length,
               label: "takip",
-              onPress: () => router.push("/following"),
+              onPress: () => router.navigate("/following"),
             },
           ]}
         />

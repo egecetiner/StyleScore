@@ -5,6 +5,7 @@ import {
   FlatList,
   Platform,
   TouchableOpacity,
+  Image,
 } from "react-native";
 import { BottomSheetSettingsType, CommentItem, Poll } from "@/utils/types";
 import { useCallback, useRef, useState } from "react";
@@ -19,8 +20,10 @@ import {
 } from "@gorhom/bottom-sheet";
 import { AntDesign, Entypo } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import { genderIcons } from "@/utils/constants/basicConstants";
 import SettingsContent from "./SettingsContent";
+import { formatRank } from "@/utils/scripts/basicScripts";
+import { router } from "expo-router";
+import { routerPathnames } from "@/utils/constants/routes";
 
 const CommentContent = ({
   bottomSheetPollItem,
@@ -34,7 +37,7 @@ const CommentContent = ({
   const { t } = useTranslation();
   const [comment, setComment] = useState<string>("");
   const [likedComments, setLikedComments] = useState([8, 7, 6]);
-  const [commentSettings, setCommentSettings] = useState(undefined);
+  const [commentSettings, setCommentSettings] = useState<CommentItem | undefined>(undefined);
   const textColor = useThemeColor("text");
   const inputBackground = useThemeColor("bottomSheetInputBackground");
   const borderColor = useThemeColor("borderColor");
@@ -69,10 +72,22 @@ const CommentContent = ({
   };
 
   const commentsRenderItem = ({ item }: { item: CommentItem }) => {
-    const IconComponent =
-      genderIcons[item.commentorGender as keyof typeof genderIcons];
+    // Get initials from username for fallback avatar
+    const getInitials = (username: string) => {
+      return username.charAt(0).toUpperCase();
+    };
+
+    const goToProfile = async () => {
+      router.navigate({
+        pathname: routerPathnames.otherProfile,
+        params: { id: item.commentorId },
+      });
+       handleDismiss()
+    };
+
     return (
       <TouchableOpacity
+        activeOpacity={1}
         onLongPress={() => {
           if (Platform.OS === "ios") {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -80,22 +95,32 @@ const CommentContent = ({
           setCommentSettings(item);
           commentRef.current?.present();
         }}
-        style={{
-          marginBottom: 4,
-          marginTop: 8,
-          marginLeft: 16,
-          flexDirection: "row",
-          minHeight: 30,
-          display: "flex",
-          alignItems: "center",
-        }}
+        style={[styles.commentItem, { backgroundColor: inputBackground }]}
       >
-        <View style={{ flex: 1 }}>
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            {IconComponent && <IconComponent width={14} height={14} />}
-            <Text style={[styles.commentor, { color: textColor }]}>
-              {item.commentorUsername}
-            </Text>
+        {/* Profile Photo */}
+        <TouchableOpacity onPress={goToProfile}>
+          <View style={[styles.avatarContainer, { borderColor }]}>
+            {item.commentorAvatar ? (
+              <Image
+                source={item.commentorAvatar}
+                style={{ width: "100%", height: "100%", borderRadius: 16 }}
+              />
+            ) : (
+              <Text style={[styles.avatarText, { color: textColor }]}>
+                {getInitials(item.commentorUsername)}
+              </Text>
+            )}
+          </View>
+        </TouchableOpacity>
+
+        {/* Comment Content */}
+        <View style={styles.commentContent}>
+          <View style={styles.commentHeader}>
+            <TouchableOpacity onPress={goToProfile}>
+              <Text style={[styles.commentor, { color: textColor }]}>
+                {item.commentorUsername}
+              </Text>
+            </TouchableOpacity>
           </View>
 
           <Text style={[styles.commentText, { color: textColor }]}>
@@ -103,25 +128,21 @@ const CommentContent = ({
           </Text>
         </View>
 
+        {/* Like Button */}
         <TouchableOpacity
           activeOpacity={1}
           onPress={() => toggleComment(item.id)}
-          style={{
-            width: 46,
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-          }}
+          style={styles.likeButton}
         >
           {likedComments.includes(item.id) ? (
-            <Entypo name="star" size={18} color={starSelected} />
+            <Entypo name="star" size={16} color={starSelected} />
           ) : (
-            <Entypo name="star-outlined" size={18} color={textColor} />
+            <Entypo name="star-outlined" size={16} color={textColor} />
           )}
           <Text style={[styles.lightText, { color: lightText }]}>
             {likedComments.includes(item.id)
-              ? item.likeCount + 1
-              : item.likeCount}
+              ? formatRank(item.likeCount + 1)
+              : formatRank(item.likeCount)}
           </Text>
         </TouchableOpacity>
       </TouchableOpacity>
@@ -130,7 +151,7 @@ const CommentContent = ({
 
   return (
     <BottomSheetView>
-   <View style={[styles.headerContainer, { borderColor }]}>
+      <View style={[styles.headerContainer, { borderColor }]}>
         <Text style={[styles.headerText, { color: textColor }]}>Yorumlar</Text>
       </View>
       {isVoted ? (
@@ -266,14 +287,53 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     lineHeight: 25,
   },
+  commentItem: {
+    marginHorizontal: 12,
+    marginVertical: 6,
+    paddingLeft: 12,
+    paddingVertical: 10,
+    borderRadius: 12,
+    flexDirection: "row",
+    alignItems: "flex-start",
+  },
+  avatarContainer: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: "#4A90E2",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 10,
+    borderWidth: 1.5,
+  },
+  avatarText: {
+    fontFamily: "SenBold",
+    fontSize: 14,
+    color: "#FFFFFF",
+  },
+  commentContent: {
+    flex: 1,
+    marginTop: 2,
+  },
+  commentHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 4,
+  },
   commentText: {
     fontFamily: "Sen",
     fontSize: 14,
+    lineHeight: 20,
   },
   commentor: {
-    marginLeft: 6,
     fontFamily: "SenBold",
     fontSize: 14,
+  },
+  likeButton: {
+    width: 40,
+    alignItems: "center",
+    justifyContent: "flex-start",
+    paddingTop: 4
   },
   textInput: {
     paddingRight: 16,
@@ -313,6 +373,7 @@ const styles = StyleSheet.create({
     fontFamily: "IBMPlexSansBold",
     fontSize: 12,
     textAlign: "center",
+    marginTop: 2,
   },
 });
 

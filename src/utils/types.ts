@@ -75,12 +75,14 @@ export interface PollBase {
 }
 
 export interface CommentItem {
-  comment: string;
   id: number;
   likeCount: number;
-  commentorId: number;
+  commentorId: string;
   commentorUsername: string;
-  commentorGender: Genders
+  commentorName?: string;
+  commentorAvatar?: any; // ImageSourcePropType
+  commentorGender: string;
+  comment: string;
 }
 
 export interface MediaItemType {

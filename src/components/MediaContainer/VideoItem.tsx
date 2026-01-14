@@ -1,5 +1,5 @@
 import { useEffect, memo } from "react";
-import { View, Text, Dimensions, DimensionValue } from "react-native";
+import { View, Text, Dimensions, DimensionValue, Animated } from "react-native";
 import { styles } from "./MediaContainer.styles";
 import { VideoItemProps } from "@/utils/types";
 import { useVideoPlayer, VideoView } from "expo-video";
@@ -72,9 +72,9 @@ function VideoItem({
         contentFit="cover"
       />
       {(selectedStars as number) > 0 && (
-        <View style={overlayStyle}>
+        <Animated.View style={overlayStyle}>
           <Text style={styles.text}>{String(selectedStars)}</Text>
-        </View>
+        </Animated.View>
       )}
     </View>
   );
