@@ -95,11 +95,13 @@ export default function Messages() {
       return dayNames[messageDate.getDay()];
     }
 
-    // Show full date for older messages
+    // Show full date with Turkish month names for older messages
     const day = messageDate.getDate();
-    const month = messageDate.getMonth() + 1;
+    const monthNames = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+      'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+    const month = monthNames[messageDate.getMonth()];
     const year = messageDate.getFullYear();
-    return `${day}.${month}.${year}`;
+    return `${day} ${month} ${year}`;
   };
 
   const shouldShowDateHeader = (currentItem: any, prevItem: any) => {
@@ -132,12 +134,8 @@ export default function Messages() {
           const dateHeader = showDateHeader ? formatDateHeader(item.createdAt) : null;
           const isSender = item.senderId == 11;
           const isSameSenderAsPrevious = flatlistData[index + 1]?.senderId === item.senderId;
-          const isSameSenderAsNext = flatlistData[index - 1]?.senderId === item.senderId;
           const isSameDayAsPrevious = flatlistData[index + 1] ?
             new Date(item.createdAt).setHours(0, 0, 0, 0) === new Date(flatlistData[index + 1].createdAt).setHours(0, 0, 0, 0) :
-            false;
-          const isSameDayAsNext = flatlistData[index - 1] ?
-            new Date(item.createdAt).setHours(0, 0, 0, 0) === new Date(flatlistData[index - 1].createdAt).setHours(0, 0, 0, 0) :
             false;
 
           return (
@@ -164,10 +162,11 @@ export default function Messages() {
                     backgroundColor: isSender ? senderChatMessages : userChatMessages,
                     alignSelf: isSender ? "flex-start" : "flex-end",
                     marginTop: (isSameSenderAsPrevious && isSameDayAsPrevious) ? 1 : 6,
-                    borderTopLeftRadius: (isSender && isSameSenderAsPrevious && isSameDayAsPrevious) ? 4 : 16,
-                    borderTopRightRadius: (!isSender && isSameSenderAsPrevious && isSameDayAsPrevious) ? 4 : 16,
-                    borderBottomLeftRadius: (isSender && isSameSenderAsNext && isSameDayAsNext) ? 4 : 16,
-                    borderBottomRightRadius: (!isSender && isSameSenderAsNext && isSameDayAsNext) ? 4 : 16,
+                    // Eğer önceki mesaj farklı gönderenden ise, bu mesajın üst köşesi düz olacak
+                    borderTopLeftRadius: 16,
+                    borderTopRightRadius: 16,
+                    borderBottomLeftRadius: 16,
+                    borderBottomRightRadius: 16,
                   },
                 ]}
               >
