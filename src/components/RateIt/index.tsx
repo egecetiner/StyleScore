@@ -194,7 +194,7 @@ const RateIt = memo(
               >
                 <GoProfileIcon height={20} color={text} />
                 <Text style={[styles.voteNumber, { color: text }]}>
-                  {truncateName("Egectnrasdasdasdasdasdasdasdasdas",10) }
+                  {truncateName("Egectnrasdasdasdasdasdasdasdasdas",7) }
                 </Text>
               </TouchableOpacity>
             </View>
