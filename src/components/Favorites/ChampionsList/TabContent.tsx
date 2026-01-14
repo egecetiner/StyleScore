@@ -8,20 +8,20 @@ import { ScrollView } from "react-native-gesture-handler";
 import ListComponent from "./ListComponent";
 
 const stilistler = [
-  { image: Person2, name: "asddas1123", point: "477", borderColor: "#B8B8B8", rank: 2 },
-  { image: RandomGirl, name: "egectnr", point: "688", borderColor: "#EDBE1A", rank: 1 },
-  { image: Person1, name: "oguzhan_kocmar", point: "344", borderColor: "#E68A00", rank: 3 },
+  { image: Person2, name: "asddas1123", point: "477", borderColor: "#B8B8B8", rank: 2, id: 101 },
+  { image: RandomGirl, name: "egectnr", point: "688", borderColor: "#EDBE1A", rank: 1, id: 11 },
+  { image: Person1, name: "oguzhan_kocmar", point: "344", borderColor: "#E68A00", rank: 3, id: 102 },
 ];
 
 const stilistler2 = [
-  { name: "asddas1123", point: 334, rank: 4, image: Person2, }, // id ve is you da içermeli
-  { name: "egectnr", point: 312, rank: 5, image: Person2 },
-  { name: "oguzhan_kocmar", point: 268, rank: 6, image: Person2 },
-  { name: "oguzhan_kocmar", point: 254, rank: 7, image: Person2 },
-  { name: "oguzhan_kocmar", point: 212, rank: 8, image: Person2 },
-  { name: "oguzhan_kocmar", point: 174, rank: 9, image: Person2 },
-  { name: "oguzhan_kocmar", point: 168, rank: 10, image: Person2 },
-  { name: "egectnr", point: 2, rank: 23546, image: Person2 },
+  { name: "asddas1123", point: 334, rank: 4, image: Person2, id: 101 }, // id ve is you da içermeli
+  { name: "egectnr", point: 312, rank: 5, image: Person2, id: 11 },
+  { name: "oguzhan_kocmar", point: 268, rank: 6, image: Person2, id: 102 },
+  { name: "oguzhan_kocmar", point: 254, rank: 7, image: Person2, id: 102 },
+  { name: "oguzhan_kocmar", point: 212, rank: 8, image: Person2, id: 102 },
+  { name: "oguzhan_kocmar", point: 174, rank: 9, image: Person2, id: 102 },
+  { name: "oguzhan_kocmar", point: 168, rank: 10, image: Person2, id: 102 },
+  { name: "egectnr", point: 2, rank: 23546, image: Person2, id: 11 },
 ];
 
 const TabContent = ({ type }: any) => {
@@ -40,6 +40,7 @@ const TabContent = ({ type }: any) => {
               borderColor={champ.borderColor}
               textColor={textColor}
               rank={champ.rank}
+              id={champ.id}
             />
           </View>
         ))}

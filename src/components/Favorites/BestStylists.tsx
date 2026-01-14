@@ -5,14 +5,14 @@ import { routerPathnames } from '@/utils/constants/routes';
 import { useThemeColor } from '@/hooks/useThemeColor';
 
 const STYLISTS = [
-  { name: 'egectnr', point: 567, color: '#EDBE1A' },
-  { name: 'senem12', point: 323, color: '#B8B8B8' },
-  { name: 'asd13d', point: 25, color: '#E68A00' },
+  { name: 'egectnr', point: 567, color: '#EDBE1A', id: 11 },
+  { name: 'senem12', point: 323, color: '#B8B8B8', id: 101 },
+  { name: 'asd13d', point: 25, color: '#E68A00', id: 102 },
 ];
 
 const STYLIST_BOX_HEIGHT = (Dimensions.get('window').height - 674) / 5;
 const MIN_WIDTH = 250; // minimum genişlik
-const MAX_WIDTH = Dimensions.get("window").width - 48;; 
+const MAX_WIDTH = Dimensions.get("window").width - 48;;
 
 const getBoxWidth = (point: number) => {
   const maxPoint = STYLISTS[0].point; // stilistler listesindeki en yüksek point
@@ -32,7 +32,14 @@ const BestStylists = () => {
       <SectionHeader title="🏆  En İyi Stilistler" />
       <View style={[styles.stylistList, { backgroundColor: progressBarBackground }]}>
         {STYLISTS.map((stylist) => (
-          <View
+          <Pressable
+            onPress={(e) => {
+              e.stopPropagation();
+              router.navigate({
+                pathname: "/otherProfile",
+                params: { userId: stylist.id },
+              });
+            }}
             key={stylist.name}
             style={[
               styles.stylistBox,
@@ -41,7 +48,7 @@ const BestStylists = () => {
           >
             <Text style={[styles.stylistName]} >{stylist.name}</Text>
             <Text style={styles.stylistName}>{stylist.point} Puan</Text>
-          </View>
+          </Pressable>
         ))}
       </View>
     </Pressable>

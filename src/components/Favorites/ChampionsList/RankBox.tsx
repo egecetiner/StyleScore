@@ -1,6 +1,7 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Image } from 'expo-image';
 import { useThemeColor } from '@/hooks/useThemeColor';
+import { router } from 'expo-router';
 
 interface FavoriteStylistBoxProps {
   image: any;
@@ -9,6 +10,7 @@ interface FavoriteStylistBoxProps {
   borderColor: string;
   textColor: string;
   rank: number;
+  id: number;
 }
 
 const RankBox = ({
@@ -18,11 +20,19 @@ const RankBox = ({
   borderColor,
   textColor,
   rank,
+  id,
 }: FavoriteStylistBoxProps) => {
   const background = useThemeColor('background');
 
+  const goToProfile = () => {
+    router.navigate({
+      pathname: "/otherProfile",
+      params: { userId: id },
+    });
+  }
+
   return (
-    <View style={styles.container}>
+    <Pressable onPress={goToProfile} style={styles.container}>
       <View style={[styles.avatarWrapper, { borderColor }]}>
         <Image
           contentFit="cover"
@@ -50,7 +60,7 @@ const RankBox = ({
       >
         {point} Puan
       </Text>
-    </View>
+    </Pressable>
   );
 };
 

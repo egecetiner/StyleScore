@@ -1,7 +1,8 @@
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, Pressable } from "react-native";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { Image } from "expo-image";
 import { formatRank } from "@/utils/scripts/basicScripts";
+import { router } from "expo-router";
 
 const ListComponent = ({ stylist, i }: any) => {
   const background = useThemeColor("background");
@@ -13,15 +14,21 @@ const ListComponent = ({ stylist, i }: any) => {
   const isHighlighted = i === 6;
 
   return (
-    <View
+    <Pressable
+      onPress={() => {
+        router.navigate({
+          pathname: "/otherProfile",
+          params: { userId: stylist.id },
+        });
+      }}
       style={[
         styles.stylistBox,
         {
           backgroundColor: isColored
             ? stylist.color
             : isHighlighted
-            ? buttonBackground
-            : background,
+              ? buttonBackground
+              : background,
           width: stylist.width,
         },
       ]}
@@ -33,8 +40,8 @@ const ListComponent = ({ stylist, i }: any) => {
             color: isColored
               ? "black"
               : isHighlighted
-              ? buttonText
-              : textColor,
+                ? buttonText
+                : textColor,
           },
         ]}
       >
@@ -53,8 +60,8 @@ const ListComponent = ({ stylist, i }: any) => {
               color: isColored
                 ? "black"
                 : isHighlighted
-                ? buttonText
-                : textColor,
+                  ? buttonText
+                  : textColor,
             },
           ]}
         >
@@ -68,15 +75,15 @@ const ListComponent = ({ stylist, i }: any) => {
               color: isColored
                 ? "black"
                 : isHighlighted
-                ? buttonText
-                : textColor,
+                  ? buttonText
+                  : textColor,
             },
           ]}
         >
           {formatRank(stylist.point)} Puan
         </Text>
       </View>
-    </View>
+    </Pressable>
   );
 };
 

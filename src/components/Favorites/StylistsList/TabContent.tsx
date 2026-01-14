@@ -8,17 +8,17 @@ import ListComponent from "./ListComponent";
 /* ================= DATA ================= */
 
 const INITIAL_STYLISTS = [
-  { name: "egectnr", point: 567, color: "rgba(237,190,26,0.6)", image: Person2, rank: 1 },
-  { name: "senem12", point: 440, color: "rgba(184,184,184,0.6)", image: Person2, rank: 2 },
-  { name: "asd13d", point: 398, color: "rgba(230,138,0,0.6)", image: Person2, rank: 3 },
-  { name: "asda", point: 250, image: Person2, rank: 4 },
-  { name: "1d", point: 100, image: Person2, rank: 5 },
-  { name: "eged", point: 87, image: Person2, rank: 6 },
-  { name: "ms", point: 68, image: Person2, rank: 7 },
-  { name: "ls", point: 54, image: Person2, rank: 8 },
-  { name: "ds", point: 38, image: Person2, rank: 9 },
-  { name: "oguzhan_kocmar", point: 24, image: Person2, rank: 10 },
-  { name: "n11s", point: 1, image: Person2, rank: 223423 },
+  { name: "egectnr", point: 567, color: "rgba(237,190,26,0.6)", image: Person2, rank: 1, id: 11 },
+  { name: "senem12", point: 440, color: "rgba(184,184,184,0.6)", image: Person2, rank: 2, id: 101 },
+  { name: "asd13d", point: 398, color: "rgba(230,138,0,0.6)", image: Person2, rank: 3, id: 102 },
+  { name: "asda", point: 250, image: Person2, rank: 4, id: 103 },
+  { name: "1d", point: 100, image: Person2, rank: 5, id: 104 },
+  { name: "eged", point: 87, image: Person2, rank: 6, id: 105 },
+  { name: "ms", point: 68, image: Person2, rank: 7, id: 106 },
+  { name: "ls", point: 54, image: Person2, rank: 8, id: 107 },
+  { name: "ds", point: 38, image: Person2, rank: 9, id: 108 },
+  { name: "oguzhan_kocmar", point: 24, image: Person2, rank: 10, id: 109 },
+  { name: "n11s", point: 1, image: Person2, rank: 223423, id: 110 },
 ];
 
 const TabContent = ({ type }: any) => {
