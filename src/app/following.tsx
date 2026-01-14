@@ -2,8 +2,10 @@ import { View, StyleSheet, FlatList } from "react-native";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { userData } from "@/utils/mockData";
 import FollowUserItem from "@/components/Profiles/FollowUserItem";
+import { useLocalSearchParams } from "expo-router";
 
 export default function Following() {
+    const { userId } = useLocalSearchParams();
     const backgroundColor = useThemeColor("background");
 
     return (

@@ -1,6 +1,8 @@
 import { View, StyleSheet } from "react-native";
 import { Image } from "expo-image";
 import { useState } from "react";
+import { router } from "expo-router";
+import { routerPathnames } from "@/utils/constants/routes";
 
 import RandomGirl from "@/assets/images/randomGirl.png";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -10,9 +12,10 @@ import ProfileActionButton from "../ProfileActionButton";
 
 interface Props {
   openSheet: (type: BottomSheetType) => void;
+  userId?: string;
 }
 
-export default function OtherProfileRow({ openSheet }: Props) {
+export default function OtherProfileRow({ openSheet, userId }: Props) {
   const [isFollowed, setIsFollowed] = useState(false);
 
   const textColor = useThemeColor("text");
@@ -32,8 +35,22 @@ export default function OtherProfileRow({ openSheet }: Props) {
           textColor={textColor}
           stats={[
             { value: 15, label: "anket" },
-            { value: 15, label: "takipçi" },
-            { value: 15, label: "takip" },
+            {
+              value: 15,
+              label: "takipçi",
+              onPress: () => router.navigate({
+                pathname: routerPathnames.followers,
+                params: { userId }
+              })
+            },
+            {
+              value: 15,
+              label: "takip",
+              onPress: () => router.navigate({
+                pathname: routerPathnames.following,
+                params: { userId }
+              })
+            },
           ]}
         />
 
@@ -53,7 +70,6 @@ export default function OtherProfileRow({ openSheet }: Props) {
             flex
             containerStyle={{ marginTop: 0 }}
           />
-
         </View>
       </View>
     </View>

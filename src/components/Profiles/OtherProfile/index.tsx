@@ -117,6 +117,7 @@ export default function OtherProfileComponent({ userId }: Props) {
 
             <OtherProfileRow
                 openSheet={openSheet}
+                userId={userId}
             />
 
             <Text style={[styles.bioText, { color: textColor }]}>
@@ -165,7 +166,7 @@ const styles = StyleSheet.create({
     bioText: {
         marginTop: 20,
         marginLeft: 21,
-     marginBottom: 10,
+        marginBottom: 10,
         fontFamily: "IBMPlexSansRegular",
         fontSize: 16,
     },
