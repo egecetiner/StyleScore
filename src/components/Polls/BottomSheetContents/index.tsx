@@ -36,8 +36,8 @@ export const PollsBottomSheetContent = ({
         return (
           <FilterContent
             filters={filters}
-            onPressButton={() => {
-              if (setFilters) setFilters(filters);
+            onPressButton={(newFilters: any) => {
+              if (setFilters) setFilters(newFilters);
               handleDismiss();
             }}
           />

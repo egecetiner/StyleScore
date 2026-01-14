@@ -60,7 +60,7 @@ const FilterContent: FC<FilterContentProps> = ({
           isOpen={openStates.pollType}
           toggle={() => toggleState("pollType")}
           items={pollTypes}
-          selectedItems={filters.pollTypes}
+          selectedItems={tempFilters.pollTypes}
           toggleSelection={(item) => toggleSelection("pollTypes", item)}
           labels={titles}
           hasPollIcons={true}
@@ -71,7 +71,7 @@ const FilterContent: FC<FilterContentProps> = ({
           isOpen={openStates.resultGender}
           toggle={() => toggleState("resultGender")}
           items={genderTypes}
-          selectedItems={filters.resultGender}
+          selectedItems={tempFilters.resultGender}
           toggleSelection={(item) => toggleSelection("resultGender", item)}
           labels={genders}
           hasGenderIcons={true}
@@ -81,7 +81,7 @@ const FilterContent: FC<FilterContentProps> = ({
           isOpen={openStates.pollGender}
           toggle={() => toggleState("pollGender")}
           items={genderTypes}
-          selectedItems={filters.pollGender}
+          selectedItems={tempFilters.pollGender}
           toggleSelection={(item) => toggleSelection("pollGender", item)}
           labels={genders}
           hasGenderIcons={true}
@@ -89,7 +89,7 @@ const FilterContent: FC<FilterContentProps> = ({
       </View>
       <GenericButton
         containerStyle={styles.buttonContainer}
-        handlePress={onPressButton}
+        handlePress={() => onPressButton(tempFilters)}
         text={t("filter")}
       />
     </BottomSheetView>

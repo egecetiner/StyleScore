@@ -335,7 +335,7 @@ export interface FilterContentProps {
     pollGender: string[];
     resultGender: string[];
   };
-  onPressButton: () => void;
+  onPressButton: (newFilters: any) => void;
 }
 export interface PollItemProps {
   item: Poll;
