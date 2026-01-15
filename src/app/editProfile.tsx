@@ -57,7 +57,7 @@ export default function EditProfile() {
                                 style={[styles.avatar, { borderColor }]}
                                 contentFit="cover"
                             />
-                            <View style={[styles.cameraIconContainer, { backgroundColor: buttonBg, borderColor: bgColor }]}>
+                            <View style={[styles.cameraIconContainer, { backgroundColor: "#343638", borderColor: bgColor }]}>
                                 <Ionicons name="camera" size={20} color="#FFF" />
                             </View>
                         </View>
