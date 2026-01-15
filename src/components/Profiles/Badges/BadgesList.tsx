@@ -1,7 +1,6 @@
-import { View, FlatList, Dimensions, StyleSheet, Text } from "react-native";
+import { View, FlatList, Dimensions, StyleSheet } from "react-native";
 import { Badge, BadgeCategory, BadgeRank, BadgeTimeframe } from "@/utils/types";
 import BadgeItem from "./BadgeItem";
-import { useThemeColor } from "@/hooks/useThemeColor";
 
 interface Props {
     badges?: Badge[];
@@ -9,7 +8,7 @@ interface Props {
 
 // Canonical list of all possible badges
 const ALL_BADGE_TYPES: { category: BadgeCategory; timeframe: BadgeTimeframe; rank: BadgeRank }[] = [];
-const categories: BadgeCategory[] = ['Champion', 'Stylist', 'Style'];
+const categories: BadgeCategory[] = ['Stylist','Champion',  'Style'];
 const timeframes: BadgeTimeframe[] = ['Daily', 'Weekly', 'Monthly'];
 const ranks: BadgeRank[] = [1, 2, 3];
 
@@ -23,7 +22,6 @@ categories.forEach(cat => {
 
 export default function BadgesList({ badges = [] }: Props) {
     const itemWidth = Dimensions.get("window").width / 3;
-    const textColor = useThemeColor("text");
 
     // Aggregate user badges
     const badgeCounts: Record<string, number> = {};
@@ -70,7 +68,8 @@ export default function BadgesList({ badges = [] }: Props) {
 
 const styles = StyleSheet.create({
     listContent: {
-        paddingVertical: 16,
+        paddingBottom: 16,
+        paddingTop: 8
     },
     emptyContainer: {
         flex: 1,

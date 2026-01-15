@@ -1,10 +1,8 @@
-import { View, Text, StyleSheet } from "react-native";
-import { Image } from "expo-image";
+import { View, Text, StyleSheet, useWindowDimensions } from "react-native";
 import { Badge } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import TrophyIcon from "@/assets/icons/trophy-fill.svg";
-import StarIcon from "@/assets/icons/star.svg";
-import BestPieceIcon from "@/assets/icons/best-piece.svg";
+import { BADGE_ICONS } from "@/utils/constants/badgeIcons";
+import { useTranslation } from "react-i18next";
 
 interface Props {
     badge: Badge;
@@ -13,169 +11,118 @@ interface Props {
     count?: number;
 }
 
-export default function BadgeItem({ badge, width, isEarned = true, count = 1 }: Props) {
+export default function BadgeItem({
+    badge,
+    width,
+    isEarned = true,
+    count = 1,
+}: Props) {
     const textColor = useThemeColor("text");
-    const secondaryText = useThemeColor("tabIconDefault");
+    const backgroundColor = useThemeColor("background");
+    const { t } = useTranslation();
+    const layout = useWindowDimensions()
 
-    // Colors for ranks
-    const getRankColor = (rank: number) => {
-        switch (rank) {
-            case 1: return "#FFD700"; // Gold
-            case 2: return "#C0C0C0"; // Silver
-            case 3: return "#CD7F32"; // Bronze
-            default: return "#FFD700";
-        }
-    };
-
-    const getCategoryLabel = (cat: string) => {
-        switch (cat) {
-            case 'Stylist': return 'En İyi Stilist';
-            case 'Champion': return 'Şampiyon';
-            case 'Style': return 'En İyi Stil';
-            default: return cat;
-        }
-    }
-
-    const getTimeframeLabel = (tf: string) => {
-        switch (tf) {
-            case 'Daily': return 'Günün';
-            case 'Weekly': return 'Haftanın';
-            case 'Monthly': return 'Ayın';
-            default: return tf;
-        }
-    }
-
-    const renderIcon = (color: string) => {
-        const size = width * 0.4;
-        switch (badge.category) {
-            case 'Champion':
-                return <TrophyIcon width={size} height={size} color={color} />;
-            case 'Stylist':
-                return <StarIcon width={size} height={size} color={color} />;
-            case 'Style':
-                return <BestPieceIcon width={size} height={size} color={color} />;
-            default:
-                return <TrophyIcon width={size} height={size} color={color} />;
-        }
-    }
-
-    const rankColor = isEarned ? getRankColor(badge.rank) : "#E0E0E0";
-    const iconColor = isEarned ? rankColor : "#CCCCCC";
-    const opacity = isEarned ? 1 : 0.5;
-
-    // Visual distinction based on timeframe
-    const getBorderWidth = () => {
-        switch (badge.timeframe) {
-            case 'Monthly': return 3;
-            case 'Weekly': return 2;
-            default: return 1.5;
-        }
-    }
-
-    const getBorderStyle = () => {
-        return badge.timeframe === 'Monthly' ? 'dashed' : 'solid';
-    }
+    const badgeKey = `${badge.category}-${badge.timeframe}-${badge.rank}`;
+    const Icon = BADGE_ICONS[badgeKey as keyof typeof BADGE_ICONS];
 
     return (
-        <View style={[styles.container, { width, height: width * 1.3, opacity }]}>
-            <View style={[
-                styles.iconContainer,
-                {
-                    borderColor: rankColor,
-                    borderWidth: getBorderWidth(),
-                    borderStyle: getBorderStyle()
-                }
-            ]}>
-                {renderIcon(iconColor)}
+        <View style={[styles.container, { width }]}>
 
-                {isEarned && (
-                    <View style={[styles.rankBadge, { backgroundColor: rankColor }]}>
-                        <Text style={styles.rankText}>{badge.rank}</Text>
+            <View style={styles.iconSlot}>
+                <View
+                    style={[
+                        styles.iconContainer,
+                        { opacity: isEarned ? 1 : 0.1 },
+                    ]}
+                >
+                    {Icon && <Icon width={width * 0.5} height={width * 0.5} />}
+                </View>
+
+                {isEarned && count > 1 && (
+                    <View style={[styles.countBadge, { backgroundColor: textColor }]}>
+                        <Text style={[styles.countText, { color: backgroundColor }]}>
+                            x{count}
+                        </Text>
                     </View>
                 )}
             </View>
 
-            {isEarned && count > 1 && (
-                <View style={[styles.countBadge, { backgroundColor: textColor }]}>
-                    <Text style={[styles.countText, { color: useThemeColor("background") }]}>x{count}</Text>
-                </View>
-            )}
+            <View style={[styles.textArea, { width: (layout.width - 60) / 3 }]}>
+                <Text
+                    numberOfLines={2}
+                    ellipsizeMode="tail"
 
-            <Text style={[styles.title, { color: textColor }]}>
-                {getTimeframeLabel(badge.timeframe)}
-            </Text>
-            <Text style={[styles.subtitle, { color: secondaryText }]}>
-                {getCategoryLabel(badge.category)}
-            </Text>
-            {isEarned && badge.date ? (
-                <Text style={[styles.date, { color: secondaryText }]}>
-                    {badge.date}
+                    style={[
+                        styles.title,
+                        { color: textColor, opacity: isEarned ? 1 : 0.1, lineHeight: 12 },
+
+                    ]}
+                >
+                    {t(`badges.${badgeKey}`)}
                 </Text>
-            ) : (
-                <View style={{ height: 10 }} />
-            )}
+
+                {/* {isEarned && badge.date && (
+          <Text style={[styles.date, { color: textColor }]}>
+            {badge.date}
+          </Text>
+        )} */}
+            </View>
         </View>
     );
 }
 
+const ICON_SLOT_HEIGHT = 80; // 🔒 Tüm item’lar için sabit
+
 const styles = StyleSheet.create({
     container: {
-        justifyContent: 'center',
-        alignItems: 'center',
-        padding: 4,
+        alignItems: "center",
     },
+
+    /* ICON HİZASI KİLİTLİ */
+    iconSlot: {
+        marginTop: 8,
+        height: ICON_SLOT_HEIGHT,
+        justifyContent: "center",
+        alignItems: "center",
+        position: "relative",
+    },
+
     iconContainer: {
-        width: '60%',
-        aspectRatio: 1,
-        borderRadius: 100,
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginBottom: 8,
-        backgroundColor: 'rgba(0,0,0,0.02)'
+        width: 48,
+        height: 48,
+        justifyContent: "center",
+        alignItems: "center",
+        backgroundColor: "rgba(0,0,0,0.02)",
     },
-    rankBadge: {
-        position: 'absolute',
-        bottom: -5,
-        right: -5,
-        width: 22,
-        height: 22,
-        borderRadius: 11,
-        justifyContent: 'center',
-        alignItems: 'center',
-        borderWidth: 2,
-        borderColor: 'white'
+
+    /* TEXT AŞAĞI DOĞRU AKAR */
+    textArea: {
+        alignItems: "center",
     },
-    rankText: {
-        color: 'white',
-        fontSize: 11,
-        fontWeight: 'bold'
+
+    title: {
+        fontSize: 10,
+        fontWeight: "700",
+        textAlign: "center",
     },
+
+    date: {
+        fontSize: 10,
+        opacity: 0.7,
+        marginTop: 2,
+    },
+
     countBadge: {
-        position: 'absolute',
-        top: 5,
-        right: 15,
+        position: "absolute",
+        top: 6,
+        right: 12,
         paddingHorizontal: 6,
         paddingVertical: 2,
         borderRadius: 10,
     },
+
     countText: {
         fontSize: 10,
-        fontWeight: 'bold'
+        fontWeight: "bold",
     },
-    title: {
-        fontSize: 13,
-        fontWeight: '700',
-        textAlign: 'center',
-        marginBottom: 2
-    },
-    subtitle: {
-        fontSize: 11,
-        textAlign: 'center',
-        marginBottom: 2,
-        fontWeight: '500'
-    },
-    date: {
-        fontSize: 10,
-        opacity: 0.7
-    }
 });

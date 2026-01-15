@@ -67,5 +67,42 @@
   "man": "Man",
   "woman": "Woman",
   "nonbinary": "Nonbinary",
-  "other": "Other"
+  "other": "Other",
+"badges": {
+    "Champion-Daily-1": "Daily Competition Champion",
+    "Champion-Daily-2": "Daily Competition 2nd Place",
+    "Champion-Daily-3": "Daily Competition 3rd Place",
+
+    "Champion-Weekly-1": "Weekly Competition Champion",
+    "Champion-Weekly-2": "Weekly Competition 2nd Place",
+    "Champion-Weekly-3": "Weekly Competition 3rd Place",
+
+    "Champion-Monthly-1": "Monthly Competition Champion",
+    "Champion-Monthly-2": "Monthly Competition 2nd Place",
+    "Champion-Monthly-3": "Monthly Competition 3rd Place",
+
+    "Stylist-Daily-1": "Daily Stylist",
+    "Stylist-Daily-2": "Daily Stylist 2nd Place",
+    "Stylist-Daily-3": "Daily Stylist 3rd Place",
+
+    "Stylist-Weekly-1": "Weekly Stylist",
+    "Stylist-Weekly-2": "Weekly Stylist 2nd Place",
+    "Stylist-Weekly-3": "Weekly Stylist 3rd Place",
+
+    "Stylist-Monthly-1": "Stylist of the Month",
+    "Stylist-Monthly-2": "Stylist of the Month 2nd Place",
+    "Stylist-Monthly-3": "Stylist of the Month 3rd Place",
+
+    "Style-Daily-1": "Best Style of the Day",
+    "Style-Daily-2": "Best Style of the Day 2nd Place",
+    "Style-Daily-3": "Best Style of the Day 3rd Place",
+
+    "Style-Weekly-1": "Best Style of the Week",
+    "Style-Weekly-2": "Best Style of the Week 2nd Place",
+    "Style-Weekly-3": "Best Style of the Week 3rd Place",
+
+    "Style-Monthly-1": "Best Style of the Month",
+    "Style-Monthly-2": "Best Style of the Month 2nd Place",
+    "Style-Monthly-3": "Best Style of the Month 3rd Place"
+  }
 }
