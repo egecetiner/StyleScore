@@ -10,25 +10,59 @@ const resources = {
   "en-US": { translation: en },
 };
 
-const initI18n = async () => {
-  let savedLanguage = await AsyncStorage.getItem("language");
+let isI18nInitialized = false;
+let i18nInitPromise: Promise<void> | null = null;
 
-  if (!savedLanguage) {
-      savedLanguage = Localization.getLocales()[0].languageTag
-      await AsyncStorage.setItem("language",savedLanguage);
+const initI18n = async () => {
+  if (isI18nInitialized) {
+    return;
   }
 
-  i18n.use(initReactI18next).init({
-    compatibilityJSON: "v4",
-    resources,
-    lng: savedLanguage,
-    fallbackLng: "en-US",
-    interpolation: {
-      escapeValue: false,
-    },
-  });
+  if (i18nInitPromise) {
+    return i18nInitPromise;
+  }
+
+  i18nInitPromise = (async () => {
+    try {
+      let savedLanguage = await AsyncStorage.getItem("language");
+
+      if (!savedLanguage) {
+        savedLanguage = Localization.getLocales()[0].languageTag;
+        await AsyncStorage.setItem("language", savedLanguage);
+      }
+
+      await i18n.use(initReactI18next).init({
+        compatibilityJSON: "v4",
+        resources,
+        lng: savedLanguage,
+        fallbackLng: "en-US",
+        interpolation: {
+          escapeValue: false,
+        },
+      });
+
+      isI18nInitialized = true;
+    } catch (error) {
+      console.error("i18n initialization failed:", error);
+      // Fallback to default language on error
+      await i18n.use(initReactI18next).init({
+        compatibilityJSON: "v4",
+        resources,
+        lng: "en-US",
+        fallbackLng: "en-US",
+        interpolation: {
+          escapeValue: false,
+        },
+      });
+      isI18nInitialized = true;
+    }
+  })();
+
+  return i18nInitPromise;
 };
 
+// Start initialization immediately
 initI18n();
 
+export { initI18n };
 export default i18n;

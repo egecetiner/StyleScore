@@ -1,11 +1,11 @@
-import "@/i18n";
+import { initI18n } from "@/i18n";
 import { DarkTheme } from "@/utils/constants/colors";
 import { DefaultTheme, ThemeProvider } from "@react-navigation/native";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AppProvider } from "@/context/AppContext";
@@ -18,6 +18,7 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const [i18nReady, setI18nReady] = useState(false);
   const [loaded] = useFonts({
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
     IBMPlexSans: require("../assets/fonts/IBMPlexSans-Regular.ttf"),
@@ -30,6 +31,7 @@ export default function RootLayout() {
     SenSemiBold: require("../assets/fonts/Sen-SemiBold.ttf"),
   });
   const { checkNetwork } = useCheckNetwork();
+
   useEffect(() => {
     checkNetwork();
     const intervalId = setInterval(checkNetwork, 10000);
@@ -37,7 +39,22 @@ export default function RootLayout() {
     return () => clearInterval(intervalId);
   }, []);
 
-  if (!loaded) {
+  useEffect(() => {
+    const initializeI18n = async () => {
+      try {
+        await initI18n();
+        setI18nReady(true);
+      } catch (error) {
+        console.error("Failed to initialize i18n:", error);
+        // Even on error, allow the app to continue
+        setI18nReady(true);
+      }
+    };
+
+    initializeI18n();
+  }, []);
+
+  if (!loaded || !i18nReady) {
     return null;
   }
   return (
@@ -60,10 +77,10 @@ export default function RootLayout() {
                 />
                 <Stack.Screen
                   name="(chats)"
-                   options={{
+                  options={{
                     headerShown: false
                   }}
-             
+
                 />
                 <Stack.Screen
                   name="otherProfile"
@@ -85,7 +102,7 @@ export default function RootLayout() {
                     },
                   }}
                 />
-                   <Stack.Screen
+                <Stack.Screen
                   name="following"
                   options={{
                     header: () => {
@@ -93,7 +110,7 @@ export default function RootLayout() {
                     },
                   }}
                 />
-                     <Stack.Screen
+                <Stack.Screen
                   name="followers"
                   options={{
                     header: () => {
@@ -101,7 +118,7 @@ export default function RootLayout() {
                     },
                   }}
                 />
-                  <Stack.Screen
+                <Stack.Screen
                   name="editProfile"
                   options={{
                     header: () => {
