@@ -6,9 +6,10 @@ import {
   Platform,
   TouchableOpacity,
   Image,
+  Keyboard,
 } from "react-native";
 import { BottomSheetSettingsType, CommentItem, Poll } from "@/utils/types";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import GenericButton from "../../GenericButton";
 import { useTranslation } from "react-i18next";
@@ -38,6 +39,7 @@ const CommentContent = ({
   const [comment, setComment] = useState<string>("");
   const [likedComments, setLikedComments] = useState([8, 7, 6]);
   const [commentSettings, setCommentSettings] = useState<CommentItem | undefined>(undefined);
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
   const textColor = useThemeColor("text");
   const inputBackground = useThemeColor("bottomSheetInputBackground");
   const borderColor = useThemeColor("borderColor");
@@ -46,6 +48,22 @@ const CommentContent = ({
   const lightText = useThemeColor("buttonDisabledText");
   const bottomSheetBackground = useThemeColor("bottomSheetBackground");
   const commentRef = useRef<BottomSheetModal>(null);
+
+  useEffect(() => {
+    const keyboardWillShow = Keyboard.addListener(
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow",
+      () => setIsKeyboardVisible(true)
+    );
+    const keyboardWillHide = Keyboard.addListener(
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide",
+      () => setIsKeyboardVisible(false)
+    );
+
+    return () => {
+      keyboardWillShow.remove();
+      keyboardWillHide.remove();
+    };
+  }, []);
   const toggleComment = (id: number) => {
     if (Platform.OS === "ios") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -82,7 +100,7 @@ const CommentContent = ({
         pathname: routerPathnames.otherProfile,
         params: { id: item.commentorId },
       });
-       handleDismiss()
+      handleDismiss()
     };
 
     return (
@@ -192,7 +210,11 @@ const CommentContent = ({
           <View
             style={[
               styles.textInputContainer,
-              { backgroundColor: inputBackground, borderColor: borderColor },
+              {
+                backgroundColor: inputBackground,
+                borderColor: borderColor,
+                marginBottom: isKeyboardVisible ? 10 : 30,
+              },
             ]}
           >
             <BottomSheetTextInput
@@ -345,7 +367,6 @@ const styles = StyleSheet.create({
   },
   textInputContainer: {
     flexDirection: "row",
-    marginBottom: 20,
     marginTop: 10,
     marginHorizontal: 16,
     borderWidth: 1,
