@@ -30,7 +30,7 @@ function MediaItem({
   return (
     <View style={styles.container}>
       <Image
-        contentFit="contain"
+        contentFit="cover"
         style={styles.image}
         source={typeof media.uri === "number" ? media.uri : { uri: media.uri }}
       />
