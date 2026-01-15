@@ -205,11 +205,6 @@ export default function AddContentComponent() {
           >
             <ImagesIcon />
             <Text style={styles.uploadText}>{t("touchUpload")}</Text>
-            <View style={{ marginTop: 8 }}>
-              <Text style={styles.mediaText}>{t("videoTimeLimit")}</Text>
-              <Text style={styles.mediaText}>{t("videoSizeLimit")}</Text>
-              <Text style={styles.mediaText}>{t("photoSizeLimit")}</Text>
-            </View>
           </TouchableOpacity>
         )}
       </View>
