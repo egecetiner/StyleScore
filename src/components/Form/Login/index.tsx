@@ -1,4 +1,5 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { useMemo } from "react";
 import {
   View,
   Text,
@@ -13,6 +14,7 @@ import { router } from "expo-router";
 import { userData } from "@/utils/mockData";
 import { useAuthContext } from "@/context/AuthContext";
 import { routerPathnames } from "@/utils/constants/routes";
+import { useTranslation } from "react-i18next";
 
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -26,17 +28,20 @@ type LoginFormValues = {
   password: string;
 };
 
-const LoginSchema = Yup.object({
-  email: Yup.string()
-    .email("Invalid email")
-    .required("Required"),
-  password: Yup.string()
-    .min(6, "Too short")
-    .required("Required"),
-});
+
 
 export default function LoginComponent() {
   const { login } = useAuthContext();
+  const { t } = useTranslation();
+
+  const LoginSchema = useMemo(() => Yup.object({
+    email: Yup.string()
+      .email(t("auth.validation.invalidEmail"))
+      .required(t("auth.validation.required")),
+    password: Yup.string()
+      .min(6, t("auth.validation.tooShort"))
+      .required(t("auth.validation.required")),
+  }), [t]);
 
   const buttonDisabledBackground = useThemeColor("buttonDisabledBackground");
   const buttonDisabledText = useThemeColor("buttonDisabledText");
@@ -83,7 +88,7 @@ export default function LoginComponent() {
   return (
     <ScrollWrapper scrollHeight={180}>
       <View style={[{ bottom: dynamicContainerBottom }]}>
-        <Text style={[styles.title, { color: textColor }]}>Login</Text>
+        <Text style={[styles.title, { color: textColor }]}>{t("login")}</Text>
 
         <View style={styles.socialRow}>
           <TouchableOpacity
@@ -118,7 +123,7 @@ export default function LoginComponent() {
 
         <View style={styles.orWrapper}>
           <View style={[styles.separator, { borderColor }]} />
-          <Text style={[styles.orText, { color: textColor }]}>or</Text>
+          <Text style={[styles.orText, { color: textColor }]}>{t("or")}</Text>
           <View style={[styles.separator, { borderColor }]} />
         </View>
 
@@ -143,7 +148,7 @@ export default function LoginComponent() {
           style={styles.forgotPasswordWrapper}
           onPress={() => router.replace(routerPathnames.resetPassword)}
         >
-          <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
+          <Text style={styles.forgotPasswordText}>{t("forgotPassword")}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -171,19 +176,19 @@ export default function LoginComponent() {
                 },
               ]}
             >
-              Login
+              {t("login")}
             </Text>
           )}
         </TouchableOpacity>
 
         <View style={styles.signUpWrapper}>
           <Text style={[styles.signUpText, { color: textColor }]}>
-            Dont have an account?
+            {t("dontHaveAccount")}
           </Text>
           <TouchableOpacity
             onPress={() => router.replace(routerPathnames.signup)}
           >
-            <Text style={styles.signUpLink}>Sign Up</Text>
+            <Text style={styles.signUpLink}>{t("signup")}</Text>
           </TouchableOpacity>
         </View>
       </View>

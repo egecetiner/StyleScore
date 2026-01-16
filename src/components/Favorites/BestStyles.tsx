@@ -5,6 +5,7 @@ import Person2 from "@/assets/images/person2.webp";
 import SectionHeader from './SectionHeader';
 import { router } from 'expo-router';
 import { routerPathnames } from '@/utils/constants/routes';
+import { useTranslation } from 'react-i18next';
 
 const STYLES = [
   { image: RandomGirl, score: '8.8' },
@@ -12,15 +13,16 @@ const STYLES = [
 ];
 
 const BestStyles = () => {
+  const { t } = useTranslation();
 
   return (
     <Pressable onPress={() => {
       router.navigate({
         pathname: routerPathnames.bestStyles,
-        params: { title: "✨  En Yüksek Puanlı Stiller" },
+        params: { title: t("bestStylesTitle") },
       });
     }} style={styles.sectionContainer}>
-      <SectionHeader title="✨  En Yüksek Puanlı Stiller" />
+      <SectionHeader title={t("bestStylesTitle")} />
       <View style={styles.rowBetween}>
         {STYLES.map((style, idx) => (
           <FavoriteStyleBox

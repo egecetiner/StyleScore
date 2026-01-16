@@ -3,6 +3,7 @@ import { Image } from 'expo-image';
 
 import { router } from 'expo-router';
 import { memo } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface FavoriteStylistBoxProps {
   image: any;
@@ -25,6 +26,7 @@ const RankBox = ({
   colors,
 }: FavoriteStylistBoxProps & { colors: any }) => {
   const { background } = colors;
+  const { t } = useTranslation();
 
   const goToProfile = () => {
     router.navigate({
@@ -60,7 +62,7 @@ const RankBox = ({
         ellipsizeMode="tail"
         style={[styles.pointText, { color: textColor }]}
       >
-        {point} Puan
+        {point} {t("pts")}
       </Text>
     </Pressable>
   );

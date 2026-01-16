@@ -3,9 +3,11 @@ import { View, Text, StyleSheet, Pressable } from "react-native";
 import { Image } from "expo-image";
 import { formatRank } from "@/utils/scripts/basicScripts";
 import { router } from "expo-router";
+import { useTranslation } from "react-i18next";
 
 const ListComponent = ({ stylist, i, colors }: any) => {
   const { background, buttonDisabledText: textColor, buttonText, buttonBackground } = colors;
+  const { t } = useTranslation();
 
   const isColored = !!stylist.color;
   const isHighlighted = i === 6;
@@ -77,7 +79,7 @@ const ListComponent = ({ stylist, i, colors }: any) => {
             },
           ]}
         >
-          {formatRank(stylist.point)} Puan
+          {formatRank(stylist.point)} {t("pts")}
         </Text>
       </View>
     </Pressable>

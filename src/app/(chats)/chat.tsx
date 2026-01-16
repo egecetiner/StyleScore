@@ -1,4 +1,5 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { useTranslation } from "react-i18next";
 import {
   StyleSheet,
   View,
@@ -22,6 +23,7 @@ import { routerPathnames } from "@/utils/constants/routes";
 import { BottomSheetSettingsType } from "@/utils/types";
 
 export default function Chat() {
+  const { t } = useTranslation();
   const backgroundColor = useThemeColor("background");
   const borderColor = useThemeColor("borderColor");
   const textColor = useThemeColor("text");
@@ -54,10 +56,10 @@ export default function Chat() {
     const diffInHours = Math.floor(diffInMs / 3600000);
     const diffInDays = Math.floor(diffInMs / 86400000);
 
-    if (diffInMins < 1) return "Now";
-    if (diffInMins < 60) return `${diffInMins}m`;
-    if (diffInHours < 24) return `${diffInHours}h`;
-    if (diffInDays < 7) return `${diffInDays}d`;
+    if (diffInMins < 1) return t("chat.now");
+    if (diffInMins < 60) return t("chat.minutesAgo", { count: diffInMins });
+    if (diffInHours < 24) return t("chat.hoursAgo", { count: diffInHours });
+    if (diffInDays < 7) return t("chat.daysAgo", { count: diffInDays });
     return messageTime.toLocaleDateString();
   };
 
@@ -71,7 +73,7 @@ export default function Chat() {
 
   const renderItem = ({ item }: { item: any }) => {
     const initials = getInitials(item.name || item.username);
-    const timestamp = item.timestamp || item.createdAt || new Date().toISOString();
+    const timestamp = item.timestamp || new Date().toISOString();
 
     return (
       <TouchableOpacity
@@ -168,8 +170,8 @@ export default function Chat() {
 
   // Sort chats by timestamp (most recent first)
   const sortedChats = [...userData.chats].sort((a, b) => {
-    const timeA = new Date(a.timestamp || a.createdAt || 0).getTime();
-    const timeB = new Date(b.timestamp || b.createdAt || 0).getTime();
+    const timeA = new Date(a.timestamp || 0).getTime();
+    const timeB = new Date(b.timestamp || 0).getTime();
     return timeB - timeA; // Descending order
   });
 

@@ -1,4 +1,5 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { useTranslation } from "react-i18next";
 import { AntDesign } from "@expo/vector-icons";
 import { useCallback, useRef, useState } from "react";
 import {
@@ -19,11 +20,11 @@ import {
   BottomSheetView,
 } from "@gorhom/bottom-sheet";
 import SettingsContent from "@/components/Polls/BottomSheetContents/SettingsContent";
-import * as Haptics from "expo-haptics";
+import *as Haptics from "expo-haptics";
 import { BottomSheetSettingsType } from "@/utils/types";
 
 export default function Messages() {
-
+  const { t } = useTranslation();
   const backgroundColor = useThemeColor("background");
   const buttonBackground = useThemeColor("buttonInsideInput");
   const inputBackground = useThemeColor("inputBackground");
@@ -78,12 +79,12 @@ export default function Messages() {
 
     // Check if today
     if (messageDateReset.getTime() === todayReset.getTime()) {
-      return "Bugün";
+      return t("chat.today");
     }
 
     // Check if yesterday
     if (messageDateReset.getTime() === yesterdayReset.getTime()) {
-      return "Dün";
+      return t("chat.yesterday");
     }
 
     // Check if within last week
@@ -91,14 +92,13 @@ export default function Messages() {
     const diffDays = diffTime / (1000 * 60 * 60 * 24);
 
     if (diffDays < 7) {
-      const dayNames = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+      const dayNames = t("chat.days", { returnObjects: true }) as string[];
       return dayNames[messageDate.getDay()];
     }
 
     // Show full date with Turkish month names for older messages
     const day = messageDate.getDate();
-    const monthNames = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
-      'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+    const monthNames = t("chat.months", { returnObjects: true }) as string[];
     const month = monthNames[messageDate.getMonth()];
     const year = messageDate.getFullYear();
     return `${day} ${month} ${year}`;
@@ -190,7 +190,7 @@ export default function Messages() {
       >
         <TextInput
           multiline
-          placeholder={"Bir mesaj yaz"}
+          placeholder={t("chat.writeMessage")}
           onChangeText={setMessage}
           value={message}
           style={[

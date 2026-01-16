@@ -1,19 +1,22 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useWindowDimensions } from "react-native";
 import { TabView, SceneMap } from "react-native-tab-view";
 import TabContent from "./TabContent";
 import FavTabBar from "../FavTabBar";
+import { useTranslation } from "react-i18next";
 
 const StylesList = () => {
     const backgroundColor = useThemeColor("background");
     const layout = useWindowDimensions();
+    const { t } = useTranslation();
     const [index, setIndex] = useState(0);
-    const [routes] = useState([
-        { key: "daily", title: "Günlük" },
-        { key: "weekly", title: "Haftalık" },
-        { key: "monthly", title: "Aylık" },
-    ]);
+
+    const routes = useMemo(() => [
+        { key: "daily", title: t("common.daily") },
+        { key: "weekly", title: t("common.weekly") },
+        { key: "monthly", title: t("common.monthly") },
+    ], [t]);
 
     // eslint-disable-next-line react/display-name
     const renderTab = (type: "daily" | "weekly" | "monthly", tabIndex: number) => () => (

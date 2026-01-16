@@ -77,7 +77,7 @@ const SettingsComponent = () => {
             <Text
               style={[styles.headerText, { color: textColor, marginTop: 10 }]}
             >
-              Şifre Değiştirildi!
+              {t("passwordChangedTitle")}
             </Text>
 
             <View style={styles.iconContainer}>
@@ -85,7 +85,7 @@ const SettingsComponent = () => {
             </View>
 
             <Text style={[styles.infoText, { color: textColor }]}>
-              Şifreniz başarıyla değiştirildi.
+              {t("passwordChangedMessage")}
             </Text>
 
             <GenericButton
@@ -115,7 +115,7 @@ const SettingsComponent = () => {
 
   const items = [
     {
-      title: "Change Password",
+      title: t("changePassword"),
       icon: <ChangePasswordIcon color={textColor} />,
       onPress: () => openSheet(SheetStep.changePassword),
     },
@@ -130,7 +130,7 @@ const SettingsComponent = () => {
       onPress: () => { },
     },
     {
-      title: "Oturumu Kapat",
+      title: t("logout"),
       icon: <LogOutIcon color={textColor} />,
       onPress: async () => {
         await logout();

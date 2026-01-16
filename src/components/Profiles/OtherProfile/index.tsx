@@ -19,12 +19,14 @@ import OtherProfileRow from "./OtherProfileRow";
 import ProfileHeader from "@/components/Headers/ProfileHeader";
 import OtherProfileTabBar from "./OtherProfileTabBar";
 import BadgesList from "../Badges/BadgesList";
+import { useTranslation } from "react-i18next";
 
 interface Props {
     userId?: string;
 }
 
 export default function OtherProfileComponent({ userId }: Props) {
+    const { t } = useTranslation();
     const textColor = useThemeColor("text");
     const background = useThemeColor("background");
 
@@ -122,7 +124,7 @@ export default function OtherProfileComponent({ userId }: Props) {
             />
 
             <Text style={[styles.bioText, { color: textColor }]}>
-                Wait for it
+                {t("profilePage.bioPlaceholder")}
             </Text>
 
             <TabView

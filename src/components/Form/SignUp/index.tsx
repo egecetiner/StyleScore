@@ -1,4 +1,5 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { useMemo } from "react";
 import {
     View,
     Text,
@@ -17,13 +18,10 @@ import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 import PasswordField from "@/components/Form/PasswordField";
 import EmailField from "@/components/Form/EmailField";
-import { t } from "i18next";
+import { useTranslation } from "react-i18next";
 import { styles } from "./SignUp.styles";
 
-const SignUpSchema = Yup.object({
-    email: Yup.string().email("Invalid email").required("Required"),
-    password: Yup.string().min(6, "Min 6 chars").required("Required"),
-});
+
 
 type FormValues = {
     email: string;
@@ -31,6 +29,13 @@ type FormValues = {
 };
 
 export default function SignUpComponent() {
+    const { t } = useTranslation();
+
+    const SignUpSchema = useMemo(() => Yup.object({
+        email: Yup.string().email(t("auth.validation.invalidEmail")).required(t("auth.validation.required")),
+        password: Yup.string().min(6, t("auth.validation.minChars", { count: 6 })).required(t("auth.validation.required")),
+    }), [t]);
+
     const buttonDisabledBackground = useThemeColor("buttonDisabledBackground");
     const buttonDisabledText = useThemeColor("buttonDisabledText");
     const continueGoogle = useThemeColor("continueGoogle");
@@ -63,8 +68,8 @@ export default function SignUpComponent() {
 
     const onSubmit = async (values: FormValues) => {
         Alert.alert(
-            "Congrats",
-            "A verification email has been sent. Once you verify, you can log in to your account.",
+            t("congrats"),
+            t("verificationSent"),
             [
                 {
                     text: t("okay"),
@@ -79,7 +84,7 @@ export default function SignUpComponent() {
     return (
         <ScrollWrapper scrollHeight={160}>
             <View style={[{ bottom: dynamicContainerBottom }]}>
-                <Text style={[styles.title, { color: textColor }]}>Sign Up</Text>
+                <Text style={[styles.title, { color: textColor }]}>{t("signup")}</Text>
 
                 <View style={styles.socialRow}>
                     <TouchableOpacity
@@ -112,7 +117,7 @@ export default function SignUpComponent() {
 
                 <View style={styles.dividerRow}>
                     <View style={[styles.divider, { borderColor }]} />
-                    <Text style={[styles.orText, { color: textColor }]}>or</Text>
+                    <Text style={[styles.orText, { color: textColor }]}>{t("or")}</Text>
                     <View style={[styles.divider, { borderColor }]} />
                 </View>
 
@@ -154,28 +159,28 @@ export default function SignUpComponent() {
                                 { color: isDisabled ? buttonDisabledText : buttonText },
                             ]}
                         >
-                            Sign Up
+                            {t("signup")}
                         </Text>
                     )}
                 </TouchableOpacity>
 
                 <View style={styles.loginRow}>
                     <Text style={[styles.loginText, { color: textColor }]}>
-                        Have an account?
+                        {t("haveAccount")}
                     </Text>
                     <TouchableOpacity
                         onPress={() => router.replace(routerPathnames.login)}
                     >
-                        <Text style={styles.loginLink}>Login</Text>
+                        <Text style={styles.loginLink}>{t("login")}</Text>
                     </TouchableOpacity>
                 </View>
 
                 <View style={styles.policy}>
                     <Text style={[styles.policyText, { color: textColor }]}>
-                        By signing up, you consent to our
+                        {t("termsConsent")}
                     </Text>
                     <TouchableOpacity>
-                        <Text style={styles.policyLink}>Terms and Data Policy</Text>
+                        <Text style={styles.policyLink}>{t("termsLink")}</Text>
                     </TouchableOpacity>
                 </View>
             </View>

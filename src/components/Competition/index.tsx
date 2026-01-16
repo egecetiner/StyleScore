@@ -232,7 +232,7 @@ const Competition = memo(
                 onPress={() => openGoProfile(openBottomSheet, item, isVoted)}
               >
                 <GoProfileIcon height={20} color={text} />
-                <Text style={[styles.voteNumber, { color: text }]}>Profiller</Text>
+                <Text style={[styles.voteNumber, { color: text }]}>{t("profiles")}</Text>
               </TouchableOpacity>
             )}
           </View>

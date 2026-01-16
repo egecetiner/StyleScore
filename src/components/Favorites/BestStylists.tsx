@@ -3,6 +3,7 @@ import SectionHeader from './SectionHeader';
 import { router } from 'expo-router';
 import { routerPathnames } from '@/utils/constants/routes';
 import { useThemeColor } from '@/hooks/useThemeColor';
+import { useTranslation } from 'react-i18next';
 
 const STYLISTS = [
   { name: 'egectnr', point: 567, color: '#EDBE1A', id: 11 },
@@ -22,14 +23,15 @@ const getBoxWidth = (point: number) => {
 
 const BestStylists = () => {
   const progressBarBackground = useThemeColor('progressBarBackground');
+  const { t } = useTranslation();
   return (
     <Pressable onPress={() => {
       router.navigate({
         pathname: routerPathnames.stylists,
-        params: { title: "👑  En İyi Stilistler" },
+        params: { title: t("bestStylistsTitle") },
       });
     }} style={styles.sectionContainer}>
-      <SectionHeader title="👑  En İyi Stilistler" />
+      <SectionHeader title={t("bestStylistsTitle")} />
       <View style={[styles.stylistList, { backgroundColor: progressBarBackground }]}>
         {STYLISTS.map((stylist) => (
           <View
@@ -40,7 +42,7 @@ const BestStylists = () => {
             ]}
           >
             <Text style={[styles.stylistName]} >{stylist.name}</Text>
-            <Text style={styles.stylistName}>{stylist.point} Puan</Text>
+            <Text style={styles.stylistName}>{stylist.point} {t("pts")}</Text>
           </View>
         ))}
       </View>

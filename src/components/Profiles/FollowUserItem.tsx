@@ -5,6 +5,7 @@ import { router } from "expo-router";
 import RandomGirl from "@/assets/images/randomGirl.png";
 import { truncateName } from "@/utils/scripts/basicScripts";
 import { FollowUserItemProps } from "@/utils/types";
+import { useTranslation } from "react-i18next";
 
 function FollowUserItem({
     user,
@@ -13,6 +14,7 @@ function FollowUserItem({
     following = false,
     colors
 }: FollowUserItemProps & { colors: any }) {
+    const { t } = useTranslation();
     const { textColor, buttonBg, backgroundColor, followBg } = colors;
 
     const handlePress = () => {
@@ -25,8 +27,8 @@ function FollowUserItem({
 
     const getButtonLabel = () => {
         if (buttonLabel) return buttonLabel;
-        if (user.isFollowing === undefined) return "Takipten Çık";
-        return user.isFollowing ? "Takipten Çık" : "Takip Et";
+        if (user.isFollowing === undefined) return t("unfollow");
+        return user.isFollowing ? t("unfollow") : t("follow");
     };
     return (
         <Pressable

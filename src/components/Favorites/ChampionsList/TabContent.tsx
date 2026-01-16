@@ -6,6 +6,7 @@ import Person2 from "@/assets/images/person2.webp";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import ListComponent from "./ListComponent";
 import React, { useCallback } from "react";
+import { useTranslation } from "react-i18next";
 
 const stilistler = [
   { image: Person2, name: "asddas1123", point: "477", borderColor: "#B8B8B8", rank: 2, id: 101 },
@@ -31,6 +32,7 @@ const TabContent = ({ type }: any) => {
   const buttonDisabledText = useThemeColor("buttonDisabledText");
   const buttonText = useThemeColor("text");
   const buttonBackground = useThemeColor("rateColor");
+  const { t } = useTranslation();
 
   const colors = React.useMemo(() => ({
     background,
@@ -79,7 +81,7 @@ const TabContent = ({ type }: any) => {
       </View>
       <View style={styles.timer}>
         <Text style={[styles.timerText, { color: textColor }]}>
-          Kalan Zaman: 3h
+          {t("common.remainingTime", { time: "3h" })}
         </Text>
       </View>
       <View style={[styles.cardHeader, { backgroundColor: viewBackground }]} />

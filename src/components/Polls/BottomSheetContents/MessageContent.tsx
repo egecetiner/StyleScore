@@ -30,7 +30,7 @@ const MessageContent = ({
       {step !== MessageStep.Done && (
         <View style={[styles.headerContainer, { borderColor }]}>
           <Text style={[styles.headerText, { color: textColor }]}>
-            Mesaj Gönder
+            {t("messageSheet.title")}
           </Text>
         </View>
       )}
@@ -94,7 +94,7 @@ const MessageContent = ({
               </View> */}
 
             <BottomSheetTextInput
-              placeholder={"Ne söylemek istersin?"}
+              placeholder={t("messageSheet.placeholder")}
               multiline
               onChangeText={setMessage}
               value={message}
@@ -113,7 +113,7 @@ const MessageContent = ({
               handlePress={() => {
                 setStep(MessageStep.Done);
               }}
-              text="Gönder"
+              text={t("messageSheet.send")}
             />
           </>
         )}
@@ -123,13 +123,13 @@ const MessageContent = ({
             <Text
               style={[styles.headerText, { color: textColor, marginTop: 10 }]}
             >
-              Mesaj Gönderildi!
+              {t("messageSheet.sentTitle")}
             </Text>
             <View style={styles.iconContainer}>
               <MessageSent width={120} height={120} />
             </View>
             <Text style={[styles.infoText, { color: textColor }]}>
-              Mesajınız başarıyla gönderildi.
+              {t("messageSheet.sentDescription")}
             </Text>
             <GenericButton
               containerStyle={styles.buttonContainer}

@@ -10,6 +10,7 @@ import { usePathname } from "expo-router";
 import { genderTypes } from "@/utils/constants/basicConstants";
 import PollItem from "@/components/Polls/PollItem";
 import { PollsBottomSheetContent } from "@/components/Polls/BottomSheetContents";
+import { useTranslation } from "react-i18next";
 
 
 const TabContent = ({ type, isActive }: { type: any; isActive: boolean }) => {
@@ -17,6 +18,7 @@ const TabContent = ({ type, isActive }: { type: any; isActive: boolean }) => {
   const textColor = useThemeColor("text");
   const backgroundColor = useThemeColor("background");
   const borderColor = useThemeColor("borderColor");
+  const { t } = useTranslation();
 
   const colors = React.useMemo(() => ({
     borderColor,
@@ -113,7 +115,7 @@ const TabContent = ({ type, isActive }: { type: any; isActive: boolean }) => {
         data={fetchedPollData}
         ListHeaderComponent={<View style={styles.timer}>
           <Text style={[styles.timerText, { color: textColor }]}>
-            Kalan Zaman: 3h
+            {t("common.remainingTime", { time: "3h" })}
           </Text>
         </View>}
         renderItem={renderPollItem}

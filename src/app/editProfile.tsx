@@ -8,8 +8,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { userData } from "@/utils/mockData";
 import ProfileActionButton from "@/components/Profiles/ProfileActionButton";
+import { useTranslation } from "react-i18next";
 
 export default function EditProfile() {
+    const { t } = useTranslation();
     const [bio, setBio] = useState(userData.bio || "");
     const [avatar, setAvatar] = useState(userData.avatar);
     const bgColor = useThemeColor("background");
@@ -40,7 +42,7 @@ export default function EditProfile() {
             userData.avatar = avatar;
             router.back();
         } catch {
-            Alert.alert("Hata", "Profil kaydedilemedi");
+            Alert.alert(t("error"), t("saveProfileError"));
         }
     };
 
@@ -63,14 +65,14 @@ export default function EditProfile() {
                         </View>
                     </TouchableOpacity>
                     <TouchableOpacity onPress={pickImage}>
-                        <Text style={[styles.changePhotoText, { color: textColor }]}>Fotoğrafı Değiştir</Text>
+                        <Text style={[styles.changePhotoText, { color: textColor }]}>{t("changePhoto")}</Text>
                     </TouchableOpacity>
                 </View>
 
                 {/* Bio Section */}
                 <View style={styles.inputContainer}>
                     <View style={styles.labelRow}>
-                        <Text style={[styles.label, { color: textColor }]}>Bio</Text>
+                        <Text style={[styles.label, { color: textColor }]}>{t("bio")}</Text>
                         <Text style={[styles.counter, { color: textColor }]}>{bio.length}/{BIO_MAX_LENGTH}</Text>
                     </View>
 
@@ -85,19 +87,19 @@ export default function EditProfile() {
                         ]}
                         value={bio}
                         onChangeText={(text) => setBio(text.slice(0, BIO_MAX_LENGTH))}
-                        placeholder="Kendinden bahset..."
+                        placeholder={t("bioPlaceholder")}
                         placeholderTextColor="#888"
                         multiline
                         textAlignVertical="top"
                     />
                     <Text style={styles.helperText}>
-                        Profilinizde görünecek kısa bir açıklama ekleyin.
+                        {t("bioHelper")}
                     </Text>
                 </View>
 
                 <View style={styles.saveButtonContainer}>
                     <ProfileActionButton
-                        label="Kaydet"
+                        label={t("save")}
                         backgroundColor={buttonBg}
                         onPress={handleSave}
                         flex

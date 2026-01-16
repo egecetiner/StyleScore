@@ -6,6 +6,7 @@ import Person2 from "@/assets/images/person2.webp";
 import SectionHeader from './SectionHeader';
 import { router } from 'expo-router';
 import { routerPathnames } from '@/utils/constants/routes';
+import { useTranslation } from 'react-i18next';
 
 const CHAMPIONS = [
   { image: RandomGirl, name: 'egectnr', point: '688', borderColor: '#EDBE1A' },
@@ -13,27 +14,31 @@ const CHAMPIONS = [
   { image: Person1, name: 'oguzhan_kocmar', point: '344', borderColor: '#E68A00' },
 ];
 
-const Champions = () => (
-  <Pressable onPress={() => {
-          router.navigate({
-            pathname: routerPathnames.champs,
-            params: { title: "🏆  Yarışma Şampiyonası" },
-          });
-        }} style={styles.sectionContainer}>
-    <SectionHeader title="🏆  Yarışma Şampiyonası" />
-    <View style={styles.rowBetween}>
-      {CHAMPIONS.map((champ) => (
-        <FavoriteStylistBox
-          key={champ.name}
-          image={champ.image}
-          name={champ.name}
-          point={champ.point}
-          borderColor={champ.borderColor}
-        />
-      ))}
-    </View>
-  </Pressable>
-);
+const Champions = () => {
+  const { t } = useTranslation();
+  return (
+    <Pressable onPress={() => {
+      router.navigate({
+        pathname: routerPathnames.champs,
+        params: { title: t("championsTitle") },
+      });
+    }} style={styles.sectionContainer}>
+      <SectionHeader title={t("championsTitle")} />
+      <View style={styles.rowBetween}>
+        {CHAMPIONS.map((champ) => (
+          <FavoriteStylistBox
+            key={champ.name}
+            image={champ.image}
+            name={champ.name}
+            point={champ.point}
+            borderColor={champ.borderColor}
+          />
+        ))}
+      </View>
+
+    </Pressable >
+  )
+};
 
 const styles = StyleSheet.create({
   sectionContainer: {

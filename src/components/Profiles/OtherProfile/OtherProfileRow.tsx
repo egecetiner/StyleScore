@@ -9,6 +9,7 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { BottomSheetType } from "@/utils/types";
 import ProfileStats from "../ProfileStats";
 import ProfileActionButton from "../ProfileActionButton";
+import { useTranslation } from "react-i18next";
 
 interface Props {
   openSheet: (type: BottomSheetType) => void;
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export default function OtherProfileRow({ openSheet, userId }: Props) {
+  const { t } = useTranslation();
   const [isFollowed, setIsFollowed] = useState(false);
 
   const textColor = useThemeColor("text");
@@ -34,10 +36,10 @@ export default function OtherProfileRow({ openSheet, userId }: Props) {
         <ProfileStats
           textColor={textColor}
           stats={[
-            { value: 15, label: "anket" },
+            { value: 15, label: t("profilePage.stats.polls") },
             {
               value: 15,
-              label: "takipçi",
+              label: t("profilePage.stats.followers"),
               onPress: () => router.navigate({
                 pathname: routerPathnames.followers,
                 params: { userId }
@@ -45,7 +47,7 @@ export default function OtherProfileRow({ openSheet, userId }: Props) {
             },
             {
               value: 15,
-              label: "takip",
+              label: t("profilePage.stats.following"),
               onPress: () => router.navigate({
                 pathname: routerPathnames.following,
                 params: { userId }
@@ -56,7 +58,7 @@ export default function OtherProfileRow({ openSheet, userId }: Props) {
 
         <View style={styles.actionRow}>
           <ProfileActionButton
-            label={isFollowed ? "Takibi Bırak" : "Takip Et"}
+            label={isFollowed ? t("profilePage.actions.unfollow") : t("profilePage.actions.follow")}
             backgroundColor={isFollowed ? buttonBg : followBg}
             onPress={() => setIsFollowed(p => !p)}
             flex
@@ -64,7 +66,7 @@ export default function OtherProfileRow({ openSheet, userId }: Props) {
           />
 
           <ProfileActionButton
-            label="Mesaj"
+            label={t("profilePage.actions.message")}
             backgroundColor={buttonBg}
             onPress={() => openSheet(BottomSheetType.Message)}
             flex

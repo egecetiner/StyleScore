@@ -2,6 +2,7 @@ import { useState } from "react";
 import { View, TextInput, TouchableOpacity } from "react-native";
 import { Controller, Control, useWatch } from "react-hook-form";
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 
 type Props = {
     control: Control<any>;
@@ -20,6 +21,7 @@ const PasswordField = ({
     borderColor,
     buttonDisabledText,
 }: Props) => {
+    const { t } = useTranslation();
     const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
     const passwordValue = useWatch({
@@ -34,7 +36,7 @@ const PasswordField = ({
                 name="password"
                 render={({ field }) => (
                     <TextInput
-                        placeholder="Password"
+                        placeholder={t("password")}
                         value={field.value}
                         onChangeText={field.onChange}
                         secureTextEntry={!isPasswordVisible}

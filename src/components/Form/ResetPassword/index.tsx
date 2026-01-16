@@ -1,4 +1,6 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import {
   View,
   Text,
@@ -19,13 +21,17 @@ type FormValues = {
   email: string;
 };
 
-const emailSchema = Yup.object({
-  email: Yup.string()
-    .email("Invalid email")
-    .required("Required"),
-});
+
 
 export default function ResetPasswordComponent() {
+  const { t } = useTranslation();
+
+  const emailSchema = useMemo(() => Yup.object({
+    email: Yup.string()
+      .email(t("auth.validation.invalidEmail"))
+      .required(t("auth.validation.required")),
+  }), [t]);
+
   const buttonDisabledBackground = useThemeColor("buttonDisabledBackground");
   const buttonDisabledText = useThemeColor("buttonDisabledText");
   const textColor = useThemeColor("text");
@@ -62,11 +68,11 @@ export default function ResetPasswordComponent() {
     <ScrollWrapper scrollHeight={50}>
       <View style={[styles.container, { bottom: dynamicBottom }]}>
         <Text style={[styles.title, { color: textColor }]}>
-          {"Reset\nPassword"}
+          {t("auth.resetPasswordTitle")}
         </Text>
 
         <Text style={[styles.description, { color: buttonDisabledText }]}>
-          Please enter your email. We will send you a link to reset your password.
+          {t("auth.resetPasswordDescription")}
         </Text>
 
         <EmailField
@@ -98,7 +104,7 @@ export default function ResetPasswordComponent() {
                 { color: isDisabled ? buttonDisabledText : buttonText },
               ]}
             >
-              Send
+              {t("auth.send")}
             </Text>
           )}
 
@@ -107,12 +113,12 @@ export default function ResetPasswordComponent() {
         </TouchableOpacity>
         <View style={styles.loginRow}>
           <Text style={[styles.loginText2, { color: textColor }]}>
-            Remember Password?
+            {t("auth.rememberPassword")}
           </Text>
           <TouchableOpacity
             onPress={() => router.replace(routerPathnames.login)}
           >
-            <Text style={styles.loginLink}>Login</Text>
+            <Text style={styles.loginLink}>{t("login")}</Text>
           </TouchableOpacity>
         </View>
       </View>

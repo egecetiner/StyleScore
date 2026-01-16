@@ -1,5 +1,6 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useCallback, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   StyleSheet,
   View,
@@ -22,6 +23,7 @@ import ScrollWrapper from "@/components/ScrollWrapper";
 import { routerPathnames } from "@/utils/constants/routes";
 
 export default function LastStep() {
+  const { t } = useTranslation();
   const buttonDisabledBackground = useThemeColor("buttonDisabledBackground");
   const buttonDisabledText = useThemeColor("buttonDisabledText");
   const textColor = useThemeColor("text");
@@ -61,18 +63,16 @@ export default function LastStep() {
           <Text
             style={[styles.title, { color: textColor }]}
           >
-            Last Step
+            {t("auth.lastStepTitle")}
           </Text>
           <Text
             style={[styles.description, { color: buttonDisabledText }]}
           >
-            {
-              "We ask for your gender to ensure fair competition and maintain the accuracy of poll results. Your gender selection cannot be changed later!"
-            }
+            {t("auth.lastStepDescription")}
           </Text>
 
           <TextInput
-            placeholder={"Nickname"}
+            placeholder={t("auth.nicknamePlaceholder")}
             onChangeText={(text) => handleChange("nickname", text)}
             value={formData.nickname}
             style={[
@@ -107,7 +107,7 @@ export default function LastStep() {
                   { color: formData.gender ? textColor : placeholderColor },
                 ]}
               >
-                {formData.gender ? fetchGenders[formData.gender] : "Gender"}
+                {formData.gender ? (fetchGenders as any)[formData.gender] : t("auth.genderPlaceholder")}
               </Text>
             </View>
 
@@ -150,7 +150,7 @@ export default function LastStep() {
                 }
               ]}
             >
-              Continue
+              {t("auth.continue")}
             </Text>
           </TouchableOpacity>
         </View>

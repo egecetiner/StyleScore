@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import { useThemeColor } from '@/hooks/useThemeColor';
+import { useTranslation } from 'react-i18next';
 
 interface FavoriteStylistBoxProps {
   image: any;
@@ -10,8 +11,9 @@ interface FavoriteStylistBoxProps {
 }
 
 const FavoriteStylistBox = ({ image, name, point, borderColor }: FavoriteStylistBoxProps) => {
+  const { t } = useTranslation();
   const background = useThemeColor("background");
-const textColor = useThemeColor('text');
+  const textColor = useThemeColor('text');
   return (
     <View style={styles.container}>
       <View style={[styles.avatarWrapper, { borderColor }]}>
@@ -26,7 +28,7 @@ const textColor = useThemeColor('text');
         {name}
       </Text>
       <Text numberOfLines={1} ellipsizeMode="tail" style={[styles.pointText, { color: textColor }]}>
-        {point} Puan
+        {point} {t("pts")}
       </Text>
     </View>
   );

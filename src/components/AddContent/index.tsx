@@ -26,8 +26,8 @@ import ArrowDown from "@/assets/icons/arrow-down.svg";
 import { routerPathnames } from "@/utils/constants/routes";
 
 const BOTTOM_SHEET_ITEMS = [
-  { label: "Yes", value: true },
-  { label: "No", value: false },
+  { label: "yes", value: true },
+  { label: "no", value: false },
 ];
 
 export default function AddContentComponent() {
@@ -46,7 +46,9 @@ export default function AddContentComponent() {
   const [permissionComment, setPermissionComment] = useState<boolean>(true);
   const [permissionMessage, setPermissionMessage] = useState<boolean>(true);
 
-  const bottomSheetItems = useRef(BOTTOM_SHEET_ITEMS).current;
+  const bottomSheetItems = useRef(
+    BOTTOM_SHEET_ITEMS.map((item) => ({ ...item, label: t(item.label) }))
+  ).current;
 
   const checkMediaConstraints = (result: any) => {
     const { type, duration, fileSize } = result.assets[0];
@@ -225,7 +227,7 @@ export default function AddContentComponent() {
           { color: textColor, marginTop: 16, marginBottom: 10 },
         ]}
       >
-        {"Kullanıcılar profilini görebilsin mi?"}
+        {t("canSeeProfile")}
       </Text>
 
       <TouchableOpacity
@@ -240,7 +242,7 @@ export default function AddContentComponent() {
         onPress={() => handleSnapPress("message")}
       >
         <Text style={[styles.menuTextLabel, { color: textColor }]}>
-          {permissionMessage ? "Yes" : "No"}
+          {permissionMessage ? t("yes") : t("no")}
         </Text>
 
         <ArrowDown color={textColor} />
@@ -253,7 +255,7 @@ export default function AddContentComponent() {
               { color: textColor, marginTop: 16, marginBottom: 10 },
             ]}
           >
-            {"Kullanıcılar yorum yapabilsin mi?"}
+            {t("canComment")}
           </Text>
           <TouchableOpacity
             style={[
@@ -263,7 +265,7 @@ export default function AddContentComponent() {
             onPress={() => handleSnapPress("comment")}
           >
             <Text style={[styles.menuTextLabel, { color: textColor }]}>
-              {permissionComment ? "Yes" : "No"}
+              {permissionComment ? t("yes") : t("no")}
             </Text>
 
             <ArrowDown color={textColor} />

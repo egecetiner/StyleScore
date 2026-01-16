@@ -4,25 +4,30 @@ import { router } from "expo-router";
 import { Entypo } from "@expo/vector-icons";
 import ScrollWrapper from "@/components/ScrollWrapper";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { styles } from "./Welcome.styles";
 import { routerPathnames } from "@/utils/constants/routes";
 
-const rules = [
-  {
-    title: "Be yourself.",
-    description: "Make sure to share only your own style, look, or outfit.",
-  },
-  {
-    title: "Play it cool.",
-    description: "Respect others and score fairly.",
-  },
-  {
-    title: "Be proactive.",
-    description: "Always report inappropriate content.",
-  },
-];
+
 
 export default function WelcomeComponent() {
+  const { t } = useTranslation();
+
+  /* eslint-disable react-hooks/exhaustive-deps */
+  const rules = useMemo(() => [
+    {
+      title: t("auth.rules.beYourself"),
+      description: t("auth.rules.beYourselfDesc"),
+    },
+    {
+      title: t("auth.rules.playItCool"),
+      description: t("auth.rules.playItCoolDesc"),
+    },
+    {
+      title: t("auth.rules.beProactive"),
+      description: t("auth.rules.beProactiveDesc"),
+    },
+  ], []);
   const buttonDisabledText = useThemeColor("buttonDisabledText");
   const textColor = useThemeColor("text");
   const buttonBackground = useThemeColor("buttonBackground");
@@ -36,9 +41,9 @@ export default function WelcomeComponent() {
   return (
     <ScrollWrapper>
       <View style={[styles.container, { bottom: bottomOffset }]}>
-        <Text style={[styles.title, { color: textColor }]}>Welcome</Text>
+        <Text style={[styles.title, { color: textColor }]}>{t("auth.welcome")}</Text>
         <Text style={[styles.subTitle, { color: buttonDisabledText }]}>
-          Please follow these House Rules.
+          {t("auth.houseRules")}
         </Text>
 
         {rules.map((rule, index) => (
@@ -57,7 +62,7 @@ export default function WelcomeComponent() {
           onPress={() => router.navigate(routerPathnames.home)}
           style={[styles.button, { backgroundColor: buttonBackground }]}
         >
-          <Text style={[styles.buttonText, { color: buttonText }]}>Continue</Text>
+          <Text style={[styles.buttonText, { color: buttonText }]}>{t("auth.continue")}</Text>
         </TouchableOpacity>
       </View>
     </ScrollWrapper>

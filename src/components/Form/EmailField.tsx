@@ -1,5 +1,6 @@
 import { TextInput } from "react-native";
 import { Controller, Control } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 
 type Props = {
   control: Control<any>;
@@ -16,6 +17,7 @@ const EmailField = ({
   inputBackground,
   borderColor,
 }: Props) => {
+  const { t } = useTranslation();
   return (
     <Controller
       control={control}
@@ -24,7 +26,7 @@ const EmailField = ({
         <TextInput
           keyboardType="email-address"
           textContentType="emailAddress"
-          placeholder="Email"
+          placeholder={t("email")}
           value={field.value}
           onChangeText={field.onChange}
           style={[

@@ -7,7 +7,9 @@ import en from "./en.json";
 
 const resources = {
   "tr-TR": { translation: tr },
+  "tr": { translation: tr },
   "en-US": { translation: en },
+  "en": { translation: en },
 };
 
 let isI18nInitialized = false;
@@ -47,15 +49,17 @@ const initI18n = async () => {
       console.error("i18n initialization failed:", error);
       // Fallback to default language on error
       // eslint-disable-next-line import/no-named-as-default-member
-      await i18next.use(initReactI18next).init({
-        compatibilityJSON: "v4",
-        resources,
-        lng: "en-US",
-        fallbackLng: "en-US",
-        interpolation: {
-          escapeValue: false,
-        },
-      });
+      if (!i18next.isInitialized) {
+        await i18next.use(initReactI18next).init({
+          compatibilityJSON: "v4",
+          resources,
+          lng: "en",
+          fallbackLng: "en",
+          interpolation: {
+            escapeValue: false,
+          },
+        });
+      }
       isI18nInitialized = true;
     }
   })();

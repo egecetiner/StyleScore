@@ -12,7 +12,7 @@ import { useTranslation } from "react-i18next";
 import { BottomSheetView } from "@gorhom/bottom-sheet";
 import BackIcon from "@/assets/icons/back.svg";
 import CopyIcon from "@/assets/icons/copy.svg";
-import { reportItems } from "@/utils/constants/basicConstants";
+import { useReportItems } from "@/utils/constants/basicConstants";
 import * as Clipboard from "expo-clipboard";
 import { Entypo } from "@expo/vector-icons";
 
@@ -35,11 +35,12 @@ const SettingsContent = ({
   type: BottomSheetSettingsType
 }) => {
   const { t } = useTranslation();
+  const reportItems = useReportItems();
   const [step, setStep] = useState(SettingsStep.Main);
   const [selectedReasons, setSelectedReasons] = useState([]);
   const textColor = useThemeColor("text");
 
-  const toggleSelection = (item: { label: string; value: string }) => {
+  const toggleSelection = (item: any) => {
     setSelectedReasons((prev: any) =>
       prev.some((reason: any) => reason.value === item.value)
         ? prev.filter((reason: any) => reason.value !== item.value)
@@ -48,7 +49,7 @@ const SettingsContent = ({
   };
   const messageSettingsItems = [
     {
-      label: "Copy Message",
+      label: t("copyMessage"),
       icon: CopyIcon,
       onPress: async () => {
         await Clipboard.setStringAsync(messageItem.text);
@@ -56,12 +57,12 @@ const SettingsContent = ({
       },
     },
     {
-      label: "Delete the Message for Everyone",
+      label: t("deleteMessage"),
       icon: DeletePollIcon,
       onPress: () => console.log("3"),
     },
     {
-      label: "Report the Message", // kendini reportlayamaz bunun varlığına id kontrolü
+      label: t("reportMessage"), // kendini reportlayamaz bunun varlığına id kontrolü
       icon: ReportPollIcon,
       onPress: () => setStep(SettingsStep.Report),
     },
@@ -69,12 +70,12 @@ const SettingsContent = ({
 
   const chatSettingsItems = [
     {
-      label: "Delete the Conversation",
+      label: t("deleteConversation"),
       icon: DeletePollIcon,
       onPress: () => console.log("3"),
     },
     {
-      label: "Block User",
+      label: t("blockUser"),
       icon: BlockUserIcon,
       onPress: () => console.log("3"),
     },
@@ -83,12 +84,12 @@ const SettingsContent = ({
 
   const profileSettingsItems = [
     {
-      label: "Report User",
+      label: t("reportUser"),
       icon: ReportPollIcon,
       onPress: () => setStep(SettingsStep.Report),
     },
     {
-      label: "Block User",
+      label: t("blockUser"),
       icon: BlockUserIcon,
       onPress: () => console.log("3"),
     },
@@ -96,12 +97,12 @@ const SettingsContent = ({
 
   const commentSettingsItems = [
     {
-      label: "Report the Comment",
+      label: t("reportComment"),
       icon: ReportPollIcon,
       onPress: () => setStep(SettingsStep.Report),
     },
     {
-      label: "Block User",
+      label: t("blockUser"),
       icon: BlockUserIcon,
       onPress: () => console.log("3"),
     },
@@ -109,7 +110,7 @@ const SettingsContent = ({
 
   if (type === BottomSheetSettingsType.Comment && commentItem?.commentorId === "kendiId") {
     commentSettingsItems.unshift({
-      label: "Delete comment",
+      label: t("deleteComment"),
       icon: DeletePollIcon,
       onPress: () => console.log("1"),
     });
@@ -117,12 +118,12 @@ const SettingsContent = ({
 
   const pollSettingsItems = [
     {
-      label: "Report the Poll",
+      label: t("reportPoll"),
       icon: ReportPollIcon,
       onPress: () => setStep(SettingsStep.Report),
     },
     {
-      label: "Block User",
+      label: t("blockUser"),
       icon: BlockUserIcon,
       onPress: () => console.log("3"),
     },
@@ -171,7 +172,7 @@ const SettingsContent = ({
             </TouchableOpacity>
             <View style={{ flex: 1, marginRight: 65 }}>
               <Text style={[styles.headerText, { color: textColor }]}>
-                Reason for Reporting
+                {t("reportReason")}
               </Text>
             </View>
 
@@ -193,13 +194,13 @@ const SettingsContent = ({
       {step === SettingsStep.Thanks && (
         <>
           <Text style={[styles.headerText, { color: textColor }]}>
-            Thank you for your help!
+            {t("thanksTitle")}
           </Text>
           <View style={styles.iconContainer}>
             <ThanksIcon width={150} height={150} />
           </View>
           <Text style={[styles.infoText, { color: textColor }]}>
-            Your report has been forwarded to our moderation team.
+            {t("thanksMessage")}
           </Text>
           <GenericButton
             containerStyle={styles.buttonContainer}
@@ -210,7 +211,7 @@ const SettingsContent = ({
       )}
       {step === SettingsStep.Copied && (
         <>
-          <Text style={[styles.headerText, { color: textColor }]}>Copied!</Text>
+          <Text style={[styles.headerText, { color: textColor }]}>{t("copied")}</Text>
           <View style={styles.iconContainer}>
             <Entypo name="check" size={50} color="black" />
           </View>

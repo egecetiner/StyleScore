@@ -1,4 +1,5 @@
 import { initI18n } from "@/i18n";
+import { useTranslation } from "react-i18next";
 import { DarkTheme } from "@/utils/constants/colors";
 import { DefaultTheme, ThemeProvider as NavigationThemeProvider } from "@react-navigation/native";
 import { ThemeProvider } from "@/context/ThemeContext";
@@ -31,6 +32,7 @@ export default function RootLayout() {
     SenRegular: require("../assets/fonts/Sen-Regular.ttf"),
     SenSemiBold: require("../assets/fonts/Sen-SemiBold.ttf"),
   });
+  const { t } = useTranslation();
   const { checkNetwork } = useCheckNetwork();
 
   useEffect(() => {
@@ -101,7 +103,7 @@ export default function RootLayout() {
                     name="settings"
                     options={{
                       header: () => {
-                        return <DetailsHeader title={"Settings"} />;
+                        return <DetailsHeader title={t("detailsSettings")} />;
                       },
                     }}
                   />
@@ -109,7 +111,7 @@ export default function RootLayout() {
                     name="following"
                     options={{
                       header: () => {
-                        return <DetailsHeader title={"Following"} />;
+                        return <DetailsHeader title={t("detailsFollowing")} />;
                       },
                     }}
                   />
@@ -117,7 +119,7 @@ export default function RootLayout() {
                     name="followers"
                     options={{
                       header: () => {
-                        return <DetailsHeader title={"Followers"} />;
+                        return <DetailsHeader title={t("detailsFollowers")} />;
                       },
                     }}
                   />
@@ -125,7 +127,7 @@ export default function RootLayout() {
                     name="editProfile"
                     options={{
                       header: () => {
-                        return <DetailsHeader title={"Edit Profile"} />;
+                        return <DetailsHeader title={t("detailsEditProfile")} />;
                       },
                     }}
                   />

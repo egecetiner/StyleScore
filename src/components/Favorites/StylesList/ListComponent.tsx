@@ -2,15 +2,17 @@ import { View, Text, StyleSheet } from "react-native";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { Image } from "expo-image";
 import { formatRank, truncateName } from "@/utils/scripts/basicScripts";
+import { useTranslation } from "react-i18next";
 
 const ListComponent = ({ item, index }: any) => {
+  const { t } = useTranslation();
   const background = useThemeColor("background");
   const buttonDisabledText = useThemeColor("buttonDisabledText");
   const buttonText = useThemeColor("text");
-    const buttonBackground = useThemeColor("rateColor");
+  const buttonBackground = useThemeColor("rateColor");
   return (
     <View style={[styles.listItem, { backgroundColor: index === 4 ? buttonBackground : background }]} key={index}>
-      <Text style={[styles.rankText, { color:index === 4 ? buttonText : buttonDisabledText }]}>
+      <Text style={[styles.rankText, { color: index === 4 ? buttonText : buttonDisabledText }]}>
         {formatRank(item.rank)}
       </Text>
 
@@ -21,7 +23,7 @@ const ListComponent = ({ item, index }: any) => {
       </Text>
 
       <Text style={[styles.pointText, { color: index === 4 ? buttonText : buttonDisabledText }]}>
-        {formatRank(item.point)} Puan
+        {formatRank(item.point)} {t("pts")}
       </Text>
     </View>
   );

@@ -6,8 +6,10 @@ import { userData } from "@/utils/mockData";
 import { routerPathnames } from "@/utils/constants/routes";
 import ProfileStats from "../ProfileStats";
 import ProfileActionButton from "../ProfileActionButton";
+import { useTranslation } from "react-i18next";
 
 export default function ProfileRow() {
+  const { t } = useTranslation();
   const textColor = useThemeColor("text");
   const buttonBg = useThemeColor("buttonDisabledBackground");
 
@@ -23,22 +25,22 @@ export default function ProfileRow() {
         <ProfileStats
           textColor={textColor}
           stats={[
-            { value: userData.polls.length, label: "anket" },
+            { value: userData.polls.length, label: t("polls") },
             {
               value: userData.followers.length,
-              label: "takipçi",
+              label: t("followers"),
               onPress: () => router.navigate(routerPathnames.followers),
             },
             {
               value: userData.following.length,
-              label: "takip",
+              label: t("following"),
               onPress: () => router.navigate(routerPathnames.following),
             },
           ]}
         />
 
         <ProfileActionButton
-          label="Düzenle"
+          label={t("edit")}
           backgroundColor={buttonBg}
           onPress={() => router.navigate(routerPathnames.editProfile)}
         />

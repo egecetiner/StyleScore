@@ -7,6 +7,7 @@ import SmallMediaItem from "@/components/MediaContainer/SmallMediaItem";
 import GenericButton from "@/components/GenericButton";
 import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
+import { useTranslation } from "react-i18next";
 
 const GoProfileContent = ({
     bottomSheetPollItem,
@@ -20,17 +21,18 @@ const GoProfileContent = ({
     const competitionBorderColor = useThemeColor("competitionBorderColor");
     const textColor = useThemeColor("text");
     const borderColor = useThemeColor("borderColor");
+    const { t } = useTranslation();
 
     return (
         <BottomSheetView>
             <View style={[styles.headerContainer, { borderColor }]}>
                 <Text style={[styles.headerText, { color: textColor }]}>
-                    Profile Git
+                    {t("goProfileHeader")}
                 </Text>
             </View>
             <View>
                 <Text style={[styles.labelText, { color: textColor }]}>
-                    Profiline gitmek istediğin kişiyi seç
+                    {t("selectProfileToVisit")}
                 </Text>
 
                 <View style={[styles.mediaContainer, { justifyContent: bottomSheetPollItem?.medias.some(m => m.hasLeft) ? 'space-evenly' : 'space-between' }]}>
@@ -85,7 +87,7 @@ const GoProfileContent = ({
                     }
 
                     }
-                    text="Git"
+                    text={t("go")}
                 />
             </View>
 

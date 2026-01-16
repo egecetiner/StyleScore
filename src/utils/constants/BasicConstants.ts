@@ -69,16 +69,23 @@ export const genderIcons = {
   [Genders.Others]: Others,
 };
 
-export const reportItems = [
-  { label: "Sexual Content", value: "sexual-content" },
-  { label: "Offensive Language", value: "offensive-language" },
-  {
-    label: "Hate Speech or Discrimination",
-    value: "hate-speech-discrimination",
-  },
-  { label: "Terrorist Content", value: "terrorist-content" },
-  { label: "Out of Context", value: "out-of-context" },
-  { label: "Violence or Harmful Content", value: "violence-harmful-content" },
-  { label: "Scam or Misleading Information", value: "scam-misleading-info" },
-  { label: "Spam or Fake Content", value: "spam-fake-content" },
-];
+export const useReportItems = () => {
+  const { t } = useTranslation();
+
+  return useMemo(
+    () => [
+      { label: t("sexualContent"), value: "sexual-content" },
+      { label: t("offensiveLanguage"), value: "offensive-language" },
+      {
+        label: t("hateSpeech"),
+        value: "hate-speech-discrimination",
+      },
+      { label: t("terroristContent"), value: "terrorist-content" },
+      { label: t("outOfContext"), value: "out-of-context" },
+      { label: t("violence"), value: "violence-harmful-content" },
+      { label: t("scam"), value: "scam-misleading-info" },
+      { label: t("spam"), value: "spam-fake-content" },
+    ],
+    [t]
+  );
+};
