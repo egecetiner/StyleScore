@@ -23,7 +23,7 @@
 		340BE03B13EC7AC6F40BCD61 /* Pods-StyleScore.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-StyleScore.release.xcconfig"; path = "Target Support Files/Pods-StyleScore/Pods-StyleScore.release.xcconfig"; sourceTree = "<group>"; };
 		3D9E8EBB74094E6784414DBC /* Pods-StyleScore.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-StyleScore.debug.xcconfig"; path = "Target Support Files/Pods-StyleScore/Pods-StyleScore.debug.xcconfig"; sourceTree = "<group>"; };
 		4FA0A455A6FE4951FA9A1D20 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-StyleScore/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
-		760D359D738A78F7DFEAE8DE /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = StyleScore/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		760D359D738A78F7DFEAE8DE /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = StyleScore/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = StyleScore/SplashScreen.storyboard; sourceTree = "<group>"; };
 		B7E7E3F196C2D8681C8ADCE7 /* libPods-StyleScore.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-StyleScore.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
@@ -128,7 +128,6 @@
 				3D9E8EBB74094E6784414DBC /* Pods-StyleScore.debug.xcconfig */,
 				340BE03B13EC7AC6F40BCD61 /* Pods-StyleScore.release.xcconfig */,
 			);
-			name = Pods;
 			path = Pods;
 			sourceTree = "<group>";
 		};
@@ -347,6 +346,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = StyleScore/StyleScore.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 7Y5ZW5GM7S;
 				ENABLE_BITCODE = NO;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
@@ -383,6 +383,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = StyleScore/StyleScore.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 7Y5ZW5GM7S;
 				INFOPLIST_FILE = StyleScore/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (

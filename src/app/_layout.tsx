@@ -18,20 +18,9 @@ import { useCheckNetwork } from "@/utils/hooks/useCheckNetwork";
 
 SplashScreen.preventAutoHideAsync();
 
-export default function RootLayout() {
+// Inner component that uses hooks requiring i18n to be initialized
+function RootLayoutContent() {
   const colorScheme = useColorScheme();
-  const [i18nReady, setI18nReady] = useState(false);
-  const [loaded] = useFonts({
-    SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
-    IBMPlexSans: require("../assets/fonts/IBMPlexSans-Regular.ttf"),
-    IBMPlexSansMedium: require("../assets/fonts/IBMPlexSans-Medium.ttf"),
-    IBMPlexSansSemiBold: require("../assets/fonts/IBMPlexSans-SemiBold.ttf"),
-    IBMPlexSansBold: require("../assets/fonts/IBMPlexSans-Bold.ttf"),
-    SenBold: require("../assets/fonts/Sen-Bold.ttf"),
-    SenMedium: require("../assets/fonts/Sen-Medium.ttf"),
-    SenRegular: require("../assets/fonts/Sen-Regular.ttf"),
-    SenSemiBold: require("../assets/fonts/Sen-SemiBold.ttf"),
-  });
   const { t } = useTranslation();
   const { checkNetwork } = useCheckNetwork();
 
@@ -43,24 +32,6 @@ export default function RootLayout() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    const initializeI18n = async () => {
-      try {
-        await initI18n();
-        setI18nReady(true);
-      } catch (error) {
-        console.error("Failed to initialize i18n:", error);
-        // Even on error, allow the app to continue
-        setI18nReady(true);
-      }
-    };
-
-    initializeI18n();
-  }, []);
-
-  if (!loaded || !i18nReady) {
-    return null;
-  }
   return (
     <GestureHandlerRootView style={styles.container}>
       <ThemeProvider>
@@ -140,6 +111,43 @@ export default function RootLayout() {
       </ThemeProvider>
     </GestureHandlerRootView>
   );
+}
+
+export default function RootLayout() {
+  const [i18nReady, setI18nReady] = useState(false);
+  const [loaded] = useFonts({
+    SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
+    IBMPlexSans: require("../assets/fonts/IBMPlexSans-Regular.ttf"),
+    IBMPlexSansMedium: require("../assets/fonts/IBMPlexSans-Medium.ttf"),
+    IBMPlexSansSemiBold: require("../assets/fonts/IBMPlexSans-SemiBold.ttf"),
+    IBMPlexSansBold: require("../assets/fonts/IBMPlexSans-Bold.ttf"),
+    SenBold: require("../assets/fonts/Sen-Bold.ttf"),
+    SenMedium: require("../assets/fonts/Sen-Medium.ttf"),
+    SenRegular: require("../assets/fonts/Sen-Regular.ttf"),
+    SenSemiBold: require("../assets/fonts/Sen-SemiBold.ttf"),
+  });
+
+  useEffect(() => {
+    const initializeI18n = async () => {
+      try {
+        await initI18n();
+        setI18nReady(true);
+      } catch (error) {
+        console.error("Failed to initialize i18n:", error);
+        // Even on error, allow the app to continue
+        setI18nReady(true);
+      }
+    };
+
+    initializeI18n();
+  }, []);
+
+  if (!loaded || !i18nReady) {
+    return null;
+  }
+
+  // Only render the content component after i18n is ready
+  return <RootLayoutContent />;
 }
 
 const styles = StyleSheet.create({

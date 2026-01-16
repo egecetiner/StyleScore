@@ -27,9 +27,9 @@ const initI18n = async () => {
   i18nInitPromise = (async () => {
     try {
       let savedLanguage = await AsyncStorage.getItem("language");
-
       if (!savedLanguage) {
-        savedLanguage = Localization.getLocales()[0].languageTag;
+        const deviceLanguage = Localization.getLocales()[0].languageCode;
+        savedLanguage = deviceLanguage === "tr" ? "tr" : "en";
         await AsyncStorage.setItem("language", savedLanguage);
       }
 
