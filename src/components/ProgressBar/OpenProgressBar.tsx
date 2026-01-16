@@ -1,5 +1,5 @@
-import React from "react";
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, Text, TouchableOpacity, Animated } from "react-native";
+import React, { useEffect, useRef } from "react";
 import ArrowUp from "@/assets/icons/arrow-up.svg";
 import { styles } from "./ProgressBar.styles";
 import { OpenProgressBarContentProps } from "@/utils/types";
@@ -15,6 +15,22 @@ const OpenProgressBarContent: React.FC<OpenProgressBarContentProps> = ({
   const { t } = useTranslation();
   const text = useThemeColor("text");
   const progressBar = useThemeColor("progressBar");
+
+  const animatedWidth = useRef(new Animated.Value(progressPercentage)).current;
+
+  useEffect(() => {
+    Animated.timing(animatedWidth, {
+      toValue: progressPercentage,
+      duration: 500,
+      useNativeDriver: false,
+    }).start();
+  }, [progressPercentage]);
+
+  const widthInterpolation = animatedWidth.interpolate({
+    inputRange: [0, 100],
+    outputRange: ["0%", "100%"],
+  });
+
   return (
     <TouchableOpacity
       activeOpacity={1}
@@ -36,12 +52,12 @@ const OpenProgressBarContent: React.FC<OpenProgressBarContentProps> = ({
           { backgroundColor: progressBar },
         ]}
       >
-        <View
+        <Animated.View
           style={[
             styles.openProgressBarInside,
-            { width: `${progressPercentage}%`, backgroundColor: text },
+            { width: widthInterpolation, backgroundColor: text },
           ]}
-        ></View>
+        ></Animated.View>
       </View>
     </TouchableOpacity>
   );
