@@ -1,6 +1,7 @@
 import { router, Tabs, usePathname } from "expo-router";
-import { Pressable, useColorScheme } from "react-native";
+import { Pressable } from "react-native";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { useThemeContext } from "@/context/ThemeContext";
 import TabIcon from "@/components/TabIcon";
 import AddNew from "@/assets/icons/add-new.svg";
 import Badge from "@/assets/icons/badge.svg";
@@ -25,7 +26,8 @@ export default function TabLayout() {
   const backgroundColor = useThemeColor("background");
 
   const borderColor = useThemeColor("borderColor");
-  const isDarkMode = useColorScheme() === "dark";
+  const { colorScheme } = useThemeContext();
+  const isDarkMode = colorScheme === "dark";
   const pathname = usePathname();
 
   const { user } = useAuthContext();

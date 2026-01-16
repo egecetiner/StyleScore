@@ -2,7 +2,6 @@ import { useCallback, useRef, useState } from "react";
 import {
   View,
   Text,
-  useColorScheme,
   TouchableOpacity,
 } from "react-native";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
@@ -16,6 +15,7 @@ import LanguageIcon from "@/assets/icons/language.svg";
 import ChangePasswordIcon from "@/assets/icons/change-password.svg";
 
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { useThemeContext } from "@/context/ThemeContext";
 import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -44,7 +44,8 @@ const SettingsComponent = () => {
   const background = useThemeColor("background");
   const textColor = useThemeColor("text");
   const borderColor = useThemeColor("borderColor");
-  const isDarkMode = useColorScheme() === "dark";
+  const { colorScheme } = useThemeContext();
+  const isDarkMode = colorScheme === "dark";
 
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const [bottomSheetType, setBottomSheetType] = useState<SheetStep | undefined>(

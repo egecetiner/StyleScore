@@ -88,18 +88,33 @@ export const Colors = {
 };
 
 const fonts = {
+  regular: {
+    fontFamily: "IBMPlexSans",
+    fontWeight: "400" as const,
+  },
+  medium: {
+    fontFamily: "IBMPlexSansMedium",
+    fontWeight: "500" as const,
+  },
+  bold: {
+    fontFamily: "IBMPlexSansBold",
+    fontWeight: "700" as const,
+  },
   heavy: {
-    fontFamily: "sans-serif",
-    fontWeight: "700",
+    fontFamily: "IBMPlexSansBold",
+    fontWeight: "700" as const,
   },
 };
 
 export const DefaultTheme = {
   dark: false,
   colors: {
+    primary: "#262626",
     background: "#FAFAFA",
-    text: "white",
+    card: "#FAFAFA",
+    text: "#262626",
     border: "#B3B3B3",
+    notification: "#E4B362",
   },
   fonts,
 };
@@ -107,9 +122,12 @@ export const DefaultTheme = {
 export const DarkTheme = {
   dark: true,
   colors: {
+    primary: "#D1D5DB",
     background: "#1E2124",
-    text: "white",
+    card: "#1E2124",
+    text: "#D1D5DB",
     border: "#262626",
+    notification: "#B8860B",
   },
   fonts,
 };

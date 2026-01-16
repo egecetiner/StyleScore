@@ -1,12 +1,14 @@
 import React, { useMemo } from "react";
-import { TouchableOpacity, useColorScheme, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
 import { styles } from "./RateIt.styles";
 import Star from "@/assets/icons/star.svg";
 import DarkStar from "@/assets/icons/star-dark.svg";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { useThemeContext } from "@/context/ThemeContext";
 
 const Stars = ({ isVoted, handlePress, selectedStars, votedChoice }: any) => {
-  const isDarkMode = useColorScheme() === "dark";
+  const { colorScheme } = useThemeContext();
+  const isDarkMode = colorScheme === "dark";
   const starSelected = useThemeColor("starSelected");
   const starUnselected = useThemeColor("starUnselected");
 

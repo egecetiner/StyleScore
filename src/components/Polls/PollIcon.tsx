@@ -7,19 +7,20 @@ import BestPieceIcon from "@/assets/icons/best-piece.svg";
 import CompetitionIcon from "@/assets/icons/competition.svg";
 import RateItBorderIcon from "@/assets/icons/rate-it-border.svg";
 import RateItIcon from "@/assets/icons/rate-it.svg";
-import { useColorScheme } from "react-native";
+import { useThemeContext } from "@/context/ThemeContext";
 
 const PollIcon: React.FC<{ pollType: PollType, size: number }> = ({ pollType, size }) => {
-  const isDarkMode = useColorScheme() === "dark";
+  const { colorScheme } = useThemeContext();
+  const isDarkMode = colorScheme === "dark";
   const icons = {
     [PollType.HotOrNot]: isDarkMode ? <HotOrNotIcon width={size} height={size} /> : <HotOrNotBorderIcon width={size} height={size} />,
-    [PollType.BestPiece]:isDarkMode ? <BestPieceIcon width={size} height={size} /> : <BestPieceBorderIcon width={size} height={size} />,
+    [PollType.BestPiece]: isDarkMode ? <BestPieceIcon width={size} height={size} /> : <BestPieceBorderIcon width={size} height={size} />,
     [PollType.RateIt]: isDarkMode ? (
       <RateItIcon width={size} height={size} />
     ) : (
       <RateItBorderIcon width={size} height={size} />
     ),
-    [PollType.Competition]:isDarkMode ? <CompetitionIcon width={size} height={size} />: <CompetitionBorderIcon width={size} height={size} />,
+    [PollType.Competition]: isDarkMode ? <CompetitionIcon width={size} height={size} /> : <CompetitionBorderIcon width={size} height={size} />,
   };
   return icons[pollType] || null;
 };

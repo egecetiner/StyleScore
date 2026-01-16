@@ -1,6 +1,7 @@
 import { initI18n } from "@/i18n";
 import { DarkTheme } from "@/utils/constants/colors";
-import { DefaultTheme, ThemeProvider } from "@react-navigation/native";
+import { DefaultTheme, ThemeProvider as NavigationThemeProvider } from "@react-navigation/native";
+import { ThemeProvider } from "@/context/ThemeContext";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -59,79 +60,81 @@ export default function RootLayout() {
   }
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <AuthProvider>
-        <AppProvider>
-          <BottomSheetModalProvider>
-            <ThemeProvider
-              value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
-            >
-              <Stack>
-                <Stack.Screen name="index" options={{ headerShown: false }} />
-                <Stack.Screen
-                  name="(auth)"
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="(tabs)"
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="(chats)"
-                  options={{
-                    headerShown: false
-                  }}
+      <ThemeProvider>
+        <AuthProvider>
+          <AppProvider>
+            <BottomSheetModalProvider>
+              <NavigationThemeProvider
+                value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
+              >
+                <Stack>
+                  <Stack.Screen name="index" options={{ headerShown: false }} />
+                  <Stack.Screen
+                    name="(auth)"
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="(tabs)"
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="(chats)"
+                    options={{
+                      headerShown: false
+                    }}
 
-                />
-                <Stack.Screen
-                  name="otherProfile"
-                  options={{
-                    headerShown: false
-                  }}
-                />
-                <Stack.Screen
-                  name="singlePoll"
-                  options={{
-                    headerShown: false
-                  }}
-                />
-                <Stack.Screen
-                  name="settings"
-                  options={{
-                    header: () => {
-                      return <DetailsHeader title={"Settings"} />;
-                    },
-                  }}
-                />
-                <Stack.Screen
-                  name="following"
-                  options={{
-                    header: () => {
-                      return <DetailsHeader title={"Following"} />;
-                    },
-                  }}
-                />
-                <Stack.Screen
-                  name="followers"
-                  options={{
-                    header: () => {
-                      return <DetailsHeader title={"Followers"} />;
-                    },
-                  }}
-                />
-                <Stack.Screen
-                  name="editProfile"
-                  options={{
-                    header: () => {
-                      return <DetailsHeader title={"Edit Profile"} />;
-                    },
-                  }}
-                />
-              </Stack>
-              <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
-            </ThemeProvider>
-          </BottomSheetModalProvider>
-        </AppProvider>
-      </AuthProvider>
+                  />
+                  <Stack.Screen
+                    name="otherProfile"
+                    options={{
+                      headerShown: false
+                    }}
+                  />
+                  <Stack.Screen
+                    name="singlePoll"
+                    options={{
+                      headerShown: false
+                    }}
+                  />
+                  <Stack.Screen
+                    name="settings"
+                    options={{
+                      header: () => {
+                        return <DetailsHeader title={"Settings"} />;
+                      },
+                    }}
+                  />
+                  <Stack.Screen
+                    name="following"
+                    options={{
+                      header: () => {
+                        return <DetailsHeader title={"Following"} />;
+                      },
+                    }}
+                  />
+                  <Stack.Screen
+                    name="followers"
+                    options={{
+                      header: () => {
+                        return <DetailsHeader title={"Followers"} />;
+                      },
+                    }}
+                  />
+                  <Stack.Screen
+                    name="editProfile"
+                    options={{
+                      header: () => {
+                        return <DetailsHeader title={"Edit Profile"} />;
+                      },
+                    }}
+                  />
+                </Stack>
+                <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
+              </NavigationThemeProvider>
+            </BottomSheetModalProvider>
+          </AppProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </GestureHandlerRootView>
   );
 }
