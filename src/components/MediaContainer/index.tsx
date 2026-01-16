@@ -56,8 +56,14 @@ function MediaContainer({
     [selectMedia, isVoted, orderIndex]
   );
 
+  const isSelectingRef = useRef(false);
+
   const onSelectMedia = useCallback(() => {
     if (!selectCondition || !selectMedia) return;
+
+    // Prevent rapid selections
+    if (isSelectingRef.current) return;
+    isSelectingRef.current = true;
 
     selectMedia(medias[currentIndex]);
     const newRateMedias = [...rateMedias!, medias[currentIndex]];
@@ -72,6 +78,11 @@ function MediaContainer({
         animated: true,
       });
     }
+
+    // Allow next selection after 200ms
+    setTimeout(() => {
+      isSelectingRef.current = false;
+    }, 200);
   }, [selectCondition, selectMedia, medias, currentIndex, rateMedias]);
 
   const renderMediaItem = useCallback(

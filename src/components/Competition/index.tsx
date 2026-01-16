@@ -113,32 +113,44 @@ const Competition = memo(
       calculateVotes(resultGender);
     }, [calculateVotes, resultGender, isVoted, incrementVoteCount]);
 
-    const handleSelectMedia = (selectedMedia: MediaItemType) => {
-      const shallowCopy = [...rateMedias];
-      const mediaIndex = shallowCopy.findIndex((media) => media === selectedMedia);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const handleSelectMedia = useCallback((selectedMedia: MediaItemType) => {
+      setRateMedias((prevRateMedias) => {
+        const shallowCopy = [...prevRateMedias];
+        const mediaIndex = shallowCopy.findIndex((media) => media === selectedMedia);
 
-      if (mediaIndex !== -1 && orderIndex !== -1) {
-        shallowCopy[mediaIndex] = 0;
-        shallowCopy[orderIndex] = selectedMedia;
-      } else {
-        shallowCopy[orderIndex] = selectedMedia;
-      }
+        // Get current orderIndex from the closure - we need to calculate based on prevRateMedias
+        const currentOrderIndex = prevRateMedias.indexOf(0);
 
-      setRateMedias(shallowCopy);
-      const firstZeroIndex = shallowCopy.indexOf(0);
-      setOrderIndex(firstZeroIndex);
-    };
+        if (currentOrderIndex === -1) {
+          return prevRateMedias; // No empty slot
+        }
 
+        if (mediaIndex !== -1) {
+          // Media is already in the array, swap it
+          shallowCopy[mediaIndex] = 0;
+          shallowCopy[currentOrderIndex] = selectedMedia;
+        } else {
+          shallowCopy[currentOrderIndex] = selectedMedia;
+        }
+
+        const firstZeroIndex = shallowCopy.indexOf(0);
+        setOrderIndex(firstZeroIndex);
+        return shallowCopy;
+      });
+    }, []);
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     const removeMedia = useCallback((selectedMedia: MediaItemType) => {
-      const shallowCopy = [...rateMedias];
-      const newArray = shallowCopy.map((item: any) =>
-        item.uri !== selectedMedia.uri ? item : 0
-      );
-
-      const firstZeroIndex = newArray.indexOf(0);
-      setOrderIndex(firstZeroIndex);
-      setRateMedias(newArray);
-    }, [rateMedias]);
+      setRateMedias((prevRateMedias) => {
+        const newArray = prevRateMedias.map((item: any) =>
+          item.uri !== selectedMedia.uri ? item : 0
+        );
+        const firstZeroIndex = newArray.indexOf(0);
+        setOrderIndex(firstZeroIndex);
+        return newArray;
+      });
+    }, []);
 
     // Memoize computed value to prevent recalculation on every render
     const rateMediasToShow = useMemo(
