@@ -14,10 +14,14 @@ import { router, useLocalSearchParams } from "expo-router";
 import { userData } from "@/utils/mockData";
 import { routerPathnames } from "@/utils/constants/routes";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useMemo } from "react";
+
+const HEADER_HEIGHT = 45;
 
 const AnimatedHeader = ({
   setOpenFilters,
   scrollY,
+  clampedScrollY,
 }: AnimatedHeaderTypes) => {
   const textColor = useThemeColor("text");
   const borderColor = useThemeColor("borderColor");
@@ -25,17 +29,56 @@ const AnimatedHeader = ({
   const { title } = useLocalSearchParams();
   const insets = useSafeAreaInsets();
 
-  const translateY = scrollY.interpolate({
-    inputRange: [0, 45],
-    outputRange: [0, -45],
-    extrapolate: "clamp",
-  });
+  // When scrollY is 0 or negative (at top of list), header should be fully visible
+  // We create a factor that interpolates from 1 (no override) to 0 (force visible) based on scrollY
+  // scrollY <= 0: factor = 0 (header visible)
+  // scrollY >= HEADER_HEIGHT: factor = 1 (use diffClamp value)
+  const scrollBasedFactor = useMemo(() =>
+    scrollY.interpolate({
+      inputRange: [0, HEADER_HEIGHT],
+      outputRange: [0, 1],
+      extrapolate: "clamp",
+    }),
+    [scrollY]
+  );
 
-  const contentOpacity = scrollY.interpolate({
-    inputRange: [0, 45],
-    outputRange: [1, 0],
-    extrapolate: "clamp",
-  });
+  // The clamped value for translation (from diffClamp)
+  const clampedTranslateValue = useMemo(() =>
+    clampedScrollY.interpolate({
+      inputRange: [0, HEADER_HEIGHT],
+      outputRange: [0, -HEADER_HEIGHT],
+      extrapolate: "clamp",
+    }),
+    [clampedScrollY]
+  );
+
+  // Final translation: multiply by scroll factor so at top (scrollY=0) it's always 0
+  const finalTranslate = useMemo(() =>
+    Animated.multiply(clampedTranslateValue, scrollBasedFactor),
+    [clampedTranslateValue, scrollBasedFactor]
+  );
+
+  // For opacity, we need to invert the logic:
+  // When at top (scrollBasedFactor = 0), opacity should be 1
+  // Otherwise, use the diffClamp-based opacity
+  const clampedOpacityValue = useMemo(() =>
+    clampedScrollY.interpolate({
+      inputRange: [0, HEADER_HEIGHT],
+      outputRange: [1, 0],
+      extrapolate: "clamp",
+    }),
+    [clampedScrollY]
+  );
+
+  // Combine: opacity = clampedOpacity * scrollFactor + 1 * (1 - scrollFactor)
+  // Simplified: opacity = clampedOpacity * scrollFactor + 1 - scrollFactor
+  const contentOpacity = useMemo(() =>
+    Animated.add(
+      Animated.multiply(clampedOpacityValue, scrollBasedFactor),
+      Animated.subtract(1, scrollBasedFactor)
+    ),
+    [clampedOpacityValue, scrollBasedFactor]
+  );
 
   return (
     <Animated.View
@@ -44,7 +87,7 @@ const AnimatedHeader = ({
         {
           borderColor,
           backgroundColor: headerBackground,
-          transform: [{ translateY }],
+          transform: [{ translateY: finalTranslate }],
           paddingLeft: title ? 0 : 21,
           paddingTop: insets.top,
           height: 40 + insets.top,

@@ -379,7 +379,8 @@ export interface CreateBoxProps {
 
 export interface AnimatedHeaderTypes {
   setOpenFilters: () => void;
-  scrollY: Animated.Value
+  scrollY: Animated.Value;
+  clampedScrollY: Animated.AnimatedDiffClamp<number>;
 }
 
 // Profile Types

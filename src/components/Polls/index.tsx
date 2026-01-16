@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef } from "react";
+import React, { useState, useCallback, useRef, useMemo } from "react";
 import {
   Animated,
   FlatList,
@@ -20,6 +20,8 @@ import AnimatedHeader from "../Headers/AnimatedHeader";
 import { useAppContext } from "@/context/AppContext";
 import { usePathname } from "expo-router";
 import { PollsBottomSheetContent } from "./BottomSheetContents";
+
+const HEADER_HEIGHT = 45;
 
 export default function PollsComponent() {
   const pathname = usePathname();
@@ -51,6 +53,16 @@ export default function PollsComponent() {
     resultGender: genderTypes,
   });
   const scrollY = useRef(new Animated.Value(0)).current;
+
+  // diffClamp for bidirectional header animation
+  // This clamps the accumulated scroll delta to [0, HEADER_HEIGHT]
+  // When scrolling down: value increases towards HEADER_HEIGHT (header hides)
+  // When scrolling up: value decreases towards 0 (header shows)
+  // At the top of the list (scrollY <= 0), the header always stays visible
+  const clampedScrollY = useMemo(
+    () => Animated.diffClamp(scrollY, 0, HEADER_HEIGHT),
+    [scrollY]
+  );
 
   const viewabilityConfig = useRef({
     itemVisiblePercentThreshold: 50,
@@ -148,7 +160,7 @@ export default function PollsComponent() {
 
   return (
     <View style={[styles.container, { backgroundColor }]}>
-      <AnimatedHeader setOpenFilters={openFilters} scrollY={scrollY} />
+      <AnimatedHeader setOpenFilters={openFilters} scrollY={scrollY} clampedScrollY={clampedScrollY} />
       <Animated.FlatList
         ref={flatListRef as React.RefObject<FlatList<Poll>>}
         initialNumToRender={1}
