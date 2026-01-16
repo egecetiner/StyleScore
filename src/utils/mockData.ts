@@ -14,7 +14,7 @@ export const userData = {
   polls: ["poll1", "poll2", "poll3"],
   id: 11,
   createdAt: "2024-12-28T12:00:00Z",
-  progressPollVote: 6,
+  voteCount: 6,
   progressTotalMessage: 3,
   progressFavMessage: 5,
   progressDate: "2024-12-28T12:05:00Z", //bugüne eşit değilse progressleri 0la.

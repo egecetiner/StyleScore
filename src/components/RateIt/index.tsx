@@ -30,6 +30,7 @@ import ResponsesIcon from "@/assets/icons/responses.svg";
 import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 import { truncateName } from "@/utils/scripts/basicScripts";
+import { useAppContext } from "@/context/AppContext";
 
 const RateIt = memo(
   ({
@@ -44,6 +45,7 @@ const RateIt = memo(
     const [isVoted, setIsVoted] = useState(false);
     const [score, setScore] = useState(0);
     const { t } = useTranslation();
+    const { incrementVoteCount } = useAppContext();
     const overlayOpacity = useRef(new Animated.Value(0)).current;
     const text = useThemeColor("text");
 
@@ -98,12 +100,15 @@ const RateIt = memo(
     }, [isVoted, selectedStars, overlayOpacity]);
 
     const handleVote = useCallback(() => {
-      if (Platform.OS === "ios") {
+      if (Platform.OS === "ios" && !isVoted) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+      if (!isVoted) {
+        incrementVoteCount();
       }
       setIsVoted(true);
       calculateVotes(resultGender);
-    }, [calculateVotes, resultGender]);
+    }, [calculateVotes, resultGender, isVoted, incrementVoteCount]);
 
     const memoizedProgressChart = useMemo(
       () => (
@@ -195,7 +200,7 @@ const RateIt = memo(
               >
                 <GoProfileIcon height={20} color={text} />
                 <Text style={[styles.voteNumber, { color: text }]}>
-                  {truncateName("Egectnrasdasdasdasdasdasdasdasdas",7) }
+                  {truncateName("Egectnrasdasdasdasdasdasdasdasdas", 7)}
                 </Text>
               </TouchableOpacity>
             </View>

@@ -35,6 +35,7 @@ import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 import { truncateName } from "@/utils/scripts/basicScripts";
+import { useAppContext } from "@/context/AppContext";
 
 const { width } = Dimensions.get("window");
 
@@ -51,6 +52,7 @@ const HotOrNot = memo(
     const componentWidth = useMemo(() => width - 32, []);
     const [isVoted, setIsVoted] = useState(false);
     const { t } = useTranslation();
+    const { incrementVoteCount } = useAppContext();
     const [voteData, setVoteData] = useState(() => ({
       percentages: Array(2).fill("0"), // [hotPercentage, notPercentage]
       positions: Array(2).fill(componentWidth), // [hotPosition, notPosition]
@@ -132,6 +134,9 @@ const HotOrNot = memo(
     const handleCommonEvents = () => {
       if (Platform.OS === "ios" && !isVoted) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+      if (!isVoted) {
+        incrementVoteCount();
       }
       setIsVoted(true);
       calculateVotes(resultGender);

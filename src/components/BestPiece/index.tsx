@@ -28,6 +28,7 @@ import ResponsesIcon from "@/assets/icons/responses.svg";
 import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 import { truncateName } from "@/utils/scripts/basicScripts";
+import { useAppContext } from "@/context/AppContext";
 
 const { width } = Dimensions.get("window");
 
@@ -42,6 +43,7 @@ const BestPiece = memo(
     const borderColor = useThemeColor("borderColor");
     const text = useThemeColor("text");
     const { t } = useTranslation();
+    const { incrementVoteCount } = useAppContext();
     const componentWidth = useMemo(() => (width - 48) / 2, [width]);
     const pollChoiceCount = item.medias.length;
     const [voteData, setVoteData] = useState(() => ({
@@ -129,12 +131,15 @@ const BestPiece = memo(
     );
 
     const handleVote = useCallback(() => {
-      if (Platform.OS === "ios") {
+      if (Platform.OS === "ios" && !isVoted) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+      if (!isVoted) {
+        incrementVoteCount();
       }
       setIsVoted(true);
       calculateVotes(resultGender);
-    }, [calculateVotes]);
+    }, [calculateVotes, isVoted, incrementVoteCount]);
 
     const renderPollChoice = useCallback(
       (index: number) => (

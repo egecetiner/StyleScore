@@ -6,14 +6,15 @@ import OpenProgressBar from './OpenProgressBar';
 import React from 'react';
 import { useThemeColor } from '@/hooks/useThemeColor';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAppContext } from '@/context/AppContext';
 
 const ProgressBar = () => {
     const [isOpenProgressBar, setIsOpenProgressBar] = useState(true);
     const animatedHeight = useRef(new Animated.Value(100)).current;
     const progressBarBackground = useThemeColor('progressBarBackground');
-    const progress = 6;
+    const { voteCount } = useAppContext();
     const targetProgress = 10;
-  const insets = useSafeAreaInsets();
+    const insets = useSafeAreaInsets();
 
     const toggleProgressBar = useCallback(() => {
         setIsOpenProgressBar((prev) => !prev);
@@ -28,16 +29,16 @@ const ProgressBar = () => {
         }).start();
     }, [isOpenProgressBar, animatedHeight]);
 
-    const progressPercentage = useMemo(() => (progress / targetProgress) * 100, [progress, targetProgress]);
+    const progressPercentage = useMemo(() => (voteCount / targetProgress) * 100, [voteCount, targetProgress]);
 
     const MemoizedOpenProgressBar = useMemo(() => (
         <OpenProgressBar
-            progress={progress}
+            progress={voteCount}
             targetProgress={targetProgress}
             progressPercentage={progressPercentage}
             toggleProgressBar={toggleProgressBar}
         />
-    ), [progress, targetProgress, progressPercentage, toggleProgressBar]);
+    ), [voteCount, targetProgress, progressPercentage, toggleProgressBar]);
 
     const MemoizedCloseProgressBar = useMemo(() => (
         <CloseProgressBar
@@ -47,7 +48,7 @@ const ProgressBar = () => {
     ), [progressPercentage, toggleProgressBar]);
 
     return (
-        <Animated.View style={[styles.container, { height: animatedHeight, backgroundColor: progressBarBackground, marginTop:insets.top + 10 }]}>
+        <Animated.View style={[styles.container, { height: animatedHeight, backgroundColor: progressBarBackground, marginTop: insets.top + 10 }]}>
             {isOpenProgressBar ? MemoizedOpenProgressBar : MemoizedCloseProgressBar}
         </Animated.View>
     );

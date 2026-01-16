@@ -7,7 +7,7 @@
   "nonbinarys": "Nonbinary kişiler",
   "score": "Puan",
   "responses": "yanıt",
-  "mustVoteTarget": "Anket oluşturmak için {{targetProgress}} oylamaya katılmalısın.",
+  "rewardProgress": "İki kere oy verme hakkı kazanmak için {{targetProgress}} oylamaya katıl.",
   "select": "Seç",
   "touchUpload": "Yüklemek için dokunun",
   "videoTimeLimit": "- Video 10 saniyeden uzun olamaz.",
@@ -63,44 +63,36 @@
   "onboardTitle2": "Stilinle\nFark Yarat",
   "onboardText2": "Anket oluştur, kombinlerini tart ve\nyarıştır!",
   "onboardTitle3": "Eğlenceye\nAdım At",
-  "onboardText3":"Tarzını sergile, moda tutkunlarıyla\netkileşime geç.",
+  "onboardText3": "Tarzını sergile, moda tutkunlarıyla\netkileşime geç.",
   "man": "Erkek",
   "woman": "Kadın",
   "nonbinary": "Nonbinary",
   "other": "Diğer",
-"badges": {
+  "badges": {
     "Champion-Daily-1": "Günün Yarışma Şampiyonu",
     "Champion-Daily-2": "Günün Yarışma İkincisi",
     "Champion-Daily-3": "Günün Yarışma Üçüncüsü",
-
     "Champion-Weekly-1": "Haftanın Yarışma Şampiyonu",
     "Champion-Weekly-2": "Haftanın Yarışma İkincisi",
     "Champion-Weekly-3": "Haftanın Yarışma Üçüncüsü",
-
     "Champion-Monthly-1": "Ayın Yarışma Şampiyonu",
     "Champion-Monthly-2": "Ayın Yarışma İkincisi",
     "Champion-Monthly-3": "Ayın Yarışma Üçüncüsü",
-
     "Stylist-Daily-1": "Günün Stilisti",
     "Stylist-Daily-2": "Günün İkinci Stilisti",
     "Stylist-Daily-3": "Günün Üçüncü Stilisti",
-
     "Stylist-Weekly-1": "Haftanın Stilisti",
     "Stylist-Weekly-2": "Haftanın İkinci Stilisti",
     "Stylist-Weekly-3": "Haftanın Üçüncü Stilisti",
-
     "Stylist-Monthly-1": "Ayın Stilisti",
     "Stylist-Monthly-2": "Ayın İkinci Stilisti",
     "Stylist-Monthly-3": "Ayın Üçüncü Stilisti",
-
     "Style-Daily-1": "Günün En İyi Stili",
     "Style-Daily-2": "Günün En İyi İkinci Stili",
     "Style-Daily-3": "Günün En İyi Üçüncü Stili",
-
     "Style-Weekly-1": "Haftanın En İyi Stili",
     "Style-Weekly-2": "Haftanın En İyi İkinci Stili",
     "Style-Weekly-3": "Haftanın En İyi Üçüncü Stili",
-
     "Style-Monthly-1": "Ayın En İyi Stili",
     "Style-Monthly-2": "Ayın En İyi İkinci Stili",
     "Style-Monthly-3": "Ayın En İyi Üçüncü Stili"

@@ -19,6 +19,7 @@ import {
   openPollSettings,
   openResults,
 } from "@/utils/scripts/openBottomSheet";
+import { useAppContext } from "@/context/AppContext";
 
 const Competition = memo(
   ({
@@ -31,6 +32,7 @@ const Competition = memo(
     const borderColor = useThemeColor("borderColor");
     const { t } = useTranslation();
     const text = useThemeColor("text");
+    const { incrementVoteCount } = useAppContext();
     const [isVoted, setIsVoted] = useState(false);
     const [voteData, setVoteData] = useState(Array(4).fill("0"));
     const [rateMedias, setRateMedias] = useState<any[]>(Array(4).fill(0));
@@ -104,9 +106,12 @@ const Competition = memo(
       if (Platform.OS === "ios" && !isVoted) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
+      if (!isVoted) {
+        incrementVoteCount();
+      }
       setIsVoted(true);
       calculateVotes(resultGender);
-    }, [calculateVotes, resultGender, isVoted]);
+    }, [calculateVotes, resultGender, isVoted, incrementVoteCount]);
 
     const handleSelectMedia = (selectedMedia: MediaItemType) => {
       const shallowCopy = [...rateMedias];
