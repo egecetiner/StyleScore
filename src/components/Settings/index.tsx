@@ -48,20 +48,40 @@ const SettingsComponent = () => {
   const isDarkMode = colorScheme === "dark";
 
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
+  const isSheetOpenRef = useRef(false);
+  const pendingOpenRef = useRef<null | { type: SheetStep }>(null);
   const [bottomSheetType, setBottomSheetType] = useState<SheetStep | undefined>(
     undefined
   );
 
   const openSheet = useCallback((type: SheetStep) => {
+    if (isSheetOpenRef.current) {
+      pendingOpenRef.current = { type };
+      bottomSheetModalRef.current?.dismiss();
+      return;
+    }
+
+    isSheetOpenRef.current = true;
     setBottomSheetType(type);
-    requestAnimationFrame(() => {
+    bottomSheetModalRef.current?.present();
+  }, []);
+
+  const onSheetDismiss = useCallback(() => {
+    if (pendingOpenRef.current) {
+      const nextType = pendingOpenRef.current.type;
+      pendingOpenRef.current = null;
+
+      setBottomSheetType(nextType);
       bottomSheetModalRef.current?.present();
-    });
+      return;
+    }
+
+    isSheetOpenRef.current = false;
+    setBottomSheetType(undefined);
   }, []);
 
   const handleDismiss = useCallback(() => {
     bottomSheetModalRef.current?.dismiss();
-    setBottomSheetType(undefined);
   }, []);
 
   const BottomSheetContent = () => {
@@ -166,7 +186,7 @@ const SettingsComponent = () => {
       <CustomBottomSheet
         ref={bottomSheetModalRef}
         containerStyle={styles.contentContainer}
-        onDismiss={handleDismiss}
+        onDismiss={onSheetDismiss}
       >
         {bottomSheetType !== undefined && <BottomSheetContent />}
       </CustomBottomSheet>
