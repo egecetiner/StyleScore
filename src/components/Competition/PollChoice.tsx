@@ -157,4 +157,18 @@ const PollChoice = ({
   );
 };
 
-export default React.memo(PollChoice);
+// Custom comparison function for React.memo optimization
+function areEqual(prevProps: CompetitionPollChoiceProps, nextProps: CompetitionPollChoiceProps) {
+  // Only re-render if props that affect rendering actually changed
+  return (
+    prevProps.index === nextProps.index &&
+    prevProps.isVoted === nextProps.isVoted &&
+    prevProps.percentage === nextProps.percentage &&
+    prevProps.isVisible === nextProps.isVisible &&
+    prevProps.orderIndex === nextProps.orderIndex &&
+    prevProps.isVoteRequired === nextProps.isVoteRequired &&
+    prevProps.rateMedias[prevProps.index] === nextProps.rateMedias[nextProps.index]
+  );
+}
+
+export default React.memo(PollChoice, areEqual);

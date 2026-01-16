@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useMemo, memo } from "react";
 import {
   View,
   Text,
@@ -34,19 +34,32 @@ function MediaContainer({
     setCurrentIndex(newIndex);
   }, []);
 
-  const overlayStyle = [styles.overlay, { opacity: overlayOpacity }];
-
-  const canRemoveOverlay = Boolean(
-    setSelectedStars && !isVoted && selectedStars
+  const overlayStyle = useMemo(
+    () => [styles.overlay, { opacity: overlayOpacity }],
+    [overlayOpacity]
   );
-  const isSingleMedia = medias.length === 1;
-  const tintCondition =
-    selectedStars && !isVoted ? "light" : "systemChromeMaterialDark";
-  const selectCondition = selectMedia && !isVoted && orderIndex !== -1;
 
+  const canRemoveOverlay = useMemo(
+    () => Boolean(setSelectedStars && !isVoted && selectedStars),
+    [setSelectedStars, isVoted, selectedStars]
+  );
 
-  const onSelectMedia = () => {
-    selectCondition && selectMedia(medias[currentIndex]);
+  const isSingleMedia = useMemo(() => medias.length === 1, [medias.length]);
+
+  const tintCondition = useMemo(
+    () => (selectedStars && !isVoted ? "light" : "systemChromeMaterialDark"),
+    [selectedStars, isVoted]
+  );
+
+  const selectCondition = useMemo(
+    () => selectMedia && !isVoted && orderIndex !== -1,
+    [selectMedia, isVoted, orderIndex]
+  );
+
+  const onSelectMedia = useCallback(() => {
+    if (!selectCondition || !selectMedia) return;
+
+    selectMedia(medias[currentIndex]);
     const newRateMedias = [...rateMedias!, medias[currentIndex]];
     const ratedUris = newRateMedias.map((item) => item.uri);
 
@@ -59,7 +72,28 @@ function MediaContainer({
         animated: true,
       });
     }
-  };
+  }, [selectCondition, selectMedia, medias, currentIndex, rateMedias]);
+
+  const renderMediaItem = useCallback(
+    (media: any, index: number) => (
+      <TouchableOpacity
+        activeOpacity={1}
+        delayLongPress={200}
+        key={index}
+        style={[styles.imageWrapper, { width }]}
+      >
+        <MediaItem
+          media={media}
+          overlayStyle={overlayStyle}
+          selectedStars={selectedStars || 0}
+          currentIndex={currentIndex}
+          itemIndex={index}
+          isVisible={isVisible}
+        />
+      </TouchableOpacity>
+    ),
+    [overlayStyle, selectedStars, currentIndex, isVisible]
+  );
 
   return (
     <View style={styles.carouselContainer}>
@@ -132,27 +166,24 @@ function MediaContainer({
           onMomentumScrollEnd={handleMomentumScrollEnd}
           scrollEventThrottle={16}
         >
-          {medias.map((media, index) => (
-            <TouchableOpacity
-              activeOpacity={1}
-              delayLongPress={200}
-              key={index}
-              style={[styles.imageWrapper, { width }]}
-            >
-              <MediaItem
-                media={media}
-                overlayStyle={overlayStyle}
-                selectedStars={selectedStars || 0}
-                currentIndex={currentIndex}
-                itemIndex={index}
-                isVisible={isVisible}
-              />
-            </TouchableOpacity>
-          ))}
+          {medias.map((media, index) => renderMediaItem(media, index))}
         </ScrollView>
       )}
     </View>
   );
 }
 
-export default MediaContainer;
+// Custom comparison function for React.memo
+function areEqual(prevProps: MediaContainerProps, nextProps: MediaContainerProps) {
+  return (
+    prevProps.medias === nextProps.medias &&
+    prevProps.selectedStars === nextProps.selectedStars &&
+    prevProps.overlayOpacity === nextProps.overlayOpacity &&
+    prevProps.isVoted === nextProps.isVoted &&
+    prevProps.isVisible === nextProps.isVisible &&
+    prevProps.orderIndex === nextProps.orderIndex &&
+    prevProps.rateMedias === nextProps.rateMedias
+  );
+}
+
+export default memo(MediaContainer, areEqual);

@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useState, useMemo } from "react";
 import { View, Platform, Text, TouchableOpacity } from "react-native";
 import TitleContainer from "../TitleContainer";
 import { styles } from "./Competition.styles";
@@ -135,6 +135,31 @@ const Competition = memo(
       setRateMedias(newArray);
     };
 
+    // Memoize computed value to prevent recalculation on every render
+    const rateMediasToShow = useMemo(
+      () => (rateMedias.every((val) => val === 0) && isVoted ? item.medias : rateMedias),
+      [rateMedias, isVoted, item.medias]
+    );
+
+    // Memoize renderPollChoice to prevent inline map recreation
+    const renderPollChoice = useCallback(
+      (_: any, index: number) => (
+        <PollChoice
+          key={index}
+          index={index}
+          isVoted={isVoted}
+          percentage={voteData[index]}
+          isVoteRequired={isVoteRequired}
+          isVisible={isVisible}
+          rateMedias={rateMediasToShow}
+          removeMedia={removeMedia}
+          orderIndex={orderIndex}
+          setOrderIndex={setOrderIndex}
+        />
+      ),
+      [isVoted, voteData, isVoteRequired, isVisible, rateMediasToShow, orderIndex]
+    );
+
     return (
       <View style={[styles.container, { borderColor, marginBottom: isVoted ? 0 : 16 }]}>
         <TitleContainer
@@ -157,24 +182,7 @@ const Competition = memo(
             { marginBottom: isVoted ? 0 : 8 },
           ]}
         >
-          {voteData.map((_, index) => (
-            <PollChoice
-              key={index}
-              index={index}
-              isVoted={isVoted}
-              percentage={voteData[index]}
-              isVoteRequired={isVoteRequired}
-              isVisible={isVisible}
-              rateMedias={
-                rateMedias.every((val) => val === 0) && isVoted
-                  ? item.medias
-                  : rateMedias
-              }
-              removeMedia={removeMedia}
-              orderIndex={orderIndex}
-              setOrderIndex={setOrderIndex}
-            />
-          ))}
+          {voteData.map(renderPollChoice)}
         </View>
 
         {isVoted ? (
