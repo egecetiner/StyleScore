@@ -59,7 +59,7 @@ const StylistPointsAnimation: React.FC<StylistPointsAnimationProps> = ({
             ]}
         >
             <View style={styles.crownWrapper}>
-                <FontAwesome6 name="crown" size={40} color={bg} />
+                <FontAwesome6 name="crown" size={60} color={bg} />
                 <Animated.Text style={[styles.text, { color: textColor }]}>
                     {`+${points}`}
                 </Animated.Text>
@@ -83,9 +83,9 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     text: {
-        bottom: 6,
+        bottom: 12,
         position: 'absolute',
-        fontSize: 12,
+        fontSize: 14,
         fontWeight: '700',
         color: '#3A3D40',
         textAlign: "center"
