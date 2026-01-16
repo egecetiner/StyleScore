@@ -5,8 +5,10 @@ import { styles } from "./MediaContainer.styles";
 import { MediaItemProps } from "@/utils/types";
 import { Image } from "expo-image";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { useTranslation } from "react-i18next";
 
 function SmallMediaItem({ media, size }: MediaItemProps) {
+  const { t } = useTranslation();
   const textColor = useThemeColor("text");
   const competitionLayoutColor = useThemeColor("progressBarBackground");
 
@@ -24,7 +26,7 @@ function SmallMediaItem({ media, size }: MediaItemProps) {
         ]}
       >
         <Text style={[localStyles.leftText, { color: textColor, opacity: 0.4 }]}>
-          Ayrıldı
+          {t("left")}
         </Text>
       </View>
     );

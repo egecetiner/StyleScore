@@ -5,6 +5,7 @@ import { styles } from "./MediaContainer.styles";
 import { MediaItemProps } from "@/utils/types";
 import { Image } from "expo-image";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { useTranslation } from "react-i18next";
 
 function MediaItem({
   media,
@@ -15,15 +16,16 @@ function MediaItem({
   isVisible,
   isStop,
 }: MediaItemProps) {
+  const { t } = useTranslation();
   const textColor = useThemeColor("text");
   const competitionLayoutColor = useThemeColor("progressBarBackground");
 
   // If contestant has left the competition, show placeholder
   if (media.hasLeft) {
-    return ( 
+    return (
       <View style={[styles.container, localStyles.leftContainer, { backgroundColor: competitionLayoutColor }]}>
         <Text style={[localStyles.leftText, { color: textColor, opacity: 0.4 }]}>
-          Bu yarışmacı yarışmadan ayrıldı.
+          {t("contestantLeft")}
         </Text>
       </View>
     );
