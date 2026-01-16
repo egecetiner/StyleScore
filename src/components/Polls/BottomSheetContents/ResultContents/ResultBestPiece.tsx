@@ -112,7 +112,8 @@ const ResultBestPiece = ({
     if (isVoted) {
       calculateVotes(selectedGender);
     }
-  }, [selectedGender, isVoted, calculateVotes]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedGender]);
 
 
   const renderPollChoice = useCallback(

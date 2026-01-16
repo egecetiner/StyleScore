@@ -74,7 +74,8 @@ const ResultCompetition = ({
     if (isVoted) {
       calculateVotes(selectedGender);
     }
-  }, [selectedGender, isVoted, calculateVotes]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedGender]);
 
   return (
     <BottomSheetView>

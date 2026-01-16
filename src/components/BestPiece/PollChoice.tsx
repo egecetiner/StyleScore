@@ -26,7 +26,8 @@ const PollChoice = ({
       borderTopRightRadius: borderRadius,
       borderBottomRightRadius: borderRadius,
     };
-  }, [positionAnim, percentage, index, pressChoice]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [positionAnim, percentage]);
 
   const textColor = useThemeColor("text");
   const pollChoiceBackground = useThemeColor("pollChoiceBackground");
@@ -35,7 +36,8 @@ const PollChoice = ({
   const handleVoteAgain = useCallback(() => {
     setPressChoice(index);
     handleVote && handleVote();
-  }, [handleVote, index]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [handleVote]);
 
   const containerStyleCondition = useMemo(
     () => ({

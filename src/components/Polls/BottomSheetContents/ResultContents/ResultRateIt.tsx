@@ -62,7 +62,8 @@ const ResultRateIt = ({
     if (isVoted) {
       calculateVotes(selectedGender);
     }
-  }, [selectedGender, isVoted, calculateVotes]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedGender]);
 
   const memoizedProgressChart = useMemo(
     () => <ProgressChart score={score} isVoted={true} isVoteRequired={true} />,

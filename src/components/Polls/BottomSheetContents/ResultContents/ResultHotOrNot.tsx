@@ -103,7 +103,8 @@ const ResultHotOrNot = ({
     if (isVoted) {
       calculateVotes(selectedGender);
     }
-  }, [selectedGender, isVoted, calculateVotes]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedGender]);
 
   const hotPosition = positionAnims[0];
   const hotPercentage = voteData.percentages[0];

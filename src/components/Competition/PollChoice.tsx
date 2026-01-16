@@ -67,7 +67,8 @@ const PollChoice = ({
     } else {
       animatedPercentage.value = percentage;
     }
-  }, [isVoted, percentage, orderIndex, isVoteRequired, animatedPercentage, shakeAnim, index]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isVoted, percentage, orderIndex, isVoteRequired]);
 
   // -------------------------
   // ANIMATED PROPS (TEXT)

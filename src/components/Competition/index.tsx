@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useState, useMemo } from "react";
+import { memo, useCallback, useEffect, useState } from "react";
 import { View, Platform, Text, TouchableOpacity } from "react-native";
 import TitleContainer from "../TitleContainer";
 import { styles } from "./Competition.styles";
@@ -6,6 +6,7 @@ import { CompetitionProps, MediaItemType, PollType } from "@/utils/types";
 import * as Haptics from "expo-haptics";
 import MediaContainer from "../MediaContainer";
 
+import { useAppContext } from "@/context/AppContext";
 import PollChoice from "./PollChoice";
 import { voteNumberCompetition } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
@@ -19,7 +20,6 @@ import {
   openPollSettings,
   openResults,
 } from "@/utils/scripts/openBottomSheet";
-import { useAppContext } from "@/context/AppContext";
 
 const Competition = memo(
   ({
@@ -39,7 +39,8 @@ const Competition = memo(
     const [orderIndex, setOrderIndex] = useState(0);
 
     const calculateVotes = useCallback(
-      (gender: string[]) => {
+      (gender: Array<string>, currentRateMedias?: any[]) => {
+        const mediasToUse = currentRateMedias || rateMedias;
         const totalVotes =
           gender.length === 4
             ? item.votes.all
@@ -61,7 +62,7 @@ const Competition = memo(
             );
 
         // Kullanıcı sıralamasına göre voteData oluştur
-        const percentages = rateMedias.map((media) => {
+        const percentages = mediasToUse.map((media) => {
           if (!media) return 0;
           const mediaIndex = item.medias.findIndex((m) => m.uri === media.uri);
           switch (mediaIndex) {
@@ -80,7 +81,7 @@ const Competition = memo(
 
         setVoteData(percentages);
       },
-      [item.votes, rateMedias, item.medias]
+      [item.votes, rateMedias, resultGender]
     );
 
     useEffect(() => {
@@ -90,13 +91,14 @@ const Competition = memo(
         const firstZeroIndex = item.votedChoice.indexOf(0);
         setOrderIndex(firstZeroIndex !== -1 ? firstZeroIndex : item.votedChoice.length);
         setIsVoted(true);
-        calculateVotes(resultGender);
+        calculateVotes(resultGender, item.votedChoice);
       } else if (!isVoteRequired) {
         // Oy zorunlu değilse
         setIsVoted(true);
         calculateVotes(resultGender);
       }
-    }, [item.votedChoice, isVoteRequired, resultGender, calculateVotes]);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [item.votedChoice, isVoteRequired, resultGender]);
 
     const openPollSettingsCallback = useCallback(() => {
       openPollSettings(openBottomSheet, item, isVoted);
@@ -108,10 +110,13 @@ const Competition = memo(
       }
       if (!isVoted) {
         incrementVoteCount();
+        // @ts-ignore
+        item.votedChoice = rateMedias;
       }
       setIsVoted(true);
       calculateVotes(resultGender);
-    }, [calculateVotes, resultGender, isVoted, incrementVoteCount]);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [calculateVotes, resultGender, isVoted, rateMedias]);
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
     const handleSelectMedia = useCallback((selectedMedia: MediaItemType) => {
@@ -152,31 +157,6 @@ const Competition = memo(
       });
     }, []);
 
-    // Memoize computed value to prevent recalculation on every render
-    const rateMediasToShow = useMemo(
-      () => (rateMedias.every((val) => val === 0) && isVoted ? item.medias : rateMedias),
-      [rateMedias, isVoted, item.medias]
-    );
-
-    // Memoize renderPollChoice to prevent inline map recreation
-    const renderPollChoice = useCallback(
-      (_: any, index: number) => (
-        <PollChoice
-          key={index}
-          index={index}
-          isVoted={isVoted}
-          percentage={voteData[index]}
-          isVoteRequired={isVoteRequired}
-          isVisible={isVisible}
-          rateMedias={rateMediasToShow}
-          removeMedia={removeMedia}
-          orderIndex={orderIndex}
-          setOrderIndex={setOrderIndex}
-        />
-      ),
-      [isVoted, voteData, isVoteRequired, isVisible, rateMediasToShow, orderIndex, removeMedia]
-    );
-
     return (
       <View style={[styles.container, { borderColor, marginBottom: isVoted ? 0 : 16 }]}>
         <TitleContainer
@@ -199,7 +179,24 @@ const Competition = memo(
             { marginBottom: isVoted ? 0 : 8 },
           ]}
         >
-          {voteData.map(renderPollChoice)}
+          {voteData.map((_, index) => (
+            <PollChoice
+              key={index}
+              index={index}
+              isVoted={isVoted}
+              percentage={voteData[index]}
+              isVoteRequired={isVoteRequired}
+              isVisible={isVisible}
+              rateMedias={
+                rateMedias.every((val) => val === 0) && isVoted
+                  ? item.medias
+                  : rateMedias
+              }
+              removeMedia={removeMedia}
+              orderIndex={orderIndex}
+              setOrderIndex={setOrderIndex}
+            />
+          ))}
         </View>
 
         {isVoted ? (

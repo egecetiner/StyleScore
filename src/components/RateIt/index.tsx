@@ -16,6 +16,7 @@ import Stars from "./Stars";
 import * as Haptics from "expo-haptics";
 import MediaContainer from "@/components/MediaContainer";
 
+import { useAppContext } from "@/context/AppContext";
 import { voteNumberRateIt } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
 import GenericButton from "@/components/GenericButton";
@@ -30,7 +31,6 @@ import ResponsesIcon from "@/assets/icons/responses.svg";
 import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 import { truncateName } from "@/utils/scripts/basicScripts";
-import { useAppContext } from "@/context/AppContext";
 
 const RateIt = memo(
   ({
@@ -49,6 +49,26 @@ const RateIt = memo(
     const { t } = useTranslation();
     const { incrementVoteCount } = useAppContext();
     const overlayOpacity = useRef(new Animated.Value(0)).current;
+
+    useEffect(() => {
+      if (item.votedChoice) {
+        // Daha önce oy verilmişse
+        setIsVoted(true);
+        calculateVotes(resultGender);
+      } else if (!isVoteRequired) {
+        // Oy zorunlu değilse
+        setIsVoted(true);
+        calculateVotes(resultGender);
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [item.votedChoice, isVoteRequired, resultGender]);
+
+    const handlePress = useCallback((index: number) => {
+      if (Platform.OS === "ios") {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+      setSelectedStars(index + 1);
+    }, []);
 
     const calculateVotes = useCallback(
       (genders: string[]) => {
@@ -69,22 +89,9 @@ const RateIt = memo(
 
         setScore(isNaN(newScore) ? 0 : newScore);
       },
-      [item.votes]
+      [item.votes, resultGender]
     );
 
-    useEffect(() => {
-      if (!isVoteRequired || isVoted) {
-        setIsVoted(true);
-        calculateVotes(resultGender);
-      }
-    }, [isVoteRequired, resultGender, calculateVotes, isVoted]);
-
-    const handlePress = useCallback((index: number) => {
-      if (Platform.OS === "ios") {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      }
-      setSelectedStars(index + 1);
-    }, []);
     useLayoutEffect(() => {
       if (!isVoteRequired) {
         overlayOpacity.setValue(0);
@@ -97,7 +104,7 @@ const RateIt = memo(
       });
       animation.start();
       return () => animation.stop();
-    }, [isVoted, selectedStars, overlayOpacity, isVoteRequired]);
+    }, [isVoted, selectedStars, overlayOpacity]);
 
     const handleVote = useCallback(() => {
       if (Platform.OS === "ios" && !isVoted) {
@@ -105,10 +112,13 @@ const RateIt = memo(
       }
       if (!isVoted) {
         incrementVoteCount();
+        // @ts-ignore
+        item.votedChoice = selectedStars;
       }
       setIsVoted(true);
       calculateVotes(resultGender);
-    }, [calculateVotes, resultGender, isVoted, incrementVoteCount]);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [calculateVotes, resultGender, selectedStars]);
 
     const memoizedProgressChart = useMemo(
       () => (
@@ -118,7 +128,7 @@ const RateIt = memo(
           isVoteRequired={isVoteRequired}
         />
       ),
-      [score, isVoted, isVoteRequired]
+      [score, isVoted]
     );
 
     return (
@@ -217,7 +227,5 @@ const RateIt = memo(
     );
   }
 );
-
-RateIt.displayName = "RateIt";
 
 export default RateIt;

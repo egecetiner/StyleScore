@@ -15,6 +15,7 @@ import { updatePosition } from "@/utils/scripts/updatePosition";
 import * as Haptics from "expo-haptics";
 import MediaContainer from "@/components/MediaContainer";
 
+import { useAppContext } from "@/context/AppContext";
 import { voteNumberBestPiece } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
 import {
@@ -28,7 +29,6 @@ import ResponsesIcon from "@/assets/icons/responses.svg";
 import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 import { truncateName } from "@/utils/scripts/basicScripts";
-import { useAppContext } from "@/context/AppContext";
 
 const { width } = Dimensions.get("window");
 
@@ -59,6 +59,35 @@ const BestPiece = memo(
           .map(() => new Animated.Value(componentWidth)),
       [componentWidth, pollChoiceCount]
     );
+
+    useEffect(() => {
+      if (!isVoteRequired) {
+        positionAnims.forEach((anim, index) => {
+          anim.setValue(voteData.positions[index]);
+        });
+        return;
+      }
+      voteData.positions.forEach((position, index) => {
+        updatePosition(position, positionAnims[index]);
+      });
+      return () => {
+        positionAnims.forEach((anim) => anim.stopAnimation());
+      };
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [voteData.positions, positionAnims]);
+
+    useEffect(() => {
+      if (item.votedChoice) {
+        // Daha önce oy verilmişse
+        setIsVoted(true);
+        calculateVotes(resultGender);
+      } else if (!isVoteRequired) {
+        // Oy zorunlu değilse
+        setIsVoted(true);
+        calculateVotes(resultGender);
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [item.votedChoice, isVoteRequired, resultGender]);
 
     const calculateVotes = useCallback(
       (gender: string[]) => {
@@ -105,32 +134,8 @@ const BestPiece = memo(
 
         setVoteData({ percentages, positions });
       },
-      [item.votes, componentWidth, item.medias.length]
+      [item.votes, componentWidth, resultGender]
     );
-
-    useEffect(() => {
-      if (!isVoteRequired) {
-        positionAnims.forEach((anim, index) => {
-          anim.setValue(voteData.positions[index]);
-        });
-        return;
-      }
-      voteData.positions.forEach((position, index) => {
-        updatePosition(position, positionAnims[index]);
-      });
-      return () => {
-        positionAnims.forEach((anim) => anim.stopAnimation());
-      };
-    }, [voteData.positions, positionAnims, isVoteRequired]);
-
-    useEffect(() => {
-      if (!isVoteRequired || isVoted) {
-        setIsVoted(true);
-        calculateVotes(resultGender);
-      }
-    }, [isVoteRequired, resultGender, calculateVotes, isVoted]);
-
-
 
     const handleVote = useCallback(() => {
       if (Platform.OS === "ios" && !isVoted) {
@@ -138,10 +143,13 @@ const BestPiece = memo(
       }
       if (!isVoted) {
         incrementVoteCount();
+        // @ts-ignore
+        item.votedChoice = item.medias;
       }
       setIsVoted(true);
       calculateVotes(resultGender);
-    }, [calculateVotes, isVoted, incrementVoteCount, resultGender]);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [calculateVotes]);
 
     const renderPollChoice = useCallback(
       (index: number) => (
@@ -162,7 +170,7 @@ const BestPiece = memo(
           ]}
         />
       ),
-      [voteData.percentages, positionAnims, isVoted, handleVote, componentWidth, item.votedChoice, t]
+      [voteData.percentages, positionAnims, isVoted, handleVote, componentWidth]
     );
 
     const chunkedIndices = useMemo(() => {
@@ -242,7 +250,5 @@ const BestPiece = memo(
     );
   }
 );
-
-BestPiece.displayName = "BestPiece";
 
 export default BestPiece;

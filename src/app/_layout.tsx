@@ -38,7 +38,8 @@ export default function RootLayout() {
     const intervalId = setInterval(checkNetwork, 10000);
 
     return () => clearInterval(intervalId);
-  }, [checkNetwork]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const initializeI18n = async () => {

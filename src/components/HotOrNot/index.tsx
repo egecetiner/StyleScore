@@ -22,6 +22,7 @@ import { updatePosition } from "@/utils/scripts/updatePosition";
 import * as Haptics from "expo-haptics";
 import MediaContainer from "@/components/MediaContainer";
 
+import { useAppContext } from "@/context/AppContext";
 import { voteNumberHotorNot } from "@/utils/scripts/voteNumber";
 import CommentIcon from "@/assets/icons/comment.svg";
 import GoProfileIcon from "@/assets/icons/go-profile.svg";
@@ -31,11 +32,10 @@ import {
   openPollSettings,
   openResults,
 } from "@/utils/scripts/openBottomSheet";
-
+import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 import { truncateName } from "@/utils/scripts/basicScripts";
-import { useAppContext } from "@/context/AppContext";
 
 const { width } = Dimensions.get("window");
 
@@ -51,7 +51,7 @@ const HotOrNot = memo(
     const { borderColor, text } = colors;
     const componentWidth = useMemo(() => width - 32, []);
     const [isVoted, setIsVoted] = useState(false);
-
+    const { t } = useTranslation();
     const { incrementVoteCount } = useAppContext();
     const [voteData, setVoteData] = useState(() => ({
       percentages: Array(2).fill("0"), // [hotPercentage, notPercentage]
@@ -64,6 +64,33 @@ const HotOrNot = memo(
       ],
       [componentWidth]
     );
+    useEffect(() => {
+      if (!isVoteRequired) {
+        positionAnims.forEach((anim, index) => {
+          anim.setValue(voteData.positions[index]);
+        });
+        return;
+      }
+      updatePosition(voteData.positions[0], positionAnims[0]);
+      updatePosition(voteData.positions[1], positionAnims[1]);
+      return () => {
+        positionAnims.forEach(anim => anim.stopAnimation());
+      };
+    }, [voteData.positions, positionAnims]);
+
+    useEffect(() => {
+      if (item.votedChoice) {
+        // Daha önce oy verilmişse
+        setIsVoted(true);
+        calculateVotes(resultGender);
+      } else if (!isVoteRequired) {
+        // Oy zorunlu değilse
+        setIsVoted(true);
+        calculateVotes(resultGender);
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [item.votedChoice, isVoteRequired, resultGender]);
+
     const calculateVotes = useCallback(
       (gender: Genders[]) => {
         const totalGenderVotes = gender.reduce(
@@ -99,33 +126,22 @@ const HotOrNot = memo(
           ),
         });
       },
-      [item.votes, componentWidth]
+      [item.votes, componentWidth, resultGender]
     );
 
-    useEffect(() => {
-      if (!isVoteRequired) {
-        positionAnims.forEach((anim, index) => {
-          anim.setValue(voteData.positions[index]);
-        });
-        return;
-      }
-      updatePosition(voteData.positions[0], positionAnims[0]);
-      updatePosition(voteData.positions[1], positionAnims[1]);
-      return () => {
-        positionAnims.forEach(anim => anim.stopAnimation());
-      };
-    }, [voteData.positions, positionAnims, isVoteRequired]);
+    const handleVoteHot = useCallback(() => {
+      // @ts-ignore
+      item.votedChoice = HotOrNotEnums.HOT;
+      handleCommonEvents();
+    }, [calculateVotes]);
 
-    useEffect(() => {
-      if (!isVoteRequired || isVoted) {
-        setIsVoted(true);
-        calculateVotes(resultGender);
-      }
-    }, [isVoteRequired, resultGender, calculateVotes, isVoted]);
+    const handleVoteNot = useCallback(() => {
+      // @ts-ignore
+      item.votedChoice = HotOrNotEnums.NOT;
+      handleCommonEvents();
+    }, [calculateVotes]);
 
-
-
-    const handleCommonEvents = useCallback(() => {
+    const handleCommonEvents = () => {
       if (Platform.OS === "ios" && !isVoted) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
@@ -134,30 +150,21 @@ const HotOrNot = memo(
       }
       setIsVoted(true);
       calculateVotes(resultGender);
-    }, [isVoted, incrementVoteCount, calculateVotes, resultGender]);
-
-    const handleVoteHot = handleCommonEvents;
-    const handleVoteNot = handleCommonEvents;
-
-    const hotPosition = positionAnims[0];
-    const hotPercentage = voteData.percentages[0];
-    const notPosition = positionAnims[1];
-    const notPercentage = voteData.percentages[1];
-    const votedChoice = item.votedChoice;
+    };
 
     const memoizedPollChoiceHot = useMemo(
       () => (
         <PollChoice
           type={HotOrNotEnums.HOT}
           icon={Hot}
-          positionAnim={hotPosition}
-          percentage={hotPercentage}
+          positionAnim={positionAnims[0]}
+          percentage={voteData.percentages[0]}
           isVoted={isVoted}
           handleVote={handleVoteHot}
-          votedChoice={votedChoice}
+          votedChoice={item.votedChoice}
         />
       ),
-      [hotPosition, hotPercentage, isVoted, handleVoteHot, votedChoice]
+      [positionAnims[0], voteData.percentages[0], isVoted, handleCommonEvents]
     );
 
     const memoizedPollChoiceNot = useMemo(
@@ -165,14 +172,14 @@ const HotOrNot = memo(
         <PollChoice
           type={HotOrNotEnums.NOT}
           icon={Not}
-          positionAnim={notPosition}
-          percentage={notPercentage}
+          positionAnim={positionAnims[1]}
+          percentage={voteData.percentages[1]}
           isVoted={isVoted}
           handleVote={handleVoteNot}
-          votedChoice={votedChoice}
+          votedChoice={item.votedChoice}
         />
       ),
-      [notPosition, notPercentage, isVoted, handleVoteNot, votedChoice]
+      [positionAnims[1], voteData.percentages[1], isVoted, handleCommonEvents]
     );
 
     return (
@@ -231,7 +238,5 @@ const HotOrNot = memo(
     );
   }
 );
-
-HotOrNot.displayName = "HotOrNot";
 
 export default HotOrNot;

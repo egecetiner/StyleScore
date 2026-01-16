@@ -45,7 +45,8 @@ const PollChoice = ({
   const handleVoteAgain = useCallback(() => {
     setPressChoice(type);
     handleVote && handleVote();
-  }, [handleVote, type]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [handleVote]);
 
   let choiceText = type === HotOrNotEnums.HOT ? t("hot") : t("not");
 
