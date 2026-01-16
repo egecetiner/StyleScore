@@ -19,10 +19,18 @@ const ScrollWrapper: React.FC<Props> = ({ children, scrollHeight }) => {
 
   return (
     <KeyboardAwareScrollView
+      enableResetScrollToCoords={false}
+      enableOnAndroid={true}
+      keyboardOpeningTime={0}
+      extraHeight={70}
+      style={[styles.container, { backgroundColor }]}
       keyboardShouldPersistTaps="handled"
       extraScrollHeight={scrollHeight}
-      contentContainerStyle={{ height: contentHeight }}
-      style={[styles.container, { backgroundColor }]}
+      contentContainerStyle={{
+        flexGrow: 1,
+        minHeight: contentHeight,
+      }}
+      showsVerticalScrollIndicator={false}
     >
       <Background
         style={{ marginTop }}
