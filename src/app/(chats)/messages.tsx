@@ -12,7 +12,7 @@ import {
   Pressable,
 } from "react-native";
 import { chatData } from "@/utils/mockData";
-import { useLocalSearchParams } from "expo-router";
+
 import {
   BottomSheetBackdrop,
   BottomSheetModal,
@@ -23,7 +23,7 @@ import * as Haptics from "expo-haptics";
 import { BottomSheetSettingsType } from "@/utils/types";
 
 export default function Messages() {
-  const params = useLocalSearchParams();
+
   const backgroundColor = useThemeColor("background");
   const buttonBackground = useThemeColor("buttonInsideInput");
   const inputBackground = useThemeColor("inputBackground");
@@ -132,7 +132,7 @@ export default function Messages() {
         renderItem={({ item, index }) => {
           const showDateHeader = shouldShowDateHeader(item, flatlistData[index - 1]);
           const dateHeader = showDateHeader ? formatDateHeader(item.createdAt) : null;
-          const isSender = item.senderId == 11;
+          const isSender = item.senderId === 11;
           const isSameSenderAsPrevious = flatlistData[index + 1]?.senderId === item.senderId;
           const isSameDayAsPrevious = flatlistData[index + 1] ?
             new Date(item.createdAt).setHours(0, 0, 0, 0) === new Date(flatlistData[index + 1].createdAt).setHours(0, 0, 0, 0) :

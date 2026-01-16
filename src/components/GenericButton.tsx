@@ -2,7 +2,6 @@ import { GenericButtonTypes } from "@/utils/types";
 import { TouchableOpacity, Text, View, StyleSheet } from "react-native";
 import RightArrow from "@/assets/icons/right-arrow.svg";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { useTranslation } from "react-i18next";
 
 const GenericButton = ({
   handlePress,

@@ -1,6 +1,5 @@
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Text } from 'react-native';
 import RightArrow from "@/assets/icons/right-arrow.svg";
-import { Text } from 'react-native';
 import { useThemeColor } from '@/hooks/useThemeColor';
 
 const SectionHeader = ({ title }: { title: string }) => {

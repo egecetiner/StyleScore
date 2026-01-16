@@ -1,12 +1,12 @@
 import DetailsHeader from "@/components/Headers/DetailsHeader";
 import { Stack } from "expo-router";
-import { useTranslation } from "react-i18next";
+
 
 export default function FavoritesRouter() {
-  const { t } = useTranslation();
-  
+
+
   return (
-    
+
     <Stack  >
       <Stack.Screen
         name="favorites"
@@ -16,21 +16,21 @@ export default function FavoritesRouter() {
       />
       <Stack.Screen
         name="stylists"
-         options={{
+        options={{
           header: (props) => {
             return <DetailsHeader title={props?.route?.params?.title} />;
           },
         }}
       />
-         <Stack.Screen
+      <Stack.Screen
         name="champs"
-         options={{
+        options={{
           header: (props) => {
             return <DetailsHeader title={props?.route?.params?.title} />;
           },
         }}
       />
-         <Stack.Screen
+      <Stack.Screen
         name="bestStyles"
         options={{
           header: (props) => {
@@ -38,7 +38,7 @@ export default function FavoritesRouter() {
           },
         }}
       />
-    
+
     </Stack>
   );
 }

@@ -1,6 +1,5 @@
-import React from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { BestPiecePollChoiceProps } from "@/utils/types";
-import { useCallback, useMemo, useState } from "react";
 import { Text, Animated, TouchableOpacity } from "react-native";
 import { styles } from "./BestPiece.styles";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -27,7 +26,7 @@ const PollChoice = ({
       borderTopRightRadius: borderRadius,
       borderBottomRightRadius: borderRadius,
     };
-  }, [positionAnim, percentage]);
+  }, [positionAnim, percentage, index, pressChoice]);
 
   const textColor = useThemeColor("text");
   const pollChoiceBackground = useThemeColor("pollChoiceBackground");
@@ -36,14 +35,14 @@ const PollChoice = ({
   const handleVoteAgain = useCallback(() => {
     setPressChoice(index);
     handleVote && handleVote();
-  }, [handleVote]);
+  }, [handleVote, index]);
 
   const containerStyleCondition = useMemo(
     () => ({
       borderWidth: pressChoice === index || isPressing ? 1 : 0,
       borderColor: textColor,
     }),
-    [index, isPressing, pressChoice]
+    [index, isPressing, pressChoice, textColor]
   );
 
   return (

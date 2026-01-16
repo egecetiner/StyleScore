@@ -38,16 +38,18 @@ const TabContent = ({ type }: any) => {
     textColor
   };
 
-  const MIN_WIDTH = 240;
-  const MAX_WIDTH = Dimensions.get("window").width - 48;
+
 
   const [stylists, setStylists] = useState<any[]>([]);
 
-  const getBoxWidth = (point: number, maxPoint: number) => {
-    return MIN_WIDTH + (point / maxPoint) * (MAX_WIDTH - MIN_WIDTH);
-  };
-
   useEffect(() => {
+    const MIN_WIDTH = 240;
+    const MAX_WIDTH = Dimensions.get("window").width - 48;
+
+    const getBoxWidth = (point: number, maxPoint: number) => {
+      return MIN_WIDTH + (point / maxPoint) * (MAX_WIDTH - MIN_WIDTH);
+    };
+
     const maxPoint = INITIAL_STYLISTS[0].point;
 
     setStylists(

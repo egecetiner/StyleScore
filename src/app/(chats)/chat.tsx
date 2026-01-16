@@ -16,7 +16,7 @@ import {
   BottomSheetView,
 } from "@gorhom/bottom-sheet";
 import SettingsContent from "@/components/Polls/BottomSheetContents/SettingsContent";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef } from "react";
 import * as Haptics from "expo-haptics";
 import { routerPathnames } from "@/utils/constants/routes";
 import { BottomSheetSettingsType } from "@/utils/types";
@@ -27,9 +27,9 @@ export default function Chat() {
   const textColor = useThemeColor("text");
   const bottomSheetBackground = useThemeColor("bottomSheetBackground");
   const chatRef = useRef<BottomSheetModal>(null);
-  const [chatSettings, setChatSettings] = useState(undefined);
+  // const [chatSettings, setChatSettings] = useState(undefined);
   const handleDismissReport = () => {
-    setChatSettings(undefined);
+    // setChatSettings(undefined);
     chatRef.current?.dismiss();
   };
 
@@ -79,7 +79,7 @@ export default function Chat() {
           if (Platform.OS === "ios") {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
           }
-          setChatSettings(item);
+          // setChatSettings(item);
           chatRef.current?.present();
         }}
         onPress={() => {

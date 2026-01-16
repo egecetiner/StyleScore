@@ -74,7 +74,7 @@ export default function LoginComponent() {
       router.replace(routerPathnames.home);
     }
   };
-  
+
   const dynamicContainerBottom =
     800 - Dimensions.get("window").height > 0
       ? 100
@@ -178,7 +178,7 @@ export default function LoginComponent() {
 
         <View style={styles.signUpWrapper}>
           <Text style={[styles.signUpText, { color: textColor }]}>
-            Don't have an account?
+            Dont have an account?
           </Text>
           <TouchableOpacity
             onPress={() => router.replace(routerPathnames.signup)}

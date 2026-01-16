@@ -37,12 +37,6 @@ const ResultCompetition = ({
     );
   };
 
-  useEffect(() => {
-    if (isVoted) {
-      calculateVotes(selectedGender);
-    }
-  }, [selectedGender]);
-
   const calculateVotes = useCallback(
     (gender: string[]) => {
       const totalVotes =
@@ -75,6 +69,12 @@ const ResultCompetition = ({
     },
     [item.votes]
   );
+
+  useEffect(() => {
+    if (isVoted) {
+      calculateVotes(selectedGender);
+    }
+  }, [selectedGender, isVoted, calculateVotes]);
 
   return (
     <BottomSheetView>

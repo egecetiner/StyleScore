@@ -36,7 +36,7 @@ export const ChangePasswordSheet = memo(({ setBottomSheetType }: any) => {
 
   return (
     <BottomSheetView>
-   <View style={[styles.headerContainer, { borderColor }]}>
+      <View style={[styles.headerContainer, { borderColor }]}>
         <Text style={[styles.headerText, { color: textColor }]}>
           Change Password
         </Text>
@@ -133,7 +133,7 @@ export const ChangePasswordSheet = memo(({ setBottomSheetType }: any) => {
     </BottomSheetView>
   );
 });
-
+ChangePasswordSheet.displayName = "ChangePasswordSheet";
 const styles = StyleSheet.create({
   container: {
     flex: 1,

@@ -58,12 +58,11 @@ const ResultRateIt = ({
     [item.votes]
   );
 
-
   useEffect(() => {
     if (isVoted) {
       calculateVotes(selectedGender);
     }
-  }, [selectedGender]);
+  }, [selectedGender, isVoted, calculateVotes]);
 
   const memoizedProgressChart = useMemo(
     () => <ProgressChart score={score} isVoted={true} isVoteRequired={true} />,

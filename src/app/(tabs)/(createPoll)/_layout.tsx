@@ -1,6 +1,6 @@
 import { Stack } from "expo-router";
 import { useTranslation } from "react-i18next";
-import Header from "@/components/Headers/BasicHeader";
+
 import DetailsHeader from "@/components/Headers/DetailsHeader";
 
 export default function CreatePollRouter() {
@@ -11,7 +11,7 @@ export default function CreatePollRouter() {
       <Stack.Screen
         name="createPoll"
         options={{
-             headerShown: false,
+          headerShown: false,
         }}
       />
       <Stack.Screen

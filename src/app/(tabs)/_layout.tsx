@@ -34,7 +34,7 @@ export default function TabLayout() {
     if (!user) {
       router.replace(routerPathnames.login);
     }
-  }, [pathname]);
+  }, [pathname, user]);
 
   const tabBarStyle = {
     borderColor,

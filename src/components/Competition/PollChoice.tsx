@@ -67,7 +67,7 @@ const PollChoice = ({
     } else {
       animatedPercentage.value = percentage;
     }
-  }, [isVoted, percentage, orderIndex, isVoteRequired]);
+  }, [isVoted, percentage, orderIndex, isVoteRequired, animatedPercentage, shakeAnim, index]);
 
   // -------------------------
   // ANIMATED PROPS (TEXT)

@@ -31,6 +31,7 @@ const initI18n = async () => {
         await AsyncStorage.setItem("language", savedLanguage);
       }
 
+      // eslint-disable-next-line import/no-named-as-default-member
       await i18next.use(initReactI18next).init({
         compatibilityJSON: "v4",
         resources,
@@ -45,6 +46,7 @@ const initI18n = async () => {
     } catch (error) {
       console.error("i18n initialization failed:", error);
       // Fallback to default language on error
+      // eslint-disable-next-line import/no-named-as-default-member
       await i18next.use(initReactI18next).init({
         compatibilityJSON: "v4",
         resources,

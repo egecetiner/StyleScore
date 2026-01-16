@@ -5,7 +5,7 @@ import { TabView, SceneMap } from "react-native-tab-view";
 import TabContent from "./TabContent";
 import FavTabBar from "../FavTabBar";
 
-const ChampionsList= () => {
+const ChampionsList = () => {
     const backgroundColor = useThemeColor("background");
     const layout = useWindowDimensions();
     const [index, setIndex] = useState(0);
@@ -15,6 +15,7 @@ const ChampionsList= () => {
         { key: "monthly", title: "Aylık" },
     ]);
 
+    // eslint-disable-next-line react/display-name
     const renderTab = (type: "daily" | "weekly" | "monthly") => () => (
         <TabContent type={type} />
     );

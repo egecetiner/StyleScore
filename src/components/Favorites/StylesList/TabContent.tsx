@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet, Animated, ViewToken } from "react-native";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { useState, useCallback, useRef } from "react";
+import React, { useState, useCallback, useRef } from "react";
 
 import { bestStylesData } from "@/utils/mockData";
 import { BottomSheetType, Poll } from "@/utils/types";
@@ -10,7 +10,7 @@ import { usePathname } from "expo-router";
 import { genderTypes } from "@/utils/constants/basicConstants";
 import PollItem from "@/components/Polls/PollItem";
 import { PollsBottomSheetContent } from "@/components/Polls/BottomSheetContents";
-import React from "react";
+
 
 const TabContent = ({ type, isActive }: { type: any; isActive: boolean }) => {
   const pathname = usePathname();
@@ -23,7 +23,7 @@ const TabContent = ({ type, isActive }: { type: any; isActive: boolean }) => {
     text: textColor
   }), [borderColor, textColor]);
 
-  const [fetchedPollData, setFetchedPollData] = useState<Poll[]>(bestStylesData);
+  const [fetchedPollData] = useState<Poll[]>(bestStylesData);
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
   const [bottomSheetType, setBottomSheetType] = useState<BottomSheetType | "">("");
   const [bottomSheetPollItem, setBottomSheetPollItem] = useState<Poll | undefined>(undefined);
@@ -38,7 +38,7 @@ const TabContent = ({ type, isActive }: { type: any; isActive: boolean }) => {
   }).current;
 
   const onViewableItemsChanged = useCallback(
-    ({ viewableItems }: { viewableItems: Array<ViewToken> }) => {
+    ({ viewableItems }: { viewableItems: ViewToken[] }) => {
       setVisibleItemIds(viewableItems.map((item) => item.item.id));
     },
     []
@@ -68,7 +68,7 @@ const TabContent = ({ type, isActive }: { type: any; isActive: boolean }) => {
       return (
         <PollItem
           visibleItemIds={visibleItemIds}
-          item={item}
+          item={item as any}
           isVoteRequired={false}
           openBottomSheet={openBottomSheet}
           resultGender={genderTypes}

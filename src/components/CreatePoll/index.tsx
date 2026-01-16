@@ -90,5 +90,5 @@ const CreatePollComponent = memo(() => {
     </View>
   );
 });
-
+CreatePollComponent.displayName = "CreatePollComponent";
 export default CreatePollComponent;

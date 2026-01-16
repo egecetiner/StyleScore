@@ -60,7 +60,7 @@ export const PollsBottomSheetContent = ({
       case BottomSheetType.GoProfile:
         return (
           <GoProfileContent
-          handleDismiss={handleDismiss}
+            handleDismiss={handleDismiss}
             bottomSheetPollItem={bottomSheetPollItem}
           />
         );
@@ -114,7 +114,7 @@ export const PollsBottomSheetContent = ({
     bottomSheetPollItemIsVoted,
     filters,
     handleDismiss,
-    pathname,
+
     setFilters,
   ]);
 };

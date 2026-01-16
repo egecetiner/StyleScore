@@ -29,7 +29,7 @@ const PollChoice = ({
       borderColor: text,
       marginTop: type === HotOrNotEnums.HOT ? 16 : 12,
     }),
-    [type, isPressing, pressChoice]
+    [type, isPressing, pressChoice, text]
   );
 
   const layoutCondition = useMemo(
@@ -39,13 +39,13 @@ const PollChoice = ({
       borderTopRightRadius: percentage === "100" ? 10 : 0,
       borderBottomRightRadius: percentage === "100" ? 10 : 0,
     }),
-    [positionAnim, percentage, pressChoice]
+    [positionAnim, percentage, pressChoice, type]
   );
 
   const handleVoteAgain = useCallback(() => {
     setPressChoice(type);
     handleVote && handleVote();
-  }, [handleVote]);
+  }, [handleVote, type]);
 
   let choiceText = type === HotOrNotEnums.HOT ? t("hot") : t("not");
 

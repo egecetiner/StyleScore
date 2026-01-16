@@ -39,7 +39,7 @@ const Competition = memo(
     const [orderIndex, setOrderIndex] = useState(0);
 
     const calculateVotes = useCallback(
-      (gender: Array<string>) => {
+      (gender: string[]) => {
         const totalVotes =
           gender.length === 4
             ? item.votes.all
@@ -80,7 +80,7 @@ const Competition = memo(
 
         setVoteData(percentages);
       },
-      [item.votes, rateMedias, resultGender]
+      [item.votes, rateMedias, item.medias]
     );
 
     useEffect(() => {
@@ -129,7 +129,7 @@ const Competition = memo(
       setOrderIndex(firstZeroIndex);
     };
 
-    const removeMedia = (selectedMedia: MediaItemType) => {
+    const removeMedia = useCallback((selectedMedia: MediaItemType) => {
       const shallowCopy = [...rateMedias];
       const newArray = shallowCopy.map((item: any) =>
         item.uri !== selectedMedia.uri ? item : 0
@@ -138,7 +138,7 @@ const Competition = memo(
       const firstZeroIndex = newArray.indexOf(0);
       setOrderIndex(firstZeroIndex);
       setRateMedias(newArray);
-    };
+    }, [rateMedias]);
 
     // Memoize computed value to prevent recalculation on every render
     const rateMediasToShow = useMemo(
@@ -162,7 +162,7 @@ const Competition = memo(
           setOrderIndex={setOrderIndex}
         />
       ),
-      [isVoted, voteData, isVoteRequired, isVisible, rateMediasToShow, orderIndex]
+      [isVoted, voteData, isVoteRequired, isVisible, rateMediasToShow, orderIndex, removeMedia]
     );
 
     return (
@@ -241,5 +241,7 @@ const Competition = memo(
     );
   }
 );
+
+Competition.displayName = "Competition";
 
 export default Competition;

@@ -1,12 +1,10 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
 import {
-  StyleSheet,
   View,
   Text,
   TouchableOpacity,
   Dimensions,
   ActivityIndicator,
-  Alert,
 } from "react-native";
 import { router } from "expo-router";
 import ScrollWrapper from "@/components/ScrollWrapper";
@@ -16,7 +14,6 @@ import EmailField from "@/components/Form/EmailField";
 import * as Yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { styles } from "./ResetPassword.styles";
-import { t } from "i18next";
 
 type FormValues = {
   email: string;
@@ -53,7 +50,7 @@ export default function ResetPasswordComponent() {
 
   const onSubmit = async () => {
     console.log("asd")
-  
+
   };
 
   const dynamicBottom =
@@ -105,19 +102,19 @@ export default function ResetPasswordComponent() {
             </Text>
           )}
 
-        
+
 
         </TouchableOpacity>
-             <View style={styles.loginRow}>
-                              <Text style={[styles.loginText2, { color: textColor }]}>
-                                  Remember Password?
-                              </Text>
-                              <TouchableOpacity
-                                  onPress={() => router.replace(routerPathnames.login)}
-                              >
-                                  <Text style={styles.loginLink}>Login</Text>
-                              </TouchableOpacity>
-                          </View>
+        <View style={styles.loginRow}>
+          <Text style={[styles.loginText2, { color: textColor }]}>
+            Remember Password?
+          </Text>
+          <TouchableOpacity
+            onPress={() => router.replace(routerPathnames.login)}
+          >
+            <Text style={styles.loginLink}>Login</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </ScrollWrapper>
   );

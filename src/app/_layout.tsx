@@ -37,7 +37,7 @@ export default function RootLayout() {
     const intervalId = setInterval(checkNetwork, 10000);
 
     return () => clearInterval(intervalId);
-  }, []);
+  }, [checkNetwork]);
 
   useEffect(() => {
     const initializeI18n = async () => {

@@ -1,5 +1,5 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, useMemo } from "react";
 import {
   View,
   Text,
@@ -57,16 +57,16 @@ export default function Onboarding() {
     },
   ];
 
-  const goToNext = async () => {
+  const goToNext = useCallback(async () => {
     if (currentIndex < slides.length - 1) {
       scrollViewRef.current?.scrollTo({ x: (currentIndex + 1) * width, animated: true });
     } else {
       // await AsyncStorage.setItem("isOnboarded", "true");
       router.replace(routerPathnames.signup);
     }
-  };
+  }, [currentIndex, slides.length, router]);
 
-  const debouncedGoToNext = useCallback(debounce(goToNext, 200), [goToNext]);
+  const debouncedGoToNext = useMemo(() => debounce(goToNext, 200), [goToNext]);
 
   const handleMomentumScrollEnd = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const newIndex = Math.round(event.nativeEvent.contentOffset.x / width);

@@ -69,7 +69,7 @@ const RateIt = memo(
 
         setScore(isNaN(newScore) ? 0 : newScore);
       },
-      [item.votes, resultGender]
+      [item.votes]
     );
 
     useEffect(() => {
@@ -77,7 +77,7 @@ const RateIt = memo(
         setIsVoted(true);
         calculateVotes(resultGender);
       }
-    }, [isVoteRequired, resultGender, calculateVotes]);
+    }, [isVoteRequired, resultGender, calculateVotes, isVoted]);
 
     const handlePress = useCallback((index: number) => {
       if (Platform.OS === "ios") {

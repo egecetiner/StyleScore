@@ -105,7 +105,7 @@ const ResultBestPiece = ({
 
       setVoteData({ percentages, positions });
     },
-    [item.votes, componentWidth]
+    [item.votes, componentWidth, item.medias.length]
   );
 
   useEffect(() => {

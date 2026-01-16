@@ -1,4 +1,4 @@
-import { View, Text, TextInput, StyleSheet, TouchableOpacity, ScrollView, Alert, Platform } from "react-native";
+import { View, Text, TextInput, StyleSheet, TouchableOpacity, ScrollView, Alert } from "react-native";
 import { useState } from "react";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
@@ -39,7 +39,7 @@ export default function EditProfile() {
             // @ts-ignore
             userData.avatar = avatar;
             router.back();
-        } catch (error) {
+        } catch {
             Alert.alert("Hata", "Profil kaydedilemedi");
         }
     };

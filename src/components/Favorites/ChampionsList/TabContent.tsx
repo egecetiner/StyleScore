@@ -5,8 +5,7 @@ import Person1 from "@/assets/images/person1.webp";
 import Person2 from "@/assets/images/person2.webp";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import ListComponent from "./ListComponent";
-import { useCallback } from "react";
-import React from "react";
+import React, { useCallback } from "react";
 
 const stilistler = [
   { image: Person2, name: "asddas1123", point: "477", borderColor: "#B8B8B8", rank: 2, id: 101 },
@@ -89,7 +88,7 @@ const TabContent = ({ type }: any) => {
 
   const BottomContent = useCallback(() => (
     <View style={[styles.footer, { backgroundColor: viewBackground }]} />
-  ), [textColor, colors, viewBackground]);
+  ), [viewBackground]);
 
   return (
     <FlatList

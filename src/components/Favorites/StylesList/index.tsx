@@ -15,6 +15,7 @@ const StylesList = () => {
         { key: "monthly", title: "Aylık" },
     ]);
 
+    // eslint-disable-next-line react/display-name
     const renderTab = (type: "daily" | "weekly" | "monthly", tabIndex: number) => () => (
         <TabContent type={type} isActive={index === tabIndex} />
     );
@@ -38,5 +39,8 @@ const StylesList = () => {
         />
     );
 }
+
+
+StylesList.displayName = "StylesList";
 
 export default StylesList;

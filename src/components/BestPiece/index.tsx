@@ -44,7 +44,7 @@ const BestPiece = memo(
     const { borderColor, text } = colors;
     const { t } = useTranslation();
     const { incrementVoteCount } = useAppContext();
-    const componentWidth = useMemo(() => (width - 48) / 2, [width]);
+    const componentWidth = useMemo(() => (width - 48) / 2, []);
     const pollChoiceCount = item.medias.length;
     const [voteData, setVoteData] = useState(() => ({
       percentages: Array(pollChoiceCount).fill("0"),
@@ -60,28 +60,6 @@ const BestPiece = memo(
       [componentWidth, pollChoiceCount]
     );
 
-    useEffect(() => {
-      if (!isVoteRequired) {
-        positionAnims.forEach((anim, index) => {
-          anim.setValue(voteData.positions[index]);
-        });
-        return;
-      }
-      voteData.positions.forEach((position, index) => {
-        updatePosition(position, positionAnims[index]);
-      });
-      return () => {
-        positionAnims.forEach((anim) => anim.stopAnimation());
-      };
-    }, [voteData.positions, positionAnims]);
-
-    useEffect(() => {
-      if (!isVoteRequired || isVoted) {
-        setIsVoted(true);
-        calculateVotes(resultGender);
-      }
-    }, [isVoteRequired, resultGender]);
-
     const calculateVotes = useCallback(
       (gender: string[]) => {
         const pollChoiceCount = item.medias.length;
@@ -92,10 +70,10 @@ const BestPiece = memo(
         let selectedGenderTotalVotes = 0;
 
         // Seçili cinsiyetlerin toplam oy sayısını hesapla
-        gender.forEach((genderType) => {
-          selectedGenderTotalVotes += Object.values(item.votes)
+        gender.forEach((genderType: string) => {
+          selectedGenderTotalVotes += (Object.values(item.votes) as any[])
             .slice(1) // "all" key'ini atlıyoruz
-            .reduce((acc, vote) => acc + (vote[genderType] ?? 0), 0);
+            .reduce((acc: number, vote: any) => acc + (vote[genderType] ?? 0), 0);
         });
 
         if (selectedGenderTotalVotes === 0) {
@@ -109,8 +87,8 @@ const BestPiece = memo(
         // Seçili cinsiyetlerin oy dağılımını hesapla
         for (let i = 0; i < pollChoiceCount; i++) {
           const key = relevantKeys[i];
-          gender.forEach((genderType) => {
-            totals[i] += item.votes[key]?.[genderType] ?? 0;
+          gender.forEach((genderType: string) => {
+            totals[i] += (item.votes as any)[key]?.[genderType] ?? 0;
           });
         }
 
@@ -127,8 +105,32 @@ const BestPiece = memo(
 
         setVoteData({ percentages, positions });
       },
-      [item.votes, componentWidth, resultGender]
+      [item.votes, componentWidth, item.medias.length]
     );
+
+    useEffect(() => {
+      if (!isVoteRequired) {
+        positionAnims.forEach((anim, index) => {
+          anim.setValue(voteData.positions[index]);
+        });
+        return;
+      }
+      voteData.positions.forEach((position, index) => {
+        updatePosition(position, positionAnims[index]);
+      });
+      return () => {
+        positionAnims.forEach((anim) => anim.stopAnimation());
+      };
+    }, [voteData.positions, positionAnims, isVoteRequired]);
+
+    useEffect(() => {
+      if (!isVoteRequired || isVoted) {
+        setIsVoted(true);
+        calculateVotes(resultGender);
+      }
+    }, [isVoteRequired, resultGender, calculateVotes, isVoted]);
+
+
 
     const handleVote = useCallback(() => {
       if (Platform.OS === "ios" && !isVoted) {
@@ -139,7 +141,7 @@ const BestPiece = memo(
       }
       setIsVoted(true);
       calculateVotes(resultGender);
-    }, [calculateVotes, isVoted, incrementVoteCount]);
+    }, [calculateVotes, isVoted, incrementVoteCount, resultGender]);
 
     const renderPollChoice = useCallback(
       (index: number) => (
@@ -160,7 +162,7 @@ const BestPiece = memo(
           ]}
         />
       ),
-      [voteData.percentages, positionAnims, isVoted, handleVote, componentWidth]
+      [voteData.percentages, positionAnims, isVoted, handleVote, componentWidth, item.votedChoice, t]
     );
 
     const chunkedIndices = useMemo(() => {
@@ -240,5 +242,7 @@ const BestPiece = memo(
     );
   }
 );
+
+BestPiece.displayName = "BestPiece";
 
 export default BestPiece;

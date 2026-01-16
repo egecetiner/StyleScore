@@ -44,12 +44,6 @@ const ResultHotOrNot = ({
     );
   };
 
-  useEffect(() => {
-    if (isVoted) {
-      calculateVotes(selectedGender);
-    }
-  }, [selectedGender]);
-
   const positionAnims = useMemo(
     () => [
       new Animated.Value(componentWidth), // hot
@@ -104,6 +98,12 @@ const ResultHotOrNot = ({
     },
     [item.votes, componentWidth]
   );
+
+  useEffect(() => {
+    if (isVoted) {
+      calculateVotes(selectedGender);
+    }
+  }, [selectedGender, isVoted, calculateVotes]);
 
   const hotPosition = positionAnims[0];
   const hotPercentage = voteData.percentages[0];

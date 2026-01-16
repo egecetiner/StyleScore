@@ -2,7 +2,6 @@ import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { MediaItemType, Poll } from "@/utils/types";
 import { useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { useTranslation } from "react-i18next";
 import { BottomSheetView } from "@gorhom/bottom-sheet";
 import SmallMediaItem from "@/components/MediaContainer/SmallMediaItem";
 import GenericButton from "@/components/GenericButton";
