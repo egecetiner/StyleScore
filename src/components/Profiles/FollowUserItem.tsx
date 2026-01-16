@@ -1,21 +1,25 @@
+import React, { memo } from "react";
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import RandomGirl from "@/assets/images/randomGirl.png";
-import { useThemeColor } from "@/hooks/useThemeColor";
 import { truncateName } from "@/utils/scripts/basicScripts";
 import { FollowUserItemProps } from "@/utils/types";
 
-export default function FollowUserItem({ user, showFollowButton = true, buttonLabel, following = false }: FollowUserItemProps) {
-    const textColor = useThemeColor("text");
-    const buttonBg = useThemeColor("buttonBackground");
-    const backgroundColor = useThemeColor("background");
-    const followBg = useThemeColor("rateColor");
+function FollowUserItem({
+    user,
+    showFollowButton = true,
+    buttonLabel,
+    following = false,
+    colors
+}: FollowUserItemProps & { colors: any }) {
+    const { textColor, buttonBg, backgroundColor, followBg } = colors;
+
     const handlePress = () => {
         // Navigate to other profile
         router.navigate({
             pathname: "/otherProfile",
-            params: { userId: user.id },
+            params: { id: user.id },
         });
     };
 
@@ -114,3 +118,7 @@ const styles = StyleSheet.create({
         textAlign: "center"
     },
 });
+
+export default memo(FollowUserItem);
+
+

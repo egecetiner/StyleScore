@@ -21,7 +21,7 @@ import PollChoice from "./PollChoice";
 import { updatePosition } from "@/utils/scripts/updatePosition";
 import * as Haptics from "expo-haptics";
 import MediaContainer from "@/components/MediaContainer";
-import { useThemeColor } from "@/hooks/useThemeColor";
+
 import { voteNumberHotorNot } from "@/utils/scripts/voteNumber";
 import CommentIcon from "@/assets/icons/comment.svg";
 import GoProfileIcon from "@/assets/icons/go-profile.svg";
@@ -46,9 +46,9 @@ const HotOrNot = memo(
     isVoteRequired,
     openBottomSheet,
     resultGender,
+    colors,
   }: HotOrNotProps) => {
-    const borderColor = useThemeColor("borderColor");
-    const text = useThemeColor("text");
+    const { borderColor, text } = colors;
     const componentWidth = useMemo(() => width - 32, []);
     const [isVoted, setIsVoted] = useState(false);
     const { t } = useTranslation();

@@ -1,26 +1,7 @@
 import { StyleSheet } from "react-native";
 
 export const styles = StyleSheet.create({
-  titleContainer: {
-    width: "auto",
-    paddingVertical: 9,
-    backgroundColor: "#F7F7F7",
-    paddingLeft: 16,
-    paddingRight: 16,
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  title: {
-    fontSize: 16,
-    fontWeight: "bold",
-    fontFamily: "IBMPlexSansBold",
-    width: "90%",
-  },
-  textContainer: {
-    flex: 1,
-    marginLeft: 12,
-  },
+
   voteContainer: {
     marginTop: 4,
     marginHorizontal: 16,

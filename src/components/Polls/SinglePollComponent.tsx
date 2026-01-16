@@ -1,21 +1,27 @@
 import { useState, useRef } from "react";
 import { View } from "react-native";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
-import { router } from "expo-router";
 
 import { singlePollData } from "@/utils/mockData";
-import { BottomSheetType, HotOrNotEnums, Poll } from "@/utils/types";
+import { BottomSheetType, Poll } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { genderTypes } from "@/utils/constants/basicConstants";
 
 import CustomBottomSheet from "@/components/CustomBottomSheet";
 import PollItem from "@/components/Polls/PollItem";
 import { PollsBottomSheetContent } from "./BottomSheetContents";
-import BasicHeader from "@/components/Headers/BasicHeader";
 import DetailsHeader from "../Headers/DetailsHeader";
 
 export default function SinglePollComponent() {
   const backgroundColor = useThemeColor("background");
+  const borderColor = useThemeColor("borderColor");
+  const text = useThemeColor("text");
+
+  // Memoize colors object to prevent unnecessary re-renders
+  const colors = useRef({
+    borderColor,
+    text
+  }).current;
 
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const isSheetOpenRef = useRef(false);
@@ -86,6 +92,7 @@ export default function SinglePollComponent() {
           isVoteRequired={false}
           openBottomSheet={openBottomSheet}
           resultGender={genderTypes}
+          colors={colors}
         />
       </View>
 
@@ -97,7 +104,6 @@ export default function SinglePollComponent() {
           bottomSheetType={bottomSheetType}
           bottomSheetPollItem={bottomSheetPollItem}
           bottomSheetPollItemIsVoted={bottomSheetPollItemIsVoted}
-          filtersResultGender={genderTypes}
           handleDismiss={handleDismiss}
         />
       </CustomBottomSheet>

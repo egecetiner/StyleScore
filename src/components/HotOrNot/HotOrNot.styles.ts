@@ -35,10 +35,7 @@ export const styles = StyleSheet.create({
     marginRight: 15,
     fontFamily: "IBMPlexSansBold",
   },
-  image: {
-    height: 378,
-    width: "auto",
-  },
+
   voteNumber: {
     fontSize: 14,
     fontFamily: "SenBold",

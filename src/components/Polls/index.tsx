@@ -20,11 +20,20 @@ import AnimatedHeader from "../Headers/AnimatedHeader";
 import { useAppContext } from "@/context/AppContext";
 import { usePathname } from "expo-router";
 import { PollsBottomSheetContent } from "./BottomSheetContents";
+import React from "react";
 
 export default function PollsComponent() {
   const pathname = usePathname();
   const { flatListRef } = useAppContext();
   const backgroundColor = useThemeColor("background");
+  const borderColor = useThemeColor("borderColor");
+  const text = useThemeColor("text");
+
+  const colors = React.useMemo(() => ({
+    borderColor,
+    text
+  }), [borderColor, text]);
+
   const [refreshing, setRefreshing] = useState(false);
   const [fetchedPollData, setFetchedPollData] = useState<Poll[]>(pollData);
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
@@ -83,10 +92,11 @@ export default function PollsComponent() {
           isVoteRequired={true}
           openBottomSheet={openBottomSheet}
           resultGender={filters.resultGender}
+          colors={colors}
         />
       );
     },
-    [visibleItemIds, openBottomSheet, filters.resultGender]
+    [visibleItemIds, openBottomSheet, filters.resultGender, colors]
   );
 
   const onScroll = Animated.event(

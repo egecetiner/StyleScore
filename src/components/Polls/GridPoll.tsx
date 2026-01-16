@@ -4,7 +4,7 @@ import {
     TouchableOpacity,
     View,
 } from "react-native";
-import { useState, useRef } from "react";
+import { useState, useRef, useCallback } from "react";
 import { gridPollData } from "@/utils/mockData";
 import { Poll } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -25,18 +25,18 @@ export default function GridPoll() {
         itemVisiblePercentThreshold: 50,
     }).current;
 
-    const renderGridItem = ({ item, index }: { item: any; index: number }) => {
+    const renderGridItem = useCallback(({ item, index }: { item: any; index: number }) => {
         return (
             <TouchableOpacity
                 style={{ marginBottom: 1 }}
-               onPress={() => {
-                        router.navigate({
-                          pathname: routerPathnames.singlePoll,
-                          params: {
+                onPress={() => {
+                    router.navigate({
+                        pathname: routerPathnames.singlePoll,
+                        params: {
                             id: 1123123,
-                          },
-                        });
-                      }}
+                        },
+                    });
+                }}
             >
                 <SmallGridItem
                     item={item}
@@ -44,10 +44,10 @@ export default function GridPoll() {
                 />
             </TouchableOpacity>
         )
-    };
+    }, []);
 
     return (
-        <View style={[styles.container, { backgroundColor , borderColor, borderTopWidth: 1, paddingTop: 1 }]}>
+        <View style={[styles.container, { backgroundColor, borderColor, borderTopWidth: 1, paddingTop: 1 }]}>
             <FlatList
                 removeClippedSubviews={true}
                 showsVerticalScrollIndicator={false}

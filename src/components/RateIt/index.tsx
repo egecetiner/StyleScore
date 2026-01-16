@@ -15,7 +15,7 @@ import TitleContainer from "@/components/TitleContainer";
 import Stars from "./Stars";
 import * as Haptics from "expo-haptics";
 import MediaContainer from "@/components/MediaContainer";
-import { useThemeColor } from "@/hooks/useThemeColor";
+
 import { voteNumberRateIt } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
 import GenericButton from "@/components/GenericButton";
@@ -39,15 +39,16 @@ const RateIt = memo(
     openBottomSheet,
     resultGender,
     isVoteRequired,
-    rank
+    rank,
+    colors,
   }: RateItProps) => {
+    const { text } = colors;
     const [selectedStars, setSelectedStars] = useState(0);
     const [isVoted, setIsVoted] = useState(false);
     const [score, setScore] = useState(0);
     const { t } = useTranslation();
     const { incrementVoteCount } = useAppContext();
     const overlayOpacity = useRef(new Animated.Value(0)).current;
-    const text = useThemeColor("text");
 
     useEffect(() => {
       if (!isVoteRequired || isVoted) {

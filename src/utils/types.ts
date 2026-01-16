@@ -192,6 +192,7 @@ export type HotOrNotPollChoiceTypes = {
   percentage: string;
   isVoted: boolean;
   handleVote?: () => void;
+  votedChoice?: any;
 };
 
 export type GenericButtonTypes = {
@@ -242,6 +243,7 @@ export interface BestPieceProps {
   isVoteRequired?: boolean;
   openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
   resultGender: Genders[]
+  colors?: any
 }
 
 export interface HotOrNotProps {
@@ -250,6 +252,7 @@ export interface HotOrNotProps {
   isVoteRequired?: boolean;
   openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
   resultGender: Genders[];
+  colors?: any
 }
 
 export interface CompetitionProps {
@@ -258,6 +261,7 @@ export interface CompetitionProps {
   openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
   resultGender: Genders[]
   isVoteRequired?: boolean
+  colors?: any
 }
 
 export type StarsTypes = {
@@ -314,6 +318,7 @@ export interface RateItProps {
   resultGender: Genders[];
   isVoteRequired?: boolean;
   rank?: number
+  colors?: any
 }
 
 export type TabIconTypes = {
@@ -344,13 +349,14 @@ export interface FilterContentProps {
   onPressButton: (newFilters: any) => void;
 }
 export interface PollItemProps {
-  item: Poll;
+  item: any;
   visibleItemIds: number[];
   isVoteRequired?: boolean;
   openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
   resultGender: Genders[];
   rank?: number;
   isTabActive?: boolean;
+  colors?: any;
 }
 export interface SelectableListProps<T> {
   items: any[];

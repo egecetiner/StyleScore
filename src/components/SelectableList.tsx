@@ -6,7 +6,9 @@ import PollIcon from "./Polls/PollIcon";
 import { PollType, SelectableListProps } from "@/utils/types";
 import { genderIcons } from "@/utils/constants/basicConstants";
 
-export const SelectableList = <T,>({
+import { memo } from "react";
+
+export const SelectableList = memo(<T,>({
   items,
   selectedItems,
   toggleSelection,
@@ -15,17 +17,18 @@ export const SelectableList = <T,>({
   hasGenderIcons,
   containerStyle,
 }: SelectableListProps<T>) => {
+  const borderColor = useThemeColor("borderColor");
+  const textColor = useThemeColor("text");
+
   const renderItem = useCallback(
     (item: any, index: number) => {
-      const borderColor = useThemeColor("borderColor");
-      const textColor = useThemeColor("text");
       //selectedItems undefined değilse multi bu component
       const isSelected =
         selectedItems &&
         (item.value
           ? selectedItems.some(
-              (selectedItem: any) => selectedItem.value === item.value
-            )
+            (selectedItem: any) => selectedItem.value === item.value
+          )
           : selectedItems.some((selectedItem: any) => selectedItem === item));
       const IconComponent = genderIcons[item as keyof typeof genderIcons];
       const GenericIconComponent = item?.icon;
@@ -70,11 +73,11 @@ export const SelectableList = <T,>({
         </TouchableOpacity>
       );
     },
-    [selectedItems, items]
+    [selectedItems, items, toggleSelection, borderColor, textColor, label, hasPollIcons, hasGenderIcons, containerStyle]
   );
 
   return <>{items.map(renderItem)}</>;
-};
+});
 
 const styles = StyleSheet.create({
   itemContainer: {

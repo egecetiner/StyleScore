@@ -1,6 +1,7 @@
 import { View, FlatList, Dimensions, StyleSheet } from "react-native";
 import { Badge, BadgeCategory, BadgeRank, BadgeTimeframe } from "@/utils/types";
 import BadgeItem from "./BadgeItem";
+import { useMemo, useCallback } from "react";
 
 interface Props {
     badges?: Badge[];
@@ -8,7 +9,7 @@ interface Props {
 
 // Canonical list of all possible badges
 const ALL_BADGE_TYPES: { category: BadgeCategory; timeframe: BadgeTimeframe; rank: BadgeRank }[] = [];
-const categories: BadgeCategory[] = ['Stylist','Champion',  'Style'];
+const categories: BadgeCategory[] = ['Stylist', 'Champion', 'Style'];
 const timeframes: BadgeTimeframe[] = ['Daily', 'Weekly', 'Monthly'];
 const ranks: BadgeRank[] = [1, 2, 3];
 
@@ -24,13 +25,16 @@ export default function BadgesList({ badges = [] }: Props) {
     const itemWidth = Dimensions.get("window").width / 3;
 
     // Aggregate user badges
-    const badgeCounts: Record<string, number> = {};
-    badges.forEach(b => {
-        const key = `${b.category}-${b.timeframe}-${b.rank}`;
-        badgeCounts[key] = (badgeCounts[key] || 0) + 1;
-    });
+    const badgeCounts = useMemo(() => {
+        const counts: Record<string, number> = {};
+        badges.forEach(b => {
+            const key = `${b.category}-${b.timeframe}-${b.rank}`;
+            counts[key] = (counts[key] || 0) + 1;
+        });
+        return counts;
+    }, [badges]);
 
-    const renderItem = ({ item }: { item: typeof ALL_BADGE_TYPES[0] }) => {
+    const renderItem = useCallback(({ item }: { item: typeof ALL_BADGE_TYPES[0] }) => {
         const key = `${item.category}-${item.timeframe}-${item.rank}`;
         const count = badgeCounts[key] || 0;
         const isEarned = count > 0;
@@ -53,7 +57,7 @@ export default function BadgesList({ badges = [] }: Props) {
                 count={count}
             />
         );
-    };
+    }, [badgeCounts, itemWidth]);
 
     return (
         <FlatList

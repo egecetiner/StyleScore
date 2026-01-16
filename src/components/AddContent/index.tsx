@@ -1,6 +1,6 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { PollType } from "@/utils/types";
-import { router, useLocalSearchParams} from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import {
   View,
@@ -25,6 +25,11 @@ import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import ArrowDown from "@/assets/icons/arrow-down.svg";
 import { routerPathnames } from "@/utils/constants/routes";
 
+const BOTTOM_SHEET_ITEMS = [
+  { label: "Yes", value: true },
+  { label: "No", value: false },
+];
+
 export default function AddContentComponent() {
   const background = useThemeColor("background");
   const addMediaBackground = useThemeColor("addMediaBackground");
@@ -41,10 +46,7 @@ export default function AddContentComponent() {
   const [permissionComment, setPermissionComment] = useState<boolean>(true);
   const [permissionMessage, setPermissionMessage] = useState<boolean>(true);
 
-  const bottomSheetItems = [
-    { label: "Yes", value: true },
-    { label: "No", value: false },
-  ];
+  const bottomSheetItems = useRef(BOTTOM_SHEET_ITEMS).current;
 
   const checkMediaConstraints = (result: any) => {
     const { type, duration, fileSize } = result.assets[0];
@@ -127,6 +129,15 @@ export default function AddContentComponent() {
     (params.type !== PollType.Competition && pollTitle === "") ||
     (params.type === PollType.BestPiece && media.length < 2);
 
+  const handleToggleSelection = useCallback((item: any) => {
+    if (bottomSheetType === "message") {
+      setPermissionMessage(item.value);
+    } else {
+      setPermissionComment(item.value);
+    }
+    bottomSheetModalRef.current?.dismiss();
+  }, [bottomSheetType]);
+
   return (
     <ScrollView
       keyboardShouldPersistTaps="handled"
@@ -189,7 +200,7 @@ export default function AddContentComponent() {
                   <Text style={styles.removeText}>-</Text>
                 </View>
                 <SmallMediaItem
-                  media={{ uri: item.uri, type: item.type }}
+                  media={item}
                   size={110}
                 />
               </TouchableOpacity>
@@ -269,14 +280,7 @@ export default function AddContentComponent() {
         <SelectableList
           containerStyle={{ justifyContent: "center" }}
           items={bottomSheetItems}
-          toggleSelection={(item: any) => {
-            if (bottomSheetType === "message") {
-              setPermissionMessage(item.value);
-            } else {
-              setPermissionComment(item.value);
-            }
-            bottomSheetModalRef.current?.dismiss();
-          }}
+          toggleSelection={handleToggleSelection}
         />
       </CustomBottomSheet>
 

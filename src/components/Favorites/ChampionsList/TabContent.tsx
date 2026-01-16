@@ -1,11 +1,12 @@
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, FlatList } from "react-native";
 import RankBox from "./RankBox";
 import RandomGirl from "@/assets/images/randomGirl.png";
 import Person1 from "@/assets/images/person1.webp";
 import Person2 from "@/assets/images/person2.webp";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { ScrollView } from "react-native-gesture-handler";
 import ListComponent from "./ListComponent";
+import { useCallback } from "react";
+import React from "react";
 
 const stilistler = [
   { image: Person2, name: "asddas1123", point: "477", borderColor: "#B8B8B8", rank: 2, id: 101 },
@@ -27,9 +28,40 @@ const stilistler2 = [
 const TabContent = ({ type }: any) => {
   const textColor = useThemeColor("text");
   const viewBackground = useThemeColor("progressBarBackground");
+  const background = useThemeColor("background");
+  const buttonDisabledText = useThemeColor("buttonDisabledText");
+  const buttonText = useThemeColor("text");
+  const buttonBackground = useThemeColor("rateColor");
 
-  return (
-    <ScrollView showsVerticalScrollIndicator={false} style={styles.scroll}>
+  const colors = React.useMemo(() => ({
+    background,
+    buttonDisabledText,
+    buttonText,
+    buttonBackground,
+    textColor
+  }), [background, buttonDisabledText, buttonText, buttonBackground, textColor]);
+
+  const renderItem = useCallback(({ item, index }: { item: any; index: number }) => {
+    return (
+      <View style={{ backgroundColor: viewBackground, paddingHorizontal: 16 }}>
+        <ListComponent item={item} index={index} colors={colors} />
+      </View>
+    );
+  }, [colors, viewBackground]);
+
+  const keyExtractor = useCallback((item: any, index: number) => index.toString(), []);
+
+  const getItemLayout = useCallback(
+    (_: any, index: number) => ({
+      length: 56,
+      offset: 56 * index,
+      index,
+    }),
+    []
+  );
+
+  const TopContent = useCallback(() => (
+    <>
       <View style={styles.topRanks}>
         {stilistler.map((champ, i) => (
           <View key={champ.name} style={i === 1 && styles.centerLift}>
@@ -41,43 +73,70 @@ const TabContent = ({ type }: any) => {
               textColor={textColor}
               rank={champ.rank}
               id={champ.id}
+              colors={colors}
             />
           </View>
         ))}
       </View>
-
       <View style={styles.timer}>
         <Text style={[styles.timerText, { color: textColor }]}>
           Kalan Zaman: 3h
         </Text>
       </View>
+      <View style={[styles.cardHeader, { backgroundColor: viewBackground }]} />
+    </>
+  ), [textColor, colors, viewBackground]);
 
-      <View
-        style={[
-          styles.listContainer,
-          { backgroundColor: viewBackground },
-        ]}
-      >
-        {stilistler2.map((item, index) => (
-          <ListComponent item={item} index={index} key={index} />
-        ))}
-      </View>
-    </ScrollView>
+  const BottomContent = useCallback(() => (
+    <View style={[styles.footer, { backgroundColor: viewBackground }]} />
+  ), [textColor, colors, viewBackground]);
+
+  return (
+    <FlatList
+      data={stilistler2}
+      renderItem={renderItem}
+      keyExtractor={keyExtractor}
+      getItemLayout={getItemLayout}
+      ListHeaderComponent={TopContent}
+      ListFooterComponent={BottomContent}
+      showsVerticalScrollIndicator={false}
+      initialNumToRender={10}
+      maxToRenderPerBatch={5}
+      windowSize={5}
+      removeClippedSubviews={true}
+      contentContainerStyle={[
+        styles.scroll,
+        { backgroundColor: undefined }
+      ]}
+      style={styles.container}
+    />
   );
 };
 
 export default TabContent;
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
   scroll: {
-    paddingBottom: 8,
+    flexGrow: 1,
+  },
+  cardHeader: {
+    height: 20,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+    marginTop: 10,
+  },
+  footer: {
+    height: 20,
   },
   topRanks: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     marginHorizontal: 24,
-    marginTop: 50,
+    marginTop: 40,
   },
   centerLift: {
     marginTop: -50,
@@ -85,48 +144,11 @@ const styles = StyleSheet.create({
   timer: {
     justifyContent: "center",
     alignItems: "center",
-    marginTop: 16,
-    marginBottom: 8,
+    marginTop: 8,
   },
   timerText: {
     opacity: 0.3,
     fontSize: 10,
     fontFamily: "Sen",
-  },
-  listContainer: {
-    flex: 1,
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
-    paddingTop: 20,
-    paddingBottom: 20,
-  },
-  listItem: {
-    height: 48,
-    borderRadius: 16,
-    marginVertical: 4,
-    marginHorizontal: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 16,
-  },
-  rankText: {
-    fontSize: 14,
-    marginRight: 16,
-
-  },
-  avatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 100,
-    marginRight: 12,
-  },
-  nameText: {
-    fontSize: 14,
-    flex: 1,
-    marginRight: 16,
-  },
-  pointText: {
-    fontSize: 14,
-    marginRight: 8,
   },
 });

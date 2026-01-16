@@ -14,7 +14,7 @@ import PollChoice from "./PollChoice";
 import { updatePosition } from "@/utils/scripts/updatePosition";
 import * as Haptics from "expo-haptics";
 import MediaContainer from "@/components/MediaContainer";
-import { useThemeColor } from "@/hooks/useThemeColor";
+
 import { voteNumberBestPiece } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
 import {
@@ -39,9 +39,9 @@ const BestPiece = memo(
     isVoteRequired,
     openBottomSheet,
     resultGender,
+    colors,
   }: BestPieceProps) => {
-    const borderColor = useThemeColor("borderColor");
-    const text = useThemeColor("text");
+    const { borderColor, text } = colors;
     const { t } = useTranslation();
     const { incrementVoteCount } = useAppContext();
     const componentWidth = useMemo(() => (width - 48) / 2, [width]);

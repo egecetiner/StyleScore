@@ -8,7 +8,7 @@ export const styles = StyleSheet.create({
     paddingBottom: 30,
     flexGrow: 1,
   },
-  label: {
+label: {
     fontFamily: "SenBold",
     fontSize: 16,
     marginHorizontal: 24,

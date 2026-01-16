@@ -50,34 +50,13 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
     marginTop: 16,
   },
-  rowContainer: {
-    display: "flex",
-    flexDirection: "row",
-    marginRight: 16,
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginTop: 16,
-    marginBottom: 16,
-  },
-  favResponseContainer: {
-    flexDirection: "row",
-    display: "flex",
-    alignItems: "center",
-    marginTop: 10,
-    marginLeft: 16
-  },
-  responseContainer: {
-    flexDirection: "row",
-    display: "flex",
-    alignItems: "center",
-    marginTop: 10,
-  },
+
   iconButton: {
     paddingLeft: 8,
     flexDirection: "row",
     alignItems: "center",
-        paddingTop: 12,
-        paddingBottom: 12
+    paddingTop: 12,
+    paddingBottom: 12
   },
   iconButtonWithMargin: {
     flexDirection: "row",

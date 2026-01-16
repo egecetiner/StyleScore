@@ -56,19 +56,7 @@ export const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: "SenBold",
   },
-  genderSelectionContainer: {
-    flexDirection: "row",
-    display: "flex",
-    justifyContent: "space-between",
-    marginRight: 16,
-    alignItems: "center",
-    marginTop: 12,
-  },
-  responseContainer: {
-    flexDirection: "row",
-    display: "flex",
-    alignItems: "center",
-  },
+
   actionContainer: {
     flexDirection: "row",
     display: "flex",

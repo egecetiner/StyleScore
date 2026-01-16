@@ -10,11 +10,19 @@ import { usePathname } from "expo-router";
 import { genderTypes } from "@/utils/constants/basicConstants";
 import PollItem from "@/components/Polls/PollItem";
 import { PollsBottomSheetContent } from "@/components/Polls/BottomSheetContents";
+import React from "react";
 
 const TabContent = ({ type, isActive }: { type: any; isActive: boolean }) => {
   const pathname = usePathname();
   const textColor = useThemeColor("text");
   const backgroundColor = useThemeColor("background");
+  const borderColor = useThemeColor("borderColor");
+
+  const colors = React.useMemo(() => ({
+    borderColor,
+    text: textColor
+  }), [borderColor, textColor]);
+
   const [fetchedPollData, setFetchedPollData] = useState<Poll[]>(bestStylesData);
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
   const [bottomSheetType, setBottomSheetType] = useState<BottomSheetType | "">("");
@@ -36,7 +44,7 @@ const TabContent = ({ type, isActive }: { type: any; isActive: boolean }) => {
     []
   );
 
-  const openBottomSheet = (
+  const openBottomSheet = useCallback((
     pollItem: Poll,
     type: BottomSheetType,
     isVoted: boolean
@@ -53,7 +61,7 @@ const TabContent = ({ type, isActive }: { type: any; isActive: boolean }) => {
     setBottomSheetType(type);
 
     bottomSheetModalRef.current?.present();
-  };
+  }, []);
 
   const renderPollItem = useCallback(
     ({ item, index }: { item: Poll, index: number }) => {
@@ -66,10 +74,11 @@ const TabContent = ({ type, isActive }: { type: any; isActive: boolean }) => {
           resultGender={genderTypes}
           rank={index + 1}
           isTabActive={isActive}
+          colors={colors}
         />
       );
     },
-    [visibleItemIds, openBottomSheet]
+    [visibleItemIds, openBottomSheet, isActive, colors]
   );
 
   const onSheetDismiss = () => {

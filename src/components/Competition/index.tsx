@@ -5,7 +5,7 @@ import { styles } from "./Competition.styles";
 import { CompetitionProps, MediaItemType, PollType } from "@/utils/types";
 import * as Haptics from "expo-haptics";
 import MediaContainer from "../MediaContainer";
-import { useThemeColor } from "@/hooks/useThemeColor";
+
 import PollChoice from "./PollChoice";
 import { voteNumberCompetition } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
@@ -28,10 +28,10 @@ const Competition = memo(
     openBottomSheet,
     resultGender,
     isVoteRequired,
+    colors,
   }: CompetitionProps) => {
-    const borderColor = useThemeColor("borderColor");
+    const { borderColor, text } = colors;
     const { t } = useTranslation();
-    const text = useThemeColor("text");
     const { incrementVoteCount } = useAppContext();
     const [isVoted, setIsVoted] = useState(false);
     const [voteData, setVoteData] = useState(Array(4).fill("0"));

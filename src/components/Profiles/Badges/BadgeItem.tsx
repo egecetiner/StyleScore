@@ -11,12 +11,16 @@ interface Props {
     count?: number;
 }
 
-export default function BadgeItem({
+import { memo } from "react";
+
+
+
+const BadgeItemComponent = ({
     badge,
     width,
     isEarned = true,
     count = 1,
-}: Props) {
+}: Props) => {
     const textColor = useThemeColor("text");
     const backgroundColor = useThemeColor("background");
     const { t } = useTranslation();
@@ -69,7 +73,20 @@ export default function BadgeItem({
             </View>
         </View>
     );
-}
+};
+
+const areEqual = (prevProps: Props, nextProps: Props) => {
+    return (
+        prevProps.isEarned === nextProps.isEarned &&
+        prevProps.count === nextProps.count &&
+        prevProps.width === nextProps.width &&
+        prevProps.badge.category === nextProps.badge.category &&
+        prevProps.badge.timeframe === nextProps.badge.timeframe &&
+        prevProps.badge.rank === nextProps.badge.rank
+    );
+};
+
+export default memo(BadgeItemComponent, areEqual);
 
 const ICON_SLOT_HEIGHT = 80; // 🔒 Tüm item’lar için sabit
 

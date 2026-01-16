@@ -21,7 +21,8 @@ const PollItem: FC<PollItemProps> =
     resultGender,
     rank,
     isTabActive = true, // Default true for non-tab contexts (main Polls screen)
-  }) => {
+    colors,
+  }: PollItemProps) => {
     // Use useMemo to avoid recalculating isVisible on every render
     // isVisible requires BOTH:
     // 1. Item is in viewable items list
@@ -40,6 +41,7 @@ const PollItem: FC<PollItemProps> =
             isVoteRequired={isVoteRequired}
             openBottomSheet={openBottomSheet}
             resultGender={resultGender}
+            colors={colors}
           />
         );
       case PollType.BestPiece:
@@ -50,6 +52,7 @@ const PollItem: FC<PollItemProps> =
             isVoteRequired={isVoteRequired}
             openBottomSheet={openBottomSheet}
             resultGender={resultGender}
+            colors={colors}
           />
         );
       case PollType.RateIt:
@@ -61,6 +64,7 @@ const PollItem: FC<PollItemProps> =
             resultGender={resultGender}
             isVoteRequired={isVoteRequired}
             rank={rank}
+            colors={colors}
           />
         );
       case PollType.Competition:
@@ -71,6 +75,7 @@ const PollItem: FC<PollItemProps> =
             openBottomSheet={openBottomSheet}
             resultGender={resultGender}
             isVoteRequired={isVoteRequired}
+            colors={colors}
           />
         );
       default:
@@ -80,7 +85,7 @@ const PollItem: FC<PollItemProps> =
 
 // OPTIMIZED: Only re-render if THIS specific item's visibility changed
 // Visibility depends on: item in viewable list AND tab is active
-function areEqual(prevProps: PollItemProps, nextProps: PollItemProps) {
+function areEqual(prevProps: any, nextProps: any) {
   const wasVisible = (prevProps.visibleItemIds?.includes(prevProps.item.id) ?? false) && (prevProps.isTabActive ?? true);
   const isVisibleNow = (nextProps.visibleItemIds?.includes(nextProps.item.id) ?? false) && (nextProps.isTabActive ?? true);
 
@@ -88,7 +93,8 @@ function areEqual(prevProps: PollItemProps, nextProps: PollItemProps) {
     prevProps.item === nextProps.item &&
     wasVisible === isVisibleNow &&
     prevProps.isVoteRequired === nextProps.isVoteRequired &&
-    prevProps.rank === nextProps.rank
+    prevProps.rank === nextProps.rank &&
+    prevProps.colors === nextProps.colors
   );
 }
 

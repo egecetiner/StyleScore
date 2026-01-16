@@ -1,7 +1,8 @@
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Image } from 'expo-image';
-import { useThemeColor } from '@/hooks/useThemeColor';
+
 import { router } from 'expo-router';
+import { memo } from 'react';
 
 interface FavoriteStylistBoxProps {
   image: any;
@@ -21,13 +22,14 @@ const RankBox = ({
   textColor,
   rank,
   id,
-}: FavoriteStylistBoxProps) => {
-  const background = useThemeColor('background');
+  colors,
+}: FavoriteStylistBoxProps & { colors: any }) => {
+  const { background } = colors;
 
   const goToProfile = () => {
     router.navigate({
       pathname: "/otherProfile",
-      params: { userId: id },
+      params: { id: id },
     });
   }
 
@@ -64,7 +66,17 @@ const RankBox = ({
   );
 };
 
-export default RankBox;
+const areEqual = (prevProps: any, nextProps: any) => {
+  return (
+    prevProps.id === nextProps.id &&
+    prevProps.point === nextProps.point &&
+    prevProps.rank === nextProps.rank &&
+    prevProps.name === nextProps.name &&
+    prevProps.colors === nextProps.colors
+  );
+};
+
+export default memo(RankBox, areEqual);
 
 const styles = StyleSheet.create({
   container: {

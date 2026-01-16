@@ -1,19 +1,17 @@
 import { View, Text, StyleSheet, Pressable } from "react-native";
-import { useThemeColor } from "@/hooks/useThemeColor";
+
 import { Image } from "expo-image";
 import { formatRank, truncateName } from "@/utils/scripts/basicScripts";
 import { router } from "expo-router";
+import { memo } from "react";
 
-const ListComponent = ({ item, index }: any) => {
-  const background = useThemeColor("background");
-  const buttonDisabledText = useThemeColor("buttonDisabledText");
-  const buttonText = useThemeColor("text");
-  const buttonBackground = useThemeColor("rateColor");
+const ListComponent = ({ item, index, colors }: any) => {
+  const { background, buttonDisabledText, buttonText, buttonBackground } = colors;
   return (
     <Pressable onPress={() => {
       router.navigate({
         pathname: "/otherProfile",
-        params: { userId: item.id },
+        params: { id: item.id },
       });
     }} style={[styles.listItem, { backgroundColor: index === 4 ? buttonBackground : background }]} key={index}>
       <Text style={[styles.rankText, { color: index === 4 ? buttonText : buttonDisabledText }]}>
@@ -33,14 +31,24 @@ const ListComponent = ({ item, index }: any) => {
   );
 };
 
-export default ListComponent;
+
+const areEqual = (prevProps: any, nextProps: any) => {
+  return (
+    prevProps.item.id === nextProps.item.id &&
+    prevProps.item.point === nextProps.item.point &&
+    prevProps.item.rank === nextProps.item.rank &&
+    prevProps.index === nextProps.index &&
+    prevProps.colors === nextProps.colors
+  );
+};
+
+export default memo(ListComponent, areEqual);
 
 const styles = StyleSheet.create({
   listItem: {
     height: 48,
     borderRadius: 16,
     marginVertical: 4,
-    marginHorizontal: 16,
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 16,

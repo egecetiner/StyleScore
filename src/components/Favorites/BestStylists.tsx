@@ -32,14 +32,7 @@ const BestStylists = () => {
       <SectionHeader title="👑  En İyi Stilistler" />
       <View style={[styles.stylistList, { backgroundColor: progressBarBackground }]}>
         {STYLISTS.map((stylist) => (
-          <Pressable
-            onPress={(e) => {
-              e.stopPropagation();
-              router.navigate({
-                pathname: "/otherProfile",
-                params: { userId: stylist.id },
-              });
-            }}
+          <View
             key={stylist.name}
             style={[
               styles.stylistBox,
@@ -48,7 +41,7 @@ const BestStylists = () => {
           >
             <Text style={[styles.stylistName]} >{stylist.name}</Text>
             <Text style={styles.stylistName}>{stylist.point} Puan</Text>
-          </Pressable>
+          </View>
         ))}
       </View>
     </Pressable>
