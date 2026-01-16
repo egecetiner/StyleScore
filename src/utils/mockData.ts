@@ -29,28 +29,28 @@ export const userData = {
   //yeni mesaj atacağında buranın sıralamasını karşındaki için de düzenlemen lazım.
   nonReadChatCount: 2,
   badges: [
-  
 
-  { id: 10, category: 'Stylist', timeframe: 'Daily', rank: 1, date: '12.01.2024' },
-    { id:11, category: 'Stylist', timeframe: 'Daily', rank: 2, date: '12.01.2024' },
- 
-      { id: 16, category: 'Stylist', timeframe: 'Monthly', rank: 1, date: '12.01.2024' },
+
+    { id: 10, category: 'Stylist', timeframe: 'Daily', rank: 1, date: '12.01.2024' },
+    { id: 11, category: 'Stylist', timeframe: 'Daily', rank: 2, date: '12.01.2024' },
+
+    { id: 16, category: 'Stylist', timeframe: 'Monthly', rank: 1, date: '12.01.2024' },
     { id: 17, category: 'Stylist', timeframe: 'Monthly', rank: 2, date: '12.01.2024' },
-        { id: 18, category: 'Stylist', timeframe: 'Monthly', rank: 3, date: '12.01.2024' },
+    { id: 18, category: 'Stylist', timeframe: 'Monthly', rank: 3, date: '12.01.2024' },
 
     // Style - Earned Multiple (x2)
     { id: 19, category: 'Style', timeframe: 'Daily', rank: 2, date: '12.01.2024' },
     { id: 20, category: 'Style', timeframe: 'Daily', rank: 2, date: '13.01.2024' },
-     { id: 21, category: 'Style', timeframe: 'Daily', rank: 3, date: '13.01.2024' },
+    { id: 21, category: 'Style', timeframe: 'Daily', rank: 3, date: '13.01.2024' },
 
-       { id: 25, category: 'Style', timeframe: 'Monthly', rank: 1, date: '12.01.2024' },
+    { id: 25, category: 'Style', timeframe: 'Monthly', rank: 1, date: '12.01.2024' },
     { id: 26, category: 'Style', timeframe: 'Monthly', rank: 2, date: '13.01.2024' },
-     { id: 27, category: 'Style', timeframe: 'Monthly', rank: 3, date: '13.01.2024' },
-       // Champion Daily - Earned Multiple Times (x3)
-      { id: 1, category: 'Champion', timeframe: 'Daily', rank: 1, date: '12.01.2024' },
+    { id: 27, category: 'Style', timeframe: 'Monthly', rank: 3, date: '13.01.2024' },
+    // Champion Daily - Earned Multiple Times (x3)
+    { id: 1, category: 'Champion', timeframe: 'Daily', rank: 1, date: '12.01.2024' },
     { id: 2, category: 'Champion', timeframe: 'Daily', rank: 2, date: '11.01.2024' },
 
-      { id: 7, category: 'Champion', timeframe: 'Monthly', rank: 1, date: '12.01.2024' },
+    { id: 7, category: 'Champion', timeframe: 'Monthly', rank: 1, date: '12.01.2024' },
     { id: 8, category: 'Champion', timeframe: 'Monthly', rank: 2, date: '11.01.2024' },
     { id: 9, category: 'Champion', timeframe: 'Monthly', rank: 3, date: '10.01.2024' },
 
@@ -645,7 +645,8 @@ export const pollData = [
       {
         type: "image",
         uri: "https://www.bellaajans.com/wp-content/uploads/2021/09/WhatsApp-Image-2022-03-08-at-11.13.32.jpeg",
-        userId: "123"
+        userId: "123",
+        hasLeft: true
       },
       {
         type: "image",
@@ -655,7 +656,8 @@ export const pollData = [
       {
         type: "video",
         uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-        userId: "222"
+        userId: "222",
+        hasLeft: true
       },
       {
         type: "image",

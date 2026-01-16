@@ -1,19 +1,61 @@
 import { memo } from "react";
+import { View, Text, StyleSheet } from "react-native";
 import VideoItem from "./VideoItem";
 import { styles } from "./MediaContainer.styles";
 import { MediaItemProps } from "@/utils/types";
 import { Image } from "expo-image";
+import { useThemeColor } from "@/hooks/useThemeColor";
 
 function SmallMediaItem({ media, size }: MediaItemProps) {
+  const textColor = useThemeColor("text");
+  const competitionLayoutColor = useThemeColor("onboarding2");
+
+  // If contestant has left the competition, show placeholder
+  if (media.hasLeft) {
+    return (
+      <View
+        style={[
+          localStyles.leftContainer,
+          {
+            width: size,
+            height: size,
+            backgroundColor: competitionLayoutColor,
+          },
+        ]}
+      >
+        <Text style={[localStyles.leftText, { color: textColor }]}>
+         Ayrıldı
+        </Text>
+      </View>
+    );
+  }
+
   if (media.type === "video") {
     return <VideoItem uri={media.uri} isSmall={true} size={size} />;
   }
 
   return (
     <Image
-      style={[styles.smallImage, {width: size, height: size}]}
+      style={[styles.smallImage, { width: size, height: size }]}
       source={typeof media.uri === "number" ? media.uri : { uri: media.uri }}
     />
   );
 }
+
+const localStyles = StyleSheet.create({
+  leftContainer: {
+    borderRadius: 12,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 8,
+  },
+  leftText: {
+    fontFamily: "SenBold",
+    fontSize: 11,
+    textAlign: "center",
+    lineHeight: 15,
+  },
+});
+
 export default memo(SmallMediaItem);
+

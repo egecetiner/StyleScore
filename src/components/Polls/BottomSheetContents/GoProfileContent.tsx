@@ -35,31 +35,33 @@ const GoProfileContent = ({
                 </Text>
 
                 <View style={styles.mediaContainer}>
-                    {bottomSheetPollItem?.medias.map(
-                        (media: MediaItemType, index: number) => (
-                            <TouchableOpacity
-                                key={index}
-                                activeOpacity={1}
-                                style={[
-                                    styles.mediaItem,
-                                    {
-                                        borderWidth:
-                                            userId === media.userId
-                                                ? 1.5
-                                                : 0,
-                                        borderColor: competitionBorderColor,
-                                    },
-                                ]}
-                                onPress={() => setUserId(media.userId)}
-                            >
-                                <SmallMediaItem
-                                    media={media}
-                                    isVisible={true}
-                                    size={75}
-                                />
-                            </TouchableOpacity>
-                        )
-                    )}
+                    {bottomSheetPollItem?.medias
+                        .filter((media: MediaItemType) => !media.hasLeft)
+                        .map(
+                            (media: MediaItemType, index: number) => (
+                                <TouchableOpacity
+                                    key={index}
+                                    activeOpacity={1}
+                                    style={[
+                                        styles.mediaItem,
+                                        {
+                                            borderWidth:
+                                                userId === media.userId
+                                                    ? 1.5
+                                                    : 0,
+                                            borderColor: competitionBorderColor,
+                                        },
+                                    ]}
+                                    onPress={() => setUserId(media.userId)}
+                                >
+                                    <SmallMediaItem
+                                        media={media}
+                                        isVisible={true}
+                                        size={75}
+                                    />
+                                </TouchableOpacity>
+                            )
+                        )}
                 </View>
 
                 <GenericButton

@@ -1,9 +1,10 @@
 import { memo } from "react";
-import { View, Text, Animated } from "react-native";
+import { View, Text, Animated, StyleSheet } from "react-native";
 import VideoItem from "./VideoItem";
 import { styles } from "./MediaContainer.styles";
 import { MediaItemProps } from "@/utils/types";
 import { Image } from "expo-image";
+import { useThemeColor } from "@/hooks/useThemeColor";
 
 function MediaItem({
   media,
@@ -14,6 +15,20 @@ function MediaItem({
   isVisible,
   isStop,
 }: MediaItemProps) {
+  const textColor = useThemeColor("text");
+  const competitionLayoutColor = useThemeColor("onboarding2");
+
+  // If contestant has left the competition, show placeholder
+  if (media.hasLeft) {
+    return (
+      <View style={[styles.container, localStyles.leftContainer, { backgroundColor: competitionLayoutColor }]}>
+        <Text style={[localStyles.leftText, { color: textColor }]}>
+          Bu yarışmacı yarışmadan ayrıldı.
+        </Text>
+      </View>
+    );
+  }
+
   if (media.type === "video") {
     return (
       <VideoItem
@@ -43,4 +58,19 @@ function MediaItem({
   );
 }
 
+const localStyles = StyleSheet.create({
+  leftContainer: {
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
+  },
+  leftText: {
+    fontFamily: "SenBold",
+    fontSize: 18,
+    textAlign: "center",
+    lineHeight: 28,
+  },
+});
+
 export default memo(MediaItem);
+

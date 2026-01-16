@@ -89,6 +89,7 @@ export interface MediaItemType {
   uri: string;
   type: "image" | "video";
   userId?: string | number
+  hasLeft?: boolean; // Indicates if contestant has left the competition
 }
 
 // Poll Types
