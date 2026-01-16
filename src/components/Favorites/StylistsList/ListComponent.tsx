@@ -31,8 +31,6 @@ const ListComponent = ({ stylist, i, colors }: any) => {
           width: stylist.width,
         },
       ]}
-      accessibilityRole="button"
-      accessibilityLabel={`${formatRank(stylist.rank)}. ${stylist.name}, ${formatRank(stylist.point)} ${t("pts")}`}
     >
       <Text
         style={[

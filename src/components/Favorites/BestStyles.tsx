@@ -21,7 +21,7 @@ const BestStyles = () => {
         pathname: routerPathnames.bestStyles,
         params: { title: t("bestStylesTitle") },
       });
-    }} style={styles.sectionContainer} accessibilityRole="button" accessibilityLabel={t("bestStylesTitle")}>
+    }} style={styles.sectionContainer}>
       <SectionHeader title={t("bestStylesTitle")} />
       <View style={styles.rowBetween}>
         {STYLES.map((style, idx) => (

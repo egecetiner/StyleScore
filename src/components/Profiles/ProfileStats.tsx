@@ -21,8 +21,6 @@ export default function ProfileStats({ stats, textColor }: Props) {
             key={item.label}
             style={index !== 0 && styles.statItem}
             onPress={item.onPress}
-            accessibilityRole={item.onPress ? "button" : "text"}
-            accessibilityLabel={`${item.value} ${item.label}`}
           >
             <Text style={[styles.value, { color: textColor }]}>
               {item.value}

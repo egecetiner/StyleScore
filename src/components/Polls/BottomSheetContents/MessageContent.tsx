@@ -26,7 +26,7 @@ const MessageContent = ({
   const inputBackground = useThemeColor("bottomSheetInputBackground");
   const borderColor = useThemeColor("borderColor");
   return (
-    <BottomSheetView accessibilityRole="adjustable" accessibilityLabel={t("messageSheet.title")}>
+    <BottomSheetView>
       {step !== MessageStep.Done && (
         <View style={[styles.headerContainer, { borderColor }]}>
           <Text style={[styles.headerText, { color: textColor }]}>
@@ -38,6 +38,61 @@ const MessageContent = ({
       <View>
         {step === MessageStep.Main && (
           <>
+            {/* <View
+                style={[
+                  {
+                    marginHorizontal: 12,
+                    marginVertical: 2,
+                    backgroundColor: progressBarBackground,
+                  },
+                  styles.container,
+                ]}
+              >
+                <View style={styles.openProgressBarContent}>
+                  <Text
+                    style={[styles.openProgressBarText, { color: textColor }]}
+                  >
+                    {t("messageConstraint")}
+                  </Text>
+                  <Text
+                    style={[styles.openProgressBarCount, { color: textColor }]}
+                  >
+                    4/10
+                  </Text>
+                  <View
+                    style={[
+                      styles.openProgressBarOutside,
+                      { backgroundColor: progressBar },
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.openProgressBarInside,
+                        { width: `${60}%`, backgroundColor: textColor },
+                      ]}
+                    ></View>
+                  </View>
+                  <Text
+                    style={[styles.openProgressBarCount, { color: textColor, marginTop: 8 }]}
+                  >
+                    1/3
+                  </Text>
+                  <View
+                    style={[
+                      styles.openProgressBarOutside,
+                      { backgroundColor: progressBar },
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.openProgressBarInside,
+                        { width: `${33}%`, backgroundColor: textColor },
+                      ]}
+                    ></View>
+                  </View>
+                </View>
+              </View> */}
+
             <BottomSheetTextInput
               placeholder={t("messageSheet.placeholder")}
               multiline
@@ -51,7 +106,6 @@ const MessageContent = ({
                   borderColor: borderColor,
                 },
               ]}
-              accessibilityLabel={t("messageSheet.placeholder")}
             />
             <GenericButton
               disabled={message === ""}
@@ -60,12 +114,6 @@ const MessageContent = ({
                 setStep(MessageStep.Done);
               }}
               text={t("messageSheet.send")}
-            // GenericButton might need update if it doesn't propagate props, but assuming standard props
-            // If GenericButton is custom, checking if it takes extra props might be needed.
-            // Assuming GenericButton accepts accessibility props or I might need to check it.
-            // Let's check GenericButton first to be sure or just assume it spreads props?
-            // The tool "view_file" was not used on GenericButton.
-            // I will assume for now it's a wrapper around Pressable/TouchableOpacity.
             />
           </>
         )}

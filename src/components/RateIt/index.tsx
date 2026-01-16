@@ -177,9 +177,6 @@ const RateIt = memo(
                 activeOpacity={1}
                 style={styles.iconButton}
                 onPress={() => openResults(openBottomSheet, item, isVoted)}
-                accessibilityRole="button"
-                accessibilityLabel={t("accessibility.viewResults") || "View Results"}
-                accessibilityHint={t("accessibility.viewResultsHint") || "Shows the poll results"}
               >
                 <ResponsesIcon width={20} height={20} color={text} />
                 <Text style={[styles.voteNumber, { color: text }]}>
@@ -191,9 +188,6 @@ const RateIt = memo(
                   activeOpacity={1}
                   style={styles.iconButtonWithMargin}
                   onPress={() => openComment(openBottomSheet, item, isVoted)}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("accessibility.viewComments") || "View Comments"}
-                  accessibilityHint={t("accessibility.viewCommentsHint") || "Shows the poll comments"}
                 >
                   <CommentIcon width={20} height={20} color={text} />
                   <Text style={[styles.voteNumber, { color: text }]}>
@@ -210,8 +204,6 @@ const RateIt = memo(
                     id: 1123123
                   }
                 })}
-                accessibilityRole="button"
-                accessibilityLabel={t("accessibility.viewProfile") || "View Profile"}
               >
                 <GoProfileIcon height={20} color={text} />
                 <Text style={[styles.voteNumber, { color: text }]}>

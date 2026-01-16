@@ -30,7 +30,7 @@ const BestStylists = () => {
         pathname: routerPathnames.stylists,
         params: { title: t("bestStylistsTitle") },
       });
-    }} style={styles.sectionContainer} accessibilityRole="button" accessibilityLabel={t("bestStylistsTitle")}>
+    }} style={styles.sectionContainer}>
       <SectionHeader title={t("bestStylistsTitle")} />
       <View style={[styles.stylistList, { backgroundColor: progressBarBackground }]}>
         {STYLISTS.map((stylist) => (

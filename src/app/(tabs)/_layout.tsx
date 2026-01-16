@@ -92,27 +92,21 @@ export default function TabLayout() {
               textColor={textColor}
             />
           ),
-          tabBarButton: (props) => {
-            const { ref, ...rest } = props;
-            return (
-              <Pressable
-                ref={ref as any}
-                {...rest}
-                accessibilityRole="button"
-                accessibilityLabel="Home Tab"
-                onPress={(e) => {
-                  if (pathname === hookPathnames.home) {
-                    flatListRef.current?.scrollToOffset({
-                      offset: 0,
-                      animated: true,
-                    });
-                  }
+          tabBarButton: (props) => (
+            <Pressable
+              {...props}
+              onPress={(e) => {
+                if (pathname === hookPathnames.home) {
+                  flatListRef.current?.scrollToOffset({
+                    offset: 0,
+                    animated: true,
+                  });
+                }
 
-                  props.onPress?.(e);
-                }}
-              />
-            );
-          },
+                props.onPress?.(e);
+              }}
+            />
+          ),
         }}
       />
       <Tabs.Screen
@@ -130,17 +124,6 @@ export default function TabLayout() {
               textColor={textColor}
             />
           ),
-          tabBarButton: (props) => {
-            const { ref, ...rest } = props;
-            return (
-              <Pressable
-                ref={ref as any}
-                {...rest}
-                accessibilityRole="button"
-                accessibilityLabel="Favorites Tab"
-              />
-            );
-          },
         }}
       />
       <Tabs.Screen
@@ -159,17 +142,6 @@ export default function TabLayout() {
               textColor={textColor}
             />
           ),
-          tabBarButton: (props) => {
-            const { ref, ...rest } = props;
-            return (
-              <Pressable
-                ref={ref as any}
-                {...rest}
-                accessibilityRole="button"
-                accessibilityLabel="Create Poll Tab"
-              />
-            );
-          },
         }}
       />
       <Tabs.Screen
@@ -187,17 +159,6 @@ export default function TabLayout() {
               textColor={textColor}
             />
           ),
-          tabBarButton: (props) => {
-            const { ref, ...rest } = props;
-            return (
-              <Pressable
-                ref={ref as any}
-                {...rest}
-                accessibilityRole="button"
-                accessibilityLabel="Profile Tab"
-              />
-            );
-          },
         }}
       />
     </Tabs>
