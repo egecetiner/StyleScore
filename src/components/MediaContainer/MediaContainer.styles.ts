@@ -42,7 +42,7 @@ export const styles = StyleSheet.create({
     zIndex: 10,
     overflow: "hidden",
   },
-  playPressable:  {
+  playPressable: {
     width: 60,
     height: 60,
     display: "flex",
@@ -91,12 +91,10 @@ export const styles = StyleSheet.create({
   image: {
     width: "100%",
     height: 378,
-    resizeMode: "cover",
   },
   smallImage: {
     width: 75,
     height: 75,
-    resizeMode: "cover",
     borderRadius: 10,
   },
   removeOverlayWrapper: {

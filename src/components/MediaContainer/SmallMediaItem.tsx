@@ -23,8 +23,8 @@ function SmallMediaItem({ media, size }: MediaItemProps) {
           },
         ]}
       >
-        <Text style={[localStyles.leftText, { color: textColor,            opacity: 0.4 }]}>
-         Ayrıldı
+        <Text style={[localStyles.leftText, { color: textColor, opacity: 0.4 }]}>
+          Ayrıldı
         </Text>
       </View>
     );
@@ -36,6 +36,7 @@ function SmallMediaItem({ media, size }: MediaItemProps) {
 
   return (
     <Image
+      contentFit="cover"
       style={[styles.smallImage, { width: size, height: size }]}
       source={typeof media.uri === "number" ? media.uri : { uri: media.uri }}
     />
