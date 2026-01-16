@@ -21,6 +21,7 @@ import PollChoice from "./PollChoice";
 import { updatePosition } from "@/utils/scripts/updatePosition";
 import * as Haptics from "expo-haptics";
 import MediaContainer from "@/components/MediaContainer";
+import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 
 import { useAppContext } from "@/context/AppContext";
 import { voteNumberHotorNot } from "@/utils/scripts/voteNumber";
@@ -51,6 +52,7 @@ const HotOrNot = memo(
     const { borderColor, text } = colors;
     const componentWidth = useMemo(() => width - 32, []);
     const [isVoted, setIsVoted] = useState(false);
+    const [showPointsAnimation, setShowPointsAnimation] = useState(false);
     const { t } = useTranslation();
     const { incrementVoteCount } = useAppContext();
     const [voteData, setVoteData] = useState(() => ({
@@ -129,17 +131,52 @@ const HotOrNot = memo(
       [item.votes, componentWidth, resultGender]
     );
 
+    const checkMajorityAndShowAnimation = useCallback((votedType: HotOrNotEnums) => {
+      // Calculate current percentages to determine majority
+      const totalGenderVotes = resultGender.reduce(
+        (sum, genderItem) =>
+          sum +
+          (item.votes.hot[genderItem] ?? 0) +
+          (item.votes.not[genderItem] ?? 0),
+        0
+      );
+
+      if (totalGenderVotes === 0) return;
+
+      const hotVotes = resultGender.reduce(
+        (sum, genderItem) => sum + (item.votes.hot[genderItem] ?? 0),
+        0
+      );
+      const notVotes = resultGender.reduce(
+        (sum, genderItem) => sum + (item.votes.not[genderItem] ?? 0),
+        0
+      );
+
+      const isMajorityHot = hotVotes > notVotes;
+      const isMajorityNot = notVotes > hotVotes;
+
+      // Show animation if user voted on the majority choice
+      if (
+        (votedType === HotOrNotEnums.HOT && isMajorityHot) ||
+        (votedType === HotOrNotEnums.NOT && isMajorityNot)
+      ) {
+        setShowPointsAnimation(true);
+      }
+    }, [item.votes, resultGender]);
+
     const handleVoteHot = useCallback(() => {
       // @ts-ignore
       item.votedChoice = HotOrNotEnums.HOT;
+      checkMajorityAndShowAnimation(HotOrNotEnums.HOT);
       handleCommonEvents();
-    }, [calculateVotes]);
+    }, [calculateVotes, checkMajorityAndShowAnimation]);
 
     const handleVoteNot = useCallback(() => {
       // @ts-ignore
       item.votedChoice = HotOrNotEnums.NOT;
+      checkMajorityAndShowAnimation(HotOrNotEnums.NOT);
       handleCommonEvents();
-    }, [calculateVotes]);
+    }, [calculateVotes, checkMajorityAndShowAnimation]);
 
     const handleCommonEvents = () => {
       if (Platform.OS === "ios" && !isVoted) {
@@ -192,6 +229,12 @@ const HotOrNot = memo(
           }
         />
         <MediaContainer isVisible={isVisible} medias={item.medias} />
+        {showPointsAnimation && (
+          <StylistPointsAnimation
+            points={2}
+            onComplete={() => setShowPointsAnimation(false)}
+          />
+        )}
         {memoizedPollChoiceHot}
         {memoizedPollChoiceNot}
         <View style={styles.actionContainer}>

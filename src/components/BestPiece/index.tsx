@@ -14,6 +14,7 @@ import PollChoice from "./PollChoice";
 import { updatePosition } from "@/utils/scripts/updatePosition";
 import * as Haptics from "expo-haptics";
 import MediaContainer from "@/components/MediaContainer";
+import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 
 import { useAppContext } from "@/context/AppContext";
 import { voteNumberBestPiece } from "@/utils/scripts/voteNumber";
@@ -52,6 +53,7 @@ const BestPiece = memo(
     }));
 
     const [isVoted, setIsVoted] = useState(false);
+    const [showPointsAnimation, setShowPointsAnimation] = useState(false);
     const positionAnims = useMemo(
       () =>
         new Array(pollChoiceCount)
@@ -137,19 +139,56 @@ const BestPiece = memo(
       [item.votes, componentWidth, resultGender]
     );
 
+    const checkMajorityAndShowAnimation = useCallback((votedIndex: number) => {
+      // Calculate current percentages to determine majority
+      const pollChoiceCount = item.medias.length;
+      const allKeys = ["first", "second", "third", "fourth"];
+      const relevantKeys = allKeys.slice(0, pollChoiceCount);
+
+      const totals = new Array(pollChoiceCount).fill(0);
+      let selectedGenderTotalVotes = 0;
+
+      resultGender.forEach((genderType: string) => {
+        selectedGenderTotalVotes += (Object.values(item.votes) as any[])
+          .slice(1)
+          .reduce((acc: number, vote: any) => acc + (vote[genderType] ?? 0), 0);
+      });
+
+      if (selectedGenderTotalVotes === 0) return;
+
+      for (let i = 0; i < pollChoiceCount; i++) {
+        const key = relevantKeys[i];
+        resultGender.forEach((genderType: string) => {
+          totals[i] += (item.votes as any)[key]?.[genderType] ?? 0;
+        });
+      }
+
+      // Find the highest voted choice
+      const maxVotes = Math.max(...totals);
+      const majorityIndex = totals.indexOf(maxVotes);
+
+      // Show animation if user voted on the majority choice
+      if (votedIndex === majorityIndex && maxVotes > 0) {
+        setShowPointsAnimation(true);
+      }
+    }, [item.votes, item.medias.length, resultGender]);
+
     const handleVote = useCallback(() => {
       if (Platform.OS === "ios" && !isVoted) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
       if (!isVoted) {
         incrementVoteCount();
+        // Check majority before marking as voted
+        // For BestPiece, we use the first media as the "voted" choice since all are selected
+        checkMajorityAndShowAnimation(0);
         // @ts-ignore
         item.votedChoice = item.medias;
       }
       setIsVoted(true);
       calculateVotes(resultGender);
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [calculateVotes]);
+    }, [calculateVotes, checkMajorityAndShowAnimation]);
 
     const renderPollChoice = useCallback(
       (index: number) => (
@@ -192,6 +231,12 @@ const BestPiece = memo(
           }
         />
         <MediaContainer isVisible={isVisible} medias={item.medias} />
+        {showPointsAnimation && (
+          <StylistPointsAnimation
+            points={item.medias.length}
+            onComplete={() => setShowPointsAnimation(false)}
+          />
+        )}
         {chunkedIndices.map((chunk, chunkIndex) => (
           <View
             key={chunkIndex}

@@ -5,6 +5,7 @@ import { styles } from "./Competition.styles";
 import { CompetitionProps, MediaItemType, PollType } from "@/utils/types";
 import * as Haptics from "expo-haptics";
 import MediaContainer from "../MediaContainer";
+import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 
 import { useAppContext } from "@/context/AppContext";
 import PollChoice from "./PollChoice";
@@ -34,6 +35,7 @@ const Competition = memo(
     const { t } = useTranslation();
     const { incrementVoteCount } = useAppContext();
     const [isVoted, setIsVoted] = useState(false);
+    const [showPointsAnimation, setShowPointsAnimation] = useState(false);
     const [voteData, setVoteData] = useState(Array(4).fill("0"));
     const [rateMedias, setRateMedias] = useState<any[]>(Array(4).fill(0));
     const [orderIndex, setOrderIndex] = useState(0);
@@ -104,19 +106,71 @@ const Competition = memo(
       openPollSettings(openBottomSheet, item, isVoted);
     }, [openBottomSheet, item, isVoted]);
 
+    const [pointsEarned, setPointsEarned] = useState(0);
+
+    const checkMajorityAndShowAnimation = useCallback((userRateMedias: any[]) => {
+      // Calculate total votes for each contestant position
+      const totalVotes = resultGender.length === 4
+        ? item.votes.all
+        : resultGender.reduce(
+          (acc, gen) => {
+            const genVotes = item.votes[gen] || { first: 0, second: 0, third: 0, fourth: 0 };
+            acc.first += genVotes.first;
+            acc.second += genVotes.second;
+            acc.third += genVotes.third;
+            acc.fourth += genVotes.fourth;
+            return acc;
+          },
+          { first: 0, second: 0, third: 0, fourth: 0 }
+        );
+
+      // Create an array of vote counts aligned with media index
+      const voteCounts = item.medias.map((_, index) => {
+        const positions = ['first', 'second', 'third', 'fourth'] as const;
+        return { index, count: totalVotes[positions[index]] || 0 };
+      });
+
+      // Sort by vote count descending to get the majority ranking
+      voteCounts.sort((a, b) => b.count - a.count);
+      const majorityRankingIndices = voteCounts.map(v => v.index);
+
+      // Get user ranking indices
+      const userRankingIndices = userRateMedias.map(media => {
+        if (!media) return -1;
+        return item.medias.findIndex((m) => m.uri === media.uri);
+      });
+
+      // Count matches
+      let matchCount = 0;
+      userRankingIndices.forEach((userIndex, rankPosition) => {
+        if (userIndex !== -1 && userIndex === majorityRankingIndices[rankPosition]) {
+          matchCount++;
+        }
+      });
+
+      const points = matchCount * 2;
+
+      // Show animation if user earned any points
+      if (points > 0) {
+        setPointsEarned(points);
+        setShowPointsAnimation(true);
+      }
+    }, [item.votes, item.medias, resultGender]);
+
     const handleVote = useCallback(() => {
       if (Platform.OS === "ios" && !isVoted) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
       if (!isVoted) {
         incrementVoteCount();
+        checkMajorityAndShowAnimation(rateMedias);
         // @ts-ignore
         item.votedChoice = rateMedias;
       }
       setIsVoted(true);
       calculateVotes(resultGender);
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [calculateVotes, resultGender, isVoted, rateMedias]);
+    }, [calculateVotes, resultGender, isVoted, rateMedias, checkMajorityAndShowAnimation]);
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
     const handleSelectMedia = useCallback((selectedMedia: MediaItemType) => {
@@ -172,6 +226,12 @@ const Competition = memo(
           orderIndex={orderIndex}
           rateMedias={rateMedias}
         />
+        {showPointsAnimation && (
+          <StylistPointsAnimation
+            points={pointsEarned}
+            onComplete={() => setShowPointsAnimation(false)}
+          />
+        )}
 
         <View
           style={[

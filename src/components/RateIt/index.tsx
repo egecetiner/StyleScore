@@ -15,6 +15,7 @@ import TitleContainer from "@/components/TitleContainer";
 import Stars from "./Stars";
 import * as Haptics from "expo-haptics";
 import MediaContainer from "@/components/MediaContainer";
+import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 
 import { useAppContext } from "@/context/AppContext";
 import { voteNumberRateIt } from "@/utils/scripts/voteNumber";
@@ -45,6 +46,7 @@ const RateIt = memo(
     const { text } = colors;
     const [selectedStars, setSelectedStars] = useState(0);
     const [isVoted, setIsVoted] = useState(false);
+    const [showPointsAnimation, setShowPointsAnimation] = useState(false);
     const [score, setScore] = useState(0);
     const { t } = useTranslation();
     const { incrementVoteCount } = useAppContext();
@@ -106,19 +108,41 @@ const RateIt = memo(
       return () => animation.stop();
     }, [isVoted, selectedStars, overlayOpacity]);
 
+    const checkMajorityAndShowAnimation = useCallback((userRating: number) => {
+      // Calculate current average score
+      const totalVotes = resultGender.length === 4
+        ? item.votes.all.totalVotes
+        : resultGender.reduce((acc, g) => acc + (item.votes[g]?.totalVotes ?? 0), 0);
+
+      const totalScore = resultGender.length === 4
+        ? item.votes.all.totalScore
+        : resultGender.reduce((acc, g) => acc + (item.votes[g]?.totalScore ?? 0), 0);
+
+      const avgScore = totalVotes > 0 ? totalScore / totalVotes : 2.5;
+      const lowerBound = Math.floor(avgScore);
+      const upperBound = Math.ceil(avgScore);
+
+      // Show animation if user score is within the range [floor(avg), ceil(avg)]
+      // e.g. if avg is 5.6, 5 and 6 are accepted
+      if (userRating === lowerBound || userRating === upperBound) {
+        setShowPointsAnimation(true);
+      }
+    }, [item.votes, resultGender]);
+
     const handleVote = useCallback(() => {
       if (Platform.OS === "ios" && !isVoted) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
       if (!isVoted) {
         incrementVoteCount();
+        checkMajorityAndShowAnimation(selectedStars);
         // @ts-ignore
         item.votedChoice = selectedStars;
       }
       setIsVoted(true);
       calculateVotes(resultGender);
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [calculateVotes, resultGender, selectedStars]);
+    }, [calculateVotes, resultGender, selectedStars, checkMajorityAndShowAnimation]);
 
     const memoizedProgressChart = useMemo(
       () => (
@@ -149,6 +173,12 @@ const RateIt = memo(
           setSelectedStars={setSelectedStars}
           overlayOpacity={overlayOpacity}
         />
+        {showPointsAnimation && (
+          <StylistPointsAnimation
+            points={5}
+            onComplete={() => setShowPointsAnimation(false)}
+          />
+        )}
         {isVoteRequired || item.votedChoice ? (
           <Stars
             isVoted={isVoted}
