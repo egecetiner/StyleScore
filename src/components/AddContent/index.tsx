@@ -225,7 +225,7 @@ export default function AddContentComponent() {
           { color: textColor, marginTop: 16, marginBottom: 10 },
         ]}
       >
-        {"Kullanıcılar sana mesaj gönderebilisin mi?"}
+        {"Kullanıcılar profilini görebilsin mi?"}
       </Text>
 
       <TouchableOpacity
