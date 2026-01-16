@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, TextInput, TouchableOpacity } from "react-native";
+import { View, TextInput, TouchableOpacity, Text } from "react-native";
 import { Controller, Control, useWatch } from "react-hook-form";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
@@ -11,6 +11,7 @@ type Props = {
     inputBackground: string;
     borderColor: string;
     buttonDisabledText: string;
+    errorColor?: string;
 };
 
 const PasswordField = ({
@@ -20,6 +21,7 @@ const PasswordField = ({
     inputBackground,
     borderColor,
     buttonDisabledText,
+    errorColor = "#E74C4C",
 }: Props) => {
     const { t } = useTranslation();
     const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -34,22 +36,29 @@ const PasswordField = ({
             <Controller
                 control={control}
                 name="password"
-                render={({ field }) => (
-                    <TextInput
-                        placeholder={t("password")}
-                        value={field.value}
-                        onChangeText={field.onChange}
-                        secureTextEntry={!isPasswordVisible}
-                        style={[
-                            styles.textInput,
-                            styles.passwordInput,
-                            {
-                                color: textColor,
-                                backgroundColor: inputBackground,
-                                borderColor,
-                            },
-                        ]}
-                    />
+                render={({ field, fieldState }) => (
+                    <View>
+                        <TextInput
+                            placeholder={t("password")}
+                            value={field.value}
+                            onChangeText={field.onChange}
+                            secureTextEntry={!isPasswordVisible}
+                            style={[
+                                styles.textInput,
+                                styles.passwordInput,
+                                {
+                                    color: textColor,
+                                    backgroundColor: inputBackground,
+                                    borderColor: fieldState.error ? errorColor : borderColor,
+                                },
+                            ]}
+                        />
+                        {fieldState.error && (
+                            <Text style={[styles.errorText, { color: errorColor }]}>
+                                {fieldState.error.message}
+                            </Text>
+                        )}
+                    </View>
                 )}
             />
 

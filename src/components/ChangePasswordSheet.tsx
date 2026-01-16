@@ -1,7 +1,7 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { Ionicons } from "@expo/vector-icons";
 import { BottomSheetTextInput, BottomSheetView } from "@gorhom/bottom-sheet";
-import { memo, useState } from "react";
+import { memo, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import {
   View,
@@ -25,20 +25,59 @@ export const ChangePasswordSheet = memo(({ setBottomSheetType }: any) => {
     "bottomSheetInputBackground"
   );
   const buttonDisabledText = useThemeColor("buttonDisabledText");
+  const errorColor = "#E74C4C";
   const { t } = useTranslation();
 
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [isVisibleOld, setIsVisibleOld] = useState(false);
   const [isVisibleNew, setIsVisibleNew] = useState(false);
+  const [oldPasswordError, setOldPasswordError] = useState("");
+  const [newPasswordError, setNewPasswordError] = useState("");
 
   const isDisabled = oldPassword.trim() === "" || newPassword.trim() === "";
+
+  const validateNewPassword = useCallback((password: string) => {
+    if (password.length > 0 && password.length < 6) {
+      return t("auth.validation.minChars", { count: 6 });
+    }
+    return "";
+  }, [t]);
+
+  const handleNewPasswordChange = useCallback((text: string) => {
+    setNewPassword(text);
+    setNewPasswordError(validateNewPassword(text));
+  }, [validateNewPassword]);
+
+  const handleSubmit = useCallback(() => {
+    // Clear previous errors
+    setOldPasswordError("");
+    setNewPasswordError("");
+
+    // Validate new password
+    const newPwdError = validateNewPassword(newPassword);
+    if (newPwdError) {
+      setNewPasswordError(newPwdError);
+      return;
+    }
+
+    // Mock API check - replace with actual API call
+    // For demo: "123456" is the correct old password
+    const mockCurrentPassword = "123456";
+    if (oldPassword !== mockCurrentPassword) {
+      setOldPasswordError(t("auth.validation.invalidPassword"));
+      return;
+    }
+
+    // Success
+    setBottomSheetType(SheetStep.passwordChanged);
+  }, [oldPassword, newPassword, validateNewPassword, t, setBottomSheetType]);
 
   return (
     <BottomSheetView>
       <View style={[styles.headerContainer, { borderColor }]}>
         <Text style={[styles.headerText, { color: textColor }]}>
-          Change Password
+          {t("changePassword")}
         </Text>
       </View>
 
@@ -46,20 +85,28 @@ export const ChangePasswordSheet = memo(({ setBottomSheetType }: any) => {
         <BottomSheetTextInput
           textContentType="oneTimeCode"
           secureTextEntry={!isVisibleOld}
-          placeholder={"Old Password"}
-          onChangeText={setOldPassword}
+          placeholder={t("auth.oldPassword")}
+          onChangeText={(text) => {
+            setOldPassword(text);
+            if (oldPasswordError) setOldPasswordError("");
+          }}
           value={oldPassword}
           style={[
             styles.textInput,
             {
               color: textColor,
               backgroundColor: bottomSheetInputBackground,
-              borderColor: borderColor,
-              marginBottom: 16,
+              borderColor: oldPasswordError ? errorColor : borderColor,
+              marginBottom: oldPasswordError ? 4 : 16,
               paddingRight: 48,
             },
           ]}
         />
+        {oldPasswordError ? (
+          <Text style={[styles.errorText, { color: errorColor }]}>
+            {oldPasswordError}
+          </Text>
+        ) : null}
         {oldPassword.trim() === "" ? null : (
           <TouchableOpacity
             style={{
@@ -86,19 +133,25 @@ export const ChangePasswordSheet = memo(({ setBottomSheetType }: any) => {
         <BottomSheetTextInput
           textContentType="oneTimeCode"
           secureTextEntry={!isVisibleNew}
-          placeholder={"New Password"}
-          onChangeText={setNewPassword}
+          placeholder={t("auth.newPassword")}
+          onChangeText={handleNewPasswordChange}
           value={newPassword}
           style={[
             styles.textInput,
             {
               color: textColor,
               backgroundColor: bottomSheetInputBackground,
-              borderColor: borderColor,
+              borderColor: newPasswordError ? errorColor : borderColor,
               paddingRight: 48,
+              marginBottom: newPasswordError ? 4 : 16,
             },
           ]}
         />
+        {newPasswordError ? (
+          <Text style={[styles.errorText, { color: errorColor }]}>
+            {newPasswordError}
+          </Text>
+        ) : null}
         {newPassword.trim() === "" ? null : (
           <TouchableOpacity
             style={{
@@ -124,9 +177,7 @@ export const ChangePasswordSheet = memo(({ setBottomSheetType }: any) => {
       </View>
       <GenericButton
         containerStyle={styles.buttonContainer}
-        handlePress={() => {
-          setBottomSheetType(SheetStep.passwordChanged);
-        }}
+        handlePress={handleSubmit}
         disabled={isDisabled}
         text={t("change")}
       />
@@ -191,6 +242,12 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     height: 48,
   },
+  errorText: {
+    fontSize: 12,
+    fontFamily: "IBMPlexSansRegular",
+    marginHorizontal: 24,
+    marginBottom: 12,
+  },
   buttonContainer: {
     marginTop: 8,
     marginBottom: 24,
@@ -202,3 +259,4 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 });
+

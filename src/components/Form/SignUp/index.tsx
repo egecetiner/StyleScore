@@ -49,6 +49,7 @@ export default function SignUpComponent() {
     const {
         control,
         handleSubmit,
+        setError,
         formState: { isSubmitting, isValid, isDirty },
     } = useForm<FormValues>({
         resolver: yupResolver(SignUpSchema),
@@ -67,18 +68,38 @@ export default function SignUpComponent() {
             : 940 - Dimensions.get("window").height;
 
     const onSubmit = async (values: FormValues) => {
-        Alert.alert(
-            t("congrats"),
-            t("verificationSent"),
-            [
-                {
-                    text: t("okay"),
-                    onPress: () => {
-                        router.replace(routerPathnames.login);
+        try {
+            // Mock API check - replace with actual API call
+            // For demo: existing@test.com is already registered
+            const mockExistingEmail = "existing@test.com";
+            const userExists = values.email === mockExistingEmail;
+
+            if (userExists) {
+                setError("email", {
+                    type: "manual",
+                    message: t("auth.errors.userExists"),
+                });
+                return;
+            }
+
+            Alert.alert(
+                t("congrats"),
+                t("verificationSent"),
+                [
+                    {
+                        text: t("okay"),
+                        onPress: () => {
+                            router.replace(routerPathnames.login);
+                        },
                     },
-                },
-            ]
-        )
+                ]
+            );
+        } catch {
+            setError("email", {
+                type: "manual",
+                message: t("auth.errors.networkError"),
+            });
+        }
     };
 
     return (

@@ -65,7 +65,7 @@ export const styles = StyleSheet.create({
         fontSize: 14,
         marginLeft: 6,
     },
-      loginRow: {
+    loginRow: {
         marginTop: 24,
         flexDirection: "row",
         justifyContent: "center",
@@ -84,5 +84,13 @@ export const styles = StyleSheet.create({
         fontSize: 14,
         lineHeight: 17,
         color: "#4D81E7",
+    },
+
+    errorText: {
+        fontSize: 12,
+        fontFamily: "IBMPlexSansRegular",
+        marginHorizontal: 40,
+        marginTop: -20,
+        marginBottom: 20,
     },
 });

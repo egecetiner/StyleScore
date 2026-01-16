@@ -172,6 +172,8 @@
     "nicknamePlaceholder": "Nickname",
     "genderPlaceholder": "Gender",
     "continue": "Continue",
+    "oldPassword": "Old Password",
+    "newPassword": "New Password",
     "welcome": "Welcome",
     "houseRules": "Please follow these House Rules.",
     "rules": {
@@ -184,6 +186,7 @@
     },
     "validation": {
       "invalidEmail": "Invalid email",
+      "invalidPassword": "Invalid password",
       "required": "Required",
       "tooShort": "Too short",
       "minChars": "Min {{count}} chars"
@@ -191,7 +194,13 @@
     "resetPasswordTitle": "Reset\nPassword",
     "resetPasswordDescription": "Please enter your email. We will send you a link to reset your password.",
     "send": "Send",
-    "rememberPassword": "Remember Password?"
+    "rememberPassword": "Remember Password?",
+    "errors": {
+      "invalidCredentials": "Invalid email or password",
+      "userExists": "This email is already registered",
+      "userNotFound": "No account found with this email",
+      "networkError": "Network error. Please try again."
+    }
   },
   "chat": {
     "now": "Now",

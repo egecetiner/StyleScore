@@ -56,6 +56,7 @@ export default function LoginComponent() {
   const {
     control,
     handleSubmit,
+    setError,
     formState: { isValid, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: yupResolver(LoginSchema),
@@ -68,15 +69,35 @@ export default function LoginComponent() {
 
   const isDisabled = !isValid || isSubmitting;
 
-  const onSubmit = async () => {
-    await login(userData);
+  const onSubmit = async (values: LoginFormValues) => {
+    try {
+      // Mock API check - replace with actual API call
+      // For demo: test@test.com works, other emails show error
+      const mockRegisteredEmail = "Egeecetiner@gmail.com";
+      const isValidCredentials = values.email === mockRegisteredEmail;
 
-    if (!userData.lastStepDone) {
-      router.replace(routerPathnames.lastStep);
-    } else if (!userData.welcomeDone) {
-      router.replace(routerPathnames.welcome);
-    } else {
-      router.replace(routerPathnames.home);
+      if (!isValidCredentials) {
+        setError("email", {
+          type: "manual",
+          message: t("auth.errors.invalidCredentials")
+        });
+        return;
+      }
+
+      await login(userData);
+
+      if (!userData.lastStepDone) {
+        router.replace(routerPathnames.lastStep);
+      } else if (!userData.welcomeDone) {
+        router.replace(routerPathnames.welcome);
+      } else {
+        router.replace(routerPathnames.home);
+      }
+    } catch {
+      setError("email", {
+        type: "manual",
+        message: t("auth.errors.networkError")
+      });
     }
   };
 

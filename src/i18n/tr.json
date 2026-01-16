@@ -172,6 +172,8 @@
     "nicknamePlaceholder": "Kullanıcı Adı",
     "genderPlaceholder": "Cinsiyet",
     "continue": "Devam Et",
+    "oldPassword": "Eski Şifre",
+    "newPassword": "Yeni Şifre",
     "welcome": "Hoşgeldin",
     "houseRules": "Lütfen şu Kurallara uyun.",
     "rules": {
@@ -184,6 +186,7 @@
     },
     "validation": {
       "invalidEmail": "Geçersiz e-posta",
+            "invalidPassword": "Geçersiz şifre",
       "required": "Zorunlu",
       "tooShort": "Çok kısa",
       "minChars": "En az {{count}} karakter"
@@ -191,7 +194,13 @@
     "resetPasswordTitle": "Şifreyi\nSıfırla",
     "resetPasswordDescription": "Lütfen e-postanızı girin. Size şifrenizi sıfırlamanız için bir bağlantı göndereceğiz.",
     "send": "Gönder",
-    "rememberPassword": "Şifreyi hatırladın mı?"
+    "rememberPassword": "Şifreyi hatırladın mı?",
+    "errors": {
+      "invalidCredentials": "Geçersiz e-posta veya şifre",
+      "userExists": "Bu e-posta zaten kayıtlı",
+      "userNotFound": "Bu e-posta ile kayıtlı hesap bulunamadı",
+      "networkError": "Ağ hatası. Lütfen tekrar deneyin."
+    }
   },
   "chat": {
     "now": "Şimdi",

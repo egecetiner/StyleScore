@@ -43,6 +43,7 @@ export default function ResetPasswordComponent() {
   const {
     control,
     handleSubmit,
+    setError,
     formState: { isValid, isSubmitting },
   } = useForm<FormValues>({
     resolver: yupResolver(emailSchema),
@@ -54,9 +55,29 @@ export default function ResetPasswordComponent() {
 
   const isDisabled = !isValid || isSubmitting;
 
-  const onSubmit = async () => {
-    console.log("asd")
+  const onSubmit = async (values: FormValues) => {
+    try {
+      // Mock API check - replace with actual API call
+      // For demo: test@test.com exists, others don't
+      const mockExistingEmail = "test@test.com";
+      const emailExists = values.email === mockExistingEmail;
 
+      if (!emailExists) {
+        setError("email", {
+          type: "manual",
+          message: t("auth.errors.userNotFound"),
+        });
+        return;
+      }
+
+      // Success - show alert or navigate
+      console.log("Password reset email sent to:", values.email);
+    } catch {
+      setError("email", {
+        type: "manual",
+        message: t("auth.errors.networkError"),
+      });
+    }
   };
 
   const dynamicBottom =

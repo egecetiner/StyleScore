@@ -140,4 +140,12 @@ export const styles = StyleSheet.create({
         fontSize: 14,
         color: "#4D81E7",
     },
+
+    errorText: {
+        fontSize: 12,
+        fontFamily: "IBMPlexSansRegular",
+        marginHorizontal: 40,
+        marginTop: -12,
+        marginBottom: 12,
+    },
 });
