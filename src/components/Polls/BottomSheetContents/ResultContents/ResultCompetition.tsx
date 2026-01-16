@@ -3,9 +3,9 @@ import { useCallback, useEffect, useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useTranslation } from "react-i18next";
 import { BottomSheetView } from "@gorhom/bottom-sheet";
-import {  voteNumberCompetition } from "@/utils/scripts/voteNumber";
-import ResponsesIcon from "@/assets/icons/responses.svg";
-import { genderLabels, genderTypes } from "@/utils/constants/basicConstants";
+import { voteNumberCompetition } from "@/utils/scripts/voteNumber";
+
+import { useGenderLabels, genderTypes } from "@/utils/constants/basicConstants";
 import PollChoice from "@/components/Competition/PollChoice";
 import { SelectableList } from "@/components/SelectableList";
 import GenericButton from "@/components/GenericButton";
@@ -27,9 +27,9 @@ const ResultCompetition = ({
   const borderColor = useThemeColor("borderColor");
   const [selectedGender, setSelectedGender] = useState(resultGender);
   const [voteData, setVoteData] = useState(Array(4).fill("0"));
-  
-  const genders = genderLabels();
-  const toggleSelection = (item: string) => {
+
+  const genders = useGenderLabels();
+  const toggleSelection = (item: any) => {
     setSelectedGender((prev: any) =>
       prev.includes(item)
         ? prev.filter((reason: any) => reason !== item)
@@ -44,26 +44,26 @@ const ResultCompetition = ({
   }, [selectedGender]);
 
   const calculateVotes = useCallback(
-    (gender: Array<string>) => {
+    (gender: string[]) => {
       const totalVotes =
         gender.length === 4
           ? item.votes.all
           : gender.reduce(
-              (acc, gen) => {
-                const genVotes = item.votes[gen] || {
-                  first: 0,
-                  second: 0,
-                  third: 0,
-                  fourth: 0,
-                };
-                acc.first += genVotes.first;
-                acc.second += genVotes.second;
-                acc.third += genVotes.third;
-                acc.fourth += genVotes.fourth;
-                return acc;
-              },
-              { first: 0, second: 0, third: 0, fourth: 0 }
-            );
+            (acc, gen) => {
+              const genVotes = item.votes[gen] || {
+                first: 0,
+                second: 0,
+                third: 0,
+                fourth: 0,
+              };
+              acc.first += genVotes.first;
+              acc.second += genVotes.second;
+              acc.third += genVotes.third;
+              acc.fourth += genVotes.fourth;
+              return acc;
+            },
+            { first: 0, second: 0, third: 0, fourth: 0 }
+          );
 
       const percentages = [
         totalVotes.first,
@@ -73,7 +73,7 @@ const ResultCompetition = ({
       ];
       setVoteData(percentages);
     },
-    [item.votes, resultGender]
+    [item.votes]
   );
 
   return (
@@ -84,26 +84,26 @@ const ResultCompetition = ({
         </Text>
       </View>
       {isVoted ? (
-       <View style={styles.pollChoiceContainer}>
-           {voteData.map((_, index) => {
-             return (
-               <PollChoice
-                 key={index}
-                 index={index}
-                 isVoted={isVoted}
-                 percentage={voteData[index]}
-                 isVisible={true}
-                 rateMedias={item.medias}
-                 isVoteRequired={true}
-               />
-             );
-           })}
-         </View>
+        <View style={styles.pollChoiceContainer}>
+          {voteData.map((_, index) => {
+            return (
+              <PollChoice
+                key={index}
+                index={index}
+                isVoted={isVoted}
+                percentage={voteData[index]}
+                isVisible={true}
+                rateMedias={item.medias}
+                isVoteRequired={true}
+              />
+            );
+          })}
+        </View>
       ) : null}
 
       {isVoted ? (
         <View>
-     
+
           <View style={{ marginTop: 20, marginBottom: 20 }}>
             <SelectableList
               items={genderTypes}

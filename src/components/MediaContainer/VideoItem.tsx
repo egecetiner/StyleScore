@@ -48,7 +48,7 @@ function VideoItem({
     return () => {
       try {
         player.pause();
-      } catch (error) {
+      } catch {
         // Player already released, ignore
       }
     };

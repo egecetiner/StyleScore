@@ -1,4 +1,4 @@
-import i18n from "i18next";
+import i18next from "i18next";
 import { initReactI18next } from "react-i18next";
 import * as Localization from "expo-localization";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -31,7 +31,7 @@ const initI18n = async () => {
         await AsyncStorage.setItem("language", savedLanguage);
       }
 
-      await i18n.use(initReactI18next).init({
+      await i18next.use(initReactI18next).init({
         compatibilityJSON: "v4",
         resources,
         lng: savedLanguage,
@@ -45,7 +45,7 @@ const initI18n = async () => {
     } catch (error) {
       console.error("i18n initialization failed:", error);
       // Fallback to default language on error
-      await i18n.use(initReactI18next).init({
+      await i18next.use(initReactI18next).init({
         compatibilityJSON: "v4",
         resources,
         lng: "en-US",
@@ -65,4 +65,4 @@ const initI18n = async () => {
 initI18n();
 
 export { initI18n };
-export default i18n;
+export default i18next;

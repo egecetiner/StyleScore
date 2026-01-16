@@ -58,5 +58,8 @@ const localStyles = StyleSheet.create({
   },
 });
 
+
+SmallMediaItem.displayName = "SmallMediaItem";
+
 export default memo(SmallMediaItem);
 

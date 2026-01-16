@@ -3,7 +3,7 @@ import { SelectableList } from "../../SelectableList";
 import DeletePollIcon from "@/assets/icons/delete-poll.svg";
 import BlockUserIcon from "@/assets/icons/block.svg";
 import ReportPollIcon from "@/assets/icons/report.svg";
-import { BottomSheetSettingsType, Poll } from "@/utils/types";
+import { BottomSheetSettingsType } from "@/utils/types";
 import { useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import GenericButton from "../../GenericButton";

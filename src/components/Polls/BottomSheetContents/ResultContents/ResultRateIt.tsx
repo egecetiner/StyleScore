@@ -4,8 +4,8 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { useTranslation } from "react-i18next";
 import { BottomSheetView } from "@gorhom/bottom-sheet";
 import { voteNumberRateIt } from "@/utils/scripts/voteNumber";
-import ResponsesIcon from "@/assets/icons/responses.svg";
-import { genderLabels, genderTypes } from "@/utils/constants/basicConstants";
+
+import { useGenderLabels, genderTypes } from "@/utils/constants/basicConstants";
 import ProgressChart from "@/components/ProgressChart";
 import { SelectableList } from "@/components/SelectableList";
 import GenericButton from "@/components/GenericButton";
@@ -27,8 +27,8 @@ const ResultRateIt = ({
   const [selectedGender, setSelectedGender] = useState(resultGender);
   const [score, setScore] = useState(0);
 
-  const genders = genderLabels();
-  const toggleSelection = (item: string) => {
+  const genders = useGenderLabels();
+  const toggleSelection = (item: any) => {
     setSelectedGender((prev: any) =>
       prev.includes(item)
         ? prev.filter((reason: any) => reason !== item)
@@ -47,18 +47,18 @@ const ResultRateIt = ({
         genders.length === 4
           ? item.votes.all.totalScore / item.votes.all.totalVotes
           : genders.reduce((acc, genderItem) => {
-              const votes = item.votes[genderItem];
-              return votes.totalVotes > 0
-                ? acc + votes.totalScore / votes.totalVotes
-                : acc;
-            }, 0) / genders.length;
+            const votes = item.votes[genderItem];
+            return votes.totalVotes > 0
+              ? acc + votes.totalScore / votes.totalVotes
+              : acc;
+          }, 0) / genders.length;
 
       setScore(isNaN(newScore) ? 0 : newScore);
     },
     [item.votes]
   );
 
-  
+
   useEffect(() => {
     if (isVoted) {
       calculateVotes(selectedGender);
@@ -78,14 +78,14 @@ const ResultRateIt = ({
           {voteNumberRateIt(item, selectedGender)} Votes
         </Text>
       </View>
-  
+
 
       {isVoted ? (
         <View>
-            <View style={{marginTop: 20}}>
+          <View style={{ marginTop: 20 }}>
             {memoizedProgressChart}
-            </View>
-     
+          </View>
+
           <View style={{ marginTop: 15, marginBottom: 20 }}>
             <SelectableList
               items={genderTypes}

@@ -1,6 +1,5 @@
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import ThreeDot from "@/assets/icons/three-dot.svg";
-import { StyleSheet } from "react-native";
 import { TitleContainerProps } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import PollIcon from "./Polls/PollIcon";
@@ -43,6 +42,8 @@ const TitleContainer = memo(({
     </View>
   );
 });
+
+TitleContainer.displayName = "TitleContainer";
 
 export default TitleContainer;
 

@@ -15,7 +15,7 @@ import { SelectableList } from "@/components/SelectableList";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import {
   genderIcons,
-  genderSingularLabels,
+  useGenderSingularLabels,
   genderTypes,
 } from "@/utils/constants/basicConstants";
 import ScrollWrapper from "@/components/ScrollWrapper";
@@ -34,7 +34,7 @@ export default function LastStep() {
     nickname: "",
     gender: "",
   });
-  const fetchGenders = genderSingularLabels();
+  const fetchGenders = useGenderSingularLabels();
   const IconComponent =
     genderIcons[formData.gender as keyof typeof genderIcons];
   const handleChange = (key: keyof typeof formData, value: string) => {

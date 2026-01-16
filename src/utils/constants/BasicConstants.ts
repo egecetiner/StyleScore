@@ -20,7 +20,7 @@ export const genderTypes = [
   Genders.Others,
 ];
 
-export const pollTitles = () => {
+export const usePollTitles = () => {
   const { t } = useTranslation();
 
   return useMemo(
@@ -34,7 +34,7 @@ export const pollTitles = () => {
   );
 };
 
-export const genderLabels = () => {
+export const useGenderLabels = () => {
   const { t } = useTranslation();
 
   return useMemo(
@@ -48,7 +48,7 @@ export const genderLabels = () => {
   );
 };
 
-export const genderSingularLabels = () => {
+export const useGenderSingularLabels = () => {
   const { t } = useTranslation();
 
   return useMemo(

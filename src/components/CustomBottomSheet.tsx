@@ -36,7 +36,7 @@ const CustomBottomSheet = forwardRef<BottomSheetModal, CustomBottomSheetProps>(
         enableContentPanningGesture={false}
         enablePanDownToClose={true}
         onDismiss={onDismiss}
-        enableOverDrag={true} 
+        enableOverDrag={true}
         stackBehavior="push"
       >
         {scrollable ? (
@@ -50,5 +50,7 @@ const CustomBottomSheet = forwardRef<BottomSheetModal, CustomBottomSheetProps>(
     );
   }
 );
+
+CustomBottomSheet.displayName = "CustomBottomSheet";
 
 export default CustomBottomSheet;

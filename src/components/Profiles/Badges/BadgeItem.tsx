@@ -1,4 +1,5 @@
 import { View, Text, StyleSheet, useWindowDimensions } from "react-native";
+import { memo } from "react";
 import { Badge } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { BADGE_ICONS } from "@/utils/constants/badgeIcons";
@@ -11,7 +12,7 @@ interface Props {
     count?: number;
 }
 
-import { memo } from "react";
+
 
 
 

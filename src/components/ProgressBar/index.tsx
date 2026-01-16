@@ -1,9 +1,8 @@
-import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { Animated } from 'react-native';
 import { styles } from './ProgressBar.styles';
 import CloseProgressBar from './CloseProgressBar';
 import OpenProgressBar from './OpenProgressBar';
-import React from 'react';
 import { useThemeColor } from '@/hooks/useThemeColor';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppContext } from '@/context/AppContext';

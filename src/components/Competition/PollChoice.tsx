@@ -73,6 +73,7 @@ const PollChoice = ({
   // ANIMATED PROPS (TEXT)
   // -------------------------
   const animatedProps = useAnimatedProps(() => ({
+    // @ts-ignore
     text: `${Math.round(animatedPercentage.value)} ${ptsLabel}`,
   }));
 
@@ -170,5 +171,7 @@ function areEqual(prevProps: CompetitionPollChoiceProps, nextProps: CompetitionP
     prevProps.rateMedias[prevProps.index] === nextProps.rateMedias[nextProps.index]
   );
 }
+
+PollChoice.displayName = "PollChoice";
 
 export default React.memo(PollChoice, areEqual);

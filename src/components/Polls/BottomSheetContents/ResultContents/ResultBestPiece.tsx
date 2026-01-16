@@ -5,8 +5,8 @@ import GenericButton from "../../../GenericButton";
 import { useTranslation } from "react-i18next";
 import { BottomSheetView } from "@gorhom/bottom-sheet";
 import { voteNumberBestPiece } from "@/utils/scripts/voteNumber";
-import ResponsesIcon from "@/assets/icons/responses.svg";
-import { genderLabels, genderTypes } from "@/utils/constants/basicConstants";
+
+import { useGenderLabels, genderTypes } from "@/utils/constants/basicConstants";
 import { updatePosition } from "@/utils/scripts/updatePosition";
 import { SelectableList } from "../../../SelectableList";
 import PollChoice from "../../../BestPiece/PollChoice";
@@ -35,8 +35,8 @@ const ResultBestPiece = ({
     percentages: Array(pollChoiceCount).fill("0"),
     positions: Array(pollChoiceCount).fill(componentWidth),
   }));
-  const genders = genderLabels();
-  const toggleSelection = (item: string) => {
+  const genders = useGenderLabels();
+  const toggleSelection = (item: any) => {
     setSelectedGender((prev: any) =>
       prev.includes(item)
         ? prev.filter((reason: any) => reason !== item)
@@ -61,28 +61,22 @@ const ResultBestPiece = ({
     };
   }, [voteData.positions, positionAnims]);
 
-  useEffect(() => {
-    if (isVoted) {
-      calculateVotes(selectedGender);
-    }
-  }, [selectedGender]);
-
   const calculateVotes = useCallback(
     (gender: string[]) => {
       const pollChoiceCount = item.medias.length;
       const allKeys = ["first", "second", "third", "fourth"];
       const relevantKeys = allKeys.slice(0, pollChoiceCount);
-  
+
       const totals = new Array(pollChoiceCount).fill(0);
       let selectedGenderTotalVotes = 0;
-  
+
       // Seçili cinsiyetlerin toplam oy sayısını hesapla
       gender.forEach((genderType) => {
-        selectedGenderTotalVotes += Object.values(item.votes)
+        selectedGenderTotalVotes += (Object.values(item.votes) as any[])
           .slice(1) // "all" key'ini atlıyoruz
-          .reduce((acc, vote) => acc + (vote[genderType] ?? 0), 0);
+          .reduce((acc: number, vote: any) => acc + (vote[genderType] ?? 0), 0);
       });
-  
+
       if (selectedGenderTotalVotes === 0) {
         setVoteData({
           percentages: new Array(pollChoiceCount).fill("0"),
@@ -90,7 +84,7 @@ const ResultBestPiece = ({
         });
         return;
       }
-  
+
       // Seçili cinsiyetlerin oy dağılımını hesapla
       for (let i = 0; i < pollChoiceCount; i++) {
         const key = relevantKeys[i];
@@ -98,22 +92,28 @@ const ResultBestPiece = ({
           totals[i] += item.votes[key]?.[genderType] ?? 0;
         });
       }
-  
+
       // Yüzdeleri hesapla
       const percentages = totals.map((total) =>
         ((total / selectedGenderTotalVotes) * 100).toFixed(0)
       );
-  
+
       // Çubuk pozisyonlarını hesapla
       const positions = totals.map(
         (total) => componentWidth - componentWidth * (total / selectedGenderTotalVotes)
       );
-  
+
       setVoteData({ percentages, positions });
     },
-    [item.votes, componentWidth, resultGender]
+    [item.votes, componentWidth]
   );
-  
+
+  useEffect(() => {
+    if (isVoted) {
+      calculateVotes(selectedGender);
+    }
+  }, [selectedGender, isVoted, calculateVotes]);
+
 
   const renderPollChoice = useCallback(
     (index: number) => (
@@ -132,17 +132,17 @@ const ResultBestPiece = ({
         ]}
       />
     ),
-    [voteData.percentages, positionAnims, isVoted, componentWidth]
+    [voteData.percentages, positionAnims, isVoted, componentWidth, t]
   );
 
   const chunkedIndices = useMemo(() => {
-    const indices = [...Array(pollChoiceCount).keys()];
+    const indices = [...Array(item.medias.length).keys()];
     const chunks: number[][] = [];
     for (let i = 0; i < indices.length; i += 2) {
       chunks.push(indices.slice(i, i + 2));
     }
     return chunks;
-  }, [pollChoiceCount]);
+  }, [item.medias.length]);
 
   return (
     <BottomSheetView>

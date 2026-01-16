@@ -1,12 +1,10 @@
-import { useCallback } from "react";
+import { useCallback, memo } from "react";
 import { Text, View, StyleSheet, TouchableOpacity } from "react-native";
 import { Entypo } from "@expo/vector-icons";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import PollIcon from "./Polls/PollIcon";
 import { PollType, SelectableListProps } from "@/utils/types";
 import { genderIcons } from "@/utils/constants/basicConstants";
-
-import { memo } from "react";
 
 export const SelectableList = memo(<T,>({
   items,
@@ -78,6 +76,8 @@ export const SelectableList = memo(<T,>({
 
   return <>{items.map(renderItem)}</>;
 });
+
+SelectableList.displayName = "SelectableList";
 
 const styles = StyleSheet.create({
   itemContainer: {

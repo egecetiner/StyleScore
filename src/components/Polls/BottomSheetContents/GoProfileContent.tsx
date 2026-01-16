@@ -16,7 +16,7 @@ const GoProfileContent = ({
     bottomSheetPollItem: Poll | undefined;
     handleDismiss: any
 }) => {
-    const { t } = useTranslation();
+
     const [userId, setUserId] = useState<any>(undefined);
     const competitionBorderColor = useThemeColor("competitionBorderColor");
     const textColor = useThemeColor("text");

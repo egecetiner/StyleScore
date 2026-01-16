@@ -1,8 +1,7 @@
 import { Animated, View, Text, TouchableOpacity } from "react-native";
 import { styles } from "./HotOrNot.styles";
 import { HotOrNotEnums, HotOrNotPollChoiceTypes } from "../../utils/types";
-import { useCallback, useMemo, useState } from "react";
-import React from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import i18n from "@/i18n";
 import { useTranslation } from "react-i18next";
@@ -94,5 +93,7 @@ const PollChoice = ({
     </TouchableOpacity>
   );
 };
+
+PollChoice.displayName = "PollChoice";
 
 export default React.memo(PollChoice);

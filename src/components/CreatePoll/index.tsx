@@ -5,7 +5,7 @@ import { PollType } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { CreateBox } from "../CreateBox";
 import { styles } from "./CreatePoll.styles";
-import { pollTitles } from "@/utils/constants/basicConstants";
+import { usePollTitles } from "@/utils/constants/basicConstants";
 
 const { width } = Dimensions.get("window");
 const SHORT_COMPONENT_WIDTH = width / 2 - 8;
@@ -17,7 +17,7 @@ const CreatePollComponent = memo(() => {
   const progressBarBackground = useThemeColor("progressBarBackground");
 
 
-  const titles = pollTitles();
+  const titles = usePollTitles();
   const pollItemsTop = [
     {
       pollType: PollType.HotOrNot,

@@ -20,9 +20,7 @@ const MessageContent = ({
 }) => {
   const { t } = useTranslation();
   const [step, setStep] = useState(MessageStep.Main);
-  const [receiverId, setReceiverId] = useState(
-    id ?? undefined
-  );
+
   const [message, setMessage] = useState<string>("");
   const textColor = useThemeColor("text");
   const inputBackground = useThemeColor("bottomSheetInputBackground");

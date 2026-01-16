@@ -1,4 +1,4 @@
-import { View, FlatList, Dimensions, StyleSheet } from "react-native";
+import { FlatList, Dimensions, StyleSheet } from "react-native";
 import { Badge, BadgeCategory, BadgeRank, BadgeTimeframe } from "@/utils/types";
 import BadgeItem from "./BadgeItem";
 import { useMemo, useCallback } from "react";

@@ -2,9 +2,9 @@ import { View } from "react-native";
 import GenericButton from "@/components/GenericButton";
 import { useTranslation } from "react-i18next";
 import {
-  genderLabels,
+  useGenderLabels,
   genderTypes,
-  pollTitles,
+  usePollTitles,
   pollTypes,
 } from "@/utils/constants/basicConstants";
 import { styles } from "../Polls.styles";
@@ -17,8 +17,8 @@ const FilterContent: FC<FilterContentProps> = ({
   filters,
   onPressButton
 }) => {
-  const titles = pollTitles();
-  const genders = genderLabels();
+  const titles = usePollTitles();
+  const genders = useGenderLabels();
   const { t } = useTranslation();
   const [tempFilters, setTempFilters] = useState(() => ({
     pollTypes: !!filters?.pollTypes ? filters?.pollTypes : pollTypes,

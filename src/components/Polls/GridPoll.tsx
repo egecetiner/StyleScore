@@ -17,8 +17,8 @@ export default function GridPoll() {
     const backgroundColor = useThemeColor("progressBarBackground");
     const borderColor = useThemeColor("borderColor");
 
-    const [fetchedPollData, setFetchedPollData] = useState<Poll[]>(
-        gridPollData
+    const [fetchedPollData] = useState<Poll[]>(
+        gridPollData as any
     );
 
     const viewabilityConfig = useRef({

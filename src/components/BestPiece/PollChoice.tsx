@@ -79,4 +79,6 @@ const PollChoice = ({
   );
 };
 
+PollChoice.displayName = "PollChoice";
+
 export default React.memo(PollChoice);

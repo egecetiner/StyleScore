@@ -50,20 +50,6 @@ const RateIt = memo(
     const { incrementVoteCount } = useAppContext();
     const overlayOpacity = useRef(new Animated.Value(0)).current;
 
-    useEffect(() => {
-      if (!isVoteRequired || isVoted) {
-        setIsVoted(true);
-        calculateVotes(resultGender);
-      }
-    }, [isVoteRequired, resultGender]);
-
-    const handlePress = useCallback((index: number) => {
-      if (Platform.OS === "ios") {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      }
-      setSelectedStars(index + 1);
-    }, []);
-
     const calculateVotes = useCallback(
       (genders: string[]) => {
         if (genders.length === 0) {
@@ -86,6 +72,19 @@ const RateIt = memo(
       [item.votes, resultGender]
     );
 
+    useEffect(() => {
+      if (!isVoteRequired || isVoted) {
+        setIsVoted(true);
+        calculateVotes(resultGender);
+      }
+    }, [isVoteRequired, resultGender, calculateVotes]);
+
+    const handlePress = useCallback((index: number) => {
+      if (Platform.OS === "ios") {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+      setSelectedStars(index + 1);
+    }, []);
     useLayoutEffect(() => {
       if (!isVoteRequired) {
         overlayOpacity.setValue(0);
@@ -98,7 +97,7 @@ const RateIt = memo(
       });
       animation.start();
       return () => animation.stop();
-    }, [isVoted, selectedStars, overlayOpacity]);
+    }, [isVoted, selectedStars, overlayOpacity, isVoteRequired]);
 
     const handleVote = useCallback(() => {
       if (Platform.OS === "ios" && !isVoted) {
@@ -119,7 +118,7 @@ const RateIt = memo(
           isVoteRequired={isVoteRequired}
         />
       ),
-      [score, isVoted]
+      [score, isVoted, isVoteRequired]
     );
 
     return (
@@ -218,5 +217,7 @@ const RateIt = memo(
     );
   }
 );
+
+RateIt.displayName = "RateIt";
 
 export default RateIt;

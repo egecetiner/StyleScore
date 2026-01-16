@@ -1,3 +1,4 @@
+import React, { useState, useCallback, useRef } from "react";
 import {
   Animated,
   FlatList,
@@ -5,7 +6,6 @@ import {
   View,
   ViewToken,
 } from "react-native";
-import { useState, useCallback, useRef } from "react";
 import ProgressBar from "@/components/ProgressBar";
 
 import { pollData } from "@/utils/mockData";
@@ -20,7 +20,6 @@ import AnimatedHeader from "../Headers/AnimatedHeader";
 import { useAppContext } from "@/context/AppContext";
 import { usePathname } from "expo-router";
 import { PollsBottomSheetContent } from "./BottomSheetContents";
-import React from "react";
 
 export default function PollsComponent() {
   const pathname = usePathname();
@@ -35,7 +34,7 @@ export default function PollsComponent() {
   }), [borderColor, text]);
 
   const [refreshing, setRefreshing] = useState(false);
-  const [fetchedPollData, setFetchedPollData] = useState<Poll[]>(pollData);
+  const [fetchedPollData, setFetchedPollData] = useState<Poll[]>(pollData as any);
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
   const [bottomSheetType, setBottomSheetType] = useState<BottomSheetType | "">("");
   const [bottomSheetPollItem, setBottomSheetPollItem] = useState<Poll | undefined>(undefined);
@@ -58,13 +57,13 @@ export default function PollsComponent() {
   }).current;
 
   const onViewableItemsChanged = useCallback(
-    ({ viewableItems }: { viewableItems: Array<ViewToken> }) => {
+    ({ viewableItems }: { viewableItems: ViewToken[] }) => {
       setVisibleItemIds(viewableItems.map((item) => item.item.id));
     },
     []
   );
 
-  const openBottomSheet = (
+  const openBottomSheet = useCallback((
     pollItem: Poll,
     type: BottomSheetType,
     isVoted: boolean
@@ -81,7 +80,7 @@ export default function PollsComponent() {
     setBottomSheetType(type);
 
     bottomSheetModalRef.current?.present();
-  };
+  }, []);
 
   const renderPollItem = useCallback(
     ({ item }: { item: Poll }) => {
@@ -116,7 +115,7 @@ export default function PollsComponent() {
     }
   }, [fetchedPollData]);
 
-  const openFilters = () => {
+  const openFilters = useCallback(() => {
     if (isSheetOpenRef.current) {
       pendingOpenRef.current = { type: BottomSheetType.Filter };
       bottomSheetModalRef.current?.dismiss();
@@ -126,9 +125,9 @@ export default function PollsComponent() {
     isSheetOpenRef.current = true;
     setBottomSheetType(BottomSheetType.Filter);
     bottomSheetModalRef.current?.present();
-  };
+  }, []);
 
-  const onSheetDismiss = () => {
+  const onSheetDismiss = useCallback(() => {
     if (pendingOpenRef.current) {
       const nextType = pendingOpenRef.current.type;
       pendingOpenRef.current = null;
@@ -141,11 +140,11 @@ export default function PollsComponent() {
     isSheetOpenRef.current = false;
     setBottomSheetType("");
     setBottomSheetPollItem(undefined);
-  };
+  }, []);
 
-  const handleDismiss = () => {
+  const handleDismiss = useCallback(() => {
     bottomSheetModalRef.current?.dismiss();
-  };
+  }, []);
 
   return (
     <View style={[styles.container, { backgroundColor }]}>

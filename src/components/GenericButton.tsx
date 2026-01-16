@@ -12,7 +12,6 @@ const GenericButton = ({
   hasArrow,
   text,
 }: GenericButtonTypes) => {
-  const { t } = useTranslation();
   const buttonText = useThemeColor("buttonText");
   const buttonDisabledText = useThemeColor("buttonDisabledText");
   const buttonBackground = useThemeColor("buttonBackground");
@@ -29,7 +28,7 @@ const GenericButton = ({
     textStyle ? textStyle : styles.buttonText,
     { color: buttonText },
   ];
-  const buttonDisabledTextStyle = [textStyle ? textStyle : styles.buttonText,, { color: buttonDisabledText }];
+  const buttonDisabledTextStyle = [textStyle ? textStyle : styles.buttonText, , { color: buttonDisabledText }];
   if (disabled) {
     return (
       <View style={buttonContainerDisabledStyle}>
@@ -62,7 +61,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  rightArrow: { 
+  rightArrow: {
     right: 12,
     position: "absolute"
   },

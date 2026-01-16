@@ -6,8 +6,8 @@ import GenericButton from "../../../GenericButton";
 import { useTranslation } from "react-i18next";
 import { BottomSheetView } from "@gorhom/bottom-sheet";
 import { voteNumberHotorNot } from "@/utils/scripts/voteNumber";
-import ResponsesIcon from "@/assets/icons/responses.svg";
-import { genderLabels, genderTypes } from "@/utils/constants/basicConstants";
+
+import { useGenderLabels, genderTypes } from "@/utils/constants/basicConstants";
 import PollChoice from "../../../HotOrNot/PollChoice";
 import Hot from "@/assets/icons/hot.svg";
 import Not from "@/assets/icons/ice.svg";
@@ -35,8 +35,8 @@ const ResultHotOrNot = ({
     percentages: Array(2).fill("0"), // [hotPercentage, notPercentage]
     positions: Array(2).fill(componentWidth), // [hotPosition, notPosition]
   }));
-  const genders = genderLabels();
-  const toggleSelection = (item: string) => {
+  const genders = useGenderLabels();
+  const toggleSelection = (item: any) => {
     setSelectedGender((prev: any) =>
       prev.includes(item)
         ? prev.filter((reason: any) => reason !== item)
@@ -61,7 +61,7 @@ const ResultHotOrNot = ({
   useEffect(() => {
     updatePosition(voteData.positions[0], positionAnims[0]);
     updatePosition(voteData.positions[1], positionAnims[1]);
-    
+
     return () => {
       positionAnims.forEach(anim => anim.stopAnimation());
     };
@@ -105,17 +105,22 @@ const ResultHotOrNot = ({
     [item.votes, componentWidth]
   );
 
+  const hotPosition = positionAnims[0];
+  const hotPercentage = voteData.percentages[0];
+  const notPosition = positionAnims[1];
+  const notPercentage = voteData.percentages[1];
+
   const memoizedPollChoiceHot = useMemo(
     () => (
       <PollChoice
         type={HotOrNotEnums.HOT}
         icon={Hot}
-        positionAnim={positionAnims[0]}
-        percentage={voteData.percentages[0]}
+        positionAnim={hotPosition}
+        percentage={hotPercentage}
         isVoted={isVoted}
       />
     ),
-    [positionAnims[0], voteData.percentages[0], isVoted]
+    [hotPosition, hotPercentage, isVoted]
   );
 
   const memoizedPollChoiceNot = useMemo(
@@ -123,12 +128,12 @@ const ResultHotOrNot = ({
       <PollChoice
         type={HotOrNotEnums.NOT}
         icon={Not}
-        positionAnim={positionAnims[1]}
-        percentage={voteData.percentages[1]}
+        positionAnim={notPosition}
+        percentage={notPercentage}
         isVoted={isVoted}
       />
     ),
-    [positionAnims[1], voteData.percentages[1], isVoted]
+    [notPosition, notPercentage, isVoted]
   );
 
   return (
