@@ -16,13 +16,13 @@ function MediaItem({
   isStop,
 }: MediaItemProps) {
   const textColor = useThemeColor("text");
-  const competitionLayoutColor = useThemeColor("onboarding2");
+  const competitionLayoutColor = useThemeColor("progressBarBackground");
 
   // If contestant has left the competition, show placeholder
   if (media.hasLeft) {
-    return (
+    return ( 
       <View style={[styles.container, localStyles.leftContainer, { backgroundColor: competitionLayoutColor }]}>
-        <Text style={[localStyles.leftText, { color: textColor }]}>
+        <Text style={[localStyles.leftText, { color: textColor, opacity: 0.4 }]}>
           Bu yarışmacı yarışmadan ayrıldı.
         </Text>
       </View>

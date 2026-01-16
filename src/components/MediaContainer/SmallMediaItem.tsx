@@ -8,7 +8,7 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 
 function SmallMediaItem({ media, size }: MediaItemProps) {
   const textColor = useThemeColor("text");
-  const competitionLayoutColor = useThemeColor("onboarding2");
+  const competitionLayoutColor = useThemeColor("progressBarBackground");
 
   // If contestant has left the competition, show placeholder
   if (media.hasLeft) {
@@ -23,7 +23,7 @@ function SmallMediaItem({ media, size }: MediaItemProps) {
           },
         ]}
       >
-        <Text style={[localStyles.leftText, { color: textColor }]}>
+        <Text style={[localStyles.leftText, { color: textColor,            opacity: 0.4 }]}>
          Ayrıldı
         </Text>
       </View>
