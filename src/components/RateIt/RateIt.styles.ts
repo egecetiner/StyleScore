@@ -66,4 +66,8 @@ export const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 12
   },
+  actionsContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
 });

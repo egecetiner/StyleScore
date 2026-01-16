@@ -12,6 +12,8 @@ import PollItem from "@/components/Polls/PollItem";
 import { PollsBottomSheetContent } from "./BottomSheetContents";
 import DetailsHeader from "../Headers/DetailsHeader";
 
+import { styles } from "./Polls.styles";
+
 export default function SinglePollComponent() {
   const backgroundColor = useThemeColor("background");
   const borderColor = useThemeColor("borderColor");
@@ -82,10 +84,10 @@ export default function SinglePollComponent() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor }}>
+    <View style={[styles.flexContainer, { backgroundColor }]}>
       <DetailsHeader title="Egectnr" />
 
-      <View style={{ flex: 1 }}>
+      <View style={styles.flexContainer}>
         <PollItem
           visibleItemIds={[singlePollData.id]}
           item={singlePollData}

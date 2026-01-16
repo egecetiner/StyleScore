@@ -59,25 +59,12 @@ export default function LastStep() {
           }}
         >
           <Text
-            style={{
-              fontFamily: "SenBold",
-              fontSize: 40,
-              color: textColor,
-              textAlign: "center",
-            }}
+            style={[styles.title, { color: textColor }]}
           >
             Last Step
           </Text>
           <Text
-            style={{
-              fontFamily: "Sen",
-              fontSize: 16,
-              color: buttonDisabledText,
-              marginTop: 20,
-              marginBottom: 32,
-              marginHorizontal: 40,
-              textAlign: "justify",
-            }}
+            style={[styles.description, { color: buttonDisabledText }]}
           >
             {
               "We ask for your gender to ensure fair competition and maintain the accuracy of poll results. Your gender selection cannot be changed later!"
@@ -105,12 +92,12 @@ export default function LastStep() {
             ]}
             onPress={handleSnapPress}
           >
-            <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <View style={styles.menuContent}>
               {IconComponent && (
                 <IconComponent
                   width={18}
                   height={18}
-                  style={{ marginRight: 12 }}
+                  style={styles.icon}
                 />
               )}
 
@@ -146,23 +133,22 @@ export default function LastStep() {
               router.navigate(routerPathnames.welcome);
             }}
             disabled={isDisabled}
-            style={{
-              marginHorizontal: 40,
-              height: 48,
-              backgroundColor: isDisabled
-                ? buttonDisabledBackground
-                : buttonBackground,
-              borderRadius: 10,
-              justifyContent: "center",
-              alignItems: "center",
-            }}
+            style={[
+              styles.continueButton,
+              {
+                backgroundColor: isDisabled
+                  ? buttonDisabledBackground
+                  : buttonBackground,
+              }
+            ]}
           >
             <Text
-              style={{
-                fontFamily: "IBMPlexSansBold",
-                fontSize: 14,
-                color: isDisabled ? buttonDisabledText : buttonText,
-              }}
+              style={[
+                styles.continueButtonText,
+                {
+                  color: isDisabled ? buttonDisabledText : buttonText,
+                }
+              ]}
             >
               Continue
             </Text>
@@ -219,5 +205,36 @@ const styles = StyleSheet.create({
   menuTextLabel: {
     fontSize: 14,
     fontFamily: "Sen",
+  },
+  title: {
+    fontFamily: "SenBold",
+    fontSize: 40,
+    textAlign: "center",
+  },
+  description: {
+    fontFamily: "Sen",
+    fontSize: 16,
+    marginTop: 20,
+    marginBottom: 32,
+    marginHorizontal: 40,
+    textAlign: "justify",
+  },
+  menuContent: {
+    flexDirection: "row",
+    alignItems: "center"
+  },
+  icon: {
+    marginRight: 12
+  },
+  continueButton: {
+    marginHorizontal: 40,
+    height: 48,
+    borderRadius: 10,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  continueButtonText: {
+    fontFamily: "IBMPlexSansBold",
+    fontSize: 14,
   },
 });

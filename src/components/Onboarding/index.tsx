@@ -84,7 +84,7 @@ export default function Onboarding() {
         onMomentumScrollEnd={handleMomentumScrollEnd}
       >
         {slides.map((slide, index) => (
-          <View key={index} style={{ width }}>
+          <View key={index} style={styles.slideContainer}>
             <View style={[styles.slide, { backgroundColor: slide.backgroundColor }]}>
               <Image
                 source={slide.image}
@@ -107,9 +107,9 @@ export default function Onboarding() {
               key={index}
               style={[
                 styles.indicator,
+                index === currentIndex ? styles.activeIndicator : styles.inactiveIndicator,
                 {
                   backgroundColor: index === currentIndex ? titleColor : textColor,
-                  width: index === currentIndex ? 10 : 5,
                 },
               ]}
             />

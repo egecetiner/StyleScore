@@ -171,10 +171,7 @@ const RateIt = memo(
             />
           ) : (
             <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-              }}
+              style={styles.actionsContainer}
             >
               <TouchableOpacity
                 activeOpacity={1}

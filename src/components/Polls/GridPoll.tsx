@@ -28,7 +28,7 @@ export default function GridPoll() {
     const renderGridItem = useCallback(({ item, index }: { item: any; index: number }) => {
         return (
             <TouchableOpacity
-                style={{ marginBottom: 1 }}
+                style={styles.gridItemContainer}
                 onPress={() => {
                     router.navigate({
                         pathname: routerPathnames.singlePoll,
@@ -47,7 +47,7 @@ export default function GridPoll() {
     }, []);
 
     return (
-        <View style={[styles.container, { backgroundColor, borderColor, borderTopWidth: 1, paddingTop: 1 }]}>
+        <View style={[styles.container, styles.gridContainer, { backgroundColor, borderColor }]}>
             <FlatList
                 removeClippedSubviews={true}
                 showsVerticalScrollIndicator={false}
@@ -55,9 +55,7 @@ export default function GridPoll() {
                 keyExtractor={(item) => item.id.toString()}
                 renderItem={renderGridItem}
                 numColumns={3}
-                columnWrapperStyle={{
-                    justifyContent: "space-between",
-                }}
+                columnWrapperStyle={styles.gridColumnWrapper}
                 initialNumToRender={1} // İlk item'ın görünmesini garanti altına al
                 viewabilityConfig={viewabilityConfig}
             />

@@ -1,6 +1,6 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useState } from "react";
-import { useWindowDimensions } from "react-native";
+import { useWindowDimensions, StyleSheet } from "react-native";
 import { TabView, SceneMap } from "react-native-tab-view";
 import TabContent from "./TabContent";
 import FavTabBar from "../FavTabBar";
@@ -22,7 +22,7 @@ const ChampionsList = () => {
 
     return (
         <TabView
-            style={{ backgroundColor, paddingTop: 18 }}
+            style={[styles.tabView, { backgroundColor }]}
             lazy
             swipeEnabled
             removeClippedSubviews
@@ -39,5 +39,11 @@ const ChampionsList = () => {
         />
     );
 }
+
+const styles = StyleSheet.create({
+    tabView: {
+        paddingTop: 18,
+    },
+});
 
 export default ChampionsList;

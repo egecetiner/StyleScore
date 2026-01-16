@@ -104,4 +104,11 @@ export const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: "Sen",
   },
+  mediaItemContainer: {
+    marginLeft: 16,
+    height: 110,
+  },
+  selectableListContainer: {
+    justifyContent: "center",
+  },
 });

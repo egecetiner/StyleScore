@@ -8,7 +8,7 @@ export const styles = StyleSheet.create({
     paddingBottom: 30,
     flexGrow: 1,
   },
-label: {
+  label: {
     fontFamily: "SenBold",
     fontSize: 16,
     marginHorizontal: 24,
@@ -68,5 +68,21 @@ label: {
     justifyContent: "center",
     alignItems: "center",
     height: 30,
+  },
+  listStyle: {
+    paddingTop: 45,
+  },
+  gridItemContainer: {
+    marginBottom: 1,
+  },
+  gridContainer: {
+    borderTopWidth: 1,
+    paddingTop: 1,
+  },
+  gridColumnWrapper: {
+    justifyContent: "space-between",
+  },
+  flexContainer: {
+    flex: 1,
   },
 });

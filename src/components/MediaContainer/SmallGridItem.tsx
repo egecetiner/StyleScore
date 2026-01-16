@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useMemo } from "react";
 import VideoItem from "./VideoItem";
 import { PollType } from "@/utils/types";
 import { Image } from "expo-image";
@@ -10,13 +10,15 @@ function SmallGridItem({ item, size }: any) {
     maxIndex = item.popularity.indexOf(maxPopularity);
   }
   const media = item.medias[maxIndex];
+  const containerStyle = useMemo(() => ({ width: size, height: size }), [size]);
+
   if (media.type === "video") {
     return (
       <VideoItem
         uri={media.uri}
         isVisible={false}
         isSmall={true}
-        smallStyle={{ width: size, height: size }}
+        smallStyle={containerStyle}
         size={size}
       />
     );
@@ -25,7 +27,7 @@ function SmallGridItem({ item, size }: any) {
   return (
     <Image
       contentFit="cover"
-      style={{ width: size, height: size }}
+      style={containerStyle}
       source={typeof media.uri === "number" ? media.uri : { uri: media.uri }}
     />
   );

@@ -194,7 +194,7 @@ export default function AddContentComponent() {
               <TouchableOpacity
                 onPress={() => removeMedia(item.uri)}
                 key={index}
-                style={{ marginLeft: 16, height: 110 }}
+                style={styles.mediaItemContainer}
               >
                 <View style={styles.removeContainer}>
                   <Text style={styles.removeText}>-</Text>
@@ -278,7 +278,7 @@ export default function AddContentComponent() {
         containerStyle={styles.contentContainer}
       >
         <SelectableList
-          containerStyle={{ justifyContent: "center" }}
+          containerStyle={styles.selectableListContainer}
           items={bottomSheetItems}
           toggleSelection={handleToggleSelection}
         />

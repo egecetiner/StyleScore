@@ -26,10 +26,12 @@ const ScrollWrapper: React.FC<Props> = ({ children, scrollHeight }) => {
       style={[styles.container, { backgroundColor }]}
       keyboardShouldPersistTaps="handled"
       extraScrollHeight={scrollHeight}
-      contentContainerStyle={{
-        flexGrow: 1,
-        minHeight: contentHeight,
-      }}
+      contentContainerStyle={[
+        styles.scrollContent,
+        {
+          minHeight: contentHeight,
+        },
+      ]}
       showsVerticalScrollIndicator={false}
     >
       <Background
@@ -46,6 +48,9 @@ const ScrollWrapper: React.FC<Props> = ({ children, scrollHeight }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
   },
 });
 

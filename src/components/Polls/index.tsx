@@ -165,7 +165,7 @@ export default function PollsComponent() {
         disableScrollViewPanResponder={true}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
-        style={{ paddingTop: 45 }}
+        style={styles.listStyle}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
