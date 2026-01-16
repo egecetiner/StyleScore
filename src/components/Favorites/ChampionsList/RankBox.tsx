@@ -36,7 +36,13 @@ const RankBox = ({
   }
 
   return (
-    <Pressable onPress={goToProfile} style={styles.container}>
+    <Pressable
+      onPress={goToProfile}
+      style={styles.container}
+      accessibilityRole="button"
+      accessibilityLabel={`${rank}. ${name}, ${point} ${t("pts")}`}
+      accessibilityHint={t("accessibility.viewProfileHint") || "Navigates to user profile"}
+    >
       <View style={[styles.avatarWrapper, { borderColor }]}>
         <Image
           contentFit="cover"

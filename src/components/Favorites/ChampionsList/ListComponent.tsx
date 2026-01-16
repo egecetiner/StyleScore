@@ -13,7 +13,10 @@ const ListComponent = ({ item, index, colors }: any) => {
         pathname: "/otherProfile",
         params: { id: item.id },
       });
-    }} style={[styles.listItem, { backgroundColor: index === 4 ? buttonBackground : background }]} key={index}>
+    }} style={[styles.listItem, { backgroundColor: index === 4 ? buttonBackground : background }]} key={index}
+      accessibilityRole="button"
+      accessibilityLabel={`${formatRank(item.rank)}. ${item.name}, ${formatRank(item.point)} Puan`}
+    >
       <Text style={[styles.rankText, { color: index === 4 ? buttonText : buttonDisabledText }]}>
         {formatRank(item.rank)}
       </Text>

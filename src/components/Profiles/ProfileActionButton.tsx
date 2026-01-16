@@ -20,6 +20,8 @@ export default function ProfileActionButton({
         { backgroundColor },
         containerStyle
       ]}
+      accessibilityRole="button"
+      accessibilityLabel={label}
     >
       <Text style={[styles.buttonText, { color: textColor }]}>
         {label}

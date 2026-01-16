@@ -20,11 +20,20 @@ const Stars = ({ isVoted, handlePress, selectedStars, votedChoice }: any) => {
           key={index}
           disabled={isVoted || votedChoice !== undefined}
           onPress={() => handlePress(index)}
+          accessibilityRole="button"
+          accessibilityLabel={`Rate ${index + 1} out of 10 stars`}
         >
-          {(isDarkMode ? DarkStar : Star)({
-            style: { marginHorizontal: 5 },
-            color: index < (votedChoice ?? selectedStars) ? starSelected : starUnselected,
-          })}
+          {isDarkMode ? (
+            <DarkStar
+              style={{ marginHorizontal: 5 }}
+              color={index < (votedChoice ?? selectedStars) ? starSelected : starUnselected}
+            />
+          ) : (
+            <Star
+              style={{ marginHorizontal: 5 }}
+              color={index < (votedChoice ?? selectedStars) ? starSelected : starUnselected}
+            />
+          )}
         </TouchableOpacity>
       )),
     [

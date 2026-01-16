@@ -101,6 +101,8 @@ const PollChoice = ({
             styles.smallMediaContainer,
             { backgroundColor: competitionLayoutColor },
           ]}
+          accessibilityRole="button"
+          accessibilityLabel={t("accessibility.removeMedia") || "Remove Media"}
         >
           {isVoted ? (
             <View
@@ -138,6 +140,8 @@ const PollChoice = ({
       onPress={() => {
         setOrderIndex && setOrderIndex(index);
       }}
+      accessibilityRole="button"
+      accessibilityLabel={`${t("accessibility.selectRank") || "Select Rank"} ${index + 1}`}
     >
       <Animated.View
         style={[

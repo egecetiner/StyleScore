@@ -34,6 +34,9 @@ function FollowUserItem({
         <Pressable
             style={[styles.container, { backgroundColor }]}
             onPress={handlePress}
+            accessibilityRole="button"
+            accessibilityLabel={`${user.username}, ${user.bio}`}
+            accessibilityHint={t("accessibility.viewProfileHint") || "Navigates to user profile"}
         >
             <View style={styles.leftContent}>
                 <Image
@@ -58,6 +61,8 @@ function FollowUserItem({
                         e.stopPropagation();
                         // Handle follow/unfollow action
                     }}
+                    accessibilityRole="button"
+                    accessibilityLabel={getButtonLabel()}
                 >
                     <Text style={[styles.followButtonText, { color: textColor }]}>
                         {getButtonLabel()}

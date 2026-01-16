@@ -96,6 +96,8 @@ export default function LoginComponent() {
               styles.socialButton,
               { backgroundColor: continueGoogle, marginRight: 5 },
             ]}
+            accessibilityRole="button"
+            accessibilityLabel={t("auth.continueWithGoogle")}
           >
             <GoogleIcon />
             <Text style={[styles.socialText, { color: continueButtonText }]}>
@@ -108,6 +110,8 @@ export default function LoginComponent() {
               styles.socialButton,
               { backgroundColor: continueGoogle, marginLeft: 5 },
             ]}
+            accessibilityRole="button"
+            accessibilityLabel={t("auth.continueWithApple")}
           >
             <AppleIcon
               height={20}
@@ -147,6 +151,8 @@ export default function LoginComponent() {
         <TouchableOpacity
           style={styles.forgotPasswordWrapper}
           onPress={() => router.replace(routerPathnames.resetPassword)}
+          accessibilityRole="link"
+          accessibilityLabel={t("forgotPassword")}
         >
           <Text style={styles.forgotPasswordText}>{t("forgotPassword")}</Text>
         </TouchableOpacity>
@@ -154,6 +160,8 @@ export default function LoginComponent() {
         <TouchableOpacity
           onPress={handleSubmit(onSubmit)}
           disabled={isDisabled}
+          accessibilityRole="button"
+          accessibilityLabel={t("login")}
           style={[
             styles.loginButton,
             {
@@ -187,6 +195,8 @@ export default function LoginComponent() {
           </Text>
           <TouchableOpacity
             onPress={() => router.replace(routerPathnames.signup)}
+            accessibilityRole="link"
+            accessibilityLabel={t("signup")}
           >
             <Text style={styles.signUpLink}>{t("signup")}</Text>
           </TouchableOpacity>

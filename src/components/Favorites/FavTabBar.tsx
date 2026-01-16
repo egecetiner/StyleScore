@@ -47,6 +47,9 @@ const FavTabBar = ({
               key={route.key}
               style={[styles.tabItem, { width: layout.width / 3 }]}
               onPress={() => setIndex(i)}
+              accessibilityRole="button"
+              accessibilityLabel={route.title}
+              accessibilityState={{ selected: i === navigationState.index }}
             >
               <Animated.Text
                 style={[

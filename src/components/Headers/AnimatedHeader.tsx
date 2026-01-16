@@ -14,6 +14,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { userData } from "@/utils/mockData";
 import { routerPathnames } from "@/utils/constants/routes";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 
 const AnimatedHeader = ({
   setOpenFilters,
@@ -24,6 +25,7 @@ const AnimatedHeader = ({
   const headerBackground = useThemeColor("headerBackground");
   const { title } = useLocalSearchParams();
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
 
   const translateY = scrollY.interpolate({
     inputRange: [0, 45],
@@ -60,6 +62,9 @@ const AnimatedHeader = ({
           <TouchableOpacity
             onPress={() => router.navigate(routerPathnames.chat)}
             style={styles.chatIconContainer}
+            accessibilityRole="button"
+            accessibilityLabel={t("header.chat") || "Chat"}
+            accessibilityHint={userData.nonReadChatCount > 0 ? `${userData.nonReadChatCount} unread messages` : "No unread messages"}
           >
             {userData.nonReadChatCount > 0 && (
               <View style={styles.badge}>
@@ -74,6 +79,8 @@ const AnimatedHeader = ({
           <TouchableOpacity
             onPress={setOpenFilters}
             style={styles.filterIconContainer}
+            accessibilityRole="button"
+            accessibilityLabel={t("header.filter") || "Filter"}
           >
             <Filter color={textColor} />
           </TouchableOpacity>

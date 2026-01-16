@@ -119,6 +119,8 @@ export default function Onboarding() {
         <TouchableOpacity
           onPress={debouncedGoToNext}
           style={[styles.button, { backgroundColor: buttonBackground }]}
+          accessibilityRole="button"
+          accessibilityLabel={currentIndex === slides.length - 1 ? t("getStarted") || "Get Started" : t("next") || "Next"}
         >
           <Text style={[styles.buttonText, { color: buttonText }]}>
             {currentIndex === slides.length - 1 ? "Get Started" : "Next"}

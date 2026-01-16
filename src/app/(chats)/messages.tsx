@@ -156,6 +156,9 @@ export default function Messages() {
                   setMessageSettings(item);
                   messageRef.current?.present();
                 }}
+                accessibilityRole="button"
+                accessibilityLabel={`${t("chat.messageFrom")} ${isSender ? t("you") : t("user")}: ${item.text}`}
+                accessibilityHint={t("chat.longPressForOptions")}
                 style={[
                   styles.messageContainer,
                   {
@@ -201,6 +204,7 @@ export default function Messages() {
               borderColor: borderColor,
             },
           ]}
+          accessibilityLabel={t("chat.writeMessage")}
         />
 
         {message.trim() !== "" && (
@@ -215,6 +219,8 @@ export default function Messages() {
               paddingRight: 8,
               height: 30,
             }}
+            accessibilityRole="button"
+            accessibilityLabel={t("send")}
           >
             <AntDesign name="arrow-up" size={18} color={textColor} />
           </View>

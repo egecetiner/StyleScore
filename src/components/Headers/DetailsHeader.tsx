@@ -5,6 +5,7 @@ import { router } from "expo-router";
 import { Genders } from "@/utils/types";
 import { genderIcons } from "@/utils/constants/basicConstants";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 
 const DetailsHeader = ({
   title,
@@ -18,6 +19,7 @@ const DetailsHeader = ({
   const headerBackground = useThemeColor("headerBackground");
   const IconComponent = genderIcons[gender as keyof typeof genderIcons];
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
 
   return (
     <View
@@ -36,6 +38,8 @@ const DetailsHeader = ({
           activeOpacity={1}
           onPress={() => router.back()}
           style={styles.backButton}
+          accessibilityRole="button"
+          accessibilityLabel={t("goBack") || "Go Back"}
         >
           <BackIcon width={18} height={18} color={textColor} />
         </TouchableOpacity>

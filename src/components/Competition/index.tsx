@@ -205,6 +205,8 @@ const Competition = memo(
               activeOpacity={1}
               style={styles.iconButton}
               onPress={() => openResults(openBottomSheet, item, isVoted)}
+              accessibilityRole="button"
+              accessibilityLabel={t("accessibility.viewResults") || "View Results"}
             >
               <ResponsesIcon width={20} height={20} color={text} />
               <Text style={[styles.voteNumber, { color: text }]}>
@@ -217,6 +219,8 @@ const Competition = memo(
                 activeOpacity={1}
                 style={styles.iconButtonWithMargin}
                 onPress={() => openComment(openBottomSheet, item, isVoted)}
+                accessibilityRole="button"
+                accessibilityLabel={t("accessibility.viewComments") || "View Comments"}
               >
                 <CommentIcon width={20} height={20} color={text} />
                 <Text style={[styles.voteNumber, { color: text }]}>
@@ -230,6 +234,8 @@ const Competition = memo(
                 activeOpacity={1}
                 style={styles.iconButtonWithMargin}
                 onPress={() => openGoProfile(openBottomSheet, item, isVoted)}
+                accessibilityRole="button"
+                accessibilityLabel={t("accessibility.viewProfiles") || "View Profiles"}
               >
                 <GoProfileIcon height={20} color={text} />
                 <Text style={[styles.voteNumber, { color: text }]}>{t("profiles")}</Text>

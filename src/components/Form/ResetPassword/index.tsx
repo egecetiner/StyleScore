@@ -86,6 +86,8 @@ export default function ResetPasswordComponent() {
         <TouchableOpacity
           disabled={isDisabled}
           onPress={handleSubmit(onSubmit)}
+          accessibilityRole="button"
+          accessibilityLabel={t("auth.send")}
           style={[
             styles.button,
             {
@@ -117,6 +119,8 @@ export default function ResetPasswordComponent() {
           </Text>
           <TouchableOpacity
             onPress={() => router.replace(routerPathnames.login)}
+            accessibilityRole="link"
+            accessibilityLabel={t("login")}
           >
             <Text style={styles.loginLink}>{t("login")}</Text>
           </TouchableOpacity>
