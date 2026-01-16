@@ -26,6 +26,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   const incrementVoteCount = () => {
     setVoteCount(prev => {
+      if (prev >= 10) {
+        return 0;
+      }
       const newCount = prev + 1;
       // TODO: Backend'e yeni voteCount'u gönder
       // await updateUserVoteCount(newCount);
