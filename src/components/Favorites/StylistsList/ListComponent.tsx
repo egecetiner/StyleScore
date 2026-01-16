@@ -1,14 +1,11 @@
 import { View, Text, StyleSheet, Pressable } from "react-native";
-import { useThemeColor } from "@/hooks/useThemeColor";
+
 import { Image } from "expo-image";
 import { formatRank } from "@/utils/scripts/basicScripts";
 import { router } from "expo-router";
 
-const ListComponent = ({ stylist, i }: any) => {
-  const background = useThemeColor("background");
-  const textColor = useThemeColor("buttonDisabledText");
-  const buttonText = useThemeColor("text");
-  const buttonBackground = useThemeColor("rateColor");
+const ListComponent = ({ stylist, i, colors }: any) => {
+  const { background, buttonDisabledText: textColor, buttonText, buttonBackground } = colors;
 
   const isColored = !!stylist.color;
   const isHighlighted = i === 6;
@@ -18,7 +15,7 @@ const ListComponent = ({ stylist, i }: any) => {
       onPress={() => {
         router.navigate({
           pathname: "/otherProfile",
-          params: { userId: stylist.id },
+          params: { id: stylist.id },
         });
       }}
       style={[

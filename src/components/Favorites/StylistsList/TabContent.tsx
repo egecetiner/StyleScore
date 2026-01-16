@@ -25,6 +25,19 @@ const TabContent = ({ type }: any) => {
   const textColor = useThemeColor("text");
   const viewBackground = useThemeColor("progressBarBackground");
 
+  const background = useThemeColor("background");
+  const buttonText = useThemeColor("text");
+  const buttonBackground = useThemeColor("rateColor");
+  const buttonDisabledText = useThemeColor("buttonDisabledText");
+
+  const colors = {
+    background,
+    buttonText,
+    buttonBackground,
+    buttonDisabledText,
+    textColor
+  };
+
   const MIN_WIDTH = 240;
   const MAX_WIDTH = Dimensions.get("window").width - 48;
 
@@ -60,7 +73,7 @@ const TabContent = ({ type }: any) => {
         ]}
       >
         {stylists.map((stylist, i) => (
-          <ListComponent stylist={stylist} i={i} key={i} />
+          <ListComponent stylist={stylist} i={i} key={stylist.id} colors={colors} />
         ))}
       </View>
     </ScrollView>
