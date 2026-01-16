@@ -1,4 +1,4 @@
-import { router, Tabs, usePathname } from "expo-router";
+import { router, Tabs, usePathname, useSegments } from "expo-router";
 import { Pressable } from "react-native";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useThemeContext } from "@/context/ThemeContext";
@@ -32,11 +32,14 @@ export default function TabLayout() {
 
   const { user } = useAuthContext();
 
+  const segments = useSegments();
+
   useEffect(() => {
-    if (!user) {
+    const inTabsGroup = segments[0] === "(tabs)";
+    if (!user && inTabsGroup) {
       router.replace(routerPathnames.login);
     }
-  }, [pathname, user]);
+  }, [user, segments]);
 
   const tabBarStyle = {
     borderColor,
