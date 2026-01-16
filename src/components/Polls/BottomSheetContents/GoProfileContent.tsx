@@ -16,7 +16,7 @@ const GoProfileContent = ({
     handleDismiss: any
 }) => {
 
-    const [userId, setUserId] = useState<any>(undefined);
+    const [selectedIndex, setSelectedIndex] = useState<number | undefined>(undefined);
     const competitionBorderColor = useThemeColor("competitionBorderColor");
     const textColor = useThemeColor("text");
     const borderColor = useThemeColor("borderColor");
@@ -45,13 +45,13 @@ const GoProfileContent = ({
                                         styles.mediaItem,
                                         {
                                             borderWidth:
-                                                userId === media.userId
+                                                selectedIndex === index
                                                     ? 1.5
                                                     : 0,
                                             borderColor: competitionBorderColor,
                                         },
                                     ]}
-                                    onPress={() => setUserId(media.userId)}
+                                    onPress={() => setSelectedIndex(index)}
                                 >
                                     <SmallMediaItem
                                         media={media}
@@ -64,14 +64,24 @@ const GoProfileContent = ({
                 </View>
 
                 <GenericButton
-                    disabled={userId === undefined}
+                    disabled={selectedIndex === undefined}
                     containerStyle={styles.buttonContainer}
                     handlePress={() => {
                         handleDismiss()
-                        router.navigate({
-                            pathname: routerPathnames.otherProfile,
-                            params: { id: userId },
-                        })
+                        if (selectedIndex !== undefined && bottomSheetPollItem?.medias) {
+                            // Since we filtered out left users in map, we need to map back to original array if needed
+                            // But actually filtered list indices might not match!
+                            // Wait, the map index is from the filtered list.
+                            // So we just need to get the media object from the filtered list.
+                            const filteredMedias = bottomSheetPollItem?.medias.filter((m) => !m.hasLeft);
+                            const selectedMedia = filteredMedias[selectedIndex];
+                            if (selectedMedia?.userId) {
+                                router.navigate({
+                                    pathname: routerPathnames.otherProfile,
+                                    params: { id: selectedMedia.userId },
+                                })
+                            }
+                        }
                     }
 
                     }
