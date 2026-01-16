@@ -33,7 +33,7 @@ const GoProfileContent = ({
                     Profiline gitmek istediğin kişiyi seç
                 </Text>
 
-                <View style={styles.mediaContainer}>
+                <View style={[styles.mediaContainer, { justifyContent: bottomSheetPollItem?.medias.some(m => m.hasLeft) ? 'space-evenly' : 'space-between' }]}>
                     {bottomSheetPollItem?.medias
                         .filter((media: MediaItemType) => !media.hasLeft)
                         .map(
