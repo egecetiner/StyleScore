@@ -16,6 +16,7 @@ import EmailField from "@/components/Form/EmailField";
 import * as Yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { styles } from "./ResetPassword.styles";
+import { useToast } from "@/context/ToastContext";
 
 type FormValues = {
   email: string;
@@ -25,6 +26,7 @@ type FormValues = {
 
 export default function ResetPasswordComponent() {
   const { t } = useTranslation();
+  const { showToast } = useToast();
 
   const emailSchema = useMemo(() => Yup.object({
     email: Yup.string()
@@ -57,21 +59,18 @@ export default function ResetPasswordComponent() {
 
   const onSubmit = async (values: FormValues) => {
     try {
-      // Mock API check - replace with actual API call
-      // For demo: test@test.com exists, others don't
-      const mockExistingEmail = "test@test.com";
-      const emailExists = values.email === mockExistingEmail;
-
-      if (!emailExists) {
-        setError("email", {
-          type: "manual",
-          message: t("auth.errors.userNotFound"),
-        });
-        return;
-      }
-
-      // Success - show alert or navigate
+      // Success - show toast and navigate to login
       console.log("Password reset email sent to:", values.email);
+
+      showToast(t("toast.passwordResetSent"), {
+        title: t("toast.success"),
+        variant: "success",
+        duration: 2500,
+      });
+
+      setTimeout(() => {
+        router.replace(routerPathnames.login);
+      }, 2000);
     } catch {
       setError("email", {
         type: "manual",

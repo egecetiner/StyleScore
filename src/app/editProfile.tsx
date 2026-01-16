@@ -1,4 +1,4 @@
-import { View, Text, TextInput, StyleSheet, TouchableOpacity, ScrollView, Alert } from "react-native";
+import { View, Text, TextInput, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
 import { useState } from "react";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
@@ -9,9 +9,11 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { userData } from "@/utils/mockData";
 import ProfileActionButton from "@/components/Profiles/ProfileActionButton";
 import { useTranslation } from "react-i18next";
+import { useToast } from "@/context/ToastContext";
 
 export default function EditProfile() {
     const { t } = useTranslation();
+    const { showToast } = useToast();
     const [bio, setBio] = useState(userData.bio || "");
     const [avatar, setAvatar] = useState(userData.avatar);
     const bgColor = useThemeColor("background");
@@ -42,7 +44,7 @@ export default function EditProfile() {
             userData.avatar = avatar;
             router.back();
         } catch {
-            Alert.alert(t("error"), t("saveProfileError"));
+            showToast(t("saveProfileError"), { variant: "error" });
         }
     };
 

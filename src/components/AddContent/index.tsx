@@ -9,7 +9,6 @@ import {
   TouchableOpacity,
   Platform,
   ScrollView,
-  Alert,
   Keyboard,
 } from "react-native";
 import ImagesIcon from "@/assets/icons/images.svg";
@@ -24,6 +23,7 @@ import { SelectableList } from "../SelectableList";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import ArrowDown from "@/assets/icons/arrow-down.svg";
 import { routerPathnames } from "@/utils/constants/routes";
+import { useToast } from "@/context/ToastContext";
 
 const BOTTOM_SHEET_ITEMS = [
   { label: "yes", value: true },
@@ -39,6 +39,7 @@ export default function AddContentComponent() {
   const borderColor = useThemeColor("borderColor");
   const params = useLocalSearchParams();
   const { t } = useTranslation();
+  const { showToast } = useToast();
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const [pollTitle, setPollTitle] = useState<string>("");
   const [media, setMedia] = useState<any[]>([]);
@@ -55,17 +56,17 @@ export default function AddContentComponent() {
 
     if (type === "video") {
       if (duration! > 10000) {
-        Alert.alert(t("error"), t("videoTimeLimitError"));
+        showToast(t("videoTimeLimitError"), { variant: "error" });
         return false;
       }
       if (fileSize! > 30000000) {
-        Alert.alert(t("error"), t("videoSizeLimitError"));
+        showToast(t("videoSizeLimitError"), { variant: "error" });
         return false;
       }
     }
 
     if (type === "image" && fileSize! > 10000000) {
-      Alert.alert(t("error"), t("photoSizeLimitError"));
+      showToast(t("photoSizeLimitError"), { variant: "error" });
       return false;
     }
 
@@ -77,7 +78,7 @@ export default function AddContentComponent() {
     const { granted } = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (!granted) {
-      Alert.alert(t("error"), t("galleryAccessError"));
+      showToast(t("galleryAccessError"), { variant: "error" });
       return;
     }
 
@@ -99,7 +100,7 @@ export default function AddContentComponent() {
     }
 
     if (media.some((item: any) => item.assetId === result.assets[0].assetId)) {
-      Alert.alert(t("error"), t("mediaExistError"));
+      showToast(t("mediaExistError"), { variant: "error" });
       return;
     }
 

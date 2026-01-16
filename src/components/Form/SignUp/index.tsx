@@ -6,7 +6,6 @@ import {
     TouchableOpacity,
     Dimensions,
     ActivityIndicator,
-    Alert,
 } from "react-native";
 import GoogleIcon from "@/assets/icons/google.svg";
 import AppleIcon from "@/assets/icons/apple.svg";
@@ -20,6 +19,7 @@ import PasswordField from "@/components/Form/PasswordField";
 import EmailField from "@/components/Form/EmailField";
 import { useTranslation } from "react-i18next";
 import { styles } from "./SignUp.styles";
+import { useToast } from "@/context/ToastContext";
 
 
 
@@ -30,6 +30,7 @@ type FormValues = {
 
 export default function SignUpComponent() {
     const { t } = useTranslation();
+    const { showToast } = useToast();
 
     const SignUpSchema = useMemo(() => Yup.object({
         email: Yup.string().email(t("auth.validation.invalidEmail")).required(t("auth.validation.required")),
@@ -82,18 +83,15 @@ export default function SignUpComponent() {
                 return;
             }
 
-            Alert.alert(
-                t("congrats"),
-                t("verificationSent"),
-                [
-                    {
-                        text: t("okay"),
-                        onPress: () => {
-                            router.replace(routerPathnames.login);
-                        },
-                    },
-                ]
-            );
+            showToast(t("verificationSent"), {
+                title: t("congrats"),
+                variant: "success",
+                duration: 2500,
+            });
+
+            setTimeout(() => {
+                router.replace(routerPathnames.login);
+            }, 2000);
         } catch {
             setError("email", {
                 type: "manual",

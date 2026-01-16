@@ -198,7 +198,6 @@
     "errors": {
       "invalidCredentials": "Invalid email or password",
       "userExists": "This email is already registered",
-      "userNotFound": "No account found with this email",
       "networkError": "Network error. Please try again."
     }
   },
@@ -259,5 +258,10 @@
     "daily": "Daily",
     "weekly": "Weekly",
     "monthly": "Monthly"
+  },
+  "toast": {
+    "passwordResetSent": "Password reset email sent. Check your inbox.",
+    "success": "Success",
+    "error": "Error"
   }
 }

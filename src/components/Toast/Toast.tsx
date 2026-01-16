@@ -1,0 +1,105 @@
+import React, { useEffect } from "react";
+import { View, Text } from "react-native";
+import Animated, {
+    useSharedValue,
+    useAnimatedStyle,
+    withTiming,
+    withSequence,
+    runOnJS,
+} from "react-native-reanimated";
+import { Ionicons } from "@expo/vector-icons";
+import { useThemeColor } from "@/hooks/useThemeColor";
+import { styles } from "./Toast.styles";
+
+export type ToastVariant = "success" | "error" | "info";
+
+interface ToastProps {
+    visible: boolean;
+    title?: string;
+    message: string;
+    variant?: ToastVariant;
+    duration?: number;
+    onHide: () => void;
+}
+
+const ICON_MAP: Record<ToastVariant, keyof typeof Ionicons.glyphMap> = {
+    success: "checkmark-circle",
+    error: "alert-circle",
+    info: "information-circle",
+};
+
+export default function Toast({
+    visible,
+    title,
+    message,
+    variant = "info",
+    duration = 3000,
+    onHide,
+}: ToastProps) {
+    const translateY = useSharedValue(-100);
+    const opacity = useSharedValue(0);
+
+    // Theme colors
+    const successBg = useThemeColor("toastSuccessBackground");
+    const successText = useThemeColor("toastSuccessText");
+    const errorBg = useThemeColor("toastErrorBackground");
+    const errorText = useThemeColor("toastErrorText");
+    const infoBg = useThemeColor("toastInfoBackground");
+    const infoText = useThemeColor("toastInfoText");
+
+    const colorMap = {
+        success: { bg: successBg, text: successText },
+        error: { bg: errorBg, text: errorText },
+        info: { bg: infoBg, text: infoText },
+    };
+
+    const colors = colorMap[variant];
+
+    useEffect(() => {
+        if (visible) {
+            translateY.value = withTiming(0, { duration: 300 });
+            opacity.value = withTiming(1, { duration: 300 });
+
+            const timer = setTimeout(() => {
+                translateY.value = withTiming(-100, { duration: 300 });
+                opacity.value = withSequence(
+                    withTiming(0, { duration: 300 }),
+                    withTiming(0, { duration: 0 }, () => {
+                        runOnJS(onHide)();
+                    })
+                );
+            }, duration);
+
+            return () => clearTimeout(timer);
+        }
+    }, [visible, duration, onHide, translateY, opacity]);
+
+    const animatedStyle = useAnimatedStyle(() => ({
+        transform: [{ translateY: translateY.value }],
+        opacity: opacity.value,
+    }));
+
+    if (!visible) return null;
+
+    return (
+        <View style={styles.container} pointerEvents="none">
+            <Animated.View
+                style={[
+                    styles.toast,
+                    { backgroundColor: colors.bg },
+                    animatedStyle,
+                ]}
+            >
+                <View style={[styles.iconContainer, { backgroundColor: colors.text + "20" }]}>
+                    <Ionicons name={ICON_MAP[variant]} size={18} color={colors.text} />
+                </View>
+                <View style={styles.textContainer}>
+                    {title && (
+                        <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
+                    )}
+                    <Text style={[styles.message, { color: colors.text }]}>{message}</Text>
+                </View>
+            </Animated.View>
+        </View>
+    );
+}

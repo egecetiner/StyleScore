@@ -41,6 +41,12 @@ export const Colors = {
     buttonInsideInput: "#D9D9D9",
     userChatMessages: "rgba(161, 131, 102, 0.3)",
     senderChatMessages: "rgba(193, 184, 129, 0.3)",
+    toastSuccessBackground: "#D4EDDA",
+    toastSuccessText: "#155724",
+    toastErrorBackground: "#F8D7DA",
+    toastErrorText: "#721C24",
+    toastInfoBackground: "#D1ECF1",
+    toastInfoText: "#0C5460",
   },
   dark: {
     placeholderColor: "rgba(235, 235, 245, 0.3)",
@@ -84,6 +90,12 @@ export const Colors = {
     bottomSheetBackground: "#3A3D40",
     userChatMessages: "rgba(83, 72, 63, 0.6)",
     senderChatMessages: "rgba(193, 184, 129, 0.3)",
+    toastSuccessBackground: "#1D4A29",
+    toastSuccessText: "#A3D9A5",
+    toastErrorBackground: "#5A1D24",
+    toastErrorText: "#F5C6CB",
+    toastInfoBackground: "#1A3A40",
+    toastInfoText: "#9ECFD9",
   },
 };
 
