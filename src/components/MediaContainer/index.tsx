@@ -82,7 +82,7 @@ function MediaContainer({
     // Allow next selection after 200ms
     setTimeout(() => {
       isSelectingRef.current = false;
-    }, 200);
+    }, 500);
   }, [selectCondition, selectMedia, medias, currentIndex, rateMedias]);
 
   const renderMediaItem = useCallback(
