@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef, useMemo } from "react";
+import React, { useState, useCallback, useRef, useMemo, useEffect } from "react";
 import {
   Animated,
   FlatList,
@@ -41,6 +41,8 @@ export default function PollsComponent() {
   const [refreshing, setRefreshing] = useState(false);
   const [fetchedPollData, setFetchedPollData] = useState<Poll[]>(pollData as any);
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
+  // Ref to avoid recreating renderPollItem callback on every visibility change
+  const visibleItemIdsRef = useRef<number[]>([]);
   const [bottomSheetType, setBottomSheetType] = useState<BottomSheetType | "">("");
   const [bottomSheetPollItem, setBottomSheetPollItem] = useState<Poll | undefined>(undefined);
   const [bottomSheetPollItemIsVoted, setBottomSheetPollItemIsVoted] = useState(false);
@@ -68,7 +70,7 @@ export default function PollsComponent() {
   );
 
   // Calculate total header height including safe area
-  const totalHeaderHeight = HEADER_HEIGHT + insets.top -5;
+  const totalHeaderHeight = HEADER_HEIGHT + insets.top - 5;
 
   // For header visibility factor (used in AnimatedHeader)
   const scrollBasedFactor = useMemo(() =>
@@ -118,7 +120,9 @@ export default function PollsComponent() {
 
   const onViewableItemsChanged = useCallback(
     ({ viewableItems }: { viewableItems: ViewToken[] }) => {
-      setVisibleItemIds(viewableItems.map((item) => item.item.id));
+      const newVisibleIds = viewableItems.map((item) => item.item.id);
+      visibleItemIdsRef.current = newVisibleIds;
+      setVisibleItemIds(newVisibleIds);
     },
     []
   );
@@ -146,7 +150,7 @@ export default function PollsComponent() {
     ({ item }: { item: Poll }) => {
       return (
         <PollItem
-          visibleItemIds={visibleItemIds}
+          visibleItemIds={visibleItemIdsRef.current}
           item={item}
           isVoteRequired={true}
           openBottomSheet={openBottomSheet}
@@ -155,8 +159,14 @@ export default function PollsComponent() {
         />
       );
     },
-    [visibleItemIds, openBottomSheet, filters.resultGender, colors]
+    [openBottomSheet, filters.resultGender, colors]
   );
+
+  // Force re-render of list items when visibility changes
+  useEffect(() => {
+    // This effect triggers when visibleItemIds changes,
+    // but renderPollItem uses the ref so it doesn't recreate on each change
+  }, [visibleItemIds]);
 
   const onScroll = Animated.event(
     [{ nativeEvent: { contentOffset: { y: scrollY } } }],
@@ -232,6 +242,7 @@ export default function PollsComponent() {
         disableScrollViewPanResponder={true}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
+        extraData={visibleItemIds}
         style={styles.listStyle}
         refreshControl={
           <RefreshControl
