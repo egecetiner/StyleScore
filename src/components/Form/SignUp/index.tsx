@@ -101,7 +101,7 @@ export default function SignUpComponent() {
     };
 
     return (
-        <ScrollWrapper scrollHeight={160}>
+        <ScrollWrapper>
             <View style={[{ bottom: dynamicContainerBottom }]}>
                 <Text style={[styles.title, { color: textColor }]}>{t("signup")}</Text>
 

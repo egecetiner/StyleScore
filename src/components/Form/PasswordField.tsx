@@ -42,7 +42,6 @@ const PasswordField = ({
                             placeholder={t("password")}
                             value={field.value}
                             onChangeText={field.onChange}
-                            secureTextEntry={!isPasswordVisible}
                             style={[
                                 styles.textInput,
                                 styles.passwordInput,
@@ -50,6 +49,7 @@ const PasswordField = ({
                                     color: textColor,
                                     backgroundColor: inputBackground,
                                     borderColor: fieldState.error ? errorColor : borderColor,
+                                    fontFamily: !isPasswordVisible ? "password-dots" : undefined,
                                 },
                             ]}
                         />

@@ -51,7 +51,7 @@ export default function LastStep() {
   }, []);
   return (
     <View>
-      <ScrollWrapper scrollHeight={180}>
+      <ScrollWrapper>
         <View
           style={{
             bottom:

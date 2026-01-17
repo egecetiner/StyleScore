@@ -107,7 +107,7 @@ export default function LoginComponent() {
       : 940 - Dimensions.get("window").height;
 
   return (
-    <ScrollWrapper scrollHeight={180}>
+    <ScrollWrapper>
       <View style={[{ bottom: dynamicContainerBottom }]}>
         <Text style={[styles.title, { color: textColor }]}>{t("login")}</Text>
 

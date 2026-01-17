@@ -85,7 +85,7 @@ export default function ResetPasswordComponent() {
       : 940 - Dimensions.get("window").height;
 
   return (
-    <ScrollWrapper scrollHeight={50}>
+    <ScrollWrapper>
       <View style={[styles.container, { bottom: dynamicBottom }]}>
         <Text style={[styles.title, { color: textColor }]}>
           {t("auth.resetPasswordTitle")}

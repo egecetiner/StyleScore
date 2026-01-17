@@ -1,15 +1,14 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
 import React from "react";
 import { Dimensions, StyleSheet } from "react-native";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import Background from "@/assets/icons/background.svg";
 
 interface Props {
   children: React.ReactNode;
-  scrollHeight?: number;
 }
 
-const ScrollWrapper: React.FC<Props> = ({ children, scrollHeight }) => {
+const ScrollWrapper: React.FC<Props> = ({ children }) => {
   const backgroundColor = useThemeColor("background");
   const onboardBackground = useThemeColor("onboardBackground");
   const windowHeight = Dimensions.get("window").height;
@@ -17,31 +16,32 @@ const ScrollWrapper: React.FC<Props> = ({ children, scrollHeight }) => {
   const marginTop = 800 - windowHeight > 0 ? -300 : -220;
   const width = Dimensions.get("window").width;
 
+  // Standard bottomOffset: 40 for forms without toolbar, 62 with toolbar (as per Expo docs)
+  const bottomOffset = 160
+
   return (
-    <KeyboardAwareScrollView
-      enableResetScrollToCoords={false}
-      enableOnAndroid={true}
-      keyboardOpeningTime={0}
-      extraHeight={70}
-      style={[styles.container, { backgroundColor }]}
-      keyboardShouldPersistTaps="handled"
-      extraScrollHeight={scrollHeight}
-      contentContainerStyle={[
-        styles.scrollContent,
-        {
-          minHeight: contentHeight,
-        },
-      ]}
-      showsVerticalScrollIndicator={false}
-    >
-      <Background
-        style={{ marginTop }}
-        width={width}
-        height={650}
-        color={onboardBackground}
-      />
-      {children}
-    </KeyboardAwareScrollView>
+    <>
+      <KeyboardAwareScrollView
+        bottomOffset={bottomOffset}
+        style={[styles.container, { backgroundColor }]}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[
+          styles.scrollContent,
+          {
+            minHeight: contentHeight,
+          },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <Background
+          style={{ marginTop }}
+          width={width}
+          height={650}
+          color={onboardBackground}
+        />
+        {children}
+      </KeyboardAwareScrollView>
+    </>
   );
 };
 
