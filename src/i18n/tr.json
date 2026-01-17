@@ -7,7 +7,7 @@
   "nonbinarys": "Nonbinary kişiler",
   "score": "Puan",
   "responses": "yanıt",
-  "rewardProgress": "İki kere oy verme hakkı kazanmak için {{targetProgress}} oylamaya\nkatıl.",
+  "rewardProgress": "İki kere oy verme hakkı kazanmak\niçin {{targetProgress}} oylamaya katıl.",
   "select": "Seç",
   "touchUpload": "Yüklemek için dokunun",
   "videoTimeLimit": "- Video 10 saniyeden uzun olamaz.",
