@@ -7,7 +7,7 @@
   "nonbinarys": "Nonbinary people",
   "score": "Score",
   "responses": "responses",
-  "rewardProgress": "Vote on {{targetProgress}} polls to earn double-vote rights.",
+  "rewardProgress": "Vote on {{targetProgress}} polls to earn double-vote\nrights.",
   "select": "Select",
   "touchUpload": "Touch to Upload",
   "videoTimeLimit": "- Video cannot be longer than 10 seconds.",

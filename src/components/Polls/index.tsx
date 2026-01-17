@@ -20,6 +20,8 @@ import AnimatedHeader from "../Headers/AnimatedHeader";
 import { useAppContext } from "@/context/AppContext";
 import { usePathname } from "expo-router";
 import { PollsBottomSheetContent } from "./BottomSheetContents";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import StickyProgressLine from "@/components/ProgressBar/StickyProgressLine";
 
 const HEADER_HEIGHT = 45;
 
@@ -29,6 +31,7 @@ export default function PollsComponent() {
   const backgroundColor = useThemeColor("background");
   const borderColor = useThemeColor("borderColor");
   const text = useThemeColor("text");
+  const insets = useSafeAreaInsets();
 
   const colors = React.useMemo(() => ({
     borderColor,
@@ -62,6 +65,51 @@ export default function PollsComponent() {
   const clampedScrollY = useMemo(
     () => Animated.diffClamp(scrollY, 0, HEADER_HEIGHT),
     [scrollY]
+  );
+
+  // Calculate total header height including safe area
+  const totalHeaderHeight = HEADER_HEIGHT + insets.top -5;
+
+  // For header visibility factor (used in AnimatedHeader)
+  const scrollBasedFactor = useMemo(() =>
+    scrollY.interpolate({
+      inputRange: [0, HEADER_HEIGHT],
+      outputRange: [0, 1],
+      extrapolate: "clamp",
+    }),
+    [scrollY]
+  );
+
+  // Header's translate value (matches AnimatedHeader logic)
+  const headerTranslate = useMemo(() =>
+    Animated.multiply(
+      clampedScrollY.interpolate({
+        inputRange: [0, HEADER_HEIGHT],
+        outputRange: [0, -HEADER_HEIGHT],
+        extrapolate: "clamp",
+      }),
+      scrollBasedFactor
+    ),
+    [clampedScrollY, scrollBasedFactor]
+  );
+
+  // Sticky progress line position: follows header animation
+  const stickyProgressLineTranslateY = useMemo(() =>
+    headerTranslate,
+    [headerTranslate]
+  );
+
+  // ProgressBar height + insets.top + margins = when it scrolls out of view
+  // Show sticky progress line only after ProgressBar is scrolled out
+  const PROGRESS_BAR_SCROLL_THRESHOLD = 100 + insets.top + 10 + 14; // height + insets.top + marginTop + marginBottom
+
+  const stickyProgressLineOpacity = useMemo(() =>
+    scrollY.interpolate({
+      inputRange: [0, PROGRESS_BAR_SCROLL_THRESHOLD - 20, PROGRESS_BAR_SCROLL_THRESHOLD],
+      outputRange: [0, 0, 1],
+      extrapolate: "clamp",
+    }),
+    [scrollY, PROGRESS_BAR_SCROLL_THRESHOLD]
   );
 
   const viewabilityConfig = useRef({
@@ -161,6 +209,13 @@ export default function PollsComponent() {
   return (
     <View style={[styles.container, { backgroundColor }]}>
       <AnimatedHeader setOpenFilters={openFilters} scrollY={scrollY} clampedScrollY={clampedScrollY} />
+
+      <StickyProgressLine
+        top={totalHeaderHeight}
+        translateY={stickyProgressLineTranslateY}
+        opacity={stickyProgressLineOpacity}
+      />
+
       <Animated.FlatList
         ref={flatListRef as React.RefObject<FlatList<Poll>>}
         initialNumToRender={1}

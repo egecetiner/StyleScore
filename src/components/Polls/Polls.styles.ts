@@ -85,4 +85,10 @@ export const styles = StyleSheet.create({
   flexContainer: {
     flex: 1,
   },
+  stickyProgressBar: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    zIndex: 2,
+  },
 });
