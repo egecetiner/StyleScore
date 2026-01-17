@@ -1,6 +1,6 @@
 import { Text, StyleSheet, useWindowDimensions, View } from "react-native";
 import { TabView } from "react-native-tab-view";
-import { useCallback, useState } from "react";
+import { useCallback, useState, useMemo } from "react";
 import { router } from "expo-router";
 
 import Hamburger from "@/assets/icons/hamburger.svg";
@@ -13,13 +13,15 @@ import ResponsesFillIcon from "@/assets/icons/responses-fill.svg";
 
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { routerPathnames } from "@/utils/constants/routes";
-import { userData } from "@/utils/mockData";
+import { userData, pollData } from "@/utils/mockData";
+import { Poll } from "@/utils/types";
 
 import GridPoll from "@/components/Polls/GridPoll";
 import ProfileHeader from "../../Headers/ProfileHeader";
 import ProfileRow from "./ProfileRow";
 import ProfileTabBar from "./ProfileTabBar";
 import BadgesList from "../Badges/BadgesList";
+import ProfileFeedList from "../ProfileFeedList";
 
 export default function ProfileComponent() {
   const textColor = useThemeColor("text");
@@ -33,53 +35,81 @@ export default function ProfileComponent() {
     { key: "votes", icon: ResponsesIcon, activeIcon: ResponsesFillIcon },
   ]);
 
+  // View mode state for grid/feed toggle
+  const [viewMode, setViewMode] = useState<"grid" | "feed">("grid");
+  const [selectedIndex, setSelectedIndex] = useState<number>(0);
+
+  const handleGridItemPress = useCallback((item: Poll, itemIndex: number) => {
+    setSelectedIndex(itemIndex);
+    setViewMode("feed");
+  }, []);
+
+  const handleBackToGrid = useCallback(() => {
+    setViewMode("grid");
+  }, []);
+
   const renderScene = useCallback(({ route }: any) => {
     switch (route.key) {
       case "outfits":
-        return <GridPoll />;
+        return <GridPoll onItemPress={handleGridItemPress} />;
       case "badges":
         return <BadgesList badges={userData.badges} />;
       case "votes":
-        return <GridPoll />;
+        return <GridPoll onItemPress={handleGridItemPress} />;
       default:
         return null;
     }
-  }, []);
+  }, [handleGridItemPress]);
+
+  // Memoize feed data to prevent re-creation
+  const feedData = useMemo(() => pollData as Poll[], []);
 
   return (
-    <View
-      style={[styles.container, { backgroundColor: background }]}
-    >
-      <ProfileHeader
-        title={userData.username}
-        icon={<Hamburger width={24} height={24} color={textColor} />}
-        onPressIcon={() => {
-          router.navigate(routerPathnames.settings);
-        }}
-      />
+    <View style={[styles.container, { backgroundColor: background }]}>
+      {/* Grid View - always mounted */}
+      <View style={[styles.gridLayer, viewMode === "feed" && styles.hidden]}>
+        <ProfileHeader
+          title={userData.username}
+          icon={<Hamburger width={24} height={24} color={textColor} />}
+          onPressIcon={() => {
+            router.navigate(routerPathnames.settings);
+          }}
+        />
 
-      <ProfileRow />
+        <ProfileRow />
 
-      <Text style={[styles.bioText, { color: textColor }]}>
-        {userData.bio}
-      </Text>
+        <Text style={[styles.bioText, { color: textColor }]}>
+          {userData.bio}
+        </Text>
 
-      <TabView
-        lazy
-        swipeEnabled
-        removeClippedSubviews
-        navigationState={{ index, routes }}
-        renderScene={renderScene}
-        onIndexChange={setIndex}
-        initialLayout={{ width: layout.width }}
-        renderTabBar={(props) => (
-          <ProfileTabBar
-            navigationState={props.navigationState}
-            position={props.position}
-            setIndex={setIndex}
+        <TabView
+          lazy
+          swipeEnabled
+          removeClippedSubviews
+          navigationState={{ index, routes }}
+          renderScene={renderScene}
+          onIndexChange={setIndex}
+          initialLayout={{ width: layout.width }}
+          renderTabBar={(props) => (
+            <ProfileTabBar
+              navigationState={props.navigationState}
+              position={props.position}
+              setIndex={setIndex}
+            />
+          )}
+        />
+      </View>
+
+      {/* Feed View - overlay when active */}
+      {viewMode === "feed" && (
+        <View style={styles.feedLayer}>
+          <ProfileFeedList
+            data={feedData}
+            initialScrollIndex={selectedIndex}
+            onBack={handleBackToGrid}
           />
-        )}
-      />
+        </View>
+      )}
     </View>
   );
 }
@@ -88,7 +118,19 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-
+  gridLayer: {
+    flex: 1,
+  },
+  hidden: {
+    opacity: 0,
+    pointerEvents: "none",
+    position: "absolute",
+    width: "100%",
+    height: "100%",
+  },
+  feedLayer: {
+    ...StyleSheet.absoluteFillObject,
+  },
   bioText: {
     marginTop: 20,
     marginLeft: 21,
@@ -97,3 +139,5 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
 });
+
+

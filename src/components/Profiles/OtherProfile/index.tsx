@@ -2,17 +2,17 @@ import { View, Text, StyleSheet, useWindowDimensions } from "react-native";
 import Hamburger from "@/assets/icons/hamburger.svg";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { router } from "expo-router";
-import { userData } from "@/utils/mockData";
+import { userData, pollData } from "@/utils/mockData";
 import GridPoll from "@/components/Polls/GridPoll";
 import { TabView } from "react-native-tab-view";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, useMemo } from "react";
 import TrophyIcon from "@/assets/icons/trophy.svg";
 import GridIcon from "@/assets/icons/grid.svg";
 import TrophyFilledIcon from "@/assets/icons/trophy-fill.svg";
 import GridFilledIcon from "@/assets/icons/grid-fill.svg";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import CustomBottomSheet from "../../CustomBottomSheet";
-import { BottomSheetSettingsType, BottomSheetType } from "@/utils/types";
+import { BottomSheetSettingsType, BottomSheetType, Poll } from "@/utils/types";
 import MessageContent from "../../Polls/BottomSheetContents/MessageContent";
 import SettingsContent from "../../Polls/BottomSheetContents/SettingsContent";
 import OtherProfileRow from "./OtherProfileRow";
@@ -20,6 +20,7 @@ import ProfileHeader from "@/components/Headers/ProfileHeader";
 import OtherProfileTabBar from "./OtherProfileTabBar";
 import BadgesList from "../Badges/BadgesList";
 import { useTranslation } from "react-i18next";
+import ProfileFeedList from "../ProfileFeedList";
 
 interface Props {
     userId?: string;
@@ -37,6 +38,19 @@ export default function OtherProfileComponent({ userId }: Props) {
         { key: "outfits", icon: GridIcon, activeIcon: GridFilledIcon },
         { key: "badges", icon: TrophyIcon, activeIcon: TrophyFilledIcon },
     ]);
+
+    // View mode state for grid/feed toggle
+    const [viewMode, setViewMode] = useState<"grid" | "feed">("grid");
+    const [selectedIndex, setSelectedIndex] = useState<number>(0);
+
+    const handleGridItemPress = useCallback((item: Poll, itemIndex: number) => {
+        setSelectedIndex(itemIndex);
+        setViewMode("feed");
+    }, []);
+
+    const handleBackToGrid = useCallback(() => {
+        setViewMode("grid");
+    }, []);
 
     const bottomSheetModalRef = useRef<BottomSheetModal>(null);
     const isSheetOpenRef = useRef(false);
@@ -100,57 +114,73 @@ export default function OtherProfileComponent({ userId }: Props) {
     const renderScene = useCallback(({ route }: any) => {
         switch (route.key) {
             case "outfits":
-                return <GridPoll />;
+                return <GridPoll onItemPress={handleGridItemPress} />;
             case "badges":
                 return <BadgesList badges={userData.badges} />;
             default:
                 return null;
         }
-    }, []);
+    }, [handleGridItemPress]);
 
+    // Memoize feed data to prevent re-creation
+    const feedData = useMemo(() => pollData as Poll[], []);
 
     return (
         <View style={[styles.container, { backgroundColor: background }]}>
-            <ProfileHeader
-                onPressBack={() => router.back()}
-                title={userData.username}
-                icon={<Hamburger width={24} height={24} color={textColor} />}
-                onPressIcon={() => { openSheet(BottomSheetType.ProfileSettings); }}
-            />
+            {/* Grid View - always mounted */}
+            <View style={[styles.gridLayer, viewMode === "feed" && styles.hidden]}>
+                <ProfileHeader
+                    onPressBack={() => router.back()}
+                    title={userData.username}
+                    icon={<Hamburger width={24} height={24} color={textColor} />}
+                    onPressIcon={() => { openSheet(BottomSheetType.ProfileSettings); }}
+                />
 
-            <OtherProfileRow
-                openSheet={openSheet}
-                userId={userId}
-            />
+                <OtherProfileRow
+                    openSheet={openSheet}
+                    userId={userId}
+                />
 
-            <Text style={[styles.bioText, { color: textColor }]}>
-                {t("profilePage.bioPlaceholder")}
-            </Text>
+                <Text style={[styles.bioText, { color: textColor }]}>
+                    {t("profilePage.bioPlaceholder")}
+                </Text>
 
-            <TabView
-                lazy
-                swipeEnabled
-                removeClippedSubviews
-                navigationState={{ index, routes: routes as any }}
-                renderScene={renderScene}
-                onIndexChange={setIndex}
-                initialLayout={{ width: layout.width }}
-                renderTabBar={(props) => (
-                    <OtherProfileTabBar
-                        navigationState={props.navigationState}
-                        position={props.position}
-                        setIndex={setIndex}
+                <TabView
+                    lazy
+                    swipeEnabled
+                    removeClippedSubviews
+                    navigationState={{ index, routes: routes as any }}
+                    renderScene={renderScene}
+                    onIndexChange={setIndex}
+                    initialLayout={{ width: layout.width }}
+                    renderTabBar={(props) => (
+                        <OtherProfileTabBar
+                            navigationState={props.navigationState}
+                            position={props.position}
+                            setIndex={setIndex}
+                        />
+                    )}
+                />
+
+                <CustomBottomSheet
+                    ref={bottomSheetModalRef}
+                    containerStyle={styles.contentContainer}
+                    onDismiss={onSheetDismiss}
+                >
+                    <BottomSheetContent />
+                </CustomBottomSheet>
+            </View>
+
+            {/* Feed View - overlay when active */}
+            {viewMode === "feed" && (
+                <View style={styles.feedLayer}>
+                    <ProfileFeedList
+                        data={feedData}
+                        initialScrollIndex={selectedIndex}
+                        onBack={handleBackToGrid}
                     />
-                )}
-            />
-
-            <CustomBottomSheet
-                ref={bottomSheetModalRef}
-                containerStyle={styles.contentContainer}
-                onDismiss={onSheetDismiss}
-            >
-                <BottomSheetContent />
-            </CustomBottomSheet>
+                </View>
+            )}
         </View>
     );
 }
@@ -161,6 +191,19 @@ const styles = StyleSheet.create({
     },
     container: {
         flex: 1,
+    },
+    gridLayer: {
+        flex: 1,
+    },
+    hidden: {
+        opacity: 0,
+        pointerEvents: "none",
+        position: "absolute",
+        width: "100%",
+        height: "100%",
+    },
+    feedLayer: {
+        ...StyleSheet.absoluteFillObject,
     },
     header: {
         borderWidth: 0,
@@ -174,3 +217,5 @@ const styles = StyleSheet.create({
         fontSize: 16,
     },
 });
+
+

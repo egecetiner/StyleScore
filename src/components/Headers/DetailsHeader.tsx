@@ -9,9 +9,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 const DetailsHeader = ({
   title,
   gender,
+  onBackPress
 }: {
   title: string;
   gender?: Genders;
+    onBackPress?: ()=>void;
 }) => {
   const textColor = useThemeColor("text");
   const borderColor = useThemeColor("borderColor");
@@ -34,7 +36,7 @@ const DetailsHeader = ({
       <View style={styles.detailsHeaderLeft}>
         <TouchableOpacity
           activeOpacity={1}
-          onPress={() => router.back()}
+          onPress={() => {onBackPress ? onBackPress() :router.back()}}
           style={styles.backButton}
         >
           <BackIcon width={18} height={18} color={textColor} />

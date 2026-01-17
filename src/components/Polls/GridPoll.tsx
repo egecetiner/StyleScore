@@ -13,7 +13,11 @@ import SmallGridItem from "../MediaContainer/SmallGridItem";
 import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 
-export default function GridPoll() {
+interface GridPollProps {
+    onItemPress?: (item: Poll, index: number) => void;
+}
+
+export default function GridPoll({ onItemPress }: GridPollProps) {
     const backgroundColor = useThemeColor("progressBarBackground");
     const borderColor = useThemeColor("borderColor");
 
@@ -30,12 +34,16 @@ export default function GridPoll() {
             <TouchableOpacity
                 style={styles.gridItemContainer}
                 onPress={() => {
-                    router.navigate({
-                        pathname: routerPathnames.singlePoll,
-                        params: {
-                            id: 1123123,
-                        },
-                    });
+                    if (onItemPress) {
+                        onItemPress(item, index);
+                    } else {
+                        router.navigate({
+                            pathname: routerPathnames.singlePoll,
+                            params: {
+                                id: 1123123,
+                            },
+                        });
+                    }
                 }}
             >
                 <SmallGridItem
@@ -44,7 +52,7 @@ export default function GridPoll() {
                 />
             </TouchableOpacity>
         )
-    }, []);
+    }, [onItemPress]);
 
     return (
         <View style={[styles.container, styles.gridContainer, { backgroundColor, borderColor }]}>
@@ -62,3 +70,4 @@ export default function GridPoll() {
         </View>
     )
 }
+
