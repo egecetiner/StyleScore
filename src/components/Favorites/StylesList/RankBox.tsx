@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   },
   pointText: {
     fontSize: 12,
-    fontFamily: 'IBMPlexSansLight',
+    fontFamily: 'IBMPlexSans',
     marginTop: 2,
   },
 });

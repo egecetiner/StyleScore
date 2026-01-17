@@ -129,13 +129,11 @@ function RootLayoutContent() {
 export default function RootLayout() {
   const [i18nReady, setI18nReady] = useState(false);
   const [loaded] = useFonts({
-    SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
     IBMPlexSans: require("../assets/fonts/IBMPlexSans-Regular.ttf"),
     IBMPlexSansMedium: require("../assets/fonts/IBMPlexSans-Medium.ttf"),
     IBMPlexSansSemiBold: require("../assets/fonts/IBMPlexSans-SemiBold.ttf"),
     IBMPlexSansBold: require("../assets/fonts/IBMPlexSans-Bold.ttf"),
     SenBold: require("../assets/fonts/Sen-Bold.ttf"),
-    SenMedium: require("../assets/fonts/Sen-Medium.ttf"),
     SenRegular: require("../assets/fonts/Sen-Regular.ttf"),
     SenSemiBold: require("../assets/fonts/Sen-SemiBold.ttf"),
     Password: require("../assets/fonts/PasswordDotsRegular.ttf"),

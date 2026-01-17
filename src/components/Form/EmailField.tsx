@@ -1,6 +1,6 @@
+import React, { useMemo } from "react";
 import { View, TextInput, Text } from "react-native";
 import { Controller, Control } from "react-hook-form";
-import { useTranslation } from "react-i18next";
 
 type Props = {
   control: Control<any>;
@@ -11,7 +11,7 @@ type Props = {
   errorColor?: string;
 };
 
-const EmailField = ({
+const EmailField = React.memo(({
   control,
   styles,
   textColor,
@@ -19,37 +19,43 @@ const EmailField = ({
   borderColor,
   errorColor = "#E74C4C",
 }: Props) => {
-  const { t } = useTranslation();
   return (
     <Controller
       control={control}
       name="email"
-      render={({ field, fieldState }) => (
-        <View>
-          <TextInput
-            keyboardType="email-address"
-            textContentType="emailAddress"
-            placeholder={t("email")}
-            value={field.value}
-            onChangeText={field.onChange}
-            style={[
-              styles.textInput,
-              {
-                color: textColor,
-                backgroundColor: inputBackground,
-                borderColor: fieldState.error ? errorColor : borderColor,
-              },
-            ]}
-          />
-          {fieldState.error && (
-            <Text style={[styles.errorText, { color: errorColor }]}>
-              {fieldState.error.message}
-            </Text>
-          )}
-        </View>
-      )}
+      render={({ field, fieldState }) => {
+        const inputStyle = useMemo(() => [
+          styles.textInput,
+          {
+            color: textColor,
+            backgroundColor: inputBackground,
+            borderColor: fieldState.error ? errorColor : borderColor,
+          },
+        ], [styles.textInput, textColor, inputBackground, borderColor, fieldState.error, errorColor]);
+
+        return (
+          <View>
+            <TextInput
+              keyboardType="email-address"
+              textContentType="emailAddress"
+              autoCapitalize="none"
+              placeholder={"example@email.com"}
+              value={field.value}
+              onChangeText={field.onChange}
+              style={inputStyle}
+            />
+            {fieldState.error && (
+              <Text style={[styles.errorText, { color: errorColor }]}>
+                {fieldState.error.message}
+              </Text>
+            )}
+          </View>
+        );
+      }}
     />
   );
-};
+});
+
+EmailField.displayName = "EmailField";
 
 export default EmailField;
