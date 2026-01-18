@@ -50,7 +50,7 @@ export default function LastStep() {
     bottomSheetModalRef.current?.present();
   }, []);
   return (
-    <View>
+    <>
       <ScrollWrapper>
         <View
           style={{
@@ -155,7 +155,7 @@ export default function LastStep() {
           </TouchableOpacity>
         </View>
       </ScrollWrapper>
-    </View>
+    </>
   );
 }
 
