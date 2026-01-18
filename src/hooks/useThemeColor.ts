@@ -1,4 +1,4 @@
-import { Colors } from '@/utils/constants/colors';
+import { Colors } from '@/utils/constants/Colors';
 import { useThemeContext } from '@/context/ThemeContext';
 
 export function useThemeColor(

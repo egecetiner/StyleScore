@@ -21,7 +21,11 @@
         "backgroundColor": "#F2F9FB"
       },
       "package": "com.anonymous.StyleScore",
-      "permissions": ["READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"]
+      "permissions": [
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
+      ],
+      "userInterfaceStyle": "automatic"
     },
     "web": {
       "bundler": "metro",
@@ -29,7 +33,7 @@
       "favicon": "./src/assets/images/icon.png"
     },
     "plugins": [
-        [
+      [
         "expo-video",
         {
           "supportsBackgroundPlayback": false,
@@ -63,7 +67,8 @@
       ],
       "expo-font",
       "expo-localization",
-      "expo-web-browser"
+      "expo-web-browser",
+      "./plugins/withDisableForceDark"
     ],
     "experiments": {
       "typedRoutes": true

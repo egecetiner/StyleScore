@@ -112,7 +112,7 @@ export default function Onboarding() {
 
       <View style={[
         styles.buttonContainer,
-        Platform.OS === 'android' && { paddingBottom: insets.bottom || 16 }
+        Platform.OS === 'android' && { paddingBottom: insets.bottom }
       ]}>
         <View style={styles.indicatorContainer}>
           {slides.map((_, index) => (

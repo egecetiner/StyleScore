@@ -1,6 +1,6 @@
 import { initI18n } from "@/i18n";
 import { useTranslation } from "react-i18next";
-import { DarkTheme } from "@/utils/constants/colors";
+import { DarkTheme } from "@/utils/constants/Colors";
 import { DefaultTheme, ThemeProvider as NavigationThemeProvider } from "@react-navigation/native";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { ToastProvider } from "@/context/ToastContext";
@@ -18,7 +18,9 @@ import DetailsHeader from "@/components/Headers/DetailsHeader";
 import { AuthProvider } from "@/context/AuthContext";
 import { useCheckNetwork } from "@/utils/hooks/useCheckNetwork";
 
-SplashScreen.preventAutoHideAsync();
+SplashScreen.preventAutoHideAsync().catch((e) => {
+  console.warn('Error preventing auto hide splash screen', e);
+});
 
 // Component that checks network - must be inside ToastProvider
 function NetworkChecker() {

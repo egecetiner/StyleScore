@@ -1,4 +1,4 @@
-import { Colors } from '@/utils/constants/colors';
+import { Colors } from '@/utils/constants/Colors';
 import React, { createContext, useContext, useMemo, ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 
