@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, FlatList } from "react-native";
+import { View, Text, StyleSheet, ScrollView } from "react-native";
 import RankBox from "./RankBox";
 import RandomGirl from "@/assets/images/randomGirl.png";
 import Person1 from "@/assets/images/person1.webp";
@@ -42,25 +42,6 @@ const TabContent = ({ type }: any) => {
     textColor
   }), [background, buttonDisabledText, buttonText, buttonBackground, textColor]);
 
-  const renderItem = useCallback(({ item, index }: { item: any; index: number }) => {
-    return (
-      <View style={{ backgroundColor: viewBackground, paddingHorizontal: 16 }}>
-        <ListComponent item={item} index={index} colors={colors} />
-      </View>
-    );
-  }, [colors, viewBackground]);
-
-  const keyExtractor = useCallback((item: any, index: number) => index.toString(), []);
-
-  const getItemLayout = useCallback(
-    (_: any, index: number) => ({
-      length: 56,
-      offset: 56 * index,
-      index,
-    }),
-    []
-  );
-
   const TopContent = useCallback(() => (
     <>
       <View style={styles.topRanks}>
@@ -79,38 +60,30 @@ const TabContent = ({ type }: any) => {
           </View>
         ))}
       </View>
+    </>
+  ), [textColor, colors]);
+
+  return (
+
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.scroll}
+      showsVerticalScrollIndicator={false}
+    >
+      <TopContent />
       <View style={styles.timer}>
         <Text style={[styles.timerText, { color: textColor }]}>
           {t("common.remainingTime", { time: "3h" })}
         </Text>
       </View>
-      <View style={[styles.cardHeader, { backgroundColor: viewBackground }]} />
-    </>
-  ), [textColor, colors, viewBackground]);
-
-  const BottomContent = useCallback(() => (
-    <View style={[styles.footer, { backgroundColor: viewBackground }]} />
-  ), [viewBackground]);
-
-  return (
-    <FlatList
-      data={stilistler2}
-      renderItem={renderItem}
-      keyExtractor={keyExtractor}
-      getItemLayout={getItemLayout}
-      ListHeaderComponent={TopContent}
-      ListFooterComponent={BottomContent}
-      showsVerticalScrollIndicator={false}
-      initialNumToRender={10}
-      maxToRenderPerBatch={5}
-      windowSize={5}
-      removeClippedSubviews={true}
-      contentContainerStyle={[
-        styles.scroll,
-        { backgroundColor: undefined }
-      ]}
-      style={styles.container}
-    />
+      <View style={[styles.contentContainer, { backgroundColor: viewBackground }]}>
+        {stilistler2.map((item, index) => (
+          <View key={index} style={{ paddingHorizontal: 16 }}>
+            <ListComponent item={item} index={index} colors={colors} />
+          </View>
+        ))}
+      </View>
+    </ScrollView>
   );
 };
 
@@ -123,14 +96,12 @@ const styles = StyleSheet.create({
   scroll: {
     flexGrow: 1,
   },
-  cardHeader: {
-    height: 20,
+  contentContainer: {
+    marginTop: 10,
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
-    marginTop: 10,
-  },
-  footer: {
-    height: 20,
+    paddingBottom: 20,
+    paddingTop: 20
   },
   topRanks: {
     flexDirection: "row",
@@ -138,6 +109,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginHorizontal: 24,
     marginTop: 40,
+    flex: 1
   },
   centerLift: {
     marginTop: -50,
