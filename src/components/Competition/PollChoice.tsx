@@ -1,13 +1,14 @@
-import React, { useEffect } from "react";
-import { View, Text, TouchableOpacity, TextInput } from "react-native";
+import React, { useEffect, useState } from "react";
+import { View, Text, TouchableOpacity } from "react-native";
 import Animated, {
   useSharedValue,
-  useAnimatedProps,
   useAnimatedStyle,
   withTiming,
   Easing,
   withSequence,
   cancelAnimation,
+  useAnimatedReaction,
+  runOnJS,
 } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 
@@ -16,7 +17,7 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { CompetitionPollChoiceProps } from "@/utils/types";
 import { styles } from "./Competition.styles";
 
-const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
+const AnimatedText = Animated.createAnimatedComponent(Text);
 
 const PollChoice = ({
   index,
@@ -38,8 +39,19 @@ const PollChoice = ({
 
   const animatedPercentage = useSharedValue(percentage);
   const shakeAnim = useSharedValue(0);
+  const [displayedPercentage, setDisplayedPercentage] = useState(percentage);
 
   const ptsLabel = t("pts");
+
+  // -------------------------
+  // ANIMATED REACTION (TEXT UPDATE)
+  // -------------------------
+  useAnimatedReaction(
+    () => Math.round(animatedPercentage.value),
+    (result) => {
+      runOnJS(setDisplayedPercentage)(result);
+    }
+  );
 
   // -------------------------
   // EFFECTS
@@ -69,14 +81,6 @@ const PollChoice = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isVoted, percentage, orderIndex, isVoteRequired]);
-
-  // -------------------------
-  // ANIMATED PROPS (TEXT)
-  // -------------------------
-  const animatedProps = useAnimatedProps(() => ({
-    // @ts-ignore
-    text: `${Math.round(animatedPercentage.value)} ${ptsLabel}`,
-  }));
 
   // -------------------------
   // ANIMATED STYLE (SHAKE)
@@ -109,11 +113,11 @@ const PollChoice = ({
                 { backgroundColor: competitionLayoutColor },
               ]}
             >
-              <AnimatedTextInput
+              <AnimatedText
                 style={[styles.pollChoicePercentage, { color: text }]}
-                editable={false}
-                animatedProps={animatedProps}
-              />
+              >
+                {displayedPercentage} {ptsLabel}
+              </AnimatedText>
             </View>
           ) : (
             <View style={styles.removeContainer}>
