@@ -85,6 +85,7 @@ export const styles = StyleSheet.create({
     position: "relative",
   },
   imageWrapper: {
+    height: 378,
     justifyContent: "center",
     alignItems: "center",
   },

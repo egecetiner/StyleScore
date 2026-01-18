@@ -46,6 +46,12 @@ export default function Onboarding() {
   const isDark = colorScheme === "dark";
   const insets = useSafeAreaInsets();
 
+  // On Android with edge-to-edge:
+  // - 3-button navigation: insets.bottom ~47px → add padding
+  // - Gesture navigation: insets.bottom ~16px → no padding (button flush to bottom)
+  // Threshold: 30px to distinguish between them
+  const buttonContainerPadding = Platform.OS === 'android' && insets.bottom >= 30 ? insets.bottom : 0;
+
   const slides = [
     {
       title: t("onboardTitle1"),
@@ -110,10 +116,7 @@ export default function Onboarding() {
         ))}
       </ScrollView>
 
-      <View style={[
-        styles.buttonContainer,
-        Platform.OS === 'android' && { paddingBottom: insets.bottom }
-      ]}>
+      <View style={[styles.buttonContainer, { paddingBottom: buttonContainerPadding }]}>
         <View style={styles.indicatorContainer}>
           {slides.map((_, index) => (
             <View

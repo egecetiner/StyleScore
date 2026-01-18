@@ -25,7 +25,10 @@
         "READ_EXTERNAL_STORAGE",
         "WRITE_EXTERNAL_STORAGE"
       ],
-      "userInterfaceStyle": "automatic"
+      "userInterfaceStyle": "automatic",
+      "androidNavigationBar": {
+        "enforceContrast": false
+      }
     },
     "web": {
       "bundler": "metro",

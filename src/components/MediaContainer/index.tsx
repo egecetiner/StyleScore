@@ -2,9 +2,10 @@ import { useState, useCallback, useRef, useMemo, memo } from "react";
 import {
   View,
   Text,
-  Dimensions,
   ScrollView,
   TouchableOpacity,
+  Platform,
+  useWindowDimensions,
 } from "react-native";
 import { BlurView } from "expo-blur";
 import Cross from "@/assets/icons/cross.svg";
@@ -12,8 +13,6 @@ import MediaItem from "./MediaItem";
 import { styles } from "./MediaContainer.styles";
 import { MediaContainerProps } from "@/utils/types";
 import { useTranslation } from "react-i18next";
-
-const { width } = Dimensions.get("window");
 
 function MediaContainer({
   medias,
@@ -27,12 +26,14 @@ function MediaContainer({
   rateMedias,
 }: MediaContainerProps) {
   const { t } = useTranslation();
+  const { width } = useWindowDimensions();
   const [currentIndex, setCurrentIndex] = useState(0);
   const scrollViewRef = useRef<ScrollView>(null);
+
   const handleMomentumScrollEnd = useCallback((event: any) => {
     const newIndex = Math.round(event.nativeEvent.contentOffset.x / width);
     setCurrentIndex(newIndex);
-  }, []);
+  }, [width]);
 
   const overlayStyle = useMemo(
     () => [styles.overlay, { opacity: overlayOpacity }],
@@ -83,7 +84,7 @@ function MediaContainer({
     setTimeout(() => {
       isSelectingRef.current = false;
     }, 500);
-  }, [selectCondition, selectMedia, medias, currentIndex, rateMedias]);
+  }, [selectCondition, selectMedia, medias, currentIndex, rateMedias, width]);
 
   const renderMediaItem = useCallback(
     (media: any, index: number) => (
@@ -103,11 +104,13 @@ function MediaContainer({
         />
       </TouchableOpacity>
     ),
-    [overlayStyle, selectedStars, currentIndex, isVisible]
+    [overlayStyle, selectedStars, currentIndex, isVisible, width]
   );
 
   return (
-    <View style={styles.carouselContainer}>
+    <View
+      style={styles.carouselContainer}
+    >
       {medias.length > 1 && (
         <BlurView
           intensity={100}
@@ -176,6 +179,10 @@ function MediaContainer({
           showsHorizontalScrollIndicator={false}
           onMomentumScrollEnd={handleMomentumScrollEnd}
           scrollEventThrottle={16}
+          nestedScrollEnabled={Platform.OS === "android"}
+          removeClippedSubviews={false}
+          style={{ width }}
+          contentContainerStyle={{ width: width * medias.length }}
         >
           {medias.map((media, index) => renderMediaItem(media, index))}
         </ScrollView>
