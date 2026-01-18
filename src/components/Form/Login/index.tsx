@@ -73,7 +73,7 @@ export default function LoginComponent() {
     try {
       // Mock API check - replace with actual API call
       // For demo: test@test.com works, other emails show error
-      const mockRegisteredEmail = "Egeecetiner@gmail.com";
+      const mockRegisteredEmail = "egeecetiner@gmail.com";
       const isValidCredentials = values.email === mockRegisteredEmail;
 
       if (!isValidCredentials) {

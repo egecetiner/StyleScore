@@ -9,7 +9,9 @@ import {
   Image,
   NativeSyntheticEvent,
   NativeScrollEvent,
+  Platform,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import FirstOnboardImage from "@/assets/images/onboard1.png";
 import SecondOnboardImage from "@/assets/images/onboard2.png";
 import ThirdOnboardImage from "@/assets/images/onboard3.png";
@@ -42,6 +44,7 @@ export default function Onboarding() {
   const buttonBackground = useThemeColor("buttonBackground");
 
   const isDark = colorScheme === "dark";
+  const insets = useSafeAreaInsets();
 
   const slides = [
     {
@@ -107,7 +110,10 @@ export default function Onboarding() {
         ))}
       </ScrollView>
 
-      <View style={styles.buttonContainer}>
+      <View style={[
+        styles.buttonContainer,
+        Platform.OS === 'android' && { paddingBottom: insets.bottom || 16 }
+      ]}>
         <View style={styles.indicatorContainer}>
           {slides.map((_, index) => (
             <View

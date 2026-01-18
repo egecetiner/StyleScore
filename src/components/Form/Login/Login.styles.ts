@@ -85,7 +85,7 @@ export const styles = StyleSheet.create({
 
     forgotPasswordWrapper: {
         marginBottom: 24,
-        alignItems: "center",
+        alignSelf: "center",
     },
 
     forgotPasswordText: {
