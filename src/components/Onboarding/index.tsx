@@ -13,17 +13,22 @@ import {
 import FirstOnboardImage from "@/assets/images/onboard1.png";
 import SecondOnboardImage from "@/assets/images/onboard2.png";
 import ThirdOnboardImage from "@/assets/images/onboard3.png";
+import FirstOnboardImageDark from "@/assets/images/onboard1dark.png";
+import SecondOnboardImageDark from "@/assets/images/onboard2dark.png";
+import ThirdOnboardImageDark from "@/assets/images/onboard3dark.png";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
 import { debounce } from "@/utils/scripts/basicScripts";
 import { styles } from "./Onboarding.styles";
 import { routerPathnames } from "@/utils/constants/routes";
+import { useColorScheme } from "react-native";
 
 const { width, height } = Dimensions.get("window");
 
 export default function Onboarding() {
   const { t } = useTranslation();
   const router = useRouter();
+  const colorScheme = useColorScheme();
   const scrollViewRef = useRef<ScrollView>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -36,24 +41,26 @@ export default function Onboarding() {
   const buttonText = useThemeColor("buttonText");
   const buttonBackground = useThemeColor("buttonBackground");
 
+  const isDark = colorScheme === "dark";
+
   const slides = [
     {
       title: t("onboardTitle1"),
       text: t("onboardText1"),
       backgroundColor: onboarding1,
-      image: FirstOnboardImage,
+      image: isDark ? FirstOnboardImageDark : FirstOnboardImage,
     },
     {
       title: t("onboardTitle2"),
       text: t("onboardText2"),
       backgroundColor: onboarding2,
-      image: SecondOnboardImage,
+      image: isDark ? SecondOnboardImageDark : SecondOnboardImage,
     },
     {
       title: t("onboardTitle3"),
       text: t("onboardText3"),
       backgroundColor: onboarding3,
-      image: ThirdOnboardImage,
+      image: isDark ? ThirdOnboardImageDark : ThirdOnboardImage,
     },
   ];
 
