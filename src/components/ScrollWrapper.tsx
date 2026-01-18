@@ -16,7 +16,6 @@ const ScrollWrapper: React.FC<Props> = ({ children }) => {
   const marginTop = 800 - windowHeight > 0 ? -300 : -220;
   const width = Dimensions.get("window").width;
 
-  // Standard bottomOffset: 40 for forms without toolbar, 62 with toolbar (as per Expo docs)
   const bottomOffset = 160
 
   return (

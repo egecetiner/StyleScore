@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Dimensions,
   ActivityIndicator,
+  Keyboard,
 } from "react-native";
 import GoogleIcon from "@/assets/icons/google.svg";
 import AppleIcon from "@/assets/icons/apple.svg";
@@ -27,8 +28,6 @@ type LoginFormValues = {
   email: string;
   password: string;
 };
-
-
 
 export default function LoginComponent() {
   const { login } = useAuthContext();
@@ -85,6 +84,9 @@ export default function LoginComponent() {
       }
 
       await login(userData);
+
+      // Dismiss keyboard before navigation
+      Keyboard.dismiss();
 
       if (!userData.lastStepDone) {
         router.replace(routerPathnames.lastStep);
