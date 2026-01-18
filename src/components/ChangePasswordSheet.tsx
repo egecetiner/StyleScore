@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
   },
   headerText: {
     textAlign: "center",
-    fontFamily: "SenBold",
+    fontFamily: "sen-bold",
     fontSize: 20,
   },
   headerContainer: {
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   containerTitle: {
-    fontFamily: "SenBold",
+    fontFamily: "sen-bold",
     fontSize: 20,
   },
   rightArrowContainer: {
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
   },
   textInput: {
     fontSize: 14,
-    fontFamily: "Sen",
+    fontFamily: "sen-regular",
     alignSelf: "center",
     paddingVertical: "auto",
     marginRight: 24,
@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 12,
-    fontFamily: "IBMPlexSansRegular",
+    fontFamily: "ibmplexsans-regular",
     marginHorizontal: 24,
     marginBottom: 12,
   },

@@ -48,12 +48,12 @@ const styles = StyleSheet.create({
   },
 
   value: {
-    fontFamily: "IBMPlexSansSemiBold",
+    fontFamily: "ibmplexsans-semibold",
     fontSize: 16,
   },
 
   label: {
-    fontFamily: "IBMPlexSansRegular",
+    fontFamily: "ibmplexsans-regular",
     fontSize: 16,
   },
 });

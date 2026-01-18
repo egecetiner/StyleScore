@@ -6,13 +6,13 @@ export const styles = StyleSheet.create({
     },
 
     title: {
-        fontFamily: "SenBold",
+        fontFamily: "sen-bold",
         fontSize: 40,
         textAlign: "center",
     },
 
     description: {
-        fontFamily: "Sen",
+        fontFamily: "sen-regular",
         fontSize: 16,
         textAlign: "justify",
         marginTop: 20,
@@ -22,7 +22,7 @@ export const styles = StyleSheet.create({
 
     textInput: {
         fontSize: 14,
-        fontFamily: "Sen",
+        fontFamily: "sen-regular",
         alignSelf: "stretch",
         marginHorizontal: 40,
         marginBottom: 24,
@@ -41,7 +41,7 @@ export const styles = StyleSheet.create({
     },
 
     buttonText: {
-        fontFamily: "IBMPlexSansBold",
+        fontFamily: "ibmplexsans-bold",
         fontSize: 14,
     },
 
@@ -54,13 +54,13 @@ export const styles = StyleSheet.create({
 
     footerText: {
         lineHeight: 17,
-        fontFamily: "IBMPlexSansRegular",
+        fontFamily: "ibmplexsans-regular",
         fontSize: 14,
     },
 
     loginText: {
         color: "#4D81E7",
-        fontFamily: "IBMPlexSansBold",
+        fontFamily: "ibmplexsans-bold",
         lineHeight: 17,
         fontSize: 14,
         marginLeft: 6,
@@ -73,14 +73,14 @@ export const styles = StyleSheet.create({
     },
 
     loginText2: {
-        fontFamily: "IBMPlexSansRegular",
+        fontFamily: "ibmplexsans-regular",
         fontSize: 14,
         lineHeight: 17,
     },
 
     loginLink: {
         marginLeft: 6,
-        fontFamily: "IBMPlexSansBold",
+        fontFamily: "ibmplexsans-bold",
         fontSize: 14,
         lineHeight: 17,
         color: "#4D81E7",
@@ -88,7 +88,7 @@ export const styles = StyleSheet.create({
 
     errorText: {
         fontSize: 12,
-        fontFamily: "IBMPlexSansRegular",
+        fontFamily: "ibmplexsans-regular",
         marginHorizontal: 40,
         marginTop: -20,
         marginBottom: 20,

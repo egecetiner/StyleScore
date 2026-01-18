@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     },
     changePhotoText: {
         fontSize: 15,
-        fontFamily: "IBMPlexSansSemiBold",
+        fontFamily: "ibmplexsans-semibold",
         opacity: 0.8,
     },
     inputContainer: {
@@ -176,12 +176,12 @@ const styles = StyleSheet.create({
     },
     label: {
         fontSize: 14,
-        fontFamily: "IBMPlexSansSemiBold",
+        fontFamily: "ibmplexsans-semibold",
         opacity: 0.8,
     },
     counter: {
         fontSize: 12,
-        fontFamily: "IBMPlexSans",
+        fontFamily: "ibmplexsans-regular",
         opacity: 0.5,
     },
     input: {
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
         borderRadius: 16,
         padding: 16,
         fontSize: 16,
-        fontFamily: "IBMPlexSans",
+        fontFamily: "ibmplexsans-regular",
         minHeight: 120,
         lineHeight: 24,
     },
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
         marginTop: 8,
         fontSize: 13,
         color: '#888',
-        fontFamily: "IBMPlexSans",
+        fontFamily: "ibmplexsans-regular",
         paddingHorizontal: 4,
     },
     saveButtonContainer: {

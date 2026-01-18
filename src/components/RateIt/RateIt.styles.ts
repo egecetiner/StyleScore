@@ -13,12 +13,12 @@ export const styles = StyleSheet.create({
   },
   voteText: {
     fontSize: 16,
-    fontFamily: "IBMPlexSansRegular",
+    fontFamily: "ibmplexsans-regular",
     fontWeight: "medium",
   },
   voteNumber: {
     fontSize: 14,
-    fontFamily: "SenBold",
+    fontFamily: "sen-bold",
     marginLeft: 8,
   },
   belowStars: {
@@ -40,7 +40,7 @@ export const styles = StyleSheet.create({
   },
   scoreText: {
     fontSize: 16,
-    fontFamily: "IBMPlexSansBold",
+    fontFamily: "ibmplexsans-bold",
     fontWeight: "bold",
     marginRight: 16,
   },

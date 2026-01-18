@@ -109,6 +109,6 @@ const styles = StyleSheet.create({
     point: {
         fontSize: 14,
         fontWeight: "bold",
-        fontFamily: "IBMPlexSansBold",
+        fontFamily: "ibmplexsans-bold",
     }
 });

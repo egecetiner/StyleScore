@@ -105,17 +105,17 @@ const styles = StyleSheet.create({
   },
   stylistName: {
     fontSize: 14,
-    fontFamily: "IBMPlexSansMedium",
+    fontFamily: "ibmplexsans-medium",
     maxWidth: 90,
   },
   rankText: {
     fontSize: 14,
-    fontFamily: "IBMPlexSansMedium",
+    fontFamily: "ibmplexsans-medium",
     marginRight: 10,
   },
   pointText: {
     fontSize: 14,
-    fontFamily: "IBMPlexSansMedium",
+    fontFamily: "ibmplexsans-medium",
   },
   avatar: {
     width: 32,

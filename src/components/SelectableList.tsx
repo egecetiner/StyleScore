@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   text: {
     fontSize: 16,
     lineHeight: 20,
-    fontFamily: "IBMPlexSansRegular",
+    fontFamily: "ibmplexsans-regular",
   },
   borderBottom: {
     borderBottomWidth: 1,

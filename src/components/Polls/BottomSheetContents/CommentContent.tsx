@@ -185,7 +185,7 @@ const CommentContent = ({
                 <Text
                   style={{
                     textAlign: "center",
-                    fontFamily: "SenBold",
+                    fontFamily: "sen-bold",
                     fontSize: 20,
                     color: textColor,
                   }}
@@ -195,7 +195,7 @@ const CommentContent = ({
                 <Text
                   style={{
                     textAlign: "center",
-                    fontFamily: "Sen",
+                    fontFamily: "sen-regular",
                     fontSize: 14,
                     color: textColor,
                     marginTop: 10,
@@ -291,7 +291,7 @@ const CommentContent = ({
 const styles = StyleSheet.create({
   headerText: {
     textAlign: "center",
-    fontFamily: "SenBold",
+    fontFamily: "sen-bold",
     fontSize: 20,
   },
   headerContainer: {
@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
   infoText: {
     marginTop: 30,
     textAlign: "center",
-    fontFamily: "Sen",
+    fontFamily: "sen-regular",
     fontSize: 16,
     marginHorizontal: 24,
     marginBottom: 10,
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   avatarText: {
-    fontFamily: "SenBold",
+    fontFamily: "sen-bold",
     fontSize: 14,
     color: "#FFFFFF",
   },
@@ -343,12 +343,12 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   commentText: {
-    fontFamily: "Sen",
+    fontFamily: "sen-regular",
     fontSize: 14,
     lineHeight: 20,
   },
   commentor: {
-    fontFamily: "SenBold",
+    fontFamily: "sen-bold",
     fontSize: 14,
   },
   likeButton: {
@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
   textInput: {
     paddingRight: 16,
     fontSize: 14,
-    fontFamily: "Sen",
+    fontFamily: "sen-regular",
     flex: 1,
     alignSelf: "center",
     paddingVertical: "auto",
@@ -391,7 +391,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   lightText: {
-    fontFamily: "IBMPlexSansBold",
+    fontFamily: "ibmplexsans-bold",
     fontSize: 12,
     textAlign: "center",
     marginTop: 2,

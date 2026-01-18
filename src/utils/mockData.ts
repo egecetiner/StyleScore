@@ -370,7 +370,7 @@ export const chatData = [
       },
       {
         id: 9,
-        text: "Tabii ki! Sen de at",
+        text: "Tabii ki! sen-regular de at",
         senderId: 1231234,
         createdAt: new Date(Date.now() - 86400000 - 7.6 * 3600000).toISOString(),
       },

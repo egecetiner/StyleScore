@@ -4,7 +4,7 @@ export const styles = StyleSheet.create({
     container: {},
 
     title: {
-        fontFamily: "SenBold",
+        fontFamily: "sen-bold",
         fontSize: 40,
         marginBottom: 30,
         textAlign: "center",
@@ -28,7 +28,7 @@ export const styles = StyleSheet.create({
     },
 
     socialText: {
-        fontFamily: "IBMPlexSansBold",
+        fontFamily: "ibmplexsans-bold",
         fontSize: 14,
         marginLeft: 8,
         marginRight: 10,
@@ -53,13 +53,13 @@ export const styles = StyleSheet.create({
 
     orText: {
         marginHorizontal: 16,
-        fontFamily: "IBMPlexSansRegular",
+        fontFamily: "ibmplexsans-regular",
         fontSize: 12,
     },
 
     textInput: {
         fontSize: 14,
-        fontFamily: "Sen",
+        fontFamily: "sen-regular",
         alignSelf: "stretch",
         marginHorizontal: 40,
         marginBottom: 16,
@@ -90,7 +90,7 @@ export const styles = StyleSheet.create({
 
     forgotPasswordText: {
         color: "#4D81E7",
-        fontFamily: "IBMPlexSansBold",
+        fontFamily: "ibmplexsans-bold",
         fontSize: 14,
     },
 
@@ -103,7 +103,7 @@ export const styles = StyleSheet.create({
     },
 
     loginButtonText: {
-        fontFamily: "IBMPlexSansBold",
+        fontFamily: "ibmplexsans-bold",
         fontSize: 14,
     },
 
@@ -115,20 +115,20 @@ export const styles = StyleSheet.create({
     },
 
     signUpText: {
-        fontFamily: "IBMPlexSansRegular",
+        fontFamily: "ibmplexsans-regular",
         fontSize: 14,
     },
 
     signUpLink: {
         color: "#4D81E7",
-        fontFamily: "IBMPlexSansBold",
+        fontFamily: "ibmplexsans-bold",
         fontSize: 14,
         marginLeft: 6,
     },
 
     errorText: {
         fontSize: 12,
-        fontFamily: "IBMPlexSansRegular",
+        fontFamily: "ibmplexsans-regular",
         marginHorizontal: 40,
         marginTop: -12,
         marginBottom: 12,

@@ -5,12 +5,12 @@ export const styles = StyleSheet.create({
       position: "relative",
     },
     title: {
-      fontFamily: "SenBold",
+      fontFamily: "sen-bold",
       fontSize: 40,
       textAlign: "center",
     },
     subTitle: {
-      fontFamily: "Sen",
+      fontFamily: "sen-regular",
       fontSize: 16,
       marginTop: 26,
       marginBottom: 32,
@@ -24,11 +24,11 @@ export const styles = StyleSheet.create({
     },
     ruleTitle: {
       fontSize: 18,
-      fontFamily: "SenBold",
+      fontFamily: "sen-bold",
       marginLeft: 8,
     },
     ruleDescription: {
-      fontFamily: "Sen",
+      fontFamily: "sen-regular",
       fontSize: 16,
       marginTop: 6,
       marginBottom: 20,
@@ -44,7 +44,7 @@ export const styles = StyleSheet.create({
       alignItems: "center",
     },
     buttonText: {
-      fontFamily: "IBMPlexSansBold",
+      fontFamily: "ibmplexsans-bold",
       fontSize: 14,
     },
   });

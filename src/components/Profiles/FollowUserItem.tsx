@@ -95,12 +95,12 @@ const styles = StyleSheet.create({
     },
 
     username: {
-        fontFamily: "IBMPlexSansSemiBold",
+        fontFamily: "ibmplexsans-semibold",
         fontSize: 16,
     },
 
     name: {
-        fontFamily: "IBMPlexSansRegular",
+        fontFamily: "ibmplexsans-regular",
         fontSize: 14,
         opacity: 0.7,
         marginTop: 2,
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     },
 
     followButtonText: {
-        fontFamily: "IBMPlexSansSemiBold",
+        fontFamily: "ibmplexsans-semibold",
         fontSize: 14,
         width: 90,
         textAlign: "center"

@@ -39,7 +39,7 @@ const PasswordField = ({
                 render={({ field, fieldState }) => (
                     <View>
                         <TextInput
-                            placeholder={t("password")}
+                            placeholder={"******"}
                             value={field.value}
                             onChangeText={field.onChange}
                             style={[
@@ -49,7 +49,7 @@ const PasswordField = ({
                                     color: textColor,
                                     backgroundColor: inputBackground,
                                     borderColor: fieldState.error ? errorColor : borderColor,
-                                    fontFamily: !isPasswordVisible ? "password-dots" : undefined,
+                                    fontFamily: !isPasswordVisible ? "passworddotsregular" : undefined,
                                 },
                             ]}
                         />

@@ -3,16 +3,10 @@ import {
   Animated,
   View,
   StyleSheet,
-  Platform,
-  UIManager,
   Easing,
 } from 'react-native';
 import { useThemeColor } from '@/hooks/useThemeColor';
 import { useAppContext } from '@/context/AppContext';
-
-if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
-  UIManager.setLayoutAnimationEnabledExperimental(true);
-}
 
 interface StickyProgressLineProps {
   top: number;
@@ -90,7 +84,7 @@ const styles = StyleSheet.create({
   progressBarInside: {
     height: 5,
     width: '100%',
-    transformOrigin: 'left', 
+    transformOrigin: 'left',
   },
 });
 

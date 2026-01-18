@@ -143,13 +143,13 @@ const styles = StyleSheet.create({
   },
   headerText: {
     textAlign: "center",
-    fontFamily: "SenBold",
+    fontFamily: "sen-bold",
     fontSize: 20,
   },
   infoText: {
     marginTop: 30,
     textAlign: "center",
-    fontFamily: "Sen",
+    fontFamily: "sen-regular",
     fontSize: 16,
     marginHorizontal: 24,
     marginBottom: 10,

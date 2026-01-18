@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
   headerText: {
     marginTop: 10,
     textAlign: "center",
-    fontFamily: "SenBold",
+    fontFamily: "sen-bold",
     fontSize: 20,
     marginHorizontal: 24,
     marginBottom: 10,
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
   infoText: {
     marginTop: 10,
     textAlign: "center",
-    fontFamily: "Sen",
+    fontFamily: "sen-regular",
     fontSize: 16,
     marginHorizontal: 24,
     marginBottom: 10,
@@ -271,12 +271,12 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   commentText: {
-    fontFamily: "Sen",
+    fontFamily: "sen-regular",
     fontSize: 14,
   },
   commentor: {
     marginLeft: 6,
-    fontFamily: "SenBold",
+    fontFamily: "sen-bold",
     fontSize: 14,
   },
 });

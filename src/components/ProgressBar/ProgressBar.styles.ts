@@ -42,13 +42,13 @@ export const styles = StyleSheet.create({
     },
     openProgressBarCount: {
         fontSize: 14,
-        fontFamily: "IBMPlexSansRegular",
+        fontFamily: "ibmplexsans-regular",
         fontWeight: "medium",
         textAlign: "right"
     },
     openProgressBarText: {
         fontSize: 16,
-        fontFamily: "IBMPlexSansRegular",
+        fontFamily: "ibmplexsans-regular",
         fontWeight: "medium",
         marginRight: 10,
         flexShrink: 1, 

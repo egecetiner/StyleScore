@@ -9,7 +9,7 @@ export const styles = StyleSheet.create({
     flexGrow: 1,
   },
   label: {
-    fontFamily: "SenBold",
+    fontFamily: "sen-bold",
     fontSize: 16,
     marginHorizontal: 24,
     marginBottom: 10,
@@ -55,7 +55,7 @@ export const styles = StyleSheet.create({
   semiHeaderText: {
     fontSize: 25,
     lineHeight: 30,
-    fontFamily: "IBMPlexSansSemiBold",
+    fontFamily: "ibmplexsans-semibold",
   },
   detailsHeaderLeft: {
     flexDirection: "row",

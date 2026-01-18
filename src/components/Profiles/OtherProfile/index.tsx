@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
         marginTop: 20,
         marginLeft: 21,
         marginBottom: 10,
-        fontFamily: "IBMPlexSansRegular",
+        fontFamily: "ibmplexsans-regular",
         fontSize: 16,
     },
 });

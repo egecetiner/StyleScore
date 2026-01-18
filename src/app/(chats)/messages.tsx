@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
   },
   messageText: {
-    fontFamily: "Sen",
+    fontFamily: "sen-regular",
     fontSize: 15,
     lineHeight: 20,
     marginBottom: 2,
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
   timestampInBubble: {
     fontSize: 10,
     opacity: 0.6,
-    fontFamily: "Sen",
+    fontFamily: "sen-regular",
     position: "absolute",
     bottom: 4,
     right: 8,
@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
   },
   dateHeader: {
     fontSize: 11,
-    fontFamily: "SenBold",
+    fontFamily: "sen-bold",
     opacity: 0.65,
     paddingHorizontal: 12,
     paddingVertical: 4,
@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
   textInput: {
     paddingRight: 16,
     fontSize: 15,
-    fontFamily: "Sen",
+    fontFamily: "sen-regular",
     flex: 1,
     alignSelf: "center",
     paddingVertical: "auto",

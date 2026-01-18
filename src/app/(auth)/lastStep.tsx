@@ -162,7 +162,7 @@ export default function LastStep() {
 const styles = StyleSheet.create({
   textInput: {
     fontSize: 14,
-    fontFamily: "Sen",
+    fontFamily: "sen-regular",
     paddingVertical: "auto",
     alignSelf: "stretch",
     marginHorizontal: 40,
@@ -204,15 +204,15 @@ const styles = StyleSheet.create({
   },
   menuTextLabel: {
     fontSize: 14,
-    fontFamily: "Sen",
+    fontFamily: "sen-regular",
   },
   title: {
-    fontFamily: "SenBold",
+    fontFamily: "sen-bold",
     fontSize: 40,
     textAlign: "center",
   },
   description: {
-    fontFamily: "Sen",
+    fontFamily: "sen-regular",
     fontSize: 16,
     marginTop: 20,
     marginBottom: 32,
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   continueButtonText: {
-    fontFamily: "IBMPlexSansBold",
+    fontFamily: "ibmplexsans-bold",
     fontSize: 14,
   },
 });

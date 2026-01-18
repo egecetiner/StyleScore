@@ -84,6 +84,6 @@ const styles = StyleSheet.create({
     emptyText: {
         fontSize: 16,
         opacity: 0.5,
-        fontFamily: 'IBMPlexSansRegular'
+        fontFamily: 'ibmplexsans-regular'
     }
 });

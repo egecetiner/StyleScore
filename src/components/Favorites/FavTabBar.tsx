@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   },
   tabText: {
     fontSize: 16,
-    fontFamily: "IBMPlexSans",
+    fontFamily: "ibmplexsans-regular",
   },
   indicator: {
     height: 1,

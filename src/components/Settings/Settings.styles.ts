@@ -12,7 +12,7 @@ export const styles = StyleSheet.create({
     infoText: {
       marginTop: 20,
       textAlign: "center",
-      fontFamily: "Sen",
+      fontFamily: "sen-regular",
       fontSize: 16,
       marginHorizontal: 24,
       marginBottom: 10,
@@ -20,7 +20,7 @@ export const styles = StyleSheet.create({
     },
     headerText: {
       textAlign: "center",
-      fontFamily: "SenBold",
+      fontFamily: "sen-bold",
       fontSize: 20,
     },
     headerContainer: {
@@ -40,7 +40,7 @@ export const styles = StyleSheet.create({
       justifyContent: "space-between",
     },
     containerTitle: {
-      fontFamily: "Sen",
+      fontFamily: "sen-regular",
       fontSize: 18,
     },
     rightArrowContainer: {
@@ -55,7 +55,7 @@ export const styles = StyleSheet.create({
     },
     textInput: {
       fontSize: 14,
-      fontFamily: "Sen",
+      fontFamily: "sen-regular",
       alignSelf: "center",
       paddingVertical: "auto",
       marginRight: 24,

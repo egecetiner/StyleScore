@@ -9,7 +9,7 @@ export const styles = StyleSheet.create({
     marginTop: 16,
   },
   label: {
-    fontFamily: "SenBold",
+    fontFamily: "sen-bold",
     fontSize: 16,
     marginHorizontal: 24,
   },
@@ -20,7 +20,7 @@ export const styles = StyleSheet.create({
     paddingLeft: 16,
     paddingRight: 16,
     fontSize: 14,
-    fontFamily: "Sen",
+    fontFamily: "sen-regular",
     borderWidth: 1,
     marginHorizontal: 24,
   },
@@ -50,7 +50,7 @@ export const styles = StyleSheet.create({
 
   uploadText: {
     marginTop: 12,
-    fontFamily: "Sen",
+    fontFamily: "sen-regular",
     color: "#0EA5E9",
   },
   mediaContainer: {
@@ -80,7 +80,7 @@ export const styles = StyleSheet.create({
   removeText: {
     textAlign: "center",
     color: "white",
-    fontFamily: "SenBold",
+    fontFamily: "sen-bold",
     fontSize: 20,
     lineHeight: 20,
   },
@@ -102,7 +102,7 @@ export const styles = StyleSheet.create({
   },
   menuTextLabel: {
     fontSize: 14,
-    fontFamily: "Sen",
+    fontFamily: "sen-regular",
   },
   mediaItemContainer: {
     marginLeft: 16,

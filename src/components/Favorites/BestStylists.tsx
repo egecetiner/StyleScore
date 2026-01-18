@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
   },
   stylistName: {
     fontSize: 14,
-    fontFamily: 'IBMPlexSansBold',
+    fontFamily: 'ibmplexsans-bold',
     color: 'black',
   },
 });

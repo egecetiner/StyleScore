@@ -45,6 +45,6 @@ const styles = StyleSheet.create({
 
   buttonText: {
     opacity: 0.6,
-    fontFamily: "IBMPlexSansBold",
+    fontFamily: "ibmplexsans-bold",
   },
 });

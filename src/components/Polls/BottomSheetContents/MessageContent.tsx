@@ -147,7 +147,7 @@ const MessageContent = ({
 const styles = StyleSheet.create({
   headerText: {
     textAlign: "center",
-    fontFamily: "SenBold",
+    fontFamily: "sen-bold",
     fontSize: 20,
   },
   headerContainer: {
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   infoText: {
     marginTop: 20,
     textAlign: "center",
-    fontFamily: "Sen",
+    fontFamily: "sen-regular",
     fontSize: 16,
     marginHorizontal: 24,
     marginBottom: 10,
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 8,
     fontSize: 14,
-    fontFamily: "Sen",
+    fontFamily: "sen-regular",
     borderWidth: 1,
     marginHorizontal: 24,
   },
@@ -216,13 +216,13 @@ const styles = StyleSheet.create({
   openProgressBarCount: {
     marginBottom: 2,
     fontSize: 14,
-    fontFamily: "IBMPlexSansRegular",
+    fontFamily: "ibmplexsans-regular",
     fontWeight: "medium",
     textAlign: "right",
   },
   openProgressBarText: {
     fontSize: 16,
-    fontFamily: "IBMPlexSansRegular",
+    fontFamily: "ibmplexsans-regular",
     fontWeight: "medium",
     marginBottom: 8,
   },

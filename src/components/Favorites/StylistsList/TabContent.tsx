@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   timerText: {
     opacity: 0.3,
     fontSize: 10,
-    fontFamily: "Sen",
+    fontFamily: "sen-regular",
   },
   stylistList: {
     flex: 1,

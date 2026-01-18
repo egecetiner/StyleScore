@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     fontSize: 22,
     lineHeight: 30,
-    fontFamily: "IBMPlexSansSemiBold",
+    fontFamily: "ibmplexsans-semibold",
   },
   detailsHeaderLeft: {
     height: 49,

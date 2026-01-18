@@ -32,12 +32,12 @@ export const styles = StyleSheet.create({
     marginRight: 30,
   },
   title: {
-    fontFamily: "SenBold",
+    fontFamily: "sen-bold",
     fontSize: 40,
     lineHeight: 56,
   },
   description: {
-    fontFamily: "Sen",
+    fontFamily: "sen-regular",
     fontSize: 16,
     lineHeight: 26,
     marginTop: 10,
@@ -67,7 +67,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
   },
   buttonText: {
-    fontFamily: "SenBold",
+    fontFamily: "sen-bold",
     fontSize: 18,
   },
 });

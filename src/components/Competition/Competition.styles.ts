@@ -14,7 +14,7 @@ export const styles = StyleSheet.create({
   },
   voteText: {
     fontSize: 16,
-    fontFamily: "IBMPlexSansRegular",
+    fontFamily: "ibmplexsans-regular",
     fontWeight: "medium",
     color: "white"
   },
@@ -27,13 +27,13 @@ export const styles = StyleSheet.create({
     alignItems: "center",
   },
   pollChoiceNumber: {
-    fontFamily: "Sen",
+    fontFamily: "sen-regular",
     fontSize: 28,
   },
   pollChoicePercentage: {
     fontSize: 12,
     textAlign: "center",
-    fontFamily: "IBMPlexSansBold",
+    fontFamily: "ibmplexsans-bold",
   },
   smallMediaContainer: {
     width: 75,
@@ -69,13 +69,13 @@ export const styles = StyleSheet.create({
   removeText: {
     textAlign: "center",
     color: "white",
-    fontFamily: "SenBold",
+    fontFamily: "sen-bold",
     fontSize: 20,
     lineHeight: 20,
   },
   voteNumber: {
     fontSize: 14,
-    fontFamily: "SenBold",
+    fontFamily: "sen-bold",
     marginLeft: 8,
   },
   actionContainer: {

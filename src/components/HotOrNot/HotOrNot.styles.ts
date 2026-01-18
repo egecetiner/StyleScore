@@ -18,7 +18,7 @@ export const styles = StyleSheet.create({
   },
   pollChoiceText: {
     fontSize: 16,
-    fontFamily: "IBMPlexSansBold",
+    fontFamily: "ibmplexsans-bold",
     marginLeft: 15,
     lineHeight: 20,
   },
@@ -33,12 +33,12 @@ export const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "bold",
     marginRight: 15,
-    fontFamily: "IBMPlexSansBold",
+    fontFamily: "ibmplexsans-bold",
   },
 
   voteNumber: {
     fontSize: 14,
-    fontFamily: "SenBold",
+    fontFamily: "sen-bold",
     marginLeft: 8,
   },
   actionContainer: {

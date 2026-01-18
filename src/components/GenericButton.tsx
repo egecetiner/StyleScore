@@ -48,7 +48,7 @@ const GenericButton = ({
 
 const styles = StyleSheet.create({
   buttonText: {
-    fontFamily: "Sen",
+    fontFamily: "sen-regular",
     fontSize: 14,
   },
   buttonContainer: {

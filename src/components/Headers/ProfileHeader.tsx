@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     lineHeight: 30,
-    fontFamily: "IBMPlexSansSemiBold",
+    fontFamily: "ibmplexsans-semibold",
     justifyContent: "center",
   },
   rightIconContainer: {

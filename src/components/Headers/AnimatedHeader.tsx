@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
   badgeText: {
     color: "white",
     fontSize: 12,
-    fontFamily: "IBMPlexSansBold",
+    fontFamily: "ibmplexsans-bold",
     textAlign: "center",
     lineHeight: 14,
   },

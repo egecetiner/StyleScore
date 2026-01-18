@@ -120,7 +120,7 @@ export default function Chat() {
                 styles.username,
                 {
                   color: textColor,
-                  fontFamily: item.isRead ? "Sen" : "SenBold"
+                  fontFamily: item.isRead ? "sen-regular" : "sen-bold"
                 },
               ]}
               numberOfLines={1}
@@ -133,7 +133,7 @@ export default function Chat() {
                 {
                   color: textColor,
                   opacity: 0.6,
-                  fontFamily: item.isRead ? "Sen" : "SenBold"
+                  fontFamily: item.isRead ? "sen-regular" : "sen-bold"
                 },
               ]}
             >
@@ -148,7 +148,7 @@ export default function Chat() {
                 styles.lastMessage,
                 {
                   color: textColor,
-                  fontFamily: item.isRead ? "Sen" : "SenBold",
+                  fontFamily: item.isRead ? "sen-regular" : "sen-bold",
                   opacity: item.isRead ? 0.7 : 1
                 },
               ]}
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     fontSize: 16,
-    fontFamily: "SenBold",
+    fontFamily: "sen-bold",
   },
   avatarImage: {
     width: 48,

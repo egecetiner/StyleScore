@@ -129,14 +129,14 @@ function RootLayoutContent() {
 export default function RootLayout() {
   const [i18nReady, setI18nReady] = useState(false);
   const [loaded] = useFonts({
-    IBMPlexSans: require("../assets/fonts/IBMPlexSans-Regular.ttf"),
-    IBMPlexSansMedium: require("../assets/fonts/IBMPlexSans-Medium.ttf"),
-    IBMPlexSansSemiBold: require("../assets/fonts/IBMPlexSans-SemiBold.ttf"),
-    IBMPlexSansBold: require("../assets/fonts/IBMPlexSans-Bold.ttf"),
-    SenBold: require("../assets/fonts/Sen-Bold.ttf"),
-    SenRegular: require("../assets/fonts/Sen-Regular.ttf"),
-    SenSemiBold: require("../assets/fonts/Sen-SemiBold.ttf"),
-    Password: require("../assets/fonts/PasswordDotsRegular.ttf"),
+    "ibmplexsans-regular": require("../assets/fonts/ibmplexsans-regular.ttf"),
+    "ibmplexsans-medium": require("../assets/fonts/ibmplexsans-medium.ttf"),
+    "ibmplexsans-semibold": require("../assets/fonts/ibmplexsans-semibold.ttf"),
+    "ibmplexsans-bold": require("../assets/fonts/ibmplexsans-bold.ttf"),
+    "sen-bold": require("../assets/fonts/sen-bold.ttf"),
+    "sen-regular": require("../assets/fonts/sen-regular.ttf"),
+    "sen-semibold": require("../assets/fonts/sen-semibold.ttf"),
+    "passworddotsregular": require("../assets/fonts/passworddotsregular.ttf"),
   });
 
   useEffect(() => {

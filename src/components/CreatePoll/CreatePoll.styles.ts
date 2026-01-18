@@ -15,12 +15,12 @@ export const styles = StyleSheet.create({
         paddingTop: 5,
         fontSize: 30,
         lineHeight: 30,
-        fontFamily: 'IBMPlexSansSemiBold',
+        fontFamily: 'ibmplexsans-semibold',
     },
     semiHeaderText: {
         fontSize: 25,
         lineHeight: 30,
-        fontFamily: 'IBMPlexSansSemiBold',
+        fontFamily: 'ibmplexsans-semibold',
     },
     detailsHeader: {
         paddingTop: 5,
@@ -89,7 +89,7 @@ export const styles = StyleSheet.create({
         alignItems: "center",
     },
     titleTall: {
-        fontFamily: "SenSemiBold",
+        fontFamily: "sen-semibold",
         fontSize: 16,
         textAlign: "center",
         position: "absolute",
@@ -97,7 +97,7 @@ export const styles = StyleSheet.create({
         right: 20,
     },
     titleShort: {
-        fontFamily: "SenSemiBold",
+        fontFamily: "sen-semibold",
         fontSize: 16,
         textAlign: "center",
         position: "absolute",

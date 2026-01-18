@@ -101,19 +101,19 @@ export const Colors = {
 
 const fonts = {
   regular: {
-    fontFamily: "IBMPlexSans",
+    fontFamily: "ibmplexsans-regular",
     fontWeight: "400" as const,
   },
   medium: {
-    fontFamily: "IBMPlexSansMedium",
+    fontFamily: "ibmplexsans-medium",
     fontWeight: "500" as const,
   },
   bold: {
-    fontFamily: "IBMPlexSansBold",
+    fontFamily: "ibmplexsans-bold",
     fontWeight: "700" as const,
   },
   heavy: {
-    fontFamily: "IBMPlexSansBold",
+    fontFamily: "ibmplexsans-bold",
     fontWeight: "700" as const,
   },
 };

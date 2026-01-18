@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     flex: 1,
     marginLeft: 12,
-    fontFamily: "IBMPlexSansBold",
+    fontFamily: "ibmplexsans-bold",
   },
   threeDotContainer: {
     height: "100%",

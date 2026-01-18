@@ -59,7 +59,7 @@ export const styles = StyleSheet.create({
     borderRadius: 20,
   },
   count: {
-    fontFamily: "IBMPlexSansRegular",
+    fontFamily: "ibmplexsans-regular",
     fontSize: 12,
     color: "white",
   },
@@ -77,7 +77,7 @@ export const styles = StyleSheet.create({
     color: "white",
     fontSize: 150,
     fontWeight: "bold",
-    fontFamily: "IBMPlexSansBold",
+    fontFamily: "ibmplexsans-bold",
   },
   carouselContainer: {
     height: 378,
@@ -121,7 +121,7 @@ export const styles = StyleSheet.create({
     color: "white",
     fontSize: 16,
     fontWeight: "bold",
-    fontFamily: "IBMPlexSansBold",
+    fontFamily: "ibmplexsans-bold",
   },
   removeContainer: {
     flex: 1,

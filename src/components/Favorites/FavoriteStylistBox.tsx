@@ -58,11 +58,11 @@ const styles = StyleSheet.create({
   },
   nameText: {
     fontSize: 14,
-    fontFamily: 'IBMPlexSansBold',
+    fontFamily: 'ibmplexsans-bold',
   },
   pointText: {
     fontSize: 12,
-    fontFamily: 'IBMPlexSans',
+    fontFamily: 'ibmplexsans-regular',
     marginTop: 2,
   },
 });

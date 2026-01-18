@@ -33,12 +33,12 @@ export const styles = StyleSheet.create({
     },
     title: {
         fontSize: 14,
-        fontFamily: "IBMPlexSansSemiBold",
+        fontFamily: "ibmplexsans-semibold",
         marginBottom: 2,
     },
     message: {
         fontSize: 13,
-        fontFamily: "IBMPlexSans",
+        fontFamily: "ibmplexsans-regular",
         lineHeight: 18,
     },
 });

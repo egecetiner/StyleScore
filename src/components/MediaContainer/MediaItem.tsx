@@ -67,7 +67,7 @@ const localStyles = StyleSheet.create({
     padding: 20,
   },
   leftText: {
-    fontFamily: "SenBold",
+    fontFamily: "sen-bold",
     fontSize: 18,
     textAlign: "center",
     lineHeight: 28,
