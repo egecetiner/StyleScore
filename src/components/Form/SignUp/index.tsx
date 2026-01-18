@@ -13,8 +13,9 @@ import ScrollWrapper from "@/components/ScrollWrapper";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
-import { router } from "expo-router";
+import { useNavigation } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
+import { resetToPath } from "@/utils/helpers/navigationDispatch";
 import PasswordField from "@/components/Form/PasswordField";
 import EmailField from "@/components/Form/EmailField";
 import { useTranslation } from "react-i18next";
@@ -31,6 +32,7 @@ type FormValues = {
 export default function SignUpComponent() {
     const { t } = useTranslation();
     const { showToast } = useToast();
+    const navigation = useNavigation();
 
     const SignUpSchema = useMemo(() => Yup.object({
         email: Yup.string().email(t("auth.validation.invalidEmail")).required(t("auth.validation.required")),
@@ -90,7 +92,7 @@ export default function SignUpComponent() {
             });
 
             setTimeout(() => {
-                router.replace(routerPathnames.login);
+                resetToPath(navigation, routerPathnames.login);
             }, 2000);
         } catch {
             setError("email", {
@@ -188,7 +190,7 @@ export default function SignUpComponent() {
                         {t("haveAccount")}
                     </Text>
                     <TouchableOpacity
-                        onPress={() => router.replace(routerPathnames.login)}
+                        onPress={() => resetToPath(navigation, routerPathnames.login)}
                     >
                         <Text style={styles.loginLink}>{t("login")}</Text>
                     </TouchableOpacity>

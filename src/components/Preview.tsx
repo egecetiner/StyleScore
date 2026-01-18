@@ -1,14 +1,16 @@
 import MediaContainer from "@/components/MediaContainer";
 import TitleContainer from "@/components/TitleContainer";
 import { PollType } from "@/utils/types";
-import { router } from "expo-router";
+import { useNavigation } from "expo-router";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import GenericButton from "@/components/GenericButton";
 import { routerPathnames } from "@/utils/constants/routes";
+import { resetToPath } from "@/utils/helpers/navigationDispatch";
 
 export default function PreviewComponent({ params }: any) {
   const { t } = useTranslation();
+  const navigation = useNavigation();
 
   const media = JSON.parse(params.media as string).map((mediaItem: any) => {
     return {
@@ -18,7 +20,7 @@ export default function PreviewComponent({ params }: any) {
   });
 
   const handlePress = () => {
-    router.replace(routerPathnames.profile)
+    resetToPath(navigation, routerPathnames.profile);
   };
 
   return (

@@ -19,17 +19,18 @@ import FirstOnboardImageDark from "@/assets/images/onboard1dark.png";
 import SecondOnboardImageDark from "@/assets/images/onboard2dark.png";
 import ThirdOnboardImageDark from "@/assets/images/onboard3dark.png";
 import { useTranslation } from "react-i18next";
-import { useRouter } from "expo-router";
+import { useNavigation } from "expo-router";
 import { debounce } from "@/utils/scripts/basicScripts";
 import { styles } from "./Onboarding.styles";
 import { routerPathnames } from "@/utils/constants/routes";
 import { useColorScheme } from "react-native";
+import { resetToPath } from "@/utils/helpers/navigationDispatch";
 
 const { width, height } = Dimensions.get("window");
 
 export default function Onboarding() {
   const { t } = useTranslation();
-  const router = useRouter();
+  const navigation = useNavigation();
   const colorScheme = useColorScheme();
   const scrollViewRef = useRef<ScrollView>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -73,14 +74,15 @@ export default function Onboarding() {
     },
   ];
 
+  /* eslint-disable react-hooks/exhaustive-deps */
   const goToNext = useCallback(async () => {
     if (currentIndex < slides.length - 1) {
       scrollViewRef.current?.scrollTo({ x: (currentIndex + 1) * width, animated: true });
     } else {
       // await AsyncStorage.setItem("isOnboarded", "true");
-      router.replace(routerPathnames.signup);
+      resetToPath(navigation, routerPathnames.signup);
     }
-  }, [currentIndex, slides.length, router]);
+  }, [currentIndex, slides.length, navigation]);
 
   const debouncedGoToNext = useMemo(() => debounce(goToNext, 200), [goToNext]);
 

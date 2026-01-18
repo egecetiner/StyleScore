@@ -8,7 +8,7 @@ import {
   Dimensions,
   ActivityIndicator,
 } from "react-native";
-import { router } from "expo-router";
+import { useNavigation } from "expo-router";
 import ScrollWrapper from "@/components/ScrollWrapper";
 import { routerPathnames } from "@/utils/constants/routes";
 import { useForm } from "react-hook-form";
@@ -17,6 +17,7 @@ import * as Yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { styles } from "./ResetPassword.styles";
 import { useToast } from "@/context/ToastContext";
+import { resetToPath } from "@/utils/helpers/navigationDispatch";
 
 type FormValues = {
   email: string;
@@ -27,6 +28,7 @@ type FormValues = {
 export default function ResetPasswordComponent() {
   const { t } = useTranslation();
   const { showToast } = useToast();
+  const navigation = useNavigation();
 
   const emailSchema = useMemo(() => Yup.object({
     email: Yup.string()
@@ -69,7 +71,7 @@ export default function ResetPasswordComponent() {
       });
 
       setTimeout(() => {
-        router.replace(routerPathnames.login);
+        resetToPath(navigation, routerPathnames.login);
       }, 2000);
     } catch {
       setError("email", {
@@ -136,7 +138,7 @@ export default function ResetPasswordComponent() {
             {t("auth.rememberPassword")}
           </Text>
           <TouchableOpacity
-            onPress={() => router.replace(routerPathnames.login)}
+            onPress={() => resetToPath(navigation, routerPathnames.login)}
           >
             <Text style={styles.loginLink}>{t("login")}</Text>
           </TouchableOpacity>

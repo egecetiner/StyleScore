@@ -11,11 +11,12 @@ import {
 import GoogleIcon from "@/assets/icons/google.svg";
 import AppleIcon from "@/assets/icons/apple.svg";
 import ScrollWrapper from "@/components/ScrollWrapper";
-import { router } from "expo-router";
+import { useNavigation, useRouter } from "expo-router";
 import { userData } from "@/utils/mockData";
 import { useAuthContext } from "@/context/AuthContext";
 import { routerPathnames } from "@/utils/constants/routes";
 import { useTranslation } from "react-i18next";
+import { resetToPath } from "@/utils/helpers/navigationDispatch";
 
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -31,6 +32,8 @@ type LoginFormValues = {
 
 export default function LoginComponent() {
   const { login } = useAuthContext();
+  const navigation = useNavigation();
+  const router = useRouter();
   const { t } = useTranslation();
 
   const LoginSchema = useMemo(() => Yup.object({
@@ -88,11 +91,11 @@ export default function LoginComponent() {
       Keyboard.dismiss();
 
       if (!userData.lastStepDone) {
-        router.replace(routerPathnames.lastStep);
+        resetToPath(navigation, routerPathnames.lastStep);
       } else if (!userData.welcomeDone) {
-        router.replace(routerPathnames.welcome);
+        resetToPath(navigation, routerPathnames.welcome);
       } else {
-        router.replace(routerPathnames.home);
+        resetToPath(navigation, routerPathnames.home);
       }
     } catch {
       setError("email", {
@@ -168,7 +171,7 @@ export default function LoginComponent() {
 
         <TouchableOpacity
           style={styles.forgotPasswordWrapper}
-          onPress={() => router.replace(routerPathnames.resetPassword)}
+          onPress={() => router.navigate(routerPathnames.resetPassword)}
         >
           <Text style={styles.forgotPasswordText}>{t("forgotPassword")}</Text>
         </TouchableOpacity>
@@ -208,7 +211,7 @@ export default function LoginComponent() {
             {t("dontHaveAccount")}
           </Text>
           <TouchableOpacity
-            onPress={() => router.replace(routerPathnames.signup)}
+            onPress={() => router.push(routerPathnames.signup)}
           >
             <Text style={styles.signUpLink}>{t("signup")}</Text>
           </TouchableOpacity>

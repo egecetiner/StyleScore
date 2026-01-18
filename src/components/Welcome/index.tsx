@@ -1,17 +1,19 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { View, Text, TouchableOpacity, Dimensions } from "react-native";
-import { router } from "expo-router";
+import { useNavigation } from "expo-router";
 import { Entypo } from "@expo/vector-icons";
 import ScrollWrapper from "@/components/ScrollWrapper";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { styles } from "./Welcome.styles";
 import { routerPathnames } from "@/utils/constants/routes";
+import { resetToPath } from "@/utils/helpers/navigationDispatch";
 
 
 
 export default function WelcomeComponent() {
   const { t } = useTranslation();
+  const navigation = useNavigation();
 
   /* eslint-disable react-hooks/exhaustive-deps */
   const rules = useMemo(() => [
@@ -59,7 +61,7 @@ export default function WelcomeComponent() {
         ))}
 
         <TouchableOpacity
-          onPress={() => router.navigate(routerPathnames.home)}
+          onPress={() => resetToPath(navigation, routerPathnames.home)}
           style={[styles.button, { backgroundColor: buttonBackground }]}
         >
           <Text style={[styles.buttonText, { color: buttonText }]}>{t("auth.continue")}</Text>

@@ -10,7 +10,7 @@ import {
   TextInput,
   Keyboard,
 } from "react-native";
-import { router } from "expo-router";
+import { useNavigation } from "expo-router";
 import CustomBottomSheet from "@/components/CustomBottomSheet";
 import { SelectableList } from "@/components/SelectableList";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
@@ -21,6 +21,7 @@ import {
 } from "@/utils/constants/basicConstants";
 import ScrollWrapper from "@/components/ScrollWrapper";
 import { routerPathnames } from "@/utils/constants/routes";
+import { resetToPath } from "@/utils/helpers/navigationDispatch";
 
 export default function LastStep() {
   const { t } = useTranslation();
@@ -44,6 +45,7 @@ export default function LastStep() {
   };
   const isDisabled = formData.nickname.trim() === "" || formData.gender === "";
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
+  const navigation = useNavigation();
 
   const handleSnapPress = useCallback(() => {
     Keyboard.dismiss();
@@ -130,7 +132,7 @@ export default function LastStep() {
 
           <TouchableOpacity
             onPress={() => {
-              router.navigate(routerPathnames.welcome);
+              resetToPath(navigation, routerPathnames.welcome);
             }}
             disabled={isDisabled}
             style={[
@@ -154,7 +156,7 @@ export default function LastStep() {
             </Text>
           </TouchableOpacity>
         </View>
-      </ScrollWrapper>
+      </ScrollWrapper >
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { router, Tabs, usePathname, useSegments } from "expo-router";
+import { Tabs, usePathname, useSegments, useNavigation } from "expo-router";
 import { Pressable } from "react-native";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useThemeContext } from "@/context/ThemeContext";
@@ -19,6 +19,7 @@ import { useAuthContext } from "@/context/AuthContext";
 import { useEffect } from "react";
 import { hookPathnames, routerPathnames } from "@/utils/constants/routes";
 import { CommonActions } from "@react-navigation/native";
+import { resetToPath } from "@/utils/helpers/navigationDispatch";
 
 export default function TabLayout() {
   const textColor = useThemeColor("text");
@@ -29,6 +30,7 @@ export default function TabLayout() {
   const { colorScheme } = useThemeContext();
   const isDarkMode = colorScheme === "dark";
   const pathname = usePathname();
+  const navigation = useNavigation();
 
   const { user } = useAuthContext();
 
@@ -37,7 +39,7 @@ export default function TabLayout() {
   useEffect(() => {
     const inTabsGroup = segments[0] === "(tabs)";
     if (!user && inTabsGroup) {
-      router.replace(routerPathnames.login);
+      resetToPath(navigation, routerPathnames.login);
     }
   }, [user, segments]);
 

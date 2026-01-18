@@ -3,6 +3,7 @@ import {
   View,
   Text,
   TouchableOpacity,
+  Keyboard,
 } from "react-native";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 
@@ -17,7 +18,7 @@ import ChangePasswordIcon from "@/assets/icons/change-password.svg";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useThemeContext } from "@/context/ThemeContext";
 import { useTranslation } from "react-i18next";
-import { router } from "expo-router";
+import { router, useNavigation } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import CustomBottomSheet from "@/components/CustomBottomSheet";
@@ -30,6 +31,7 @@ import i18n from "@/i18n";
 import { useAuthContext } from "@/context/AuthContext";
 import { routerPathnames } from "@/utils/constants/routes";
 import { styles } from "./Settings.styles";
+import { resetToPath } from "@/utils/helpers/navigationDispatch";
 
 export enum SheetStep {
   changePassword,
@@ -39,6 +41,7 @@ export enum SheetStep {
 
 const SettingsComponent = () => {
   const { logout } = useAuthContext();
+  const navigation = useNavigation();
   const { t } = useTranslation();
 
   const background = useThemeColor("background");
@@ -154,7 +157,7 @@ const SettingsComponent = () => {
       icon: <LogOutIcon color={textColor} />,
       onPress: async () => {
         await logout();
-        router.replace(routerPathnames.login);
+        resetToPath(navigation, routerPathnames.login);
       },
     },
     {

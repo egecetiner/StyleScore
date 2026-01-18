@@ -1,19 +1,21 @@
 import { useEffect, useState } from "react";
-import { SplashScreen, router } from "expo-router";
+import { SplashScreen, useNavigation } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { View, ActivityIndicator } from "react-native";
 import Onboarding from "@/components/Onboarding";
 import { useAuthContext } from "@/context/AuthContext";
 import { routerPathnames } from "@/utils/constants/routes";
+import { resetToPath } from "@/utils/helpers/navigationDispatch";
 
 SplashScreen.preventAutoHideAsync();
 
 export default function Index() {
   const [isReady, setIsReady] = useState(false);
   const { user, authLoading } = useAuthContext();
+  const navigation = useNavigation();
   useEffect(() => {
     const init = async () => {
-      
+
       try {
         const isOnboarded = await AsyncStorage.getItem("isOnboarded");
         if (isOnboarded === "false" || isOnboarded === null) {
@@ -21,26 +23,26 @@ export default function Index() {
         }
 
         if (!user) {
-          router.replace(routerPathnames.signup);
+          resetToPath(navigation, routerPathnames.signup);
           return;
         }
 
         if (!user.lastStepDone) {
-          router.replace(routerPathnames.lastStep);
+          resetToPath(navigation, routerPathnames.lastStep);
           return;
         }
 
         if (!user.welcomeDone) {
-          router.replace(routerPathnames.welcome);
+          resetToPath(navigation, routerPathnames.welcome);
           return;
         }
 
-        router.replace(routerPathnames.home);
+        resetToPath(navigation, routerPathnames.home);
       } catch (e) {
         console.error("Routing error", e);
         setIsReady(true);
       } finally {
-        if(!authLoading) {
+        if (!authLoading) {
           setIsReady(true);
           SplashScreen.hideAsync();
         }
@@ -48,7 +50,7 @@ export default function Index() {
     };
 
     init();
-  }, [user,authLoading]);
+  }, [user, authLoading]);
 
   if (!isReady || authLoading) {
     return (
@@ -57,6 +59,6 @@ export default function Index() {
       </View>
     );
   } else {
-    return  <Onboarding />;
+    return <Onboarding />;
   }
 }
