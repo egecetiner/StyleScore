@@ -8,6 +8,7 @@ import {
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { CustomBottomSheetProps } from "@/utils/types";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Platform } from "react-native";
 
 const CustomBottomSheet = forwardRef<BottomSheetModal, CustomBottomSheetProps>(
   ({ children, onDismiss, scrollable = false, containerStyle }, ref) => {
@@ -24,9 +25,12 @@ const CustomBottomSheet = forwardRef<BottomSheetModal, CustomBottomSheetProps>(
       ),
       []
     );
+
+    const buttonContainerPadding = Platform.OS === 'android' && insets.bottom >= 30 ? insets.bottom : 0;
     return (
       <BottomSheetModal
         topInset={insets.top}
+        bottomInset={buttonContainerPadding}
         keyboardBlurBehavior="restore"
         backdropComponent={renderBackdrop}
         ref={ref}
