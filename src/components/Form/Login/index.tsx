@@ -87,7 +87,7 @@ export default function LoginComponent() {
 
       Keyboard.dismiss();
 
-      if (userData.lastStepDone) {
+      if (!userData.lastStepDone) {
         router.replace(routerPathnames.lastStep);
       } else if (!userData.welcomeDone) {
         router.replace(routerPathnames.welcome);
