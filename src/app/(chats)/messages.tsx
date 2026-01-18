@@ -22,6 +22,7 @@ import {
 import SettingsContent from "@/components/Polls/BottomSheetContents/SettingsContent";
 import *as Haptics from "expo-haptics";
 import { BottomSheetSettingsType } from "@/utils/types";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function Messages() {
   const { t } = useTranslation();
@@ -41,6 +42,7 @@ export default function Messages() {
     setMessageSettings(undefined);
     messageRef.current?.dismiss();
   };
+  const insets = useSafeAreaInsets();
 
   const renderBackdrop = useCallback(
     (props: any) => (
@@ -117,12 +119,12 @@ export default function Messages() {
     // Show header if different days
     return currentDate.getTime() !== prevDate.getTime();
   };
-
+const buttonContainerPadding = Platform.OS === 'android' && insets.bottom >= 30 ? insets.bottom-20 : 0;
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       keyboardVerticalOffset={-20}
-      style={{ flex: 1, backgroundColor: backgroundColor }}
+      style={{ flex: 1, backgroundColor: backgroundColor, paddingBottom: buttonContainerPadding}}
     >
       <FlatList
         inverted={true}
@@ -185,7 +187,7 @@ export default function Messages() {
       <View
         style={[
           styles.textInputContainer,
-          { backgroundColor: inputBackground, borderColor: borderColor },
+          { backgroundColor: inputBackground, borderColor: borderColor},
         ]}
       >
         <TextInput

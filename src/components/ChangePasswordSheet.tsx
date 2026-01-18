@@ -83,6 +83,10 @@ export const ChangePasswordSheet = memo(({ setBottomSheetType }: any) => {
 
       <View style={{ marginTop: 16 }}>
         <BottomSheetTextInput
+          autoCorrect={false}
+          autoComplete="off"
+          spellCheck={false}
+          keyboardType="default"
           textContentType="oneTimeCode"
           secureTextEntry={!isVisibleOld}
           placeholder={t("auth.oldPassword")}

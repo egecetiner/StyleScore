@@ -25,6 +25,7 @@ import SettingsContent from "./SettingsContent";
 import { formatRank } from "@/utils/scripts/basicScripts";
 import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const CommentContent = ({
   bottomSheetPollItem,
@@ -48,7 +49,7 @@ const CommentContent = ({
   const lightText = useThemeColor("buttonDisabledText");
   const bottomSheetBackground = useThemeColor("bottomSheetBackground");
   const commentRef = useRef<BottomSheetModal>(null);
-
+const insets = useSafeAreaInsets();
   useEffect(() => {
     const keyboardWillShow = Keyboard.addListener(
       Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow",
@@ -213,7 +214,7 @@ const CommentContent = ({
               {
                 backgroundColor: inputBackground,
                 borderColor: borderColor,
-                marginBottom: isKeyboardVisible ? 10 : 30,
+                marginBottom: isKeyboardVisible ? 10 :  Platform.OS === 'android' && insets.bottom >= 30 ? 10: 30,
               },
             ]}
           >
