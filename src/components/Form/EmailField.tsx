@@ -41,7 +41,7 @@ const EmailField = React.memo(({
               autoCapitalize="none"
               placeholder={"example@email.com"}
               value={field.value}
-              onChangeText={field.onChange}
+              onChangeText={(text) => field.onChange(text.toLowerCase())}
               style={inputStyle}
             />
             {fieldState.error && (

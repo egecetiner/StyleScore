@@ -49,7 +49,7 @@ const PasswordField = ({
                                     color: textColor,
                                     backgroundColor: inputBackground,
                                     borderColor: fieldState.error ? errorColor : borderColor,
-                                    fontFamily: !isPasswordVisible ? "passworddotsregular" : undefined,
+                                    fontFamily: !isPasswordVisible ? "passworddotsregular" : "ibmplexsans-regular",
                                 },
                             ]}
                         />
