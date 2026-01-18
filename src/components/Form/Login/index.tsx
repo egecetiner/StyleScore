@@ -211,7 +211,7 @@ export default function LoginComponent() {
             {t("dontHaveAccount")}
           </Text>
           <TouchableOpacity
-            onPress={() => router.push(routerPathnames.signup)}
+            onPress={() => resetToPath(navigation, routerPathnames.signup)}
           >
             <Text style={styles.signUpLink}>{t("signup")}</Text>
           </TouchableOpacity>
