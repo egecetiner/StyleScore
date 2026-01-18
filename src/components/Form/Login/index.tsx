@@ -85,9 +85,15 @@ export default function LoginComponent() {
 
       await login(userData);
 
-      // Dismiss keyboard after login
       Keyboard.dismiss();
 
+      if (userData.lastStepDone) {
+        router.replace(routerPathnames.lastStep);
+      } else if (!userData.welcomeDone) {
+        router.replace(routerPathnames.welcome);
+      } else {
+        router.replace(routerPathnames.home);
+      }
     } catch {
       setError("email", {
         type: "manual",
