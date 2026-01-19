@@ -56,6 +56,10 @@
           "imageWidth": 178,
           "resizeMode": "contain",
           "backgroundColor": "#F3F1E6",
+
+          "android": {
+            "imageWidth": 160
+          },
           "dark": {
             "image": "./src/assets/images/icon.png",
             "backgroundColor": "#121315"
