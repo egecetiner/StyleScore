@@ -44,7 +44,8 @@ const BestPiece = memo(
   }: BestPieceProps) => {
     const { borderColor, text } = colors;
     const { t } = useTranslation();
-    const { incrementVoteCount } = useAppContext();
+    const { incrementVoteCount, voteCount } = useAppContext();
+    const [pointsEarned, setPointsEarned] = useState(0); // State for dynamic points
     const componentWidth = useMemo(() => (width - 48) / 2, []);
     const pollChoiceCount = item.medias.length;
     const [voteData, setVoteData] = useState(() => ({
@@ -169,9 +170,15 @@ const BestPiece = memo(
 
       // Show animation if user voted on the majority choice
       if (votedIndex === majorityIndex && maxVotes > 0) {
+        let points = item.medias.length;
+        // Double points if user is on their 10th vote
+        if (voteCount === 10) {
+          points *= 2;
+        }
+        setPointsEarned(points);
         setShowPointsAnimation(true);
       }
-    }, [item.votes, item.medias.length, resultGender]);
+    }, [item.votes, item.medias.length, resultGender, voteCount]);
 
     const handleVote = useCallback(() => {
       if (Platform.OS === "ios" && !isVoted) {
@@ -233,7 +240,7 @@ const BestPiece = memo(
         <MediaContainer isVisible={isVisible} medias={item.medias} />
         {showPointsAnimation && (
           <StylistPointsAnimation
-            points={item.medias.length}
+            points={pointsEarned}
             onComplete={() => setShowPointsAnimation(false)}
           />
         )}

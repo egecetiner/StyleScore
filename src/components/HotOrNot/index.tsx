@@ -53,8 +53,9 @@ const HotOrNot = memo(
     const componentWidth = useMemo(() => width - 32, []);
     const [isVoted, setIsVoted] = useState(false);
     const [showPointsAnimation, setShowPointsAnimation] = useState(false);
+    const [pointsEarned, setPointsEarned] = useState(0); // State for dynamic points
     const { t } = useTranslation();
-    const { incrementVoteCount } = useAppContext();
+    const { incrementVoteCount, voteCount } = useAppContext();
     const [voteData, setVoteData] = useState(() => ({
       percentages: Array(2).fill("0"), // [hotPercentage, notPercentage]
       positions: Array(2).fill(componentWidth), // [hotPosition, notPosition]
@@ -156,13 +157,20 @@ const HotOrNot = memo(
       const isMajorityNot = notVotes > hotVotes;
 
       // Show animation if user voted on the majority choice
+      // Show animation if user voted on the majority choice
       if (
         (votedType === HotOrNotEnums.HOT && isMajorityHot) ||
         (votedType === HotOrNotEnums.NOT && isMajorityNot)
       ) {
+        let points = 2;
+        // Double points if user is on their 10th vote
+        if (voteCount === 10) {
+          points *= 2;
+        }
+        setPointsEarned(points);
         setShowPointsAnimation(true);
       }
-    }, [item.votes, resultGender]);
+    }, [item.votes, resultGender, voteCount]);
 
     const handleVoteHot = useCallback(() => {
       // @ts-ignore
@@ -231,7 +239,7 @@ const HotOrNot = memo(
         <MediaContainer isVisible={isVisible} medias={item.medias} />
         {showPointsAnimation && (
           <StylistPointsAnimation
-            points={2}
+            points={pointsEarned}
             onComplete={() => setShowPointsAnimation(false)}
           />
         )}

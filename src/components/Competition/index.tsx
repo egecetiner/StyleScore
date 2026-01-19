@@ -33,7 +33,7 @@ const Competition = memo(
   }: CompetitionProps) => {
     const { borderColor, text } = colors;
     const { t } = useTranslation();
-    const { incrementVoteCount } = useAppContext();
+    const { incrementVoteCount, voteCount } = useAppContext();
     const [isVoted, setIsVoted] = useState(false);
     const [showPointsAnimation, setShowPointsAnimation] = useState(false);
     const [voteData, setVoteData] = useState(Array(4).fill("0"));
@@ -148,14 +148,20 @@ const Competition = memo(
         }
       });
 
-      const points = matchCount * 2;
+      let points = matchCount * 2;
+
+      // Double points if user is on their 10th vote (voteCount is 10 because it represents the state where the bar is full)
+      if (voteCount === 10) {
+        points *= 2;
+      }
+
 
       // Show animation if user earned any points
       if (points > 0) {
         setPointsEarned(points);
         setShowPointsAnimation(true);
       }
-    }, [item.votes, item.medias, resultGender]);
+    }, [item.votes, item.medias, resultGender, voteCount]);
 
     const handleVote = useCallback(() => {
       if (Platform.OS === "ios" && !isVoted) {

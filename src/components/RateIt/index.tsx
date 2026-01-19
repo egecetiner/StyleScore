@@ -47,9 +47,10 @@ const RateIt = memo(
     const [selectedStars, setSelectedStars] = useState(0);
     const [isVoted, setIsVoted] = useState(false);
     const [showPointsAnimation, setShowPointsAnimation] = useState(false);
+    const [pointsEarned, setPointsEarned] = useState(0); // State for dynamic points
     const [score, setScore] = useState(0);
     const { t } = useTranslation();
-    const { incrementVoteCount } = useAppContext();
+    const { incrementVoteCount, voteCount } = useAppContext();
     const overlayOpacity = useRef(new Animated.Value(0)).current;
 
     useEffect(() => {
@@ -124,10 +125,18 @@ const RateIt = memo(
 
       // Show animation if user score is within the range [floor(avg), ceil(avg)]
       // e.g. if avg is 5.6, 5 and 6 are accepted
+      // Show animation if user score is within the range [floor(avg), ceil(avg)]
+      // e.g. if avg is 5.6, 5 and 6 are accepted
       if (userRating === lowerBound || userRating === upperBound) {
+        let points = 5;
+        // Double points if user is on their 10th vote
+        if (voteCount === 10) {
+          points *= 2;
+        }
+        setPointsEarned(points);
         setShowPointsAnimation(true);
       }
-    }, [item.votes, resultGender]);
+    }, [item.votes, resultGender, voteCount]);
 
     const handleVote = useCallback(() => {
       if (Platform.OS === "ios" && !isVoted) {
@@ -175,7 +184,7 @@ const RateIt = memo(
         />
         {showPointsAnimation && (
           <StylistPointsAnimation
-            points={5}
+            points={pointsEarned}
             onComplete={() => setShowPointsAnimation(false)}
           />
         )}
