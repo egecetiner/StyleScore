@@ -89,14 +89,20 @@ function VideoItem({
     ? { width: size, height: size }
     : { width, height: "100%" as DimensionValue };
 
+  const shouldRenderVideo = isSmall || (currentIndex === itemIndex);
+
   return (
     <View style={containerStyle}>
-      <VideoView
-        player={player}
-        style={[styles.video, styleCondition]}
-        nativeControls={false}
-        contentFit="cover"
-      />
+      {shouldRenderVideo ? (
+        <VideoView
+          player={player}
+          style={[styles.video, styleCondition]}
+          nativeControls={false}
+          contentFit="cover"
+        />
+      ) : (
+        <View style={[styles.video, styleCondition, { backgroundColor: 'black' }]} />
+      )}
       {(selectedStars as number) > 0 && (
         <Animated.View style={overlayStyle}>
           <Text style={styles.text}>{String(selectedStars)}</Text>
