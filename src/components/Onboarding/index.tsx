@@ -12,12 +12,12 @@ import {
   Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import FirstOnboardImage from "@/assets/images/onboard1.png";
-import SecondOnboardImage from "@/assets/images/onboard2.png";
-import ThirdOnboardImage from "@/assets/images/onboard3.png";
-import FirstOnboardImageDark from "@/assets/images/onboard1dark.png";
-import SecondOnboardImageDark from "@/assets/images/onboard2dark.png";
-import ThirdOnboardImageDark from "@/assets/images/onboard3dark.png";
+import FirstOnboardImage from "@/assets/images/onboard1.webp";
+import SecondOnboardImage from "@/assets/images/onboard2.webp";
+import ThirdOnboardImage from "@/assets/images/onboard3.webp";
+import FirstOnboardImageDark from "@/assets/images/onboard1dark.webp";
+import SecondOnboardImageDark from "@/assets/images/onboard2dark.webp";
+import ThirdOnboardImageDark from "@/assets/images/onboard3dark.webp";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "expo-router";
 import { debounce } from "@/utils/scripts/basicScripts";
