@@ -74,7 +74,8 @@
       "expo-font",
       "expo-localization",
       "expo-web-browser",
-      "./plugins/withDisableDarkMode"
+      "./plugins/withDisableDarkMode",
+      "./plugins/withTransparentNavBar"
     ],
     "experiments": {
       "typedRoutes": true
