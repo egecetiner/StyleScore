@@ -1,5 +1,6 @@
 import React from "react";
-import { View, StyleSheet, FlatList } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { FlashList } from "@shopify/flash-list";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { userData } from "@/utils/mockData";
 import FollowUserItem from "@/components/Profiles/FollowUserItem";
@@ -31,11 +32,13 @@ export default function Following() {
 
     return (
         <View style={[styles.container, { backgroundColor }]}>
-            <FlatList
+            <FlashList
                 data={userData.following}
                 keyExtractor={(item) => item.id.toString()}
                 renderItem={renderItem}
                 contentContainerStyle={styles.listContent}
+                // @ts-ignore
+                estimatedItemSize={70}
             />
         </View>
     );

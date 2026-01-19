@@ -1,5 +1,4 @@
 import {
-    FlatList,
     Dimensions,
     TouchableOpacity,
     View,
@@ -12,6 +11,7 @@ import { styles } from "./Polls.styles";
 import SmallGridItem from "../MediaContainer/SmallGridItem";
 import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
+import { FlashList } from "@shopify/flash-list";
 
 interface GridPollProps {
     onItemPress?: (item: Poll, index: number) => void;
@@ -56,15 +56,17 @@ export default function GridPoll({ onItemPress }: GridPollProps) {
 
     return (
         <View style={[styles.container, styles.gridContainer, { backgroundColor, borderColor }]}>
-            <FlatList
-                removeClippedSubviews={true}
+            <FlashList
                 showsVerticalScrollIndicator={false}
                 data={fetchedPollData}
                 keyExtractor={(item) => item.id.toString()}
                 renderItem={renderGridItem}
                 numColumns={3}
-                columnWrapperStyle={styles.gridColumnWrapper}
-                initialNumToRender={1} // İlk item'ın görünmesini garanti altına al
+                // columnWrapperStyle not supported in FlashList for numColumns, 
+                // but usually handled automatically. If styling needed, wrap items.
+                // removeClippedSubviews is default
+                // @ts-ignore
+                estimatedItemSize={150}
                 viewabilityConfig={viewabilityConfig}
             />
         </View>

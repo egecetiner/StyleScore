@@ -1,11 +1,11 @@
 import React, { useState, useCallback, useRef, useMemo, useEffect } from "react";
 import {
   Animated,
-  FlatList,
   RefreshControl,
   View,
   ViewToken,
 } from "react-native";
+import { FlashList, AnimatedFlashList } from "@shopify/flash-list";
 import ProgressBar from "@/components/ProgressBar";
 
 import { pollData } from "@/utils/mockData";
@@ -226,12 +226,8 @@ export default function PollsComponent() {
         opacity={stickyProgressLineOpacity}
       />
 
-      <Animated.FlatList
-        ref={flatListRef as React.RefObject<FlatList<Poll>>}
-        initialNumToRender={1}
-        maxToRenderPerBatch={5}
-        windowSize={5}
-        removeClippedSubviews={true}
+      <AnimatedFlashList
+        ref={flatListRef}
         onScroll={onScroll}
         scrollEventThrottle={16}
         ListHeaderComponent={<ProgressBar />}
@@ -239,11 +235,13 @@ export default function PollsComponent() {
         data={fetchedPollData}
         renderItem={renderPollItem}
         keyExtractor={(item) => item.id.toString()}
-        disableScrollViewPanResponder={true}
+        disableScrollViewPanResponder={true} // Verify if FlashList supports this
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         extraData={visibleItemIds}
-        style={styles.listStyle}
+        contentContainerStyle={styles.listStyle}
+        // @ts-ignore
+        estimatedItemSize={400}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}

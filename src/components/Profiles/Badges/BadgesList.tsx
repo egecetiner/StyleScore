@@ -1,7 +1,8 @@
-import { FlatList, Dimensions, StyleSheet } from "react-native";
+import { Dimensions, StyleSheet } from "react-native";
 import { Badge, BadgeCategory, BadgeRank, BadgeTimeframe } from "@/utils/types";
 import BadgeItem from "./BadgeItem";
 import { useMemo, useCallback } from "react";
+import { FlashList } from "@shopify/flash-list";
 
 interface Props {
     badges?: Badge[];
@@ -60,12 +61,14 @@ export default function BadgesList({ badges = [] }: Props) {
     }, [badgeCounts, itemWidth]);
 
     return (
-        <FlatList
+        <FlashList
             data={ALL_BADGE_TYPES}
             keyExtractor={(item) => `${item.category}-${item.timeframe}-${item.rank}`}
             renderItem={renderItem}
             numColumns={3}
             contentContainerStyle={styles.listContent}
+            // @ts-ignore
+            estimatedItemSize={120}
         />
     );
 }

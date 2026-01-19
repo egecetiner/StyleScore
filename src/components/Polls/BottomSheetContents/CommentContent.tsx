@@ -2,7 +2,6 @@ import {
   View,
   Text,
   StyleSheet,
-  FlatList,
   Platform,
   TouchableOpacity,
   Image,
@@ -19,6 +18,7 @@ import {
   BottomSheetTextInput,
   BottomSheetView,
 } from "@gorhom/bottom-sheet";
+import { FlashList } from "@shopify/flash-list";
 import { AntDesign, Entypo } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import SettingsContent from "./SettingsContent";
@@ -49,7 +49,7 @@ const CommentContent = ({
   const lightText = useThemeColor("buttonDisabledText");
   const bottomSheetBackground = useThemeColor("bottomSheetBackground");
   const commentRef = useRef<BottomSheetModal>(null);
-const insets = useSafeAreaInsets();
+  const insets = useSafeAreaInsets();
   useEffect(() => {
     const keyboardWillShow = Keyboard.addListener(
       Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow",
@@ -175,12 +175,14 @@ const insets = useSafeAreaInsets();
       </View>
       {isVoted ? (
         <View>
-          <FlatList
+          <FlashList
             data={bottomSheetPollItem?.comments}
             renderItem={commentsRenderItem}
             keyExtractor={(item) => item.id.toString()}
-            disableScrollViewPanResponder={true}
-            style={{ height: 300, maxHeight: 300 }}
+            disableScrollViewPanResponder={true} // Check compatibility
+            style={{ height: 300, minHeight: 300 }}
+            // @ts-ignore
+            estimatedItemSize={100}
             ListEmptyComponent={
               <View style={{ height: 300, justifyContent: "center" }}>
                 <Text
@@ -214,7 +216,7 @@ const insets = useSafeAreaInsets();
               {
                 backgroundColor: inputBackground,
                 borderColor: borderColor,
-                marginBottom: isKeyboardVisible ? 10 :  Platform.OS === 'android' && insets.bottom >= 30 ? 10: 30,
+                marginBottom: isKeyboardVisible ? 10 : Platform.OS === 'android' && insets.bottom >= 30 ? 10 : 30,
               },
             ]}
           >

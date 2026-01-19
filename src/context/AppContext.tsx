@@ -1,10 +1,10 @@
 import { Poll } from "@/utils/types";
 import { createContext, useContext, useState, ReactNode, useRef, RefObject, useEffect } from "react";
-import { FlatList } from "react-native";
+import { FlashList } from "@shopify/flash-list";
 import { useAuthContext } from "./AuthContext";
 
 interface AppContextType {
-  flatListRef: RefObject<FlatList<Poll> | null>;
+  flatListRef: RefObject<any | null>;
   voteCount: number;
   incrementVoteCount: () => void;
   setVoteCount: (count: number) => void;
@@ -13,7 +13,7 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
-  const flatListRef = useRef<FlatList<Poll> | null>(null);
+  const flatListRef = useRef<any | null>(null);
   const { user } = useAuthContext();
   const [voteCount, setVoteCount] = useState(0);
 

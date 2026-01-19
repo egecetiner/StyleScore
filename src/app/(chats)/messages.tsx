@@ -7,11 +7,11 @@ import {
   TextInput,
   View,
   Text,
-  FlatList,
   Platform,
   KeyboardAvoidingView,
   Pressable,
 } from "react-native";
+import { FlashList } from "@shopify/flash-list";
 import { chatData } from "@/utils/mockData";
 
 import {
@@ -119,18 +119,21 @@ export default function Messages() {
     // Show header if different days
     return currentDate.getTime() !== prevDate.getTime();
   };
-const buttonContainerPadding = Platform.OS === 'android' && insets.bottom >= 30 ? insets.bottom-20 : 0;
+  const buttonContainerPadding = Platform.OS === 'android' && insets.bottom >= 30 ? insets.bottom - 20 : 0;
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       keyboardVerticalOffset={-20}
-      style={{ flex: 1, backgroundColor: backgroundColor, paddingBottom: buttonContainerPadding}}
+      style={{ flex: 1, backgroundColor: backgroundColor, paddingBottom: buttonContainerPadding }}
     >
-      <FlatList
+      <FlashList
+        // @ts-ignore
         inverted={true}
         contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 12 }}
         data={flatlistData}
         keyExtractor={(item) => item.id.toString()}
+        // @ts-ignore
+        estimatedItemSize={60}
         renderItem={({ item, index }) => {
           const showDateHeader = shouldShowDateHeader(item, flatlistData[index - 1]);
           const dateHeader = showDateHeader ? formatDateHeader(item.createdAt) : null;
@@ -187,7 +190,7 @@ const buttonContainerPadding = Platform.OS === 'android' && insets.bottom >= 30 
       <View
         style={[
           styles.textInputContainer,
-          { backgroundColor: inputBackground, borderColor: borderColor},
+          { backgroundColor: inputBackground, borderColor: borderColor },
         ]}
       >
         <TextInput

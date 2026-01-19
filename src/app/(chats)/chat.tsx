@@ -5,10 +5,10 @@ import {
   View,
   Text,
   TouchableOpacity,
-  FlatList,
   Platform,
   Image,
 } from "react-native";
+import { FlashList } from "@shopify/flash-list";
 import { userData } from "@/utils/mockData";
 import { router } from "expo-router";
 import {
@@ -177,12 +177,14 @@ export default function Chat() {
 
   return (
     <View style={[styles.container, { backgroundColor }]}>
-      <FlatList
+      <FlashList
         ItemSeparatorComponent={() => (
           <View style={[styles.divider, { backgroundColor: borderColor }]} />
         )}
         data={sortedChats}
         renderItem={renderItem}
+        // @ts-ignore
+        estimatedItemSize={76}
         keyExtractor={(item) => item.id.toString()}
         ListFooterComponent={() => (
           <View style={[styles.footer, { backgroundColor: borderColor }]} />

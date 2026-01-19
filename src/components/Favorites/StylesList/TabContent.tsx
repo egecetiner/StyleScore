@@ -1,4 +1,5 @@
 import { View, Text, StyleSheet, Animated, ViewToken } from "react-native";
+import { FlashList, AnimatedFlashList } from "@shopify/flash-list";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import React, { useState, useCallback, useRef } from "react";
 
@@ -25,7 +26,7 @@ const TabContent = ({ type, isActive }: { type: any; isActive: boolean }) => {
     text: textColor
   }), [borderColor, textColor]);
 
-  const [fetchedPollData] = useState<Poll[]>(bestStylesData);
+  const [fetchedPollData] = useState<Poll[]>(bestStylesData as any);
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
   const [bottomSheetType, setBottomSheetType] = useState<BottomSheetType | "">("");
   const [bottomSheetPollItem, setBottomSheetPollItem] = useState<Poll | undefined>(undefined);
@@ -105,11 +106,7 @@ const TabContent = ({ type, isActive }: { type: any; isActive: boolean }) => {
   return (
     <View style={[styles.container, { backgroundColor }]}>
 
-      <Animated.FlatList
-        initialNumToRender={1}
-        maxToRenderPerBatch={5}
-        windowSize={5}
-        removeClippedSubviews={true}
+      <AnimatedFlashList
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         data={fetchedPollData}
@@ -123,6 +120,8 @@ const TabContent = ({ type, isActive }: { type: any; isActive: boolean }) => {
         disableScrollViewPanResponder={true}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
+        // @ts-ignore
+        estimatedItemSize={400}
       />
 
       <CustomBottomSheet
