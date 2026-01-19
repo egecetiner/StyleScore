@@ -1,4 +1,7 @@
 import { initI18n } from "@/i18n";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+const queryClient = new QueryClient();
 import { useTranslation } from "react-i18next";
 import { DarkTheme } from "@/utils/constants/Colors";
 import { DefaultTheme, ThemeProvider as NavigationThemeProvider } from "@react-navigation/native";
@@ -161,7 +164,11 @@ export default function RootLayout() {
   }
 
   // Only render the content component after i18n is ready
-  return <RootLayoutContent />;
+  return (
+    <QueryClientProvider client={queryClient}>
+      <RootLayoutContent />
+    </QueryClientProvider>
+  );
 }
 
 const styles = StyleSheet.create({
