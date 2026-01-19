@@ -17,8 +17,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./src/assets/images/favIcon.png",
-        "backgroundColor": "#F2F9FB"
+        "foregroundImage": "./src/assets/images/androidFavIcon.png",
+        "backgroundColor": "#F3F1E6"
       },
       "package": "com.anonymous.StyleScore",
       "permissions": [
