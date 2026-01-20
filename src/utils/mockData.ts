@@ -642,11 +642,10 @@ export const pollData = [
     messageCount: [0, 2, 3, 4],
     participants: ["user1", "user2", "user3", "user4"],
     medias: [
-      {
-        type: "image",
-        uri: "https://www.bellaajans.com/wp-content/uploads/2021/09/WhatsApp-Image-2022-03-08-at-11.13.32.jpeg",
-        userId: "123",
-        hasLeft: true
+    {
+        type: "video",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+        userId: "000"
       },
       {
         type: "image",
@@ -1237,25 +1236,25 @@ export const pollData = [
     popularity: [8.2, 5, 7, 5],
     participants: ["user1", "user2", "user3", "user4"],
     medias: [
-      {
-        type: "image",
-        uri: "https://www.bellaajans.com/wp-content/uploads/2021/09/WhatsApp-Image-2022-03-08-at-11.13.32.jpeg",
-        userId: "444"
+  {
+        type: "video",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+           userId: "333"
+      },
+  {
+        type: "video",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+           userId: "222"
       },
       {
-        type: "image",
-        uri: "https://d.antalyasonhaber.com/other/2018/04/05/guzel-manken-genc-kadroda.jpg",
-        userId: "555"
+        type: "video",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+           userId: "666"
       },
-      {
-        type: "image",
-        uri: "https://www.bellaajans.com/wp-content/uploads/2021/09/WhatsApp-Image-2022-03-08-at-11.13.32.jpeg",
-        userId: "666"
-      },
-      {
-        type: "image",
-        uri: "https://oyster.ignimgs.com/mediawiki/apis.ign.com/the-legend-of-zelda-breath-of-the-wild-2/3/38/Link2.png",
-        userId: "777"
+  {
+        type: "video",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+           userId: "111"
       },
     ],
     votes: {

@@ -208,9 +208,15 @@ const Competition = memo(
     // eslint-disable-next-line react-hooks/exhaustive-deps
     const removeMedia = useCallback((selectedMedia: MediaItemType) => {
       setRateMedias((prevRateMedias) => {
-        const newArray = prevRateMedias.map((item: any) =>
-          item.uri !== selectedMedia.uri ? item : 0
-        );
+        const newArray = prevRateMedias.map((item: any) => {
+          if (item === 0) return 0;
+
+          const isMatch = (item.userId && selectedMedia.userId)
+            ? item.userId === selectedMedia.userId
+            : item.uri === selectedMedia.uri;
+
+          return !isMatch ? item : 0;
+        });
         const firstZeroIndex = newArray.indexOf(0);
         setOrderIndex(firstZeroIndex);
         return newArray;

@@ -67,20 +67,39 @@ function MediaContainer({
     isSelectingRef.current = true;
 
     selectMedia(medias[currentIndex]);
-    const newRateMedias = [...rateMedias!, medias[currentIndex]];
-    const ratedUris = newRateMedias.map((item) => item.uri);
+    const newRateMedias = [...(rateMedias || []), medias[currentIndex]];
+    const isRated = (target: any) => {
+      return newRateMedias.some((rated: any) => {
+        if (target.userId && rated.userId) {
+          return target.userId === rated.userId;
+        }
+        return target.uri === rated.uri;
+      });
+    };
 
-    const nextUnratedIndex = medias.findIndex(
-      (item) => !ratedUris?.includes(item.uri)
-    );
-    if (nextUnratedIndex !== -1) {
+    // Prioritize finding next unrated item AFTER the current one
+    let nextUnratedIndex = -1;
+    for (let i = currentIndex + 1; i < medias.length; i++) {
+      if (!isRated(medias[i])) {
+        nextUnratedIndex = i;
+        break;
+      }
+    }
+
+    // Fallback: search from the beginning if no future items found
+    if (nextUnratedIndex === -1) {
+      nextUnratedIndex = medias.findIndex((item) => !isRated(item));
+    }
+
+    if (nextUnratedIndex !== -1 && nextUnratedIndex !== currentIndex) {
+      setCurrentIndex(nextUnratedIndex);
       scrollViewRef.current?.scrollTo({
         x: nextUnratedIndex * width,
         animated: true,
       });
     }
 
-    // Allow next selection after 200ms
+    // Allow next selection after 500ms
     setTimeout(() => {
       isSelectingRef.current = false;
     }, 500);
