@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { Animated } from 'react-native';
+import { Animated, Platform } from 'react-native';
 import { styles } from './ProgressBar.styles';
 import CloseProgressBar from './CloseProgressBar';
 import OpenProgressBar from './OpenProgressBar';
@@ -46,8 +46,11 @@ const ProgressBar = () => {
         />
     ), [progressPercentage, toggleProgressBar]);
 
+    const isAndroid = Platform.OS === "android";
+    const isLargeInset = insets.top >= 30;
+
     return (
-        <Animated.View style={[styles.container, { height: animatedHeight, backgroundColor: progressBarBackground, marginTop: insets.top + 10 }]}>
+        <Animated.View style={[styles.container, { height: animatedHeight, backgroundColor: progressBarBackground, marginTop: isAndroid ? (isLargeInset ? insets.top + 15 : insets.top + 20) : insets.top + 10 }]}>
             {isOpenProgressBar ? MemoizedOpenProgressBar : MemoizedCloseProgressBar}
         </Animated.View>
     );

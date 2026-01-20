@@ -4,6 +4,7 @@ import {
   View,
   Text,
   StyleSheet,
+  Platform,
 } from "react-native";
 import Logo from "@/assets/icons/logo.svg";
 import Filter from "@/assets/icons/filter.svg";
@@ -80,6 +81,9 @@ const AnimatedHeader = ({
     [clampedOpacityValue, scrollBasedFactor]
   );
 
+  const isAndroid = Platform.OS === "android";
+  const isLargeInset = insets.top >= 30;
+
   return (
     <Animated.View
       style={[
@@ -89,8 +93,17 @@ const AnimatedHeader = ({
           backgroundColor: headerBackground,
           transform: [{ translateY: finalTranslate }],
           paddingLeft: title ? 0 : 21,
-          paddingTop: insets.top,
-          height: 40 + insets.top,
+          paddingTop: isAndroid
+            ? isLargeInset
+              ? insets.top + 5
+              : insets.top + 10
+            : insets.top,
+
+          height: isAndroid
+            ? isLargeInset
+              ? 45 + insets.top
+              : 50 + insets.top
+            : 40 + insets.top,
         },
       ]}
     >

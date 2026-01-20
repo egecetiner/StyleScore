@@ -1,5 +1,5 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, Platform } from "react-native";
 import BackIcon from "@/assets/icons/back.svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ProfileHeaderProps } from "@/utils/types";
@@ -8,6 +8,8 @@ const ProfileHeader = ({ title, icon, onPressIcon, onPressBack }: ProfileHeaderP
   const textColor = useThemeColor("text");
   const headerBackground = useThemeColor("background");
   const insets = useSafeAreaInsets();
+  const headerHeight = Platform.OS === 'android' && insets.top < 30 ? 45 : 40;
+  const headerPaddingTop = Platform.OS === 'android' && insets.top < 30 ? 5 : 0;
 
   // onPressBack varsa OtherProfile, yoksa Profile stilleri
   const isOtherProfile = !!onPressBack;
@@ -16,8 +18,8 @@ const ProfileHeader = ({ title, icon, onPressIcon, onPressBack }: ProfileHeaderP
     styles.profileHeader,
     {
       backgroundColor: headerBackground,
-      paddingTop: insets.top - 5,
-      height: 40 + insets.top,
+      paddingTop: insets.top - 5 + headerPaddingTop,
+      height: headerHeight + insets.top,
     },
   ];
 

@@ -4,8 +4,9 @@ import {
   RefreshControl,
   View,
   ViewToken,
+  Platform,
 } from "react-native";
-import { FlashList, AnimatedFlashList } from "@shopify/flash-list";
+import { AnimatedFlashList } from "@shopify/flash-list";
 import ProgressBar from "@/components/ProgressBar";
 
 import { pollData } from "@/utils/mockData";
@@ -68,9 +69,11 @@ export default function PollsComponent() {
     () => Animated.diffClamp(scrollY, 0, HEADER_HEIGHT + SCROLL_UP_THRESHOLD),
     [scrollY]
   );
+  const isAndroid = Platform.OS === "android";
+  const isLargeInset = insets.top >= 30;
 
   // Calculate total header height including safe area
-  const totalHeaderHeight = HEADER_HEIGHT + insets.top - 5;
+  const totalHeaderHeight = HEADER_HEIGHT + insets.top - 5 + (isAndroid ? (isLargeInset ? 5 : 10) : 0);
 
   // For header visibility factor (used in AnimatedHeader)
   const scrollBasedFactor = useMemo(() =>
