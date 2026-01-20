@@ -178,32 +178,36 @@ const Competition = memo(
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [calculateVotes, resultGender, isVoted, rateMedias, checkMajorityAndShowAnimation]);
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    const handleSelectMedia = useCallback((selectedMedia: MediaItemType) => {
-      setRateMedias((prevRateMedias) => {
-        const shallowCopy = [...prevRateMedias];
-        const mediaIndex = shallowCopy.findIndex((media) => media === selectedMedia);
+    const handleSelectMedia = useCallback(
+      (selectedMedia: MediaItemType) => {
+        setRateMedias((prevRateMedias) => {
+          const shallowCopy = [...prevRateMedias];
+          const mediaIndex = shallowCopy.findIndex(
+            (media) => media === selectedMedia
+          );
 
-        // Get current orderIndex from the closure - we need to calculate based on prevRateMedias
-        const currentOrderIndex = prevRateMedias.indexOf(0);
+          // Get current orderIndex from the closure
+          const currentOrderIndex = orderIndex;
 
-        if (currentOrderIndex === -1) {
-          return prevRateMedias; // No empty slot
-        }
+          if (currentOrderIndex === -1) {
+            return prevRateMedias; // No empty slot
+          }
 
-        if (mediaIndex !== -1) {
-          // Media is already in the array, swap it
-          shallowCopy[mediaIndex] = 0;
-          shallowCopy[currentOrderIndex] = selectedMedia;
-        } else {
-          shallowCopy[currentOrderIndex] = selectedMedia;
-        }
+          if (mediaIndex !== -1) {
+            // Media is already in the array, swap it
+            shallowCopy[mediaIndex] = 0;
+            shallowCopy[currentOrderIndex] = selectedMedia;
+          } else {
+            shallowCopy[currentOrderIndex] = selectedMedia;
+          }
 
-        const firstZeroIndex = shallowCopy.indexOf(0);
-        setOrderIndex(firstZeroIndex);
-        return shallowCopy;
-      });
-    }, []);
+          const firstZeroIndex = shallowCopy.indexOf(0);
+          setOrderIndex(firstZeroIndex);
+          return shallowCopy;
+        });
+      },
+      [orderIndex]
+    );
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
     const removeMedia = useCallback((selectedMedia: MediaItemType) => {
