@@ -81,12 +81,6 @@ function RootLayoutContent() {
                         }}
                       />
                       <Stack.Screen
-                        name="singlePoll"
-                        options={{
-                          headerShown: false
-                        }}
-                      />
-                      <Stack.Screen
                         name="settings"
                         options={{
                           header: () => {

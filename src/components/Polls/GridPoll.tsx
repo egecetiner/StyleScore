@@ -9,14 +9,12 @@ import { Poll } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { styles } from "./Polls.styles";
 import SmallGridItem from "../MediaContainer/SmallGridItem";
-import { router } from "expo-router";
-import { routerPathnames } from "@/utils/constants/routes";
 import { FlashList } from "@shopify/flash-list";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 interface GridPollProps {
-    onItemPress?: (item: Poll, index: number) => void;
+    onItemPress: (item: Poll, index: number) => void;
 }
 
 export default function GridPoll({ onItemPress }: GridPollProps) {
@@ -36,18 +34,7 @@ export default function GridPoll({ onItemPress }: GridPollProps) {
         return (
             <TouchableOpacity
                 style={styles.gridItemContainer}
-                onPress={() => {
-                    if (onItemPress) {
-                        onItemPress(item, index);
-                    } else {
-                        router.navigate({
-                            pathname: routerPathnames.singlePoll,
-                            params: {
-                                id: 1123123,
-                            },
-                        });
-                    }
-                }}
+                onPress={() => onItemPress(item, index)}
             >
                 <SmallGridItem
                     item={item}

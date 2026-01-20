@@ -27,7 +27,7 @@ const StylistsList = () => {
         <TabView
             style={{ backgroundColor, paddingTop: 18 }}
             lazy
-            swipeEnabled
+            swipeEnabled={false}
             removeClippedSubviews
             navigationState={{ index, routes }}
             renderScene={SceneMap({

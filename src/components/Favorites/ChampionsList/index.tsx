@@ -27,7 +27,7 @@ const ChampionsList = () => {
         <TabView
             style={[styles.tabView, { backgroundColor }]}
             lazy
-            swipeEnabled
+            swipeEnabled={false}
             removeClippedSubviews
             navigationState={{ index, routes }}
             renderScene={SceneMap({
