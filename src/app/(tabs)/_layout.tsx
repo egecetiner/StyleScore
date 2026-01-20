@@ -59,6 +59,7 @@ export default function TabLayout() {
 
   return (
     <Tabs
+      backBehavior="none"
       screenListeners={({ navigation, route }) => ({
         tabPress: (e) => {
           const tabNames = ['(profile)', '(favorites)', '(createPoll)', '(home)'];
