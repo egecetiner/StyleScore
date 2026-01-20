@@ -60,12 +60,12 @@ export default function PollsComponent() {
   const scrollY = useRef(new Animated.Value(0)).current;
 
   // diffClamp for bidirectional header animation
-  // This clamps the accumulated scroll delta to [0, HEADER_HEIGHT]
-  // When scrolling down: value increases towards HEADER_HEIGHT (header hides)
-  // When scrolling up: value decreases towards 0 (header shows)
-  // At the top of the list (scrollY <= 0), the header always stays visible
+  // This clamps the accumulated scroll delta to [0, HEADER_HEIGHT + SCROLL_UP_THRESHOLD]
+  // We add a threshold so when scrolling up, it has to traverse the threshold before
+  // the value drops below HEADER_HEIGHT (which is where the header starts showing).
+  const SCROLL_UP_THRESHOLD = 300;
   const clampedScrollY = useMemo(
-    () => Animated.diffClamp(scrollY, 0, HEADER_HEIGHT),
+    () => Animated.diffClamp(scrollY, 0, HEADER_HEIGHT + SCROLL_UP_THRESHOLD),
     [scrollY]
   );
 
