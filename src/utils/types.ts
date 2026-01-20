@@ -223,7 +223,7 @@ export interface BestPiecePollChoiceProps {
   positionAnim: Animated.Value;
   percentage: string;
   isVoted: boolean;
-  handleVote?: () => void;
+  handleVote?: (index?: number) => void;
   style?: StyleProp<ViewStyle>;
   text: string;
   index: number;

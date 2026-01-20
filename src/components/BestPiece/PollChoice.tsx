@@ -35,7 +35,7 @@ const PollChoice = ({
 
   const handleVoteAgain = useCallback(() => {
     setPressChoice(index);
-    handleVote && handleVote();
+    handleVote && handleVote(index);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [handleVote]);
 

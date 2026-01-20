@@ -180,15 +180,17 @@ const BestPiece = memo(
       }
     }, [item.votes, item.medias.length, resultGender, voteCount]);
 
-    const handleVote = useCallback(() => {
+    const handleVote = useCallback((index?: number) => {
       if (Platform.OS === "ios" && !isVoted) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
       if (!isVoted) {
         incrementVoteCount();
         // Check majority before marking as voted
-        // For BestPiece, we use the first media as the "voted" choice since all are selected
-        checkMajorityAndShowAnimation(0);
+        // For BestPiece, we use the voted index to check for majority
+        if (index !== undefined) {
+          checkMajorityAndShowAnimation(index);
+        }
         // @ts-ignore
         item.votedChoice = item.medias;
       }
