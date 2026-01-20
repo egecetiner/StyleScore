@@ -37,7 +37,7 @@ const BadgeItemComponent = ({
                 <View
                     style={[
                         styles.iconContainer,
-                        { opacity: isEarned ? 1 : 0.1 },
+                        { opacity: isEarned ? 1 : 0.2 },
                     ]}
                 >
                     {Icon && <Icon width={width * 0.5} height={width * 0.5} />}
@@ -59,7 +59,7 @@ const BadgeItemComponent = ({
 
                     style={[
                         styles.title,
-                        { color: textColor, opacity: isEarned ? 1 : 0.1, lineHeight: 12 },
+                        { color: textColor, opacity: isEarned ? 1 : 0.2, lineHeight: 12 },
 
                     ]}
                 >
