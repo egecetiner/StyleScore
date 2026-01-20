@@ -10,7 +10,7 @@ const Favorites = () => {
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: background }]}
-      contentContainerStyle={{ justifyContent: "space-between", flexGrow: 1, }}
+      contentContainerStyle={styles.contentContainerStyle}
     >
       <BestStylists />
       <Champions />
@@ -27,6 +27,10 @@ const styles = StyleSheet.create({
       ios: 60,
       default: 40,
     }),
+  },
+  contentContainerStyle: {
+    justifyContent: "space-between",
+    flexGrow: 1,
   },
 });
 
