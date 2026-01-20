@@ -23,7 +23,9 @@ categories.forEach(cat => {
 });
 
 export default function BadgesList({ badges = [] }: Props) {
-    const itemWidth = Dimensions.get("window").width / 3;
+    const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
+
+    const itemWidth = SCREEN_WIDTH / 3;
 
     // Aggregate user badges
     const badgeCounts = useMemo(() => {
@@ -69,6 +71,11 @@ export default function BadgesList({ badges = [] }: Props) {
             contentContainerStyle={styles.listContent}
             // @ts-ignore
             estimatedItemSize={120}
+            drawDistance={400}
+            estimatedListSize={{
+                height: SCREEN_HEIGHT,
+                width: SCREEN_WIDTH
+            }}
         />
     );
 }

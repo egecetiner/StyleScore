@@ -7,19 +7,19 @@ import { useIsFocused } from "@react-navigation/native";
 
 const { width } = Dimensions.get("window");
 
-function VideoItem({
+// Sub-component to handle active player lifecycle
+// This only mounts (and creates a player) when the video is actually visible
+const ActiveVideoPlayer = memo(({
   uri,
-  overlayStyle,
-  selectedStars,
-  currentIndex,
-  itemIndex,
-  isVisible = true,
   isSmall,
-  size,
-  isStop,
-  smallStyle
-}: VideoItemProps) {
-  const isFocused = useIsFocused();
+  shouldPlay,
+  style
+}: {
+  uri: string | number;
+  isSmall?: boolean;
+  shouldPlay: boolean;
+  style: any;
+}) => {
   const isPlayerReleased = useRef(false);
 
   const player = useVideoPlayer(uri, (player) => {
@@ -27,12 +27,9 @@ function VideoItem({
       player.loop = true;
       player.muted = !!isSmall;
     } catch (error) {
-      // Player might be released during initialization
       console.warn('Player initialization error:', error);
     }
   });
-
-  const shouldPlay = isFocused && !isStop && isVisible && itemIndex === currentIndex;
 
   useEffect(() => {
     if (isPlayerReleased.current) return;
@@ -44,7 +41,6 @@ function VideoItem({
         player.pause();
       }
     } catch (error) {
-      // Player was released, mark it and ignore future operations
       isPlayerReleased.current = true;
     }
   }, [shouldPlay, player]);
@@ -59,26 +55,51 @@ function VideoItem({
         player.muted = false;
       }
     } catch (error) {
-      // Player was released, mark it and ignore future operations
       isPlayerReleased.current = true;
     }
   }, [isSmall, player]);
 
-  // Cleanup player on unmount to prevent memory leak
+  // Cleanup player on unmount
   useEffect(() => {
     return () => {
       if (isPlayerReleased.current) return;
-
       try {
         player.pause();
         player.release();
         isPlayerReleased.current = true;
       } catch {
-        // Player already released, ignore
         isPlayerReleased.current = true;
       }
     };
   }, [player]);
+
+  return (
+    <VideoView
+      player={player}
+      style={style}
+      nativeControls={false}
+      contentFit="cover"
+      allowsPictureInPicture={false}
+      startsPictureInPictureAutomatically={false}
+    />
+  );
+});
+
+function VideoItem({
+  uri,
+  overlayStyle,
+  selectedStars,
+  currentIndex,
+  itemIndex,
+  isVisible = true,
+  isSmall,
+  size,
+  isStop,
+  smallStyle
+}: VideoItemProps) {
+  const isFocused = useIsFocused();
+
+  const shouldPlay = isFocused && !isStop && isVisible && itemIndex === currentIndex;
 
   // Pre-calculate styles to avoid inline style objects
   const styleCondition = isSmall
@@ -89,16 +110,19 @@ function VideoItem({
     ? { width: size, height: size }
     : { width, height: "100%" as DimensionValue };
 
-  const shouldRenderVideo = isSmall || (currentIndex === itemIndex);
+  // Only render the player component if it's the current item or small view AND it is visible
+  // We MUST check isVisible to prevent off-screen items from holding a native decoder instance.
+  // Android has a hard limit (e.g. 16) on concurrent decoders, and FlatList keeps many items "mounted".
+  const shouldRenderVideo = (isSmall || (currentIndex === itemIndex)) && isVisible;
 
   return (
     <View style={containerStyle}>
       {shouldRenderVideo ? (
-        <VideoView
-          player={player}
+        <ActiveVideoPlayer
+          uri={uri}
+          isSmall={isSmall}
+          shouldPlay={shouldPlay}
           style={[styles.video, styleCondition]}
-          nativeControls={false}
-          contentFit="cover"
         />
       ) : (
         <View style={[styles.video, styleCondition, { backgroundColor: 'black' }]} />

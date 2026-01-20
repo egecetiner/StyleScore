@@ -1,10 +1,12 @@
 import React from "react";
-import { View, StyleSheet } from "react-native";
+import { View, StyleSheet, Dimensions } from "react-native";
 import { FlashList } from "@shopify/flash-list";
 
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { userData } from "@/utils/mockData";
 import FollowUserItem from "@/components/Profiles/FollowUserItem";
+
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 export default function Followers() {
 
@@ -39,6 +41,11 @@ export default function Followers() {
                 contentContainerStyle={styles.listContent}
                 // @ts-ignore
                 estimatedItemSize={70}
+                drawDistance={400}
+                estimatedListSize={{
+                    height: SCREEN_HEIGHT,
+                    width: SCREEN_WIDTH
+                }}
             />
         </View>
     );

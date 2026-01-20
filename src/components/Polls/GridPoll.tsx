@@ -13,6 +13,8 @@ import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 import { FlashList } from "@shopify/flash-list";
 
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
+
 interface GridPollProps {
     onItemPress?: (item: Poll, index: number) => void;
 }
@@ -27,6 +29,7 @@ export default function GridPoll({ onItemPress }: GridPollProps) {
 
     const viewabilityConfig = useRef({
         itemVisiblePercentThreshold: 50,
+        minimumViewTime: 100,
     }).current;
 
     const renderGridItem = useCallback(({ item, index }: { item: any; index: number }) => {
@@ -67,6 +70,11 @@ export default function GridPoll({ onItemPress }: GridPollProps) {
                 // removeClippedSubviews is default
                 // @ts-ignore
                 estimatedItemSize={150}
+                drawDistance={400}
+                estimatedListSize={{
+                    height: SCREEN_HEIGHT,
+                    width: SCREEN_WIDTH
+                }}
                 viewabilityConfig={viewabilityConfig}
             />
         </View>

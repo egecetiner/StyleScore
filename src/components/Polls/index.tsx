@@ -5,6 +5,7 @@ import {
   View,
   ViewToken,
   Platform,
+  Dimensions,
 } from "react-native";
 import { AnimatedFlashList } from "@shopify/flash-list";
 import ProgressBar from "@/components/ProgressBar";
@@ -25,6 +26,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import StickyProgressLine from "@/components/ProgressBar/StickyProgressLine";
 
 const HEADER_HEIGHT = 45;
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 export default function PollsComponent() {
   const pathname = usePathname();
@@ -119,6 +121,7 @@ export default function PollsComponent() {
 
   const viewabilityConfig = useRef({
     itemVisiblePercentThreshold: 50,
+    minimumViewTime: 100,
   }).current;
 
   const onViewableItemsChanged = useCallback(
@@ -245,6 +248,11 @@ export default function PollsComponent() {
         contentContainerStyle={styles.listStyle}
         // @ts-ignore
         estimatedItemSize={400}
+        drawDistance={400}
+        estimatedListSize={{
+          height: SCREEN_HEIGHT,
+          width: SCREEN_WIDTH
+        }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}

@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   Platform,
   Image,
+  Dimensions,
 } from "react-native";
 import { FlashList } from "@shopify/flash-list";
 import { userData } from "@/utils/mockData";
@@ -21,6 +22,8 @@ import { useCallback, useRef } from "react";
 import * as Haptics from "expo-haptics";
 import { routerPathnames } from "@/utils/constants/routes";
 import { BottomSheetSettingsType } from "@/utils/types";
+
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 export default function Chat() {
   const { t } = useTranslation();
@@ -185,6 +188,11 @@ export default function Chat() {
         renderItem={renderItem}
         // @ts-ignore
         estimatedItemSize={76}
+        drawDistance={400}
+        estimatedListSize={{
+          height: SCREEN_HEIGHT,
+          width: SCREEN_WIDTH
+        }}
         keyExtractor={(item) => item.id.toString()}
         ListFooterComponent={() => (
           <View style={[styles.footer, { backgroundColor: borderColor }]} />

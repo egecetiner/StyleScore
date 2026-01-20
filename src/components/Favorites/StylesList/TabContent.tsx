@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Animated, ViewToken } from "react-native";
+import { View, Text, StyleSheet, Animated, ViewToken, Dimensions } from "react-native";
 import { FlashList, AnimatedFlashList } from "@shopify/flash-list";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import React, { useState, useCallback, useRef } from "react";
@@ -13,6 +13,8 @@ import PollItem from "@/components/Polls/PollItem";
 import { PollsBottomSheetContent } from "@/components/Polls/BottomSheetContents";
 import { useTranslation } from "react-i18next";
 
+
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 const TabContent = ({ type, isActive }: { type: any; isActive: boolean }) => {
   const pathname = usePathname();
@@ -38,6 +40,7 @@ const TabContent = ({ type, isActive }: { type: any; isActive: boolean }) => {
 
   const viewabilityConfig = useRef({
     itemVisiblePercentThreshold: 50,
+    minimumViewTime: 100,
   }).current;
 
   const onViewableItemsChanged = useCallback(
@@ -122,6 +125,11 @@ const TabContent = ({ type, isActive }: { type: any; isActive: boolean }) => {
         viewabilityConfig={viewabilityConfig}
         // @ts-ignore
         estimatedItemSize={400}
+        drawDistance={400}
+        estimatedListSize={{
+          height: SCREEN_HEIGHT,
+          width: SCREEN_WIDTH
+        }}
       />
 
       <CustomBottomSheet

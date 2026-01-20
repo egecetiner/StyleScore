@@ -25,6 +25,7 @@
         "READ_EXTERNAL_STORAGE",
         "WRITE_EXTERNAL_STORAGE"
       ],
+      "largeHeap": true,
       "userInterfaceStyle": "automatic",
       "androidNavigationBar": {
         "enforceContrast": false
