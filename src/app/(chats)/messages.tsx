@@ -10,9 +10,8 @@ import {
   Platform,
   KeyboardAvoidingView,
   Pressable,
-  Dimensions,
+  FlatList,
 } from "react-native";
-import { FlashList } from "@shopify/flash-list";
 import { chatData } from "@/utils/mockData";
 
 import {
@@ -24,8 +23,6 @@ import SettingsContent from "@/components/Polls/BottomSheetContents/SettingsCont
 import *as Haptics from "expo-haptics";
 import { BottomSheetSettingsType } from "@/utils/types";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 export default function Messages() {
   const { t } = useTranslation();
@@ -129,19 +126,11 @@ export default function Messages() {
       keyboardVerticalOffset={-20}
       style={{ flex: 1, backgroundColor: backgroundColor, paddingBottom: buttonContainerPadding }}
     >
-      <FlashList
-        // @ts-ignore
+      <FlatList
         inverted={true}
         contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 12 }}
         data={flatlistData}
         keyExtractor={(item) => item.id.toString()}
-        // @ts-ignore
-        estimatedItemSize={60}
-        drawDistance={400}
-        estimatedListSize={{
-          height: SCREEN_HEIGHT,
-          width: SCREEN_WIDTH
-        }}
         renderItem={({ item, index }) => {
           const showDateHeader = shouldShowDateHeader(item, flatlistData[index - 1]);
           const dateHeader = showDateHeader ? formatDateHeader(item.createdAt) : null;
