@@ -12,7 +12,7 @@ export default function Following() {
 
     const backgroundColor = useThemeColor("background");
     const textColor = useThemeColor("text");
-    const buttonBg = useThemeColor("buttonBackground");
+    const buttonBg = useThemeColor("buttonDisabledBackground");
     const followBg = useThemeColor("rateColor");
 
     const colors = React.useMemo(() => ({
