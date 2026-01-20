@@ -99,11 +99,10 @@ export default function AddContentComponent() {
       uri = uri.replace("file://", "content://");
     }
 
-    if (media.some((item: any) => item.assetId === result.assets[0].assetId)) {
+    if (media.some((item: any) => item.fileName === result.assets[0].fileName)) {
       showToast(t("mediaExistError"), { variant: "error" });
       return;
     }
-
     setMedia((prevMedia) => [...prevMedia, result.assets[0]]);
   };
 
