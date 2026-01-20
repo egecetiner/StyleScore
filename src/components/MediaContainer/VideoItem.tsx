@@ -1,5 +1,5 @@
-import { useEffect, memo, useRef } from "react";
-import { View, Text, Dimensions, DimensionValue, Animated } from "react-native";
+import { useEffect, memo, useRef, useState } from "react";
+import { View, Text, Dimensions, DimensionValue, Animated, AppState, AppStateStatus } from "react-native";
 import { styles } from "./MediaContainer.styles";
 import { VideoItemProps } from "@/utils/types";
 import { useVideoPlayer, VideoView } from "expo-video";
@@ -98,8 +98,19 @@ function VideoItem({
   smallStyle
 }: VideoItemProps) {
   const isFocused = useIsFocused();
+  const [isAppActive, setIsAppActive] = useState(AppState.currentState === 'active');
 
-  const shouldPlay = isFocused && !isStop && isVisible && itemIndex === currentIndex;
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (nextAppState) => {
+      setIsAppActive(nextAppState === 'active');
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, []);
+
+  const shouldPlay = isFocused && !isStop && isVisible && itemIndex === currentIndex && isAppActive;
 
   // Pre-calculate styles to avoid inline style objects
   const styleCondition = isSmall
