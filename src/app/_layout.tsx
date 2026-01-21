@@ -12,7 +12,7 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { useColorScheme, StyleSheet } from "react-native";
+import { useColorScheme, StyleSheet, Platform } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { AppProvider } from "@/context/AppContext";
@@ -20,6 +20,17 @@ import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import DetailsHeader from "@/components/Headers/DetailsHeader";
 import { AuthProvider } from "@/context/AuthContext";
 import { useCheckNetwork } from "@/utils/hooks/useCheckNetwork";
+import { PostHogProvider, usePostHog } from "posthog-react-native";
+import * as Sentry from '@sentry/react-native';
+
+// Initialize Sentry
+Sentry.init({
+  dsn: 'https://2b0c1cf1815a421cf7434e9351fa301f@o4510748639690752.ingest.de.sentry.io/4510748646178896',
+  environment: __DEV__ ? 'development' : 'production',
+  tracesSampleRate: 1.0,
+  enableAutoSessionTracking: true,
+  sessionTrackingIntervalMillis: 10000,
+});
 
 SplashScreen.preventAutoHideAsync().catch((e) => {
   console.warn('Error preventing auto hide splash screen', e);
@@ -44,6 +55,29 @@ function NetworkChecker() {
 function RootLayoutContent() {
   const colorScheme = useColorScheme();
   const { t } = useTranslation();
+  const posthog = usePostHog();
+
+  // Send test event to verify PostHog integration
+  useEffect(() => {
+    if (posthog) {
+      posthog.capture('app_opened', {
+        platform: 'react-native',
+        timestamp: new Date().toISOString(),
+      });
+      console.log('✅ PostHog test event sent: app_opened');
+    }
+
+    // Send test error to verify Sentry integration
+    try {
+      throw new Error('🧪 Sentry Test Error - StyleScore App Opened Successfully!');
+    } catch (error) {
+      Sentry.captureException(error, {
+        tags: { test: true, platform: Platform.OS },
+        level: 'info',
+      });
+      console.log('✅ Sentry test error sent');
+    }
+  }, [posthog]);
 
   return (
     <KeyboardProvider>
@@ -159,9 +193,25 @@ export default function RootLayout() {
 
   // Only render the content component after i18n is ready
   return (
-    <QueryClientProvider client={queryClient}>
-      <RootLayoutContent />
-    </QueryClientProvider>
+    <PostHogProvider
+      apiKey="phc_dEhk2qDUw37Fh4W791XwE8tBImHWRH9Bior0ZqzfjCQ"
+      options={{
+        host: "https://eu.i.posthog.com",
+        enableSessionReplay: true,
+        sessionReplayConfig: {
+          maskAllTextInputs: false,
+          maskAllImages: false,
+          maskAllSandboxedViews: false,// iOS only
+          captureLog: true, // Android only
+          captureNetworkTelemetry: true, // iOS only
+          throttleDelayMs: 1000,
+        },
+      }}
+    >
+      <QueryClientProvider client={queryClient}>
+        <RootLayoutContent />
+      </QueryClientProvider>
+    </PostHogProvider>
   );
 }
 

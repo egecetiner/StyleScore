@@ -76,7 +76,15 @@
       "expo-localization",
       "expo-web-browser",
       "./plugins/withDisableDarkMode",
-      "./plugins/withTransparentNavBar"
+      "./plugins/withTransparentNavBar",
+      [
+        "@sentry/react-native/expo",
+        {
+          "url": "https://sentry.io/",
+          "project": "react-native",
+          "organization": "stylescore"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
