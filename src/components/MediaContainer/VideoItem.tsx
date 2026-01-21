@@ -1,5 +1,5 @@
 import { useEffect, memo, useRef, useState } from "react";
-import { View, Text, Dimensions, DimensionValue, Animated, AppState, AppStateStatus } from "react-native";
+import { View, Text, Dimensions, DimensionValue, Animated, AppState, Platform } from "react-native";
 import { styles } from "./MediaContainer.styles";
 import { VideoItemProps } from "@/utils/types";
 import { useVideoPlayer, VideoView } from "expo-video";
@@ -81,6 +81,12 @@ const ActiveVideoPlayer = memo(({
       contentFit="cover"
       allowsPictureInPicture={false}
       startsPictureInPictureAutomatically={false}
+      // Hibrit yaklaşım: Small itemlarda textureView (z-ordering fix)
+      // Büyük itemlarda surfaceView (daha performanslı, power efficient)
+      {...(Platform.OS === 'android' && {
+        surfaceType: isSmall ? 'textureView' : 'surfaceView',
+        useExoShutter: false,
+      })}
     />
   );
 });
@@ -121,9 +127,10 @@ function VideoItem({
     ? { width: size, height: size }
     : { width, height: "100%" as DimensionValue };
 
-  // Only render the player component if it's the current item or small view AND it is visible
-  // We MUST check isVisible to prevent off-screen items from holding a native decoder instance.
-  // Android has a hard limit (e.g. 16) on concurrent decoders, and FlatList keeps many items "mounted".
+  // CRITICAL: Only render the player component if it's the current item or small view AND it is visible
+  // This prevents off-screen items from holding a native decoder instance.
+  // Android has a hard limit (e.g. 16-32) on concurrent decoders, and FlatList keeps many items "mounted".
+  // Without this check, scrolling through a long video list will crash the app.
   const shouldRenderVideo = (isSmall || (currentIndex === itemIndex)) && isVisible;
 
   return (
