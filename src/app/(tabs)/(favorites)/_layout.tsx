@@ -18,7 +18,7 @@ export default function FavoritesRouter() {
         name="stylists"
         options={{
           header: (props) => {
-            return <DetailsHeader title={props?.route?.params?.title} />;
+            return <DetailsHeader title={(props?.route?.params as any)?.title} />;
           },
         }}
       />
@@ -26,7 +26,7 @@ export default function FavoritesRouter() {
         name="champs"
         options={{
           header: (props) => {
-            return <DetailsHeader title={props?.route?.params?.title} />;
+            return <DetailsHeader title={(props?.route?.params as any)?.title} />;
           },
         }}
       />
@@ -34,7 +34,7 @@ export default function FavoritesRouter() {
         name="bestStyles"
         options={{
           header: (props) => {
-            return <DetailsHeader title={props?.route?.params?.title} />;
+            return <DetailsHeader title={(props?.route?.params as any)?.title} />;
           },
         }}
       />

@@ -32,6 +32,7 @@ import ResponsesIcon from "@/assets/icons/responses.svg";
 import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 import { truncateName } from "@/utils/scripts/basicScripts";
+import { usePostHog } from "posthog-react-native";
 
 const RateIt = memo(
   ({
@@ -52,6 +53,8 @@ const RateIt = memo(
     const { t } = useTranslation();
     const { incrementVoteCount, voteCount } = useAppContext();
     const overlayOpacity = useRef(new Animated.Value(0)).current;
+
+    const posthog = usePostHog();
 
     useEffect(() => {
       if (item.votedChoice) {
@@ -147,6 +150,12 @@ const RateIt = memo(
         checkMajorityAndShowAnimation(selectedStars);
         // @ts-ignore
         item.votedChoice = selectedStars;
+
+        posthog?.capture("vote_casted", {
+          poll_id: item.id,
+          poll_type: PollType.RateIt,
+          value: selectedStars,
+        });
       }
       setIsVoted(true);
       calculateVotes(resultGender);
@@ -171,7 +180,7 @@ const RateIt = memo(
           pollType={PollType.RateIt}
           title={item.title}
           openPollSettings={() =>
-            openPollSettings(openBottomSheet, item, isVoted)
+            openPollSettings(posthog, openBottomSheet, item, isVoted)
           }
         />
         <MediaContainer
@@ -215,7 +224,7 @@ const RateIt = memo(
               <TouchableOpacity
                 activeOpacity={1}
                 style={styles.iconButton}
-                onPress={() => openResults(openBottomSheet, item, isVoted)}
+                onPress={() => openResults(posthog, openBottomSheet, item, isVoted)}
               >
                 <ResponsesIcon width={20} height={20} color={text} />
                 <Text style={[styles.voteNumber, { color: text }]}>
@@ -226,7 +235,7 @@ const RateIt = memo(
                 <TouchableOpacity
                   activeOpacity={1}
                   style={styles.iconButtonWithMargin}
-                  onPress={() => openComment(openBottomSheet, item, isVoted)}
+                  onPress={() => openComment(posthog, openBottomSheet, item, isVoted)}
                 >
                   <CommentIcon width={20} height={20} color={text} />
                   <Text style={[styles.voteNumber, { color: text }]}>

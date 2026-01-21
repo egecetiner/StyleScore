@@ -8,7 +8,7 @@ import { DefaultTheme, ThemeProvider as NavigationThemeProvider } from "@react-n
 import { ThemeProvider } from "@/context/ThemeContext";
 import { ToastProvider } from "@/context/ToastContext";
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { Stack, usePathname } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
@@ -57,6 +57,8 @@ function RootLayoutContent() {
   const { t } = useTranslation();
   const posthog = usePostHog();
 
+  const pathname = usePathname();
+
   // Send test event to verify PostHog integration
   useEffect(() => {
     if (posthog) {
@@ -78,6 +80,13 @@ function RootLayoutContent() {
       console.log('✅ Sentry test error sent');
     }
   }, [posthog]);
+
+  // Track screen views
+  useEffect(() => {
+    if (posthog && pathname) {
+      posthog.screen(pathname);
+    }
+  }, [posthog, pathname]);
 
   return (
     <KeyboardProvider>

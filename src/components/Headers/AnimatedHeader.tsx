@@ -16,6 +16,7 @@ import { userData } from "@/utils/mockData";
 import { routerPathnames } from "@/utils/constants/routes";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useMemo } from "react";
+import { usePostHog } from "posthog-react-native";
 
 const HEADER_HEIGHT = 45;
 
@@ -29,6 +30,7 @@ const AnimatedHeader = ({
   const headerBackground = useThemeColor("headerBackground");
   const { title } = useLocalSearchParams();
   const insets = useSafeAreaInsets();
+  const posthog = usePostHog();
 
   // When scrollY is 0 or negative (at top of list), header should be fully visible
   // We create a factor that interpolates from 1 (no override) to 0 (force visible) based on scrollY
@@ -114,7 +116,12 @@ const AnimatedHeader = ({
 
         <View style={styles.rightIcons}>
           <TouchableOpacity
-            onPress={() => router.navigate(routerPathnames.chat)}
+            onPress={() => {
+              posthog?.capture("header_chat_clicked", {
+                non_read_count: userData.nonReadChatCount
+              });
+              router.navigate(routerPathnames.chat);
+            }}
             style={styles.chatIconContainer}
           >
             {userData.nonReadChatCount > 0 && (
@@ -128,7 +135,10 @@ const AnimatedHeader = ({
           </TouchableOpacity>
 
           <TouchableOpacity
-            onPress={setOpenFilters}
+            onPress={() => {
+              posthog?.capture("header_filter_clicked");
+              setOpenFilters();
+            }}
             style={styles.filterIconContainer}
           >
             <Filter color={textColor} />

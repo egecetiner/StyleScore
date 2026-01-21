@@ -30,6 +30,7 @@ import ResponsesIcon from "@/assets/icons/responses.svg";
 import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 import { truncateName } from "@/utils/scripts/basicScripts";
+import { usePostHog } from "posthog-react-native";
 
 const { width } = Dimensions.get("window");
 
@@ -52,6 +53,8 @@ const BestPiece = memo(
       percentages: Array(pollChoiceCount).fill("0"),
       positions: Array(pollChoiceCount).fill(componentWidth),
     }));
+
+    const posthog = usePostHog();
 
     const [isVoted, setIsVoted] = useState(false);
     const [showPointsAnimation, setShowPointsAnimation] = useState(false);
@@ -190,6 +193,13 @@ const BestPiece = memo(
         // For BestPiece, we use the voted index to check for majority
         if (index !== undefined) {
           checkMajorityAndShowAnimation(index);
+
+          posthog?.capture("vote_casted", {
+            poll_id: item.id,
+            poll_type: PollType.BestPiece,
+            voted_item_id: item.medias[index]?.uri,
+            value: index,
+          });
         }
         // @ts-ignore
         item.votedChoice = item.medias;
@@ -236,7 +246,7 @@ const BestPiece = memo(
           title={item.title}
           pollType={PollType.BestPiece}
           openPollSettings={() =>
-            openPollSettings(openBottomSheet, item, isVoted)
+            openPollSettings(posthog, openBottomSheet, item, isVoted)
           }
         />
         <MediaContainer isVisible={isVisible} medias={item.medias} />
@@ -264,7 +274,7 @@ const BestPiece = memo(
           <TouchableOpacity
             activeOpacity={1}
             style={styles.iconButton}
-            onPress={() => openResults(openBottomSheet, item, isVoted)}
+            onPress={() => openResults(posthog, openBottomSheet, item, isVoted)}
           >
             <ResponsesIcon width={20} height={20} color={text} />
             <Text style={[styles.voteNumber, { color: text }]}>
@@ -274,7 +284,7 @@ const BestPiece = memo(
           {item.commentsAllowed && <TouchableOpacity
             activeOpacity={1}
             style={styles.iconButtonWithMargin}
-            onPress={() => openComment(openBottomSheet, item, isVoted)}
+            onPress={() => openComment(posthog, openBottomSheet, item, isVoted)}
           >
             <CommentIcon width={20} height={20} color={text} />
             <Text style={[styles.voteNumber, { color: text }]}>

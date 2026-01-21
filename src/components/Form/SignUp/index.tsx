@@ -21,8 +21,7 @@ import EmailField from "@/components/Form/EmailField";
 import { useTranslation } from "react-i18next";
 import { styles } from "./SignUp.styles";
 import { useToast } from "@/context/ToastContext";
-
-
+import { usePostHog } from "posthog-react-native";
 
 type FormValues = {
     email: string;
@@ -33,6 +32,7 @@ export default function SignUpComponent() {
     const { t } = useTranslation();
     const { showToast } = useToast();
     const navigation = useNavigation();
+    const posthog = usePostHog();
 
     const SignUpSchema = useMemo(() => Yup.object({
         email: Yup.string().email(t("auth.validation.invalidEmail")).required(t("auth.validation.required")),
@@ -71,6 +71,7 @@ export default function SignUpComponent() {
             : 940 - Dimensions.get("window").height;
 
     const onSubmit = async (values: FormValues) => {
+        posthog?.capture("signup_attempt", { email: values.email });
         try {
             // Mock API check - replace with actual API call
             // For demo: existing@test.com is already registered
@@ -78,6 +79,7 @@ export default function SignUpComponent() {
             const userExists = values.email === mockExistingEmail;
 
             if (userExists) {
+                posthog?.capture("signup_failed", { email: values.email, reason: "user_exists" });
                 setError("email", {
                     type: "manual",
                     message: t("auth.errors.userExists"),
@@ -85,6 +87,7 @@ export default function SignUpComponent() {
                 return;
             }
 
+            posthog?.capture("signup_success", { email: values.email });
             showToast(t("verificationSent"), {
                 title: t("congrats"),
                 variant: "success",

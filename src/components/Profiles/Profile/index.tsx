@@ -22,6 +22,8 @@ import ProfileRow from "./ProfileRow";
 import ProfileTabBar from "./ProfileTabBar";
 import BadgesList from "../Badges/BadgesList";
 import ProfileFeedList from "../ProfileFeedList";
+import { useAuthContext } from "@/context/AuthContext";
+import { usePostHog } from "posthog-react-native";
 
 export default function ProfileComponent() {
   const textColor = useThemeColor("text");
@@ -34,6 +36,9 @@ export default function ProfileComponent() {
     { key: "badges", icon: TrophyIcon, activeIcon: TrophyFilledIcon },
     { key: "votes", icon: ResponsesIcon, activeIcon: ResponsesFillIcon },
   ]);
+
+  const { user } = useAuthContext();
+  const posthog = usePostHog();
 
   // View mode state for grid/feed toggle
   const [viewMode, setViewMode] = useState<"grid" | "feed">("grid");
@@ -64,6 +69,15 @@ export default function ProfileComponent() {
   // Memoize feed data to prevent re-creation
   const feedData = useMemo(() => pollData as Poll[], []);
 
+  const handleIndexChange = useCallback((index: number) => {
+    setIndex(index);
+    posthog?.capture("profile_tab_switched", {
+      tab_index: index,
+      tab_name: routes[index].key,
+      profile_type: "own",
+    });
+  }, [routes]);
+
   return (
     <View style={[styles.container, { backgroundColor: background }]}>
       {/* Grid View - always mounted */}
@@ -88,13 +102,13 @@ export default function ProfileComponent() {
           removeClippedSubviews
           navigationState={{ index, routes }}
           renderScene={renderScene}
-          onIndexChange={setIndex}
+          onIndexChange={handleIndexChange}
           initialLayout={{ width: layout.width }}
           renderTabBar={(props) => (
             <ProfileTabBar
               navigationState={props.navigationState}
               position={props.position}
-              setIndex={setIndex}
+              setIndex={handleIndexChange}
             />
           )}
         />

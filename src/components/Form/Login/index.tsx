@@ -24,6 +24,7 @@ import * as Yup from "yup";
 import PasswordField from "@/components/Form/PasswordField";
 import EmailField from "@/components/Form/EmailField";
 import { styles } from "./Login.styles";
+import { usePostHog } from "posthog-react-native";
 
 type LoginFormValues = {
   email: string;
@@ -35,6 +36,7 @@ export default function LoginComponent() {
   const navigation = useNavigation();
   const router = useRouter();
   const { t } = useTranslation();
+  const posthog = usePostHog();
 
   const LoginSchema = useMemo(() => Yup.object({
     email: Yup.string()
@@ -72,6 +74,7 @@ export default function LoginComponent() {
   const isDisabled = !isValid || isSubmitting;
 
   const onSubmit = async (values: LoginFormValues) => {
+    posthog?.capture("login_attempt", { email: values.email });
     try {
       // Mock API check - replace with actual API call
       // For demo: test@test.com works, other emails show error
@@ -79,6 +82,7 @@ export default function LoginComponent() {
       const isValidCredentials = values.email === mockRegisteredEmail;
 
       if (!isValidCredentials) {
+        posthog?.capture("login_failed", { email: values.email, reason: "invalid_credentials" });
         setError("email", {
           type: "manual",
           message: t("auth.errors.invalidCredentials")
@@ -87,6 +91,7 @@ export default function LoginComponent() {
       }
 
       await login(userData);
+      posthog?.capture("login_success", { email: values.email });
 
       Keyboard.dismiss();
 

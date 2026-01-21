@@ -21,6 +21,7 @@ import OtherProfileTabBar from "./OtherProfileTabBar";
 import BadgesList from "../Badges/BadgesList";
 import { useTranslation } from "react-i18next";
 import ProfileFeedList from "../ProfileFeedList";
+import { usePostHog } from "posthog-react-native";
 
 interface Props {
     userId?: string;
@@ -38,6 +39,16 @@ export default function OtherProfileComponent({ userId }: Props) {
         { key: "outfits", icon: GridIcon, activeIcon: GridFilledIcon },
         { key: "badges", icon: TrophyIcon, activeIcon: TrophyFilledIcon },
     ]);
+    const posthog = usePostHog();
+
+    const handleIndexChange = useCallback((index: number) => {
+        setIndex(index);
+        posthog?.capture("profile_tab_switched", {
+            tab_index: index,
+            tab_name: routes[index].key,
+            profile_type: "other",
+        });
+    }, [routes]);
 
     // View mode state for grid/feed toggle
     const [viewMode, setViewMode] = useState<"grid" | "feed">("grid");
@@ -151,13 +162,13 @@ export default function OtherProfileComponent({ userId }: Props) {
                     removeClippedSubviews
                     navigationState={{ index, routes: routes as any }}
                     renderScene={renderScene}
-                    onIndexChange={setIndex}
+                    onIndexChange={handleIndexChange}
                     initialLayout={{ width: layout.width }}
                     renderTabBar={(props) => (
                         <OtherProfileTabBar
                             navigationState={props.navigationState}
                             position={props.position}
-                            setIndex={setIndex}
+                            setIndex={handleIndexChange}
                         />
                     )}
                 />

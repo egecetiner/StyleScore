@@ -37,6 +37,7 @@ import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 import { truncateName } from "@/utils/scripts/basicScripts";
+import { usePostHog } from "posthog-react-native";
 
 const { width } = Dimensions.get("window");
 
@@ -60,6 +61,9 @@ const HotOrNot = memo(
       percentages: Array(2).fill("0"), // [hotPercentage, notPercentage]
       positions: Array(2).fill(componentWidth), // [hotPosition, notPosition]
     }));
+
+    const posthog = usePostHog();
+
     const positionAnims = useMemo(
       () => [
         new Animated.Value(componentWidth), // hot
@@ -176,6 +180,11 @@ const HotOrNot = memo(
       // @ts-ignore
       item.votedChoice = HotOrNotEnums.HOT;
       checkMajorityAndShowAnimation(HotOrNotEnums.HOT);
+      posthog?.capture("vote_casted", {
+        poll_id: item.id,
+        poll_type: PollType.HotOrNot,
+        value: HotOrNotEnums.HOT,
+      });
       handleCommonEvents();
     }, [calculateVotes, checkMajorityAndShowAnimation]);
 
@@ -183,6 +192,11 @@ const HotOrNot = memo(
       // @ts-ignore
       item.votedChoice = HotOrNotEnums.NOT;
       checkMajorityAndShowAnimation(HotOrNotEnums.NOT);
+      posthog?.capture("vote_casted", {
+        poll_id: item.id,
+        poll_type: PollType.HotOrNot,
+        value: HotOrNotEnums.NOT,
+      });
       handleCommonEvents();
     }, [calculateVotes, checkMajorityAndShowAnimation]);
 
@@ -233,7 +247,7 @@ const HotOrNot = memo(
           title={item.title}
           pollType={PollType.HotOrNot}
           openPollSettings={() =>
-            openPollSettings(openBottomSheet, item, isVoted)
+            openPollSettings(posthog, openBottomSheet, item, isVoted)
           }
         />
         <MediaContainer isVisible={isVisible} medias={item.medias} />
@@ -249,7 +263,7 @@ const HotOrNot = memo(
           <TouchableOpacity
             activeOpacity={1}
             style={styles.iconButton}
-            onPress={() => openResults(openBottomSheet, item, isVoted)}
+            onPress={() => openResults(posthog, openBottomSheet, item, isVoted)}
           >
             <ResponsesIcon width={20} height={20} color={text} />
             <Text style={[styles.voteNumber, { color: text }]}>
@@ -259,7 +273,7 @@ const HotOrNot = memo(
           {item.commentsAllowed && <TouchableOpacity
             activeOpacity={1}
             style={styles.iconButtonWithMargin}
-            onPress={() => openComment(openBottomSheet, item, isVoted)}
+            onPress={() => openComment(posthog, openBottomSheet, item, isVoted)}
           >
             <CommentIcon width={20} height={20} color={text} />
             <Text style={[styles.voteNumber, { color: text }]}>

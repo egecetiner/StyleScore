@@ -21,6 +21,7 @@ import {
   openPollSettings,
   openResults,
 } from "@/utils/scripts/openBottomSheet";
+import { usePostHog } from "posthog-react-native";
 
 const Competition = memo(
   ({
@@ -39,6 +40,8 @@ const Competition = memo(
     const [voteData, setVoteData] = useState(Array(4).fill("0"));
     const [rateMedias, setRateMedias] = useState<any[]>(Array(4).fill(0));
     const [orderIndex, setOrderIndex] = useState(0);
+
+    const posthog = usePostHog();
 
     const calculateVotes = useCallback(
       (gender: Array<string>, currentRateMedias?: any[]) => {
@@ -103,7 +106,7 @@ const Competition = memo(
     }, [item.votedChoice, isVoteRequired, resultGender]);
 
     const openPollSettingsCallback = useCallback(() => {
-      openPollSettings(openBottomSheet, item, isVoted);
+      openPollSettings(posthog, openBottomSheet, item, isVoted);
     }, [openBottomSheet, item, isVoted]);
 
     const [pointsEarned, setPointsEarned] = useState(0);
@@ -172,6 +175,12 @@ const Competition = memo(
         checkMajorityAndShowAnimation(rateMedias);
         // @ts-ignore
         item.votedChoice = rateMedias;
+
+        posthog?.capture("vote_casted", {
+          poll_id: item.id,
+          poll_type: PollType.Competition,
+          voted_item_id: rateMedias.map((m: any) => m?.id || 0),
+        });
       }
       setIsVoted(true);
       calculateVotes(resultGender);
@@ -180,6 +189,12 @@ const Competition = memo(
 
     const handleSelectMedia = useCallback(
       (selectedMedia: MediaItemType) => {
+        posthog?.capture("competition_media_selected", {
+          poll_id: item.id,
+          media_uri: selectedMedia.uri,
+          target_slot: orderIndex,
+        });
+
         setRateMedias((prevRateMedias) => {
           const shallowCopy = [...prevRateMedias];
           const mediaIndex = shallowCopy.findIndex(
@@ -211,6 +226,11 @@ const Competition = memo(
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
     const removeMedia = useCallback((selectedMedia: MediaItemType) => {
+      posthog?.capture("competition_media_removed", {
+        poll_id: item.id,
+        media_uri: selectedMedia.uri,
+      });
+
       setRateMedias((prevRateMedias) => {
         const newArray = prevRateMedias.map((item: any) => {
           if (item === 0) return 0;
@@ -226,6 +246,21 @@ const Competition = memo(
         return newArray;
       });
     }, []);
+
+    const handlePollChoiceClick = useCallback((value: number | ((prevState: number) => number)) => {
+      let newIndex: number;
+      if (typeof value === 'function') {
+        newIndex = value(orderIndex);
+      } else {
+        newIndex = value;
+      }
+
+      posthog?.capture("competition_slot_selected", {
+        poll_id: item.id,
+        slot_index: newIndex,
+      });
+      setOrderIndex(newIndex);
+    }, [orderIndex]);
 
     return (
       <View style={[styles.container, { borderColor, marginBottom: isVoted ? 0 : 16 }]}>
@@ -270,7 +305,7 @@ const Competition = memo(
               }
               removeMedia={removeMedia}
               orderIndex={orderIndex}
-              setOrderIndex={setOrderIndex}
+              setOrderIndex={handlePollChoiceClick}
             />
           ))}
         </View>
@@ -280,7 +315,7 @@ const Competition = memo(
             <TouchableOpacity
               activeOpacity={1}
               style={styles.iconButton}
-              onPress={() => openResults(openBottomSheet, item, isVoted)}
+              onPress={() => openResults(posthog, openBottomSheet, item, isVoted)}
             >
               <ResponsesIcon width={20} height={20} color={text} />
               <Text style={[styles.voteNumber, { color: text }]}>
@@ -292,7 +327,7 @@ const Competition = memo(
               <TouchableOpacity
                 activeOpacity={1}
                 style={styles.iconButtonWithMargin}
-                onPress={() => openComment(openBottomSheet, item, isVoted)}
+                onPress={() => openComment(posthog, openBottomSheet, item, isVoted)}
               >
                 <CommentIcon width={20} height={20} color={text} />
                 <Text style={[styles.voteNumber, { color: text }]}>
@@ -305,7 +340,7 @@ const Competition = memo(
               <TouchableOpacity
                 activeOpacity={1}
                 style={styles.iconButtonWithMargin}
-                onPress={() => openGoProfile(openBottomSheet, item, isVoted)}
+                onPress={() => openGoProfile(posthog, openBottomSheet, item, isVoted)}
               >
                 <GoProfileIcon height={20} color={text} />
                 <Text style={[styles.voteNumber, { color: text }]}>{t("profiles")}</Text>
