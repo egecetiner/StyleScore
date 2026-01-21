@@ -84,6 +84,7 @@ export const ChangePasswordSheet = memo(({ setBottomSheetType }: any) => {
       <View style={{ marginTop: 16 }}>
         <BottomSheetTextInput
           autoCorrect={false}
+          autoCapitalize="none"
           autoComplete="off"
           spellCheck={false}
           keyboardType="default"
@@ -138,6 +139,7 @@ export const ChangePasswordSheet = memo(({ setBottomSheetType }: any) => {
           textContentType="oneTimeCode"
           secureTextEntry={!isVisibleNew}
           placeholder={t("auth.newPassword")}
+          autoCapitalize="none"
           onChangeText={handleNewPasswordChange}
           value={newPassword}
           style={[

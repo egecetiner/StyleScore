@@ -41,6 +41,7 @@ const PasswordField = ({
                         <TextInput
                             placeholder={"******"}
                             value={field.value}
+                            autoCapitalize="none"
                             onChangeText={field.onChange}
                             style={[
                                 styles.textInput,
