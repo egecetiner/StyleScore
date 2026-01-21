@@ -1,4 +1,11 @@
-import auth, { FirebaseAuthTypes } from "@react-native-firebase/auth";
+import {
+  getAuth,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signOut,
+  FirebaseAuthTypes
+} from "@react-native-firebase/auth";
 import {
   createContext,
   useContext,
@@ -22,23 +29,27 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [authLoading, setAuthLoading] = useState(true);
 
   useEffect(() => {
-    const subscriber = auth().onAuthStateChanged((user) => {
+    const auth = getAuth();
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
       if (authLoading) setAuthLoading(false);
     });
-    return subscriber; // unsubscribe on unmount
+    return unsubscribe; // unsubscribe on unmount
   }, [authLoading]);
 
   const login = async (email: string, password: string) => {
-    await auth().signInWithEmailAndPassword(email, password);
+    const auth = getAuth();
+    await signInWithEmailAndPassword(auth, email, password);
   };
 
   const signup = async (email: string, password: string) => {
-    await auth().createUserWithEmailAndPassword(email, password);
+    const auth = getAuth();
+    await createUserWithEmailAndPassword(auth, email, password);
   };
 
   const logout = async () => {
-    await auth().signOut();
+    const auth = getAuth();
+    await signOut(auth);
   };
 
   return (
