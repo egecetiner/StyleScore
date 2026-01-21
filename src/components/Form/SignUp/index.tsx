@@ -14,6 +14,7 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
 import { useNavigation } from "expo-router";
+import { useAuthContext } from "@/context/AuthContext";
 import { routerPathnames } from "@/utils/constants/routes";
 import { resetToPath } from "@/utils/helpers/navigationDispatch";
 import PasswordField from "@/components/Form/PasswordField";
@@ -70,37 +71,38 @@ export default function SignUpComponent() {
             ? 100
             : 940 - Dimensions.get("window").height;
 
+    const { signup } = useAuthContext();
+
     const onSubmit = async (values: FormValues) => {
         posthog?.capture("signup_attempt", { email: values.email });
         try {
-            // Mock API check - replace with actual API call
-            // For demo: existing@test.com is already registered
-            const mockExistingEmail = "existing@test.com";
-            const userExists = values.email === mockExistingEmail;
-
-            if (userExists) {
-                posthog?.capture("signup_failed", { email: values.email, reason: "user_exists" });
-                setError("email", {
-                    type: "manual",
-                    message: t("auth.errors.userExists"),
-                });
-                return;
-            }
+            await signup(values.email, values.password);
 
             posthog?.capture("signup_success", { email: values.email });
-            showToast(t("verificationSent"), {
+            showToast(t("congrats"), {
                 title: t("congrats"),
                 variant: "success",
                 duration: 2500,
             });
 
-            setTimeout(() => {
-                resetToPath(navigation, routerPathnames.login);
-            }, 2000);
-        } catch {
+            resetToPath(navigation, routerPathnames.home);
+
+        } catch (error: any) {
+            console.error(error);
+            let errorMessage = t("auth.errors.networkError");
+
+            if (error.code === 'auth/email-already-in-use') {
+                errorMessage = t("auth.errors.userExists");
+                posthog?.capture("signup_failed", { email: values.email, reason: "user_exists" });
+            } else if (error.code === 'auth/weak-password') {
+                errorMessage = t("auth.validation.minChars", { count: 6 });
+            } else if (error.code === 'auth/invalid-email') {
+                errorMessage = t("auth.validation.invalidEmail");
+            }
+
             setError("email", {
                 type: "manual",
-                message: t("auth.errors.networkError"),
+                message: errorMessage,
             });
         }
     };

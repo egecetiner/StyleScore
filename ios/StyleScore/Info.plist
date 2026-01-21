@@ -31,6 +31,12 @@
           <string>com.anonymous.StyleScore</string>
         </array>
       </dict>
+      <dict>
+        <key>CFBundleURLSchemes</key>
+        <array>
+          <string>com.googleusercontent.apps.439884814059-htiaakt1n9s91jmaurqsanp6lmb2i2o2</string>
+        </array>
+      </dict>
     </array>
     <key>CFBundleVersion</key>
     <string>1</string>

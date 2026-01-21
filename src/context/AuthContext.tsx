@@ -1,4 +1,4 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import auth, { FirebaseAuthTypes } from "@react-native-firebase/auth";
 import {
   createContext,
   useContext,
@@ -8,48 +8,41 @@ import {
 } from "react";
 
 interface AuthContextType {
-  user: any;
+  user: FirebaseAuthTypes.User | null;
   authLoading: boolean;
-  login: (userData: any) => Promise<void>;
+  login: (email: string, password: string) => Promise<void>;
+  signup: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState<FirebaseAuthTypes.User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
 
   useEffect(() => {
-    const loadUser = async () => {
-      const json = await AsyncStorage.getItem("user");
-      if (json) {
-        const parsed = JSON.parse(json);
+    const subscriber = auth().onAuthStateChanged((user) => {
+      setUser(user);
+      if (authLoading) setAuthLoading(false);
+    });
+    return subscriber; // unsubscribe on unmount
+  }, [authLoading]);
 
-        // Burada backend'e istek atıp kullanıcıyı doğrula
-        // const response = await fetch(`https://your-api.com/users/${parsed.token}`);
-        // const valid = await response.ok;
-        const valid = true;
-        if (valid) setUser(parsed);
-        else await AsyncStorage.removeItem("user");
-      }
-      setAuthLoading(false);
-    };
-    loadUser();
-  }, []);
+  const login = async (email: string, password: string) => {
+    await auth().signInWithEmailAndPassword(email, password);
+  };
 
-  const login = async (userData: any) => {
-    await AsyncStorage.setItem("user", JSON.stringify(userData));
-    setUser(userData);
+  const signup = async (email: string, password: string) => {
+    await auth().createUserWithEmailAndPassword(email, password);
   };
 
   const logout = async () => {
-    await AsyncStorage.removeItem("user");
-    setUser(null);
+    await auth().signOut();
   };
 
   return (
-    <AuthContext.Provider value={{ login, logout, authLoading, user }}>
+    <AuthContext.Provider value={{ login, signup, logout, authLoading, user }}>
       {children}
     </AuthContext.Provider>
   );

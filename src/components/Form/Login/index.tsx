@@ -12,7 +12,6 @@ import GoogleIcon from "@/assets/icons/google.svg";
 import AppleIcon from "@/assets/icons/apple.svg";
 import ScrollWrapper from "@/components/ScrollWrapper";
 import { useNavigation, useRouter } from "expo-router";
-import { userData } from "@/utils/mockData";
 import { useAuthContext } from "@/context/AuthContext";
 import { routerPathnames } from "@/utils/constants/routes";
 import { useTranslation } from "react-i18next";
@@ -76,36 +75,25 @@ export default function LoginComponent() {
   const onSubmit = async (values: LoginFormValues) => {
     posthog?.capture("login_attempt", { email: values.email });
     try {
-      // Mock API check - replace with actual API call
-      // For demo: test@test.com works, other emails show error
-      const mockRegisteredEmail = "egeecetiner@gmail.com";
-      const isValidCredentials = values.email === mockRegisteredEmail;
-
-      if (!isValidCredentials) {
-        posthog?.capture("login_failed", { email: values.email, reason: "invalid_credentials" });
-        setError("email", {
-          type: "manual",
-          message: t("auth.errors.invalidCredentials")
-        });
-        return;
-      }
-
-      await login(userData);
+      await login(values.email, values.password);
       posthog?.capture("login_success", { email: values.email });
 
       Keyboard.dismiss();
+      resetToPath(navigation, routerPathnames.home);
+    } catch (error: any) {
+      console.error(error);
+      let errorMessage = t("auth.errors.networkError");
 
-      if (!userData.lastStepDone) {
-        resetToPath(navigation, routerPathnames.lastStep);
-      } else if (!userData.welcomeDone) {
-        resetToPath(navigation, routerPathnames.welcome);
-      } else {
-        resetToPath(navigation, routerPathnames.home);
+      if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+        errorMessage = t("auth.errors.invalidCredentials");
+        posthog?.capture("login_failed", { email: values.email, reason: "invalid_credentials" });
+      } else if (error.code === 'auth/invalid-email') {
+        errorMessage = t("auth.validation.invalidEmail");
       }
-    } catch {
+
       setError("email", {
         type: "manual",
-        message: t("auth.errors.networkError")
+        message: errorMessage
       });
     }
   };
