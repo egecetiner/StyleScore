@@ -69,16 +69,7 @@ function RootLayoutContent() {
       console.log('✅ PostHog test event sent: app_opened');
     }
 
-    // Send test error to verify Sentry integration
-    try {
-      throw new Error('🧪 Sentry Test Error - StyleScore App Opened Successfully!');
-    } catch (error) {
-      Sentry.captureException(error, {
-        tags: { test: true, platform: Platform.OS },
-        level: 'info',
-      });
-      console.log('✅ Sentry test error sent');
-    }
+
   }, [posthog]);
 
   // Track screen views
