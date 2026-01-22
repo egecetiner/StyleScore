@@ -3,7 +3,6 @@ import {
   View,
   Text,
   TouchableOpacity,
-  Alert,
 } from "react-native";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 
@@ -24,6 +23,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import CustomBottomSheet from "@/components/CustomBottomSheet";
 import { SelectableList } from "@/components/SelectableList";
 import { ChangePasswordSheet } from "@/components/ChangePasswordSheet";
+import { DeleteAccountSheet } from "@/components/DeleteAccountSheet";
 import GenericButton from "@/components/GenericButton";
 
 import { languages } from "@/utils/scripts/localization";
@@ -37,6 +37,8 @@ export enum SheetStep {
   changePassword,
   passwordChanged,
   changeLanguage,
+  deleteAccount,
+  deleteAccountReauth,
 }
 
 const SettingsComponent = () => {
@@ -131,6 +133,38 @@ const SettingsComponent = () => {
           />
         );
 
+      case SheetStep.deleteAccount:
+        return (
+          <DeleteAccountSheet
+            onCancel={handleDismiss}
+            onDelete={async (password) => {
+              try {
+                await deleteAccount(password);
+                handleDismiss();
+                resetToPath(navigation, routerPathnames.signup);
+              } catch (error: any) {
+                if (error?.code === "auth/requires-recent-login") {
+                  setBottomSheetType(SheetStep.deleteAccountReauth);
+                }
+                throw error;
+              }
+            }}
+          />
+        );
+
+      case SheetStep.deleteAccountReauth:
+        return (
+          <DeleteAccountSheet
+            onCancel={handleDismiss}
+            onDelete={async (password) => {
+              await deleteAccount(password);
+              handleDismiss();
+              resetToPath(navigation, routerPathnames.signup);
+            }}
+            requiresPassword
+          />
+        );
+
       default:
         return null;
     }
@@ -163,56 +197,7 @@ const SettingsComponent = () => {
     {
       title: t("deleteAccount"),
       icon: <DeleteAccountIcon color={textColor} />,
-      onPress: () => {
-        Alert.alert(
-          t("deleteAccount"),
-          t("deleteAccountConfirmation"),
-          [
-            {
-              text: t("cancel"),
-              style: "cancel",
-            },
-            {
-              text: t("delete"),
-              style: "destructive",
-              onPress: async () => {
-                try {
-                  await deleteAccount();
-                  resetToPath(navigation, routerPathnames.signup);
-                } catch (error: any) {
-                  console.error("Delete account error", error);
-
-                  // Handle requires-recent-login error
-                  if (error?.code === 'auth/requires-recent-login') {
-                    Alert.prompt(
-                      t("reauthRequired"),
-                      t("reauthRequiredMessage"),
-                      [
-                        {
-                          text: t("cancel"),
-                          style: "cancel",
-                        },
-                        {
-                          text: t("continue"),
-                          onPress: async (password?: string) => {
-                            try {
-                              await deleteAccount(password);
-                              resetToPath(navigation, routerPathnames.signup);
-                            } catch (retryError) {
-                              console.error("Delete retry error", retryError);
-                            }
-                          },
-                        },
-                      ],
-                      "secure-text"
-                    );
-                  }
-                }
-              },
-            },
-          ]
-        );
-      },
+      onPress: () => openSheet(SheetStep.deleteAccount),
       containerStyle: { paddingLeft: 48, marginLeft: 0 },
     },
   ];
