@@ -1,0 +1,273 @@
+import { prisma } from '../config/database.js';
+import { redis, RedisKeys } from '../config/redis.js';
+import { NotFoundError } from '../middleware/errorHandler.js';
+import { trackEvent } from '../utils/analytics.js';
+import { chunkArray } from '../utils/helpers.js';
+
+/**
+ * Follow a user
+ */
+export async function followUser(
+    followerId: string,
+    followingId: string
+): Promise<{ success: boolean }> {
+    if (followerId === followingId) {
+        throw new Error('Cannot follow yourself');
+    }
+
+    // Check if already following
+    const existingFollow = await prisma.follow.findUnique({
+        where: {
+            followerId_followingId: {
+                followerId,
+                followingId,
+            },
+        },
+    });
+
+    if (existingFollow) {
+        return { success: true }; // Already following
+    }
+
+    // Use transaction to ensure consistency
+    await prisma.$transaction(async (tx) => {
+        // Create follow relationship
+        await tx.follow.create({
+            data: {
+                followerId,
+                followingId,
+            },
+        });
+
+        // Increment following count for follower
+        await tx.user.update({
+            where: { id: followerId },
+            data: { followingCount: { increment: 1 } },
+        });
+
+        // Increment followers count for following
+        await tx.user.update({
+            where: { id: followingId },
+            data: { followersCount: { increment: 1 } },
+        });
+
+        // Create notification
+        await tx.notification.create({
+            data: {
+                userId: followingId,
+                type: 'NEW_FOLLOWER',
+                title: 'New Follower',
+                body: 'You have a new follower!',
+                data: { userId: followerId },
+            },
+        });
+    });
+
+    // Add recent polls from following to follower's feed
+    await addFollowingPollsToFeed(followerId, followingId);
+
+    trackEvent(followerId, 'user_followed', { followingId });
+
+    return { success: true };
+}
+
+/**
+ * Unfollow a user
+ */
+export async function unfollowUser(
+    followerId: string,
+    followingId: string
+): Promise<{ success: boolean }> {
+    const existingFollow = await prisma.follow.findUnique({
+        where: {
+            followerId_followingId: {
+                followerId,
+                followingId,
+            },
+        },
+    });
+
+    if (!existingFollow) {
+        return { success: true }; // Not following anyway
+    }
+
+    await prisma.$transaction(async (tx) => {
+        // Delete follow relationship
+        await tx.follow.delete({
+            where: {
+                followerId_followingId: {
+                    followerId,
+                    followingId,
+                },
+            },
+        });
+
+        // Decrement following count for follower
+        await tx.user.update({
+            where: { id: followerId },
+            data: { followingCount: { decrement: 1 } },
+        });
+
+        // Decrement followers count for following
+        await tx.user.update({
+            where: { id: followingId },
+            data: { followersCount: { decrement: 1 } },
+        });
+    });
+
+    // Remove following's polls from follower's feed
+    await removeFollowingPollsFromFeed(followerId, followingId);
+
+    return { success: true };
+}
+
+/**
+ * Get followers of a user
+ */
+export async function getFollowers(
+    userId: string,
+    cursor?: string,
+    limit = 20
+): Promise<{
+    users: Array<{ id: string; username: string; displayName: string | null; avatarUrl: string | null }>;
+    nextCursor: string | null;
+}> {
+    const follows = await prisma.follow.findMany({
+        where: { followingId: userId },
+        include: {
+            follower: {
+                select: {
+                    id: true,
+                    username: true,
+                    displayName: true,
+                    avatarUrl: true,
+                },
+            },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: limit + 1,
+        ...(cursor && {
+            cursor: { id: cursor },
+            skip: 1,
+        }),
+    });
+
+    const hasMore = follows.length > limit;
+    const items = hasMore ? follows.slice(0, -1) : follows;
+
+    return {
+        users: items.map((f) => f.follower),
+        nextCursor: hasMore ? items[items.length - 1].id : null,
+    };
+}
+
+/**
+ * Get users that a user is following
+ */
+export async function getFollowing(
+    userId: string,
+    cursor?: string,
+    limit = 20
+): Promise<{
+    users: Array<{ id: string; username: string; displayName: string | null; avatarUrl: string | null }>;
+    nextCursor: string | null;
+}> {
+    const follows = await prisma.follow.findMany({
+        where: { followerId: userId },
+        include: {
+            following: {
+                select: {
+                    id: true,
+                    username: true,
+                    displayName: true,
+                    avatarUrl: true,
+                },
+            },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: limit + 1,
+        ...(cursor && {
+            cursor: { id: cursor },
+            skip: 1,
+        }),
+    });
+
+    const hasMore = follows.length > limit;
+    const items = hasMore ? follows.slice(0, -1) : follows;
+
+    return {
+        users: items.map((f) => f.following),
+        nextCursor: hasMore ? items[items.length - 1].id : null,
+    };
+}
+
+/**
+ * Get all user IDs that a user is following
+ */
+export async function getFollowingIds(userId: string): Promise<string[]> {
+    const follows = await prisma.follow.findMany({
+        where: { followerId: userId },
+        select: { followingId: true },
+    });
+
+    return follows.map((f) => f.followingId);
+}
+
+/**
+ * Add recent polls from following to feed (called when following)
+ */
+async function addFollowingPollsToFeed(
+    followerId: string,
+    followingId: string
+): Promise<void> {
+    // Get recent polls from the followed user (last 50)
+    const recentPolls = await prisma.poll.findMany({
+        where: {
+            creatorId: followingId,
+            status: 'ACTIVE',
+        },
+        select: { id: true, createdAt: true },
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+    });
+
+    if (recentPolls.length === 0) return;
+
+    const feedKey = RedisKeys.userFollowingFeed(followerId);
+
+    // Add polls to feed with timestamp as score
+    const pipeline = redis.pipeline();
+    for (const poll of recentPolls) {
+        pipeline.zadd(feedKey, poll.createdAt.getTime(), poll.id);
+    }
+
+    // Keep only last 500 items in feed
+    pipeline.zremrangebyrank(feedKey, 0, -501);
+
+    await pipeline.exec();
+}
+
+/**
+ * Remove following's polls from feed (called when unfollowing)
+ */
+async function removeFollowingPollsFromFeed(
+    followerId: string,
+    followingId: string
+): Promise<void> {
+    // Get all polls from the unfollowed user
+    const polls = await prisma.poll.findMany({
+        where: { creatorId: followingId },
+        select: { id: true },
+    });
+
+    if (polls.length === 0) return;
+
+    const feedKey = RedisKeys.userFollowingFeed(followerId);
+
+    // Remove in chunks to avoid command too long error
+    const chunks = chunkArray(polls.map((p) => p.id), 100);
+
+    for (const chunk of chunks) {
+        await redis.zrem(feedKey, ...chunk);
+    }
+}

@@ -1,50 +1,71 @@
-# Welcome to your Expo app 👋
+# StyleScore
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A fashion and style rating social media application.
 
-## Get started
+## Project Structure
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-    npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+StyleScore/
+├── frontend/     # React Native (Expo) mobile app
+├── backend/      # Node.js/Express API server
+└── README.md
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Frontend
 
-## Learn more
+React Native mobile application built with Expo.
 
-To learn more about developing your project with Expo, look at the following resources:
+### Tech Stack
+- React Native with Expo
+- TypeScript
+- Firebase Authentication
+- Expo Router for navigation
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### Getting Started
 
-## Join the community
+```bash
+cd frontend
+yarn install
+npx expo start
+```
 
-Join our community of developers creating universal apps.
+## Backend
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Node.js REST API server.
+
+### Tech Stack
+- Node.js with Express
+- TypeScript
+- Prisma ORM
+- PostgreSQL
+- Redis for caching
+- Socket.io for real-time features
+- Cloudinary for image storage
+
+### Getting Started
+
+```bash
+cd backend
+npm install
+npm run dev
+```
+
+### Environment Variables
+
+Create a `.env` file in the backend directory with the following variables:
+
+```env
+DATABASE_URL=
+REDIS_URL=
+FIREBASE_PROJECT_ID=
+FIREBASE_PRIVATE_KEY=
+FIREBASE_CLIENT_EMAIL=
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+SENTRY_DSN=
+```
+
+## License
+
+MIT License

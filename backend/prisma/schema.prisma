@@ -1,0 +1,306 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============ USERS ============
+model User {
+  id              String    @id // Firebase UID
+  email           String    @unique
+  username        String    @unique
+  displayName     String?
+  bio             String?
+  avatarUrl       String?
+  gender          Gender    @default(OTHER)
+  isVerified      Boolean   @default(false)
+  reviewStatus    ReviewStatus @default(PENDING)
+
+  // Onboarding Status
+  lastStepDone    Boolean   @default(false)
+  welcomeDone     Boolean   @default(false)
+
+  // Denormalized counts for fast reads
+  followersCount  Int       @default(0)
+  followingCount  Int       @default(0)
+  pollsCount      Int       @default(0)
+  votesCount      Int       @default(0)
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  // Relations
+  polls           Poll[]
+  votes           Vote[]
+  comments        Comment[]
+  commentLikes    CommentLike[]
+  badges          Badge[]
+  followers       Follow[]  @relation("following")
+  following       Follow[]  @relation("follower")
+  sentMessages    Message[] @relation("sender")
+  receivedMessages Message[] @relation("receiver")
+  notifications   Notification[]
+
+  @@index([username])
+  @@index([createdAt])
+  @@index([isVerified])
+}
+
+enum Gender {
+  MEN
+  WOMEN
+  NONBINARY
+  OTHER
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// ============ POLLS ============
+model Poll {
+  id              String    @id @default(cuid())
+  creatorId       String
+  creator         User      @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  
+  type            PollType
+  title           String?
+  status          PollStatus @default(ACTIVE)
+  
+  // Poll settings
+  commentsAllowed Boolean   @default(true)
+  messagesAllowed Boolean   @default(true)
+  
+  // Denormalized for fast feeds
+  voteCount       Int       @default(0)
+  commentCount    Int       @default(0)
+  messageCount    Int       @default(0)
+  popularityScore Float     @default(0)
+  
+  // Competition-specific fields
+  isReady         Boolean   @default(true) // For competition: all participants joined
+  participants    String[]  @default([])   // Array of user IDs for competition polls
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  expiresAt       DateTime?
+  
+  // Relations
+  media           Media[]
+  votes           Vote[]
+  comments        Comment[]
+  
+  @@index([creatorId])
+  @@index([type])
+  @@index([status])
+  @@index([popularityScore(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+}
+
+enum PollType {
+  HOT_OR_NOT
+  BEST_PIECE
+  RATE_IT
+  COMPETITION
+}
+
+enum PollStatus {
+  ACCUMULATING  // Competition waiting for participants
+  ACTIVE
+  ENDED
+}
+
+// ============ MEDIA ============
+model Media {
+  id        String    @id @default(cuid())
+  pollId    String
+  poll      Poll      @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  
+  url       String
+  type      MediaType
+  order     Int       @default(0)
+  userId    String?   // For competition: media owner
+  hasLeft   Boolean   @default(false) // If contestant left the competition
+  
+  createdAt DateTime  @default(now())
+  
+  @@index([pollId])
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+}
+
+// ============ VOTES ============
+model Vote {
+  id        String    @id @default(cuid())
+  pollId    String
+  poll      Poll      @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  voterId   String
+  voter     User      @relation(fields: [voterId], references: [id], onDelete: Cascade)
+  
+  // Vote choice stored as JSONB for flexibility
+  // HOT_OR_NOT: { choice: "HOT" | "NOT" }
+  // BEST_PIECE: { rankings: { first: 0, second: 1, third: 2, fourth: 3 } }
+  // RATE_IT: { ratings: [{ mediaIndex: 0, score: 5 }, ...] }
+  // COMPETITION: { rankings: [0, 2, 1, 3] } // order of media indices
+  choice    Json
+  
+  voterGender Gender
+  
+  createdAt DateTime  @default(now())
+  
+  @@unique([pollId, voterId]) // Prevent double voting
+  @@index([pollId])
+  @@index([voterId])
+}
+
+// ============ COMMENTS ============
+model Comment {
+  id          String    @id @default(cuid())
+  pollId      String
+  poll        Poll      @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  commentorId String
+  commentor   User      @relation(fields: [commentorId], references: [id], onDelete: Cascade)
+  
+  content     String
+  likeCount   Int       @default(0)
+  
+  likes       CommentLike[]
+  
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  @@index([pollId])
+  @@index([commentorId])
+  @@index([createdAt(sort: Desc)])
+}
+
+model CommentLike {
+  id        String   @id @default(cuid())
+  commentId String
+  comment   Comment  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt DateTime @default(now())
+  
+  @@unique([commentId, userId])
+  @@index([commentId])
+}
+
+// ============ SOCIAL GRAPH ============
+model Follow {
+  id          String    @id @default(cuid())
+  followerId  String
+  follower    User      @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  followingId String
+  following   User      @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
+  
+  createdAt   DateTime  @default(now())
+  
+  @@unique([followerId, followingId])
+  @@index([followerId])
+  @@index([followingId])
+}
+
+// ============ BADGES ============
+model Badge {
+  id        String        @id @default(cuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  category  BadgeCategory
+  timeframe BadgeTimeframe
+  rank      Int           // 1, 2, or 3
+  
+  awardedAt DateTime      @default(now())
+  periodStart DateTime    // Start of the period this badge covers
+  periodEnd   DateTime    // End of the period
+  
+  @@index([userId])
+  @@index([awardedAt(sort: Desc)])
+  @@index([category, timeframe])
+}
+
+enum BadgeCategory {
+  STYLIST   // Top voters
+  CHAMPION  // Most votes received
+  STYLE     // Best ratings received
+}
+
+enum BadgeTimeframe {
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+// ============ MESSAGES (CHAT) ============
+model Message {
+  id          String    @id @default(cuid())
+  senderId    String
+  sender      User      @relation("sender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiverId  String
+  receiver    User      @relation("receiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  
+  content     String
+  isRead      Boolean   @default(false)
+  
+  createdAt   DateTime  @default(now())
+  
+  @@index([senderId, receiverId])
+  @@index([receiverId, isRead])
+  @@index([createdAt(sort: Desc)])
+}
+
+// ============ CONVERSATIONS ============
+model Conversation {
+  id            String    @id @default(cuid())
+  participantA  String    // Always the smaller user ID
+  participantB  String    // Always the larger user ID
+  
+  lastMessageAt DateTime  @default(now())
+  lastMessage   String?
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@unique([participantA, participantB])
+  @@index([participantA])
+  @@index([participantB])
+  @@index([lastMessageAt(sort: Desc)])
+}
+
+// ============ NOTIFICATIONS ============
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  type      NotificationType
+  title     String
+  body      String
+  data      Json?            // Additional data (pollId, userId, etc.)
+  isRead    Boolean          @default(false)
+  
+  createdAt DateTime         @default(now())
+  
+  @@index([userId, isRead])
+  @@index([createdAt(sort: Desc)])
+}
+
+enum NotificationType {
+  NEW_FOLLOWER
+  NEW_VOTE
+  NEW_COMMENT
+  POLL_ENDED
+  BADGE_EARNED
+  COMPETITION_READY
+  NEW_MESSAGE
+}

@@ -1,0 +1,221 @@
+import { prisma } from '../config/database.js';
+import { redis, RedisKeys } from '../config/redis.js';
+import { CreateUserInput, UpdateUserInput, UserProfile } from '../types/index.js';
+import { ConflictError, NotFoundError } from '../middleware/errorHandler.js';
+import { normalizeUsername } from '../utils/helpers.js';
+import { trackEvent, identifyUser } from '../utils/analytics.js';
+import type { Gender } from '@prisma/client';
+
+/**
+ * Create a new user (sync with Firebase)
+ */
+export async function createUser(input: CreateUserInput & { id: string }): Promise<UserProfile> {
+    const normalizedUsername = normalizeUsername(input.username);
+
+    // Check if username already exists
+    const existingUser = await prisma.user.findFirst({
+        where: {
+            OR: [
+                { id: input.id },
+                { username: normalizedUsername },
+                { email: input.email },
+            ],
+        },
+    });
+
+    if (existingUser) {
+        if (existingUser.id === input.id) {
+            // User already exists, return existing profile
+            return mapToUserProfile(existingUser);
+        }
+        if (existingUser.username === normalizedUsername) {
+            throw ConflictError('Username already taken');
+        }
+        if (existingUser.email === input.email) {
+            throw ConflictError('Email already registered');
+        }
+    }
+
+    const user = await prisma.user.create({
+        data: {
+            id: input.id,
+            email: input.email,
+            username: normalizedUsername,
+            displayName: input.displayName,
+            gender: input.gender || 'OTHER',
+            avatarUrl: input.avatarUrl,
+        },
+    });
+
+    // Track signup event
+    trackEvent(user.id, 'user_signup', { gender: user.gender });
+    identifyUser(user.id, {
+        email: user.email,
+        username: user.username,
+        gender: user.gender,
+    });
+
+    return mapToUserProfile(user);
+}
+
+/**
+ * Get user by ID
+ */
+export async function getUserById(userId: string): Promise<UserProfile | null> {
+    const user = await prisma.user.findUnique({
+        where: { id: userId },
+    });
+
+    return user ? mapToUserProfile(user) : null;
+}
+
+/**
+ * Get user by username
+ */
+export async function getUserByUsername(username: string): Promise<UserProfile | null> {
+    const user = await prisma.user.findUnique({
+        where: { username: normalizeUsername(username) },
+    });
+
+    return user ? mapToUserProfile(user) : null;
+}
+
+/**
+ * Update user profile
+ */
+export async function updateUser(
+    userId: string,
+    input: UpdateUserInput
+): Promise<UserProfile> {
+    // Check if new username is taken
+    if (input.username) {
+        const normalizedUsername = normalizeUsername(input.username);
+        const existing = await prisma.user.findFirst({
+            where: {
+                username: normalizedUsername,
+                NOT: { id: userId },
+            },
+        });
+
+        if (existing) {
+            throw ConflictError('Username already taken');
+        }
+        input.username = normalizedUsername;
+    }
+
+    const user = await prisma.user.update({
+        where: { id: userId },
+        data: input,
+    });
+
+    return mapToUserProfile(user);
+}
+
+/**
+ * Delete user
+ */
+export async function deleteUser(userId: string): Promise<void> {
+    await prisma.user.delete({
+        where: { id: userId },
+    });
+
+    // Optional: Trigger any cleanup (e.g., redis keys, analytics)
+    trackEvent(userId, 'user_deleted');
+}
+
+/**
+ * Get user profile with follow status
+ */
+export async function getUserProfile(
+    userId: string,
+    viewerId?: string
+): Promise<UserProfile | null> {
+    const user = await prisma.user.findUnique({
+        where: { id: userId },
+    });
+
+    if (!user) return null;
+
+    const profile = mapToUserProfile(user);
+
+    // Check if viewer is following this user
+    if (viewerId && viewerId !== userId) {
+        const follow = await prisma.follow.findUnique({
+            where: {
+                followerId_followingId: {
+                    followerId: viewerId,
+                    followingId: userId,
+                },
+            },
+        });
+        profile.isFollowing = !!follow;
+    }
+
+    return profile;
+}
+
+/**
+ * Search users by username
+ */
+export async function searchUsers(
+    query: string,
+    limit = 20
+): Promise<UserProfile[]> {
+    const users = await prisma.user.findMany({
+        where: {
+            username: {
+                contains: query.toLowerCase(),
+                mode: 'insensitive',
+            },
+        },
+        take: limit,
+        orderBy: { followersCount: 'desc' },
+    });
+
+    return users.map(mapToUserProfile);
+}
+
+/**
+ * Check if displayName is available
+ */
+export async function checkDisplayNameAvailability(displayName: string): Promise<boolean> {
+    const existingUser = await prisma.user.findFirst({
+        where: { displayName: displayName },
+    });
+    return !existingUser;
+}
+
+/**
+ * Helper to map Prisma user to UserProfile
+ */
+function mapToUserProfile(user: {
+    id: string;
+    username: string;
+    displayName: string | null;
+    bio: string | null;
+    avatarUrl: string | null;
+    gender: Gender;
+    isVerified: boolean;
+    followersCount: number;
+    followingCount: number;
+    pollsCount: number;
+    createdAt: Date;
+    lastStepDone: boolean;
+    welcomeDone: boolean;
+}): UserProfile {
+    return {
+        id: user.id,
+        username: user.username,
+        displayName: user.displayName,
+        bio: user.bio,
+        avatarUrl: user.avatarUrl,
+        gender: user.gender,
+        isVerified: user.isVerified,
+        followersCount: user.followersCount,
+        followingCount: user.followingCount,
+        pollsCount: user.pollsCount,
+        createdAt: user.createdAt,
+        lastStepDone: user.lastStepDone,
+        welcomeDone: user.welcomeDone,
+    };
+}
