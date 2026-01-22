@@ -72,6 +72,7 @@ export interface PollBase {
   comments: CommentItem[];
   creatorId?: number
   votedChoice?: any
+  hasVoted?: boolean
 }
 
 export interface CommentItem {

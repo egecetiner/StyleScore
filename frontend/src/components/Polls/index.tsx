@@ -27,7 +27,7 @@ import { PollsBottomSheetContent } from "./BottomSheetContents";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import StickyProgressLine from "@/components/ProgressBar/StickyProgressLine";
 import { useTranslation } from "react-i18next";
-import { useDiscoverFeed, getAllFeedItemsFromInfiniteData } from "@/api/queries/useFeedQueries";
+import { useDiscoverFeed, useFeedItems } from "@/api/queries/useFeedQueries";
 
 const HEADER_HEIGHT = 45;
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
@@ -57,8 +57,8 @@ export default function PollsComponent() {
     isRefetching,
   } = useDiscoverFeed();
 
-  // Transform data to Poll array
-  const fetchedPollData = getAllFeedItemsFromInfiniteData(data);
+  // Transform data to Poll array (memoized)
+  const fetchedPollData = useFeedItems(data);
 
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
   // Ref to avoid recreating renderPollItem callback on every visibility change
@@ -196,6 +196,14 @@ export default function PollsComponent() {
     { useNativeDriver: true }
   );
 
+  // Stable keyExtractor to prevent re-renders
+  const keyExtractor = useCallback((item: Poll) => item.id.toString(), []);
+
+  // Override item layout for better performance
+  const overrideItemLayout = useCallback((layout: { span?: number; size?: number }, item: Poll) => {
+    layout.size = 450; // Estimated height for each poll item
+  }, []);
+
   // Load more when reaching end of list
   const loadMore = useCallback(() => {
     if (hasNextPage && !isLoading && !isFetchingNextPage) {
@@ -285,21 +293,24 @@ export default function PollsComponent() {
         showsVerticalScrollIndicator={false}
         data={fetchedPollData}
         renderItem={renderPollItem}
-        keyExtractor={(item) => item.id.toString()}
+        keyExtractor={keyExtractor}
         disableScrollViewPanResponder={true}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         extraData={visibleItemIds}
         contentContainerStyle={styles.listStyle}
         // @ts-ignore
-        estimatedItemSize={400}
-        drawDistance={400}
+        estimatedItemSize={450}
+        drawDistance={SCREEN_HEIGHT * 2}
         estimatedListSize={{
           height: SCREEN_HEIGHT,
           width: SCREEN_WIDTH
         }}
         onEndReached={loadMore}
-        onEndReachedThreshold={0.5}
+        onEndReachedThreshold={0.7}
+        // Memory optimizations
+        removeClippedSubviews={true}
+        overrideItemLayout={overrideItemLayout}
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}

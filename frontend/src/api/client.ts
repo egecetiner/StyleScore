@@ -218,7 +218,6 @@ export interface PollResponse {
     voteCount: number;
     commentCount: number;
     messageCount: number;
-    popularityScore: number;
     isReady: boolean;
     participants: string[];
     createdAt: string;
@@ -398,7 +397,7 @@ export const castVote = async (data: VoteParams): Promise<void> => {
  */
 export const followUser = async (userId: string): Promise<void> => {
     const headers = await getHeaders();
-    const response = await fetch(`${API_URL}/follow/${userId}`, {
+    const response = await fetch(`${API_URL}/users/${userId}/follow`, {
         method: 'POST',
         headers,
     });
@@ -414,7 +413,7 @@ export const followUser = async (userId: string): Promise<void> => {
  */
 export const unfollowUser = async (userId: string): Promise<void> => {
     const headers = await getHeaders();
-    const response = await fetch(`${API_URL}/follow/${userId}`, {
+    const response = await fetch(`${API_URL}/users/${userId}/follow`, {
         method: 'DELETE',
         headers,
     });
@@ -438,7 +437,7 @@ export const getFollowers = async (userId: string, cursor?: string, limit = 20):
     if (cursor) params.append('cursor', cursor);
     if (limit) params.append('limit', limit.toString());
 
-    const response = await fetch(`${API_URL}/follow/${userId}/followers?${params.toString()}`, {
+    const response = await fetch(`${API_URL}/users/${userId}/followers?${params.toString()}`, {
         method: 'GET',
         headers,
     });
@@ -469,7 +468,7 @@ export const getFollowing = async (userId: string, cursor?: string, limit = 20):
     if (cursor) params.append('cursor', cursor);
     if (limit) params.append('limit', limit.toString());
 
-    const response = await fetch(`${API_URL}/follow/${userId}/following?${params.toString()}`, {
+    const response = await fetch(`${API_URL}/users/${userId}/following?${params.toString()}`, {
         method: 'GET',
         headers,
     });

@@ -58,11 +58,27 @@ async function getVotedPollIds(userId: string): Promise<Set<string>> {
 }
 
 /**
+ * Get recent voted poll IDs (limited for performance)
+ * Only fetches the most recent N votes to avoid slow queries with heavy voters
+ */
+async function getRecentVotedPollIds(userId: string, limit: number): Promise<Set<string>> {
+    const votes = await prisma.vote.findMany({
+        where: { voterId: userId },
+        select: { pollId: true },
+        orderBy: { createdAt: 'desc' },
+        take: limit,
+    });
+    return new Set(votes.map(v => v.pollId));
+}
+
+/**
  * Get discover feed (chronological, newest first)
  * Filters out:
  * - User's own polls
  * - Blocked users' polls
  * - Already voted polls
+ * 
+ * OPTIMIZED: Parallel queries + limited vote fetch
  */
 export async function getDiscoverFeed(
     userId?: string,
@@ -70,27 +86,28 @@ export async function getDiscoverFeed(
     limit = 20,
     pollType?: PollType
 ): Promise<FeedResult> {
-    // Get exclusion lists if user is logged in
-    let excludeCreatorIds: string[] = [];
-    let excludePollIds: string[] = [];
-    
-    if (userId) {
-        // Get blocked user IDs
-        const blockedIds = await getBlockedUserIds(userId);
-        excludeCreatorIds = [userId, ...Array.from(blockedIds)];
-        
-        // Get already voted poll IDs
-        const votedPollIds = await getVotedPollIds(userId);
-        excludePollIds = Array.from(votedPollIds);
-    }
-
-    // Decode cursor (timestamp-based for chronological order)
+    // Decode cursor first (no DB call)
     let cursorDate: Date | undefined;
     if (cursor) {
         const decoded = decodeCursor<{ ts: number }>(cursor);
         if (decoded) {
             cursorDate = new Date(decoded.ts);
         }
+    }
+
+    // Get exclusion lists in PARALLEL if user is logged in
+    let excludeCreatorIds: string[] = [];
+    let excludePollIds: string[] = [];
+    
+    if (userId) {
+        // Run both queries in parallel
+        const [blockedIds, votedPollIds] = await Promise.all([
+            getBlockedUserIds(userId),
+            getRecentVotedPollIds(userId, 500), // Limit to recent 500 votes for performance
+        ]);
+        
+        excludeCreatorIds = [userId, ...Array.from(blockedIds)];
+        excludePollIds = Array.from(votedPollIds);
     }
 
     // Build where clause

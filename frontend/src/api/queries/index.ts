@@ -56,8 +56,10 @@ export {
 export {
     transformFeedItemToPoll,
     useDiscoverFeed,
+    useFeedItems,
     getAllFeedItemsFromInfiniteData,
     useInvalidateFeed,
+    clearFeedCache,
 } from './useFeedQueries';
 
 // Re-export follow query hooks

@@ -25,22 +25,6 @@ export function getConversationId(userA: string, userB: string): string {
 }
 
 /**
- * Calculate popularity score for a poll
- * Based on: recency + vote density + comment density
- */
-export function calculatePopularityScore(
-    createdAt: Date,
-    voteCount: number,
-    commentCount: number
-): number {
-    const ageInHours = (Date.now() - createdAt.getTime()) / (1000 * 60 * 60);
-    const recencyScore = Math.max(0, 100 - ageInHours * 2); // Decay over ~50 hours
-    const engagementScore = voteCount * 2 + commentCount * 5;
-
-    return recencyScore + engagementScore;
-}
-
-/**
  * Normalize username (lowercase, trim)
  */
 export function normalizeUsername(username: string): string {

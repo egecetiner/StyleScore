@@ -3,7 +3,6 @@ import { redis, RedisKeys } from '../config/redis.js';
 import { VoteInput, HotOrNotChoice, BestPieceChoice, RateItChoice, CompetitionChoice } from '../types/index.js';
 import { BadRequestError, ConflictError, NotFoundError } from '../middleware/errorHandler.js';
 import { trackEvent } from '../utils/analytics.js';
-import { updatePollPopularity } from './poll.service.js';
 import type { Vote, Gender, PollType } from '@prisma/client';
 
 /**
@@ -79,9 +78,6 @@ export async function castVote(
 
         return newVote;
     });
-
-    // Update poll popularity (async)
-    updatePollPopularity(pollId).catch(console.error);
 
     // Update real-time vote cache
     await updateVoteCache(pollId, poll.type, choice, voterGender);

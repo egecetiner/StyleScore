@@ -1,31 +1,61 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient, InfiniteData } from '@tanstack/react-query';
 import { queryKeys } from './index';
-import { castVote, VoteParams } from '../client';
+import { castVote, VoteParams, FeedResult } from '../client';
 
 /**
  * Hook to cast a vote on a poll
+ * After voting, the poll stays in feed with hasVoted=true until next fetch
  */
 export function useCastVote() {
     const queryClient = useQueryClient();
 
     return useMutation({
         mutationFn: (data: VoteParams) => castVote(data),
+        onMutate: async (variables) => {
+            // Cancel any outgoing refetches to avoid overwriting optimistic update
+            await queryClient.cancelQueries({ queryKey: queryKeys.polls.feed() });
+            
+            // Snapshot the previous value
+            const previousFeedData = queryClient.getQueryData<InfiniteData<FeedResult>>(
+                [...queryKeys.polls.feed(), 'discover', undefined]
+            );
+
+            // Optimistically update the feed to mark poll as voted
+            if (previousFeedData) {
+                queryClient.setQueryData<InfiniteData<FeedResult>>(
+                    [...queryKeys.polls.feed(), 'discover', undefined],
+                    (old) => {
+                        if (!old) return old;
+                        return {
+                            ...old,
+                            pages: old.pages.map(page => ({
+                                ...page,
+                                data: page.data.map(item =>
+                                    item.id === variables.pollId
+                                        ? { ...item, hasVoted: true }
+                                        : item
+                                ),
+                            })),
+                        };
+                    }
+                );
+            }
+
+            return { previousFeedData, pollId: variables.pollId };
+        },
         onSuccess: (_, variables) => {
             // Invalidate the specific poll to get updated vote count
             queryClient.invalidateQueries({ queryKey: queryKeys.polls.byId(variables.pollId) });
-            // Also invalidate feeds to update hasVoted status
-            queryClient.invalidateQueries({ queryKey: queryKeys.polls.feed() });
-        },
-        // Optimistic update could be added here for better UX
-        onMutate: async (variables) => {
-            // Cancel any outgoing refetches
-            await queryClient.cancelQueries({ queryKey: queryKeys.polls.byId(variables.pollId) });
-            
-            // Return context for rollback on error
-            return { pollId: variables.pollId };
+            // Don't invalidate feed - let the optimistic update stand until next natural fetch
         },
         onError: (error, variables, context) => {
-            // Rollback would go here if we had optimistic updates
+            // Rollback on error
+            if (context?.previousFeedData) {
+                queryClient.setQueryData(
+                    [...queryKeys.polls.feed(), 'discover', undefined],
+                    context.previousFeedData
+                );
+            }
             console.error('Vote failed:', error);
         },
     });

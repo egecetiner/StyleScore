@@ -182,8 +182,7 @@ async function getTopVotedUsers(start: Date, end: Date, limit: number): Promise<
 }
 
 async function getTopRatedUsers(start: Date, end: Date, limit: number): Promise<string[]> {
-    // For RATE_IT polls, get users with highest average ratings
-    // This is a simplified version - in production, you'd calculate actual ratings
+    // For RATE_IT polls, get users with highest vote counts
     const polls = await prisma.poll.findMany({
         where: {
             type: 'RATE_IT',
@@ -192,9 +191,8 @@ async function getTopRatedUsers(start: Date, end: Date, limit: number): Promise<
         select: {
             creatorId: true,
             voteCount: true,
-            popularityScore: true,
         },
-        orderBy: { popularityScore: 'desc' },
+        orderBy: { voteCount: 'desc' },
         take: limit,
     });
 

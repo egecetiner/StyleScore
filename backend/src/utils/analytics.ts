@@ -34,7 +34,11 @@ export type AnalyticsEvent =
     | 'comment_added'
     | 'user_followed'
     | 'message_sent'
-    | 'badge_earned';
+    | 'badge_earned'
+    | 'competition_created'
+    | 'competition_joined'
+    | 'competition_activated'
+    | 'competition_left';
 
 export interface AnalyticsProperties {
     [key: string]: string | number | boolean | null | undefined;
