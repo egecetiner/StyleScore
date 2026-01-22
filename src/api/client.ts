@@ -105,3 +105,23 @@ export const deleteUser = async (): Promise<void> => {
         throw new Error('Failed to delete user');
     }
 };
+
+export const checkUsernameAvailability = async (username: string): Promise<boolean> => {
+    try {
+        const headers = await getHeaders();
+        const response = await fetch(`${API_URL}/users/check-username/${encodeURIComponent(username)}`, {
+            method: 'GET',
+            headers,
+        });
+
+        if (!response.ok) {
+            return false;
+        }
+
+        const json = await response.json();
+        return json.data.available;
+    } catch (error) {
+        console.error('Error checking username availability:', error);
+        return false;
+    }
+};

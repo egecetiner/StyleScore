@@ -1,5 +1,5 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
   StyleSheet,
@@ -9,6 +9,7 @@ import {
   Dimensions,
   TextInput,
   Keyboard,
+  ActivityIndicator,
 } from "react-native";
 import { useNavigation } from "expo-router";
 import { useAuthContext } from "@/context/AuthContext";
@@ -23,6 +24,13 @@ import {
 import ScrollWrapper from "@/components/ScrollWrapper";
 import { routerPathnames } from "@/utils/constants/routes";
 import { resetToPath } from "@/utils/helpers/navigationDispatch";
+import { useForm, Controller } from "react-hook-form";
+import { checkUsernameAvailability } from "@/api/client";
+
+interface FormData {
+  nickname: string;
+  gender: string;
+}
 
 export default function LastStep() {
   const { t } = useTranslation();
@@ -34,17 +42,28 @@ export default function LastStep() {
   const buttonText = useThemeColor("buttonText");
   const inputBackground = useThemeColor("inputBackground");
   const borderColor = useThemeColor("borderColor");
-  const [formData, setFormData] = useState({
-    nickname: "",
-    gender: "",
+  const errorColor = "#E74C4C";
+  
+  const {
+    control,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { errors, isSubmitting, isValidating },
+  } = useForm<FormData>({
+    defaultValues: {
+      nickname: "",
+      gender: "",
+    },
+    mode: "onChange",
   });
+
+  const formData = watch();
   const fetchGenders = useGenderSingularLabels();
   const IconComponent =
     genderIcons[formData.gender as keyof typeof genderIcons];
-  const handleChange = (key: keyof typeof formData, value: string) => {
-    setFormData((prev) => ({ ...prev, [key]: value }));
-  };
-  const isDisabled = formData.nickname.trim() === "" || formData.gender === "";
+  
+  const isDisabled = formData.nickname.trim() === "" || formData.gender === "" || isSubmitting || isValidating;
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const navigation = useNavigation();
   const { updateUserStatus } = useAuthContext();
@@ -53,6 +72,47 @@ export default function LastStep() {
     Keyboard.dismiss();
     bottomSheetModalRef.current?.present();
   }, []);
+
+  const validateUsername = async (value: string): Promise<string | true> => {
+    if (!value || value.trim() === "") {
+      return t("auth.nicknameRequired");
+    }
+    if (value.length < 3) {
+      return t("auth.nicknameTooShort");
+    }
+    if (value.length > 20) {
+      return t("auth.nicknameTooLong");
+    }
+    // Check for valid characters (alphanumeric, underscore, hyphen)
+    if (!/^[a-zA-Z0-9_-]+$/.test(value)) {
+      return t("auth.nicknameInvalidChars");
+    }
+    
+    // Check availability from backend
+    const isAvailable = await checkUsernameAvailability(value);
+    if (!isAvailable) {
+      return t("auth.nicknameAlreadyTaken");
+    }
+    return true;
+  };
+
+  const onSubmit = async (data: FormData) => {
+    try {
+      // Map frontend gender to backend gender enum
+      let backendGender = data.gender.toUpperCase();
+      // Handle special cases
+      if (backendGender === "OTHERS") backendGender = "OTHER";
+
+      await updateUserStatus({
+        lastStepDone: true,
+        displayName: data.nickname,
+        gender: backendGender
+      });
+      resetToPath(navigation, routerPathnames.welcome);
+    } catch (error) {
+      console.error("Failed to update status", error);
+    }
+  };
   return (
     <>
       <ScrollWrapper>
@@ -75,18 +135,47 @@ export default function LastStep() {
             {t("auth.lastStepDescription")}
           </Text>
 
-          <TextInput
-            placeholder={t("auth.nicknamePlaceholder")}
-            onChangeText={(text) => handleChange("nickname", text)}
-            value={formData.nickname}
-            style={[
-              styles.textInput,
-              {
-                color: textColor,
-                backgroundColor: inputBackground,
-                borderColor: borderColor,
-              },
-            ]}
+          <Controller
+            control={control}
+            name="nickname"
+            rules={{
+              validate: validateUsername,
+            }}
+            render={({ field, fieldState }) => (
+              <View>
+                <View style={styles.inputContainer}>
+                  <TextInput
+                    placeholder={t("auth.nicknamePlaceholder")}
+                    onChangeText={field.onChange}
+                    onBlur={field.onBlur}
+                    value={field.value}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    style={[
+                      styles.textInput,
+                      {
+                        color: textColor,
+                        backgroundColor: inputBackground,
+                        borderColor: fieldState.error ? errorColor : borderColor,
+                      },
+                    ]}
+                    placeholderTextColor={placeholderColor}
+                  />
+                  {isValidating && (
+                    <ActivityIndicator 
+                      size="small" 
+                      color={textColor} 
+                      style={styles.loadingIndicator} 
+                    />
+                  )}
+                </View>
+                {fieldState.error && (
+                  <Text style={[styles.errorText, { color: errorColor }]}>
+                    {fieldState.error.message}
+                  </Text>
+                )}
+              </View>
+            )}
           />
 
           <TouchableOpacity
@@ -126,50 +215,38 @@ export default function LastStep() {
               label={fetchGenders}
               items={genderTypes}
               toggleSelection={(item: any) => {
-                handleChange("gender", item);
+                setValue("gender", item);
                 bottomSheetModalRef.current?.dismiss();
               }}
             />
           </CustomBottomSheet>
 
           <TouchableOpacity
-            onPress={async () => {
-              try {
-                // Map frontend gender to backend gender enum
-                let backendGender = formData.gender.toUpperCase();
-                // Handle special cases
-                if (backendGender === "OTHERS") backendGender = "OTHER";
-
-                await updateUserStatus({
-                  lastStepDone: true,
-                  displayName: formData.nickname,
-                  gender: backendGender
-                });
-                resetToPath(navigation, routerPathnames.welcome);
-              } catch (error) {
-                console.error("Failed to update status", error);
-              }
-            }}
-            disabled={isDisabled}
+            onPress={handleSubmit(onSubmit)}
+            disabled={isDisabled || !!errors.nickname}
             style={[
               styles.continueButton,
               {
-                backgroundColor: isDisabled
+                backgroundColor: (isDisabled || !!errors.nickname)
                   ? buttonDisabledBackground
                   : buttonBackground,
               }
             ]}
           >
-            <Text
-              style={[
-                styles.continueButtonText,
-                {
-                  color: isDisabled ? buttonDisabledText : buttonText,
-                }
-              ]}
-            >
-              {t("auth.continue")}
-            </Text>
+            {isSubmitting ? (
+              <ActivityIndicator size="small" color={buttonText} />
+            ) : (
+              <Text
+                style={[
+                  styles.continueButtonText,
+                  {
+                    color: (isDisabled || !!errors.nickname) ? buttonDisabledText : buttonText,
+                  }
+                ]}
+              >
+                {t("auth.continue")}
+              </Text>
+            )}
           </TouchableOpacity>
         </View>
       </ScrollWrapper >
@@ -254,5 +331,20 @@ const styles = StyleSheet.create({
   continueButtonText: {
     fontFamily: "ibmplexsans-bold",
     fontSize: 14,
+  },
+  inputContainer: {
+    position: "relative",
+  },
+  loadingIndicator: {
+    position: "absolute",
+    right: 56,
+    top: 14,
+  },
+  errorText: {
+    fontSize: 12,
+    fontFamily: "sen-regular",
+    marginHorizontal: 40,
+    marginTop: -12,
+    marginBottom: 12,
   },
 });

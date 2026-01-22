@@ -36,7 +36,6 @@ export const styles = StyleSheet.create({
     textAlign: "justify",
   },
   resendButton: {
-    alignSelf: "center",
     marginTop: 16,
     marginBottom: 4,
   },
@@ -44,6 +43,18 @@ export const styles = StyleSheet.create({
     fontFamily: "sen-regular",
     fontSize: 14,
     textDecorationLine: "underline",
+  },
+  linkButtonsContainer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: 16,
+    marginBottom: 4,
+  },
+  separator: {
+    marginBottom: -12,
+    marginHorizontal: 12,
+    fontSize: 14,
   },
   button: {
     marginTop: 20,

@@ -17,7 +17,7 @@ import { getAuth } from "@react-native-firebase/auth";
 export default function WelcomeComponent() {
   const { t } = useTranslation();
   const navigation = useNavigation();
-  const { user, reloadUser, resendVerificationEmail, updateUserStatus } = useAuthContext();
+  const { user, reloadUser, resendVerificationEmail, updateUserStatus, deleteAccount, logout } = useAuthContext();
   const { showToast } = useToast();
   const [loading, setLoading] = useState(false);
   const [resendTimer, setResendTimer] = useState(0);
@@ -110,6 +110,25 @@ export default function WelcomeComponent() {
     }
   };
 
+  const handleNewRegistration = async () => {
+    try {
+      await deleteAccount();
+      resetToPath(navigation, routerPathnames.signup);
+    } catch (error: any) {
+      console.error("Error deleting account:", error);
+      // If requires-recent-login, just logout and redirect to signup
+      if (error.code === 'auth/requires-recent-login') {
+        await logout();
+        resetToPath(navigation, routerPathnames.signup);
+      } else {
+        showToast(t("error"), {
+          variant: "error",
+          duration: 2500,
+        });
+      }
+    }
+  };
+
   return (
     <ScrollWrapper>
       <View style={[styles.container, { bottom: bottomOffset }]}>
@@ -130,15 +149,28 @@ export default function WelcomeComponent() {
           </View>
         ))}
 
-        <TouchableOpacity
-          onPress={handleResendEmail}
-          disabled={resendTimer > 0}
-          style={styles.resendButton}
-        >
-          <Text style={[styles.resendText, { color: resendTimer > 0 ? buttonDisabledText : buttonDisabledText }]}>
-            {resendTimer > 0 ? `${t("resendEmail")} (${resendTimer}s)` : t("resendEmail")}
-          </Text>
-        </TouchableOpacity>
+        <View style={styles.linkButtonsContainer}>
+          <TouchableOpacity
+            onPress={handleResendEmail}
+            disabled={resendTimer > 0}
+            style={styles.resendButton}
+          >
+            <Text style={[styles.resendText, { color: resendTimer > 0 ? buttonDisabledText : buttonDisabledText }]}>
+              {resendTimer > 0 ? `${t("resendEmail")} (${resendTimer}s)` : t("resendEmail")}
+            </Text>
+          </TouchableOpacity>
+        
+          <Text style={[styles.separator, { color: buttonDisabledText }]}>|</Text>
+
+          <TouchableOpacity
+            onPress={handleNewRegistration}
+            style={styles.resendButton}
+          >
+            <Text style={[styles.resendText, { color: buttonDisabledText }]}>
+              {t("newRegistration")}
+            </Text>
+          </TouchableOpacity>
+        </View>
 
         <TouchableOpacity
           onPress={handleVerifyEmail}
