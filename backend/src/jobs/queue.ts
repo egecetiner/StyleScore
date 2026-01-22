@@ -1,5 +1,5 @@
 import { Queue, Worker, Job, QueueEvents } from 'bullmq';
-import { redis } from '../config/redis.js';
+import { config } from '../config/index.js';
 import { logger } from '../utils/logger.js';
 import { badgeProcessor } from './badge.job.js';
 import { pollExpiryProcessor } from './poll-expiry.job.js';
@@ -12,9 +12,19 @@ export const QueueNames = {
     FEED_REFRESH: 'feed-refresh',
 } as const;
 
-// Queue options
+// Parse Redis URL for BullMQ connection options
+const getRedisConnectionOptions = () => {
+    const redisUrl = new URL(config.REDIS_URL);
+    return {
+        host: redisUrl.hostname,
+        port: parseInt(redisUrl.port || '6379'),
+        password: redisUrl.password || undefined,
+    };
+};
+
+// Queue options - using parsed connection options to avoid ioredis version mismatch
 const defaultQueueOptions = {
-    connection: redis,
+    connection: getRedisConnectionOptions(),
     defaultJobOptions: {
         attempts: 3,
         backoff: {
@@ -31,9 +41,12 @@ export const badgeQueue = new Queue(QueueNames.BADGE, defaultQueueOptions);
 export const pollExpiryQueue = new Queue(QueueNames.POLL_EXPIRY, defaultQueueOptions);
 export const feedRefreshQueue = new Queue(QueueNames.FEED_REFRESH, defaultQueueOptions);
 
-// Worker options
+// Worker options - Workers require maxRetriesPerRequest: null
 const workerOptions = {
-    connection: redis,
+    connection: {
+        ...getRedisConnectionOptions(),
+        maxRetriesPerRequest: null,
+    },
     concurrency: 5,
 };
 

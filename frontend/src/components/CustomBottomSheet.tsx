@@ -31,7 +31,9 @@ const CustomBottomSheet = forwardRef<BottomSheetModal, CustomBottomSheetProps>(
       <BottomSheetModal
         topInset={insets.top}
         bottomInset={buttonContainerPadding}
+        keyboardBehavior="interactive"
         keyboardBlurBehavior="restore"
+        android_keyboardInputMode="adjustResize"
         backdropComponent={renderBackdrop}
         ref={ref}
         index={0}

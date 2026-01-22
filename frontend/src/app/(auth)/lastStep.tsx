@@ -1,5 +1,5 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   StyleSheet,
@@ -25,12 +25,23 @@ import ScrollWrapper from "@/components/ScrollWrapper";
 import { routerPathnames } from "@/utils/constants/routes";
 import { resetToPath } from "@/utils/helpers/navigationDispatch";
 import { useForm, Controller } from "react-hook-form";
-import { checkDisplayNameAvailability } from "@/api/client";
+import { checkUsernameAvailability } from "@/api/client";
 
 interface FormData {
-  nickname: string;
+  username: string;
   gender: string;
 }
+
+// Debounce helper
+const debounce = <T extends (...args: any[]) => any>(fn: T, delay: number) => {
+  let timeoutId: NodeJS.Timeout;
+  return (...args: Parameters<T>): Promise<ReturnType<T>> => {
+    return new Promise((resolve) => {
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => resolve(fn(...args)), delay);
+    });
+  };
+};
 
 export default function LastStep() {
   const { t } = useTranslation();
@@ -52,7 +63,7 @@ export default function LastStep() {
     formState: { errors, isSubmitting, isValidating },
   } = useForm<FormData>({
     defaultValues: {
-      nickname: "",
+      username: "",
       gender: "",
     },
     mode: "onChange",
@@ -63,17 +74,22 @@ export default function LastStep() {
   const IconComponent =
     genderIcons[formData.gender as keyof typeof genderIcons];
   
-  const isDisabled = formData.nickname.trim() === "" || formData.gender === "" || isSubmitting || isValidating;
+  const isDisabled = formData.username.trim() === "" || formData.gender === "" || isSubmitting || isValidating;
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const navigation = useNavigation();
   const { updateUserStatus } = useAuthContext();
+
+  // Debounced username availability check (500ms delay)
+  const debouncedCheckAvailability = useRef(
+    debounce(checkUsernameAvailability, 500)
+  ).current;
 
   const handleSnapPress = useCallback(() => {
     Keyboard.dismiss();
     bottomSheetModalRef.current?.present();
   }, []);
 
-  const validateDisplayName = async (value: string): Promise<string | true> => {
+  const validateUsername = async (value: string): Promise<string | true> => {
     if (!value || value.trim() === "") {
       return t("auth.nicknameRequired");
     }
@@ -83,11 +99,20 @@ export default function LastStep() {
     if (value.length > 20) {
       return t("auth.nicknameTooLong");
     }
+    // Only allow letters, numbers, and underscores
+    if (!/^[a-zA-Z0-9_]+$/.test(value)) {
+      return t("auth.usernameInvalidChars");
+    }
     
-    // Check availability from backend
-    const isAvailable = await checkDisplayNameAvailability(value);
-    if (!isAvailable) {
-      return t("auth.nicknameAlreadyTaken");
+    // Check availability from backend with debounce
+    try {
+      const isAvailable = await debouncedCheckAvailability(value);
+      if (!isAvailable) {
+        return t("auth.nicknameAlreadyTaken");
+      }
+    } catch (error) {
+      // If network fails, let form submit and backend will validate
+      console.warn("Username availability check failed:", error);
     }
     return true;
   };
@@ -101,7 +126,7 @@ export default function LastStep() {
 
       await updateUserStatus({
         lastStepDone: true,
-        displayName: data.nickname,
+        username: data.username,
         gender: backendGender
       });
       resetToPath(navigation, routerPathnames.welcome);
@@ -133,9 +158,9 @@ export default function LastStep() {
 
           <Controller
             control={control}
-            name="nickname"
+            name="username"
             rules={{
-              validate: validateDisplayName,
+              validate: validateUsername,
             }}
             render={({ field, fieldState }) => (
               <View>
@@ -219,11 +244,11 @@ export default function LastStep() {
 
           <TouchableOpacity
             onPress={handleSubmit(onSubmit)}
-            disabled={isDisabled || !!errors.nickname}
+            disabled={isDisabled || !!errors.username}
             style={[
               styles.continueButton,
               {
-                backgroundColor: (isDisabled || !!errors.nickname)
+                backgroundColor: (isDisabled || !!errors.username)
                   ? buttonDisabledBackground
                   : buttonBackground,
               }
@@ -236,7 +261,7 @@ export default function LastStep() {
                 style={[
                   styles.continueButtonText,
                   {
-                    color: (isDisabled || !!errors.nickname) ? buttonDisabledText : buttonText,
+                    color: (isDisabled || !!errors.username) ? buttonDisabledText : buttonText,
                   }
                 ]}
               >

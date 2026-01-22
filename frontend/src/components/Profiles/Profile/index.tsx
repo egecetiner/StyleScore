@@ -85,7 +85,7 @@ export default function ProfileComponent() {
       {/* Grid View - always mounted */}
       <View style={[styles.gridLayer, viewMode === "feed" && styles.hidden]}>
         <ProfileHeader
-          title={userData?.displayName || userData?.username || ""}
+          title={userData?.username || ""}
           icon={<Hamburger width={24} height={24} color={textColor} />}
           onPressIcon={() => {
             router.navigate(routerPathnames.settings);

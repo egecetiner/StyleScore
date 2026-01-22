@@ -11,6 +11,7 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { registerRateLimiter } from './middleware/rateLimiter.js';
 import { registerRoutes } from './routes/index.js';
 import { setupSocketIO } from './sockets/index.js';
+import { scheduleCleanupJobs, cleanupWorker } from './jobs/cleanup.job.js';
 
 // Initialize Sentry first
 initSentry();
@@ -78,6 +79,9 @@ async function start() {
         // Initialize analytics
         initAnalytics();
 
+        // Schedule cleanup jobs
+        await scheduleCleanupJobs();
+
         // Build and start server
         const app = await buildServer();
 
@@ -99,6 +103,7 @@ async function start() {
                 disconnectDatabase(),
                 disconnectRedis(),
                 shutdownAnalytics(),
+                cleanupWorker.close(),
             ]);
 
             logger.info('Graceful shutdown completed');

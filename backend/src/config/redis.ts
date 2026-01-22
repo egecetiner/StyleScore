@@ -3,7 +3,10 @@ import { config } from './index.js';
 
 export const redis = new Redis(config.REDIS_URL, {
     maxRetriesPerRequest: 3,
-    retryDelayOnFailover: 100,
+    retryStrategy: (times) => {
+        // Retry with exponential backoff, max 30 seconds
+        return Math.min(times * 100, 30000);
+    },
     lazyConnect: true,
 });
 

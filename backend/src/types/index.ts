@@ -32,14 +32,12 @@ export interface CreateUserInput {
     id: string; // Firebase UID
     email: string;
     username: string;
-    displayName?: string;
     gender?: Gender;
     avatarUrl?: string;
 }
 
 export interface UpdateUserInput {
     username?: string;
-    displayName?: string;
     bio?: string;
     avatarUrl?: string;
     gender?: Gender;
@@ -48,7 +46,6 @@ export interface UpdateUserInput {
 export interface UserProfile {
     id: string;
     username: string;
-    displayName: string | null;
     bio: string | null;
     avatarUrl: string | null;
     gender: Gender;

@@ -8,52 +8,61 @@ import type { Gender } from '@prisma/client';
 
 /**
  * Create a new user (sync with Firebase)
+ * Uses upsert to handle cases where user already exists
  */
 export async function createUser(input: CreateUserInput & { id: string }): Promise<UserProfile> {
     const normalizedUsername = normalizeUsername(input.username);
 
-    // Check if username already exists
-    const existingUser = await prisma.user.findFirst({
+    // Check if username is taken by another user
+    const existingUsername = await prisma.user.findFirst({
         where: {
-            OR: [
-                { id: input.id },
-                { username: normalizedUsername },
-                { email: input.email },
-            ],
+            username: normalizedUsername,
+            NOT: { id: input.id },
         },
     });
 
-    if (existingUser) {
-        if (existingUser.id === input.id) {
-            // User already exists, return existing profile
-            return mapToUserProfile(existingUser);
-        }
-        if (existingUser.username === normalizedUsername) {
-            throw ConflictError('Username already taken');
-        }
-        if (existingUser.email === input.email) {
-            throw ConflictError('Email already registered');
-        }
+    if (existingUsername) {
+        throw ConflictError('Username already taken');
     }
 
-    const user = await prisma.user.create({
-        data: {
+    // Check if email is taken by another user
+    const existingEmail = await prisma.user.findFirst({
+        where: {
+            email: input.email,
+            NOT: { id: input.id },
+        },
+    });
+
+    if (existingEmail) {
+        throw ConflictError('Email already registered');
+    }
+
+    // Upsert: create if not exists, or return existing
+    const user = await prisma.user.upsert({
+        where: { id: input.id },
+        update: {
+            // Only update if these fields are provided and user exists
+            // This handles re-sync scenarios
+        },
+        create: {
             id: input.id,
             email: input.email,
             username: normalizedUsername,
-            displayName: input.displayName,
             gender: input.gender || 'OTHER',
             avatarUrl: input.avatarUrl,
         },
     });
 
-    // Track signup event
-    trackEvent(user.id, 'user_signup', { gender: user.gender });
-    identifyUser(user.id, {
-        email: user.email,
-        username: user.username,
-        gender: user.gender,
-    });
+    // Track signup event only for new users
+    const isNewUser = user.createdAt.getTime() > Date.now() - 5000; // Created within last 5 seconds
+    if (isNewUser) {
+        trackEvent(user.id, 'user_signup', { gender: user.gender });
+        identifyUser(user.id, {
+            email: user.email,
+            username: user.username,
+            gender: user.gender,
+        });
+    }
 
     return mapToUserProfile(user);
 }
@@ -176,11 +185,12 @@ export async function searchUsers(
 }
 
 /**
- * Check if displayName is available
+ * Check if username is available
  */
-export async function checkDisplayNameAvailability(displayName: string): Promise<boolean> {
+export async function checkUsernameAvailability(username: string): Promise<boolean> {
+    const normalizedUsername = normalizeUsername(username);
     const existingUser = await prisma.user.findFirst({
-        where: { displayName: displayName },
+        where: { username: normalizedUsername },
     });
     return !existingUser;
 }
@@ -191,7 +201,6 @@ export async function checkDisplayNameAvailability(displayName: string): Promise
 function mapToUserProfile(user: {
     id: string;
     username: string;
-    displayName: string | null;
     bio: string | null;
     avatarUrl: string | null;
     gender: Gender;
@@ -206,7 +215,6 @@ function mapToUserProfile(user: {
     return {
         id: user.id,
         username: user.username,
-        displayName: user.displayName,
         bio: user.bio,
         avatarUrl: user.avatarUrl,
         gender: user.gender,

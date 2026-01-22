@@ -10,7 +10,6 @@ export const createUserSchema = z.object({
         .min(3)
         .max(30)
         .regex(/^[a-zA-Z0-9_]+$/, 'Username can only contain letters, numbers, and underscores'),
-    displayName: z.string().min(1).max(50).optional(),
     gender: z.nativeEnum(Gender).optional(),
     avatarUrl: z.string().url().optional(),
 });
@@ -22,7 +21,6 @@ export const updateUserSchema = z.object({
         .max(30)
         .regex(/^[a-zA-Z0-9_]+$/)
         .optional(),
-    displayName: z.string().min(1).max(50).optional(),
     bio: z.string().max(500).optional(),
     avatarUrl: z.string().url().optional(),
     gender: z.nativeEnum(Gender).optional(),

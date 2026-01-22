@@ -15,13 +15,12 @@ export async function userRoutes(fastify: FastifyInstance): Promise<void> {
         },
         async (request, reply) => {
             const { uid } = request.user!;
-            const body = request.body as { email: string; username: string; displayName?: string; gender?: string; avatarUrl?: string };
+            const body = request.body as { email: string; username: string; gender?: string; avatarUrl?: string };
 
             const user = await userService.createUser({
                 id: uid,
                 email: body.email,
                 username: body.username,
-                displayName: body.displayName,
                 gender: body.gender as any,
                 avatarUrl: body.avatarUrl,
             });
@@ -77,13 +76,16 @@ export async function userRoutes(fastify: FastifyInstance): Promise<void> {
             const { username } = request.params as { username: string };
             const viewerId = request.user?.uid;
 
-            const user = await userService.getUserProfile(username, viewerId);
+            const user = await userService.getUserByUsername(username);
 
             if (!user) {
                 return reply.status(404).send({ success: false, error: 'User not found' });
             }
 
-            return reply.send({ success: true, data: user });
+            // Get profile with follow status if viewer is logged in
+            const profile = viewerId ? await userService.getUserProfile(user.id, viewerId) : user;
+
+            return reply.send({ success: true, data: profile });
         }
     );
 
@@ -105,12 +107,12 @@ export async function userRoutes(fastify: FastifyInstance): Promise<void> {
         }
     );
 
-    // Check displayName availability
+    // Check username availability
     fastify.get(
-        '/check-displayname/:displayName',
+        '/check-username/:username',
         async (request, reply) => {
-            const { displayName } = request.params as { displayName: string };
-            const isAvailable = await userService.checkDisplayNameAvailability(displayName);
+            const { username } = request.params as { username: string };
+            const isAvailable = await userService.checkUsernameAvailability(username);
             return reply.send({ success: true, data: { available: isAvailable } });
         }
     );

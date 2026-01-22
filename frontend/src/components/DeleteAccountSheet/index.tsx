@@ -2,11 +2,11 @@ import { useState } from "react";
 import {
   View,
   Text,
-  TextInput,
   StyleSheet,
   ActivityIndicator,
   TouchableOpacity,
 } from "react-native";
+import { BottomSheetTextInput } from "@gorhom/bottom-sheet";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { Ionicons } from "@expo/vector-icons";
@@ -86,7 +86,7 @@ export const DeleteAccountSheet = ({
 
       {/* Password Input (if required) */}
       {requiresPassword && (
-        <TextInput
+        <BottomSheetTextInput
           style={[
             styles.input,
             {
@@ -99,7 +99,7 @@ export const DeleteAccountSheet = ({
           placeholderTextColor={placeholderColor}
           secureTextEntry
           value={password}
-          onChangeText={(text) => {
+          onChangeText={(text: string) => {
             setPassword(text);
             setError(null);
           }}
@@ -212,6 +212,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: "sen-regular",
     marginBottom: 8,
+    textAlign: "center"
   },
   errorText: {
     fontSize: 12,

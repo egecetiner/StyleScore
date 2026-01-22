@@ -8,7 +8,6 @@ const API_URL = "http://192.168.1.102:3000/api/v1";
 interface UserProfile {
     id: string;
     username: string;
-    displayName: string | null;
     bio: string | null;
     avatarUrl: string | null;
     gender: string;
@@ -23,7 +22,6 @@ interface UserProfile {
 
 interface UpdateUserParams {
     username?: string;
-    displayName?: string;
     bio?: string;
     avatarUrl?: string;
     gender?: string;
@@ -50,7 +48,9 @@ export const getUserProfile = async (): Promise<UserProfile | null> => {
 
         if (!response.ok) {
             if (response.status === 404) return null;
-            throw new Error('Failed to fetch user profile');
+            const errorText = await response.text();
+            console.error('getUserProfile error response:', response.status, errorText);
+            throw new Error(`Failed to fetch user profile: ${response.status}`);
         }
 
         const json = await response.json();
@@ -77,8 +77,9 @@ export const updateUserProfile = async (data: UpdateUserParams): Promise<UserPro
     return json.data;
 };
 
-export const syncUserWithBackend = async (data: { email: string; username: string; displayName?: string; gender?: string; avatarUrl?: string }) => {
+export const syncUserWithBackend = async (data: { email: string; username: string; gender?: string; avatarUrl?: string }) => {
     const headers = await getHeaders();
+    console.log('Syncing user with backend:', data);
     const response = await fetch(`${API_URL}/users/sync`, {
         method: 'POST',
         headers,
@@ -86,30 +87,42 @@ export const syncUserWithBackend = async (data: { email: string; username: strin
     });
 
     if (!response.ok) {
-        throw new Error('Failed to sync user with backend');
+        const errorText = await response.text();
+        console.error('syncUserWithBackend error response:', response.status, errorText);
+        throw new Error(`Failed to sync user with backend: ${response.status} - ${errorText}`);
     }
 
     const json = await response.json();
     return json.data;
 };
 
-export const deleteUser = async (): Promise<void> => {
-    const headers = await getHeaders();
+export const deleteUser = async (token?: string): Promise<void> => {
+    // Use provided token or get fresh one
+    // Don't include Content-Type for DELETE without body
+    const auth = getAuth();
+    const authToken = token || await auth.currentUser?.getIdToken();
+    
+    const headers: HeadersInit = {
+        Authorization: `Bearer ${authToken}`,
+    };
+    
+    console.log('Deleting user from backend...');
     const response = await fetch(`${API_URL}/users/me`, {
         method: 'DELETE',
         headers,
-        body: JSON.stringify({}),
     });
 
     if (!response.ok) {
-        throw new Error('Failed to delete user');
+        const errorText = await response.text();
+        console.error('deleteUser error response:', response.status, errorText);
+        throw new Error(`Failed to delete user: ${response.status} - ${errorText}`);
     }
 };
 
-export const checkDisplayNameAvailability = async (displayName: string): Promise<boolean> => {
+export const checkUsernameAvailability = async (username: string): Promise<boolean> => {
     try {
         const headers = await getHeaders();
-        const response = await fetch(`${API_URL}/users/check-displayname/${encodeURIComponent(displayName)}`, {
+        const response = await fetch(`${API_URL}/users/check-username/${encodeURIComponent(username)}`, {
             method: 'GET',
             headers,
         });
@@ -121,7 +134,7 @@ export const checkDisplayNameAvailability = async (displayName: string): Promise
         const json = await response.json();
         return json.data.available;
     } catch (error) {
-        console.error('Error checking displayName availability:', error);
+        console.error('Error checking username availability:', error);
         return false;
     }
 };

@@ -28,6 +28,7 @@ export async function shutdownAnalytics(): Promise<void> {
 export type AnalyticsEvent =
     | 'user_signup'
     | 'user_login'
+    | 'user_deleted'
     | 'poll_created'
     | 'poll_voted'
     | 'comment_added'

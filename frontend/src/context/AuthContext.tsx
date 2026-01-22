@@ -8,7 +8,8 @@ import {
   EmailAuthProvider,
   reauthenticateWithCredential,
   sendPasswordResetEmail,
-  updatePassword
+  updatePassword,
+  deleteUser as firebaseDeleteUser
 } from "@react-native-firebase/auth";
 import {
   createContext,
@@ -23,7 +24,6 @@ import { getUserProfile, updateUserProfile, syncUserWithBackend, deleteUser } fr
 interface UserProfile {
   id: string;
   username: string;
-  displayName: string | null;
   bio: string | null;
   avatarUrl: string | null;
   gender: string;
@@ -48,7 +48,6 @@ interface AuthContextType {
   updateUserStatus: (data: {
     lastStepDone?: boolean;
     welcomeDone?: boolean;
-    displayName?: string;
     gender?: string;
     bio?: string;
     username?: string;
@@ -94,7 +93,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             profile = await syncUserWithBackend({
               email: firebaseUser.email,
               username,
-              displayName: firebaseUser.displayName || username,
             });
           } catch (syncError) {
             console.error("Auto-sync failed", syncError);
@@ -126,7 +124,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const profile = await syncUserWithBackend({
         email,
         username,
-        displayName: username,
       });
       setUserData(profile);
     } catch (e) {
@@ -175,14 +172,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           await reauthenticateWithCredential(auth.currentUser, credential);
         }
 
-        // Delete from backend first (requires valid token)
-        await deleteUser();
+        // Get token BEFORE deleting from Firebase (token will be invalid after)
+        const token = await auth.currentUser.getIdToken();
+
+        // Delete from backend FIRST while we have valid token
+        try {
+          await deleteUser(token);
+        } catch (backendError) {
+          // Log but continue - we'll still delete from Firebase
+          // Backend cleanup job will handle orphaned records if needed
+          console.error("Backend delete failed:", backendError);
+        }
 
         // Then delete from Firebase
-        await auth.currentUser.delete();
+        // Using modular API (firebaseDeleteUser) instead of deprecated .delete()
+        await firebaseDeleteUser(auth.currentUser);
 
-        // User is automatically signed out after delete
-        // We manually clear local state just in case
+        // Clear local state
         setUser(null);
         setUserData(null);
       } catch (error) {
@@ -207,7 +213,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const updateUserStatus = async (data: {
     lastStepDone?: boolean;
     welcomeDone?: boolean;
-    displayName?: string;
     gender?: string;
     bio?: string;
     username?: string;
