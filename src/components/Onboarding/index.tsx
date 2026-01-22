@@ -25,6 +25,7 @@ import { styles } from "./Onboarding.styles";
 import { routerPathnames } from "@/utils/constants/routes";
 import { useColorScheme } from "react-native";
 import { resetToPath } from "@/utils/helpers/navigationDispatch";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const { width, height } = Dimensions.get("window");
 
@@ -79,7 +80,7 @@ export default function Onboarding() {
     if (currentIndex < slides.length - 1) {
       scrollViewRef.current?.scrollTo({ x: (currentIndex + 1) * width, animated: true });
     } else {
-      // await AsyncStorage.setItem("isOnboarded", "true");
+      await AsyncStorage.setItem("isOnboarded", "true");
       resetToPath(navigation, routerPathnames.signup);
     }
   }, [currentIndex, slides.length, navigation]);

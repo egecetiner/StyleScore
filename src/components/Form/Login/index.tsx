@@ -76,6 +76,24 @@ export default function LoginComponent() {
     posthog?.capture("login_attempt", { email: values.email });
     try {
       await login(values.email, values.password);
+
+      const { getAuth } = require("@react-native-firebase/auth");
+      const currentUser = getAuth().currentUser;
+
+      if (currentUser && !currentUser.emailVerified) {
+        // Logout the user if email is not verified
+        const { logout } = useAuthContext();
+        await logout();
+
+        posthog?.capture("login_failed", { email: values.email, reason: "email_not_verified" });
+
+        setError("email", {
+          type: "manual",
+          message: t("pleaseVerifyEmail")
+        });
+        return;
+      }
+
       posthog?.capture("login_success", { email: values.email });
 
       Keyboard.dismiss();

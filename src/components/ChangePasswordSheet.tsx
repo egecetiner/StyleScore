@@ -11,6 +11,7 @@ import {
   StyleSheet,
 } from "react-native";
 import GenericButton from "./GenericButton";
+import { useAuthContext } from "@/context/AuthContext";
 
 export enum SheetStep {
   changePassword,
@@ -49,7 +50,10 @@ export const ChangePasswordSheet = memo(({ setBottomSheetType }: any) => {
     setNewPasswordError(validateNewPassword(text));
   }, [validateNewPassword]);
 
-  const handleSubmit = useCallback(() => {
+  /* eslint-disable react-hooks/exhaustive-deps */
+  const { user, changePassword } = useAuthContext();
+
+  const handleSubmit = async () => {
     // Clear previous errors
     setOldPasswordError("");
     setNewPasswordError("");
@@ -61,17 +65,34 @@ export const ChangePasswordSheet = memo(({ setBottomSheetType }: any) => {
       return;
     }
 
-    // Mock API check - replace with actual API call
-    // For demo: "123456" is the correct old password
-    const mockCurrentPassword = "123456";
-    if (oldPassword !== mockCurrentPassword) {
-      setOldPasswordError(t("auth.validation.invalidPassword"));
-      return;
-    }
+    if (!user || !user.email) return;
 
-    // Success
-    setBottomSheetType(SheetStep.passwordChanged);
-  }, [oldPassword, newPassword, validateNewPassword, t, setBottomSheetType]);
+    try {
+      // 1. Re-authenticate with old password to verify it
+      const { getAuth, EmailAuthProvider, reauthenticateWithCredential } = require("@react-native-firebase/auth");
+      const auth = getAuth();
+      const credential = EmailAuthProvider.credential(user.email, oldPassword);
+      await reauthenticateWithCredential(auth.currentUser, credential);
+
+      // 2. Change password
+      await changePassword(newPassword);
+
+      // Success
+      setBottomSheetType(SheetStep.passwordChanged);
+      setOldPassword("");
+      setNewPassword("");
+    } catch (error: any) {
+      console.error("Change password error", error);
+      if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password') {
+        setOldPasswordError(t("auth.errors.invalidCredentials"));
+      } else if (error.code === 'auth/requires-recent-login') {
+        // Should be handled by step 1, but just in case
+        setOldPasswordError(t("reauthRequiredMessage"));
+      } else {
+        setNewPasswordError(t("auth.errors.networkError"));
+      }
+    }
+  };
 
   return (
     <BottomSheetView>

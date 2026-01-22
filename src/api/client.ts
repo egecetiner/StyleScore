@@ -1,0 +1,107 @@
+import { getAuth } from "@react-native-firebase/auth";
+
+// TODO: Move to environment variable
+// Use your local network IP for development (find with `ifconfig | grep inet`)
+// Backend routes are under /api/v1
+const API_URL = "http://192.168.1.102:3000/api/v1";
+
+interface UserProfile {
+    id: string;
+    username: string;
+    displayName: string | null;
+    bio: string | null;
+    avatarUrl: string | null;
+    gender: string;
+    isVerified: boolean;
+    followersCount: number;
+    followingCount: number;
+    pollsCount: number;
+    createdAt: string;
+    lastStepDone: boolean;
+    welcomeDone: boolean;
+}
+
+interface UpdateUserParams {
+    username?: string;
+    displayName?: string;
+    bio?: string;
+    avatarUrl?: string;
+    gender?: string;
+    lastStepDone?: boolean;
+    welcomeDone?: boolean;
+}
+
+const getHeaders = async () => {
+    const auth = getAuth();
+    const token = await auth.currentUser?.getIdToken();
+    return {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+    };
+};
+
+export const getUserProfile = async (): Promise<UserProfile | null> => {
+    try {
+        const headers = await getHeaders();
+        const response = await fetch(`${API_URL}/users/me`, {
+            method: 'GET',
+            headers,
+        });
+
+        if (!response.ok) {
+            if (response.status === 404) return null;
+            throw new Error('Failed to fetch user profile');
+        }
+
+        const json = await response.json();
+        return json.data;
+    } catch (error) {
+        console.error('Error fetching user profile:', error);
+        return null;
+    }
+};
+
+export const updateUserProfile = async (data: UpdateUserParams): Promise<UserProfile> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/users/me`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+        throw new Error('Failed to update user profile');
+    }
+
+    const json = await response.json();
+    return json.data;
+};
+
+export const syncUserWithBackend = async (data: { email: string; username: string; displayName?: string; gender?: string; avatarUrl?: string }) => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/users/sync`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+        throw new Error('Failed to sync user with backend');
+    }
+
+    const json = await response.json();
+    return json.data;
+};
+
+export const deleteUser = async (): Promise<void> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/users/me`, {
+        method: 'DELETE',
+        headers,
+        body: JSON.stringify({}),
+    });
+
+    if (!response.ok) {
+        throw new Error('Failed to delete user');
+    }
+};

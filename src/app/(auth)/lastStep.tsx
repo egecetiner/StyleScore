@@ -11,6 +11,7 @@ import {
   Keyboard,
 } from "react-native";
 import { useNavigation } from "expo-router";
+import { useAuthContext } from "@/context/AuthContext";
 import CustomBottomSheet from "@/components/CustomBottomSheet";
 import { SelectableList } from "@/components/SelectableList";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
@@ -46,6 +47,7 @@ export default function LastStep() {
   const isDisabled = formData.nickname.trim() === "" || formData.gender === "";
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const navigation = useNavigation();
+  const { updateUserStatus } = useAuthContext();
 
   const handleSnapPress = useCallback(() => {
     Keyboard.dismiss();
@@ -131,8 +133,22 @@ export default function LastStep() {
           </CustomBottomSheet>
 
           <TouchableOpacity
-            onPress={() => {
-              resetToPath(navigation, routerPathnames.welcome);
+            onPress={async () => {
+              try {
+                // Map frontend gender to backend gender enum
+                let backendGender = formData.gender.toUpperCase();
+                // Handle special cases
+                if (backendGender === "OTHERS") backendGender = "OTHER";
+
+                await updateUserStatus({
+                  lastStepDone: true,
+                  displayName: formData.nickname,
+                  gender: backendGender
+                });
+                resetToPath(navigation, routerPathnames.welcome);
+              } catch (error) {
+                console.error("Failed to update status", error);
+              }
             }}
             disabled={isDisabled}
             style={[

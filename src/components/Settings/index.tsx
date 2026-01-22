@@ -3,7 +3,7 @@ import {
   View,
   Text,
   TouchableOpacity,
-  Keyboard,
+  Alert,
 } from "react-native";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 
@@ -40,7 +40,7 @@ export enum SheetStep {
 }
 
 const SettingsComponent = () => {
-  const { logout } = useAuthContext();
+  const { logout, deleteAccount } = useAuthContext();
   const navigation = useNavigation();
   const { t } = useTranslation();
 
@@ -163,7 +163,56 @@ const SettingsComponent = () => {
     {
       title: t("deleteAccount"),
       icon: <DeleteAccountIcon color={textColor} />,
-      onPress: () => { },
+      onPress: () => {
+        Alert.alert(
+          t("deleteAccount"),
+          t("deleteAccountConfirmation"),
+          [
+            {
+              text: t("cancel"),
+              style: "cancel",
+            },
+            {
+              text: t("delete"),
+              style: "destructive",
+              onPress: async () => {
+                try {
+                  await deleteAccount();
+                  resetToPath(navigation, routerPathnames.signup);
+                } catch (error: any) {
+                  console.error("Delete account error", error);
+
+                  // Handle requires-recent-login error
+                  if (error?.code === 'auth/requires-recent-login') {
+                    Alert.prompt(
+                      t("reauthRequired"),
+                      t("reauthRequiredMessage"),
+                      [
+                        {
+                          text: t("cancel"),
+                          style: "cancel",
+                        },
+                        {
+                          text: t("continue"),
+                          onPress: async (password?: string) => {
+                            try {
+                              await deleteAccount(password);
+                              resetToPath(navigation, routerPathnames.signup);
+                            } catch (retryError) {
+                              console.error("Delete retry error", retryError);
+                            }
+                          },
+                        },
+                      ],
+                      "secure-text"
+                    );
+                  }
+                }
+              },
+            },
+          ]
+        );
+      },
       containerStyle: { paddingLeft: 48, marginLeft: 0 },
     },
   ];

@@ -30,6 +30,25 @@ Sentry.init({
   tracesSampleRate: 1.0,
   enableAutoSessionTracking: true,
   sessionTrackingIntervalMillis: 10000,
+  beforeSend(event, hint) {
+    const error = hint.originalException;
+    if (error && typeof error === 'object' && 'code' in error) {
+      const code = (error as any).code;
+      // List of Firebase auth error codes to ignore
+      const ignoredCodes = [
+        'auth/wrong-password',
+        'auth/user-not-found',
+        'auth/invalid-email',
+        'auth/too-many-requests', // excessive failed attempts
+        'auth/email-already-in-use', // user trying to signup with existing email
+        'auth/weak-password',
+      ];
+      if (ignoredCodes.includes(code)) {
+        return null; // Drop the event
+      }
+    }
+    return event;
+  },
 });
 
 SplashScreen.preventAutoHideAsync().catch((e) => {

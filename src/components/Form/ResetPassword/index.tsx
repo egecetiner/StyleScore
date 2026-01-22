@@ -18,6 +18,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { styles } from "./ResetPassword.styles";
 import { useToast } from "@/context/ToastContext";
 import { resetToPath } from "@/utils/helpers/navigationDispatch";
+import { useAuthContext } from "@/context/AuthContext";
 
 type FormValues = {
   email: string;
@@ -28,6 +29,7 @@ type FormValues = {
 export default function ResetPasswordComponent() {
   const { t } = useTranslation();
   const { showToast } = useToast();
+  const { sendPasswordReset } = useAuthContext();
   const navigation = useNavigation();
 
   const emailSchema = useMemo(() => Yup.object({
@@ -62,6 +64,7 @@ export default function ResetPasswordComponent() {
   const onSubmit = async (values: FormValues) => {
     try {
       // Success - show toast and navigate to login
+      await sendPasswordReset(values.email);
       console.log("Password reset email sent to:", values.email);
 
       showToast(t("toast.passwordResetSent"), {

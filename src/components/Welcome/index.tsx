@@ -1,19 +1,35 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { View, Text, TouchableOpacity, Dimensions } from "react-native";
+import { View, Text, TouchableOpacity, Dimensions, ActivityIndicator } from "react-native";
 import { useNavigation } from "expo-router";
 import { Entypo } from "@expo/vector-icons";
 import ScrollWrapper from "@/components/ScrollWrapper";
-import { useMemo } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { styles } from "./Welcome.styles";
 import { routerPathnames } from "@/utils/constants/routes";
 import { resetToPath } from "@/utils/helpers/navigationDispatch";
+import { useAuthContext } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
+import { getAuth } from "@react-native-firebase/auth";
 
 
 
 export default function WelcomeComponent() {
   const { t } = useTranslation();
   const navigation = useNavigation();
+  const { user, reloadUser, resendVerificationEmail, updateUserStatus } = useAuthContext();
+  const { showToast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [resendTimer, setResendTimer] = useState(0);
+
+  useEffect(() => {
+    if (resendTimer > 0) {
+      const timer = setTimeout(() => {
+        setResendTimer(resendTimer - 1);
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [resendTimer]);
 
   /* eslint-disable react-hooks/exhaustive-deps */
   const rules = useMemo(() => [
@@ -40,6 +56,60 @@ export default function WelcomeComponent() {
     return 800 - windowHeight > 0 ? 100 : 940 - windowHeight;
   }, []);
 
+  /* eslint-disable react-hooks/exhaustive-deps */
+  const handleVerifyEmail = async () => {
+    setLoading(true);
+    try {
+      await reloadUser();
+
+      // Get fresh user instance directly from Auth to ensure we have latest status
+      const currentUser = getAuth().currentUser;
+
+      if (currentUser?.emailVerified) {
+        await updateUserStatus({ welcomeDone: true });
+        resetToPath(navigation, routerPathnames.home);
+      } else {
+        showToast(t("pleaseVerifyEmail"), {
+          variant: "error",
+          duration: 3000,
+        });
+      }
+    } catch (error) {
+      console.error("Error reloading user:", error);
+      showToast(t("error"), {
+        variant: "error",
+        duration: 2500,
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResendEmail = async () => {
+    try {
+      await resendVerificationEmail();
+      setResendTimer(60); // Start 60 second cooldown
+      showToast(t("verificationSent"), {
+        title: t("toast.success"),
+        variant: "success",
+        duration: 3000,
+      });
+    } catch (error: any) {
+      console.error("Error resending verification email:", error);
+      if (error.code === 'auth/too-many-requests') {
+        showToast(t("auth.errors.networkError"), {
+          variant: "error",
+          duration: 2500,
+        });
+      } else {
+        showToast(t("error"), {
+          variant: "error",
+          duration: 2500,
+        });
+      }
+    }
+  };
+
   return (
     <ScrollWrapper>
       <View style={[styles.container, { bottom: bottomOffset }]}>
@@ -61,10 +131,25 @@ export default function WelcomeComponent() {
         ))}
 
         <TouchableOpacity
-          onPress={() => resetToPath(navigation, routerPathnames.home)}
+          onPress={handleResendEmail}
+          disabled={resendTimer > 0}
+          style={styles.resendButton}
+        >
+          <Text style={[styles.resendText, { color: resendTimer > 0 ? buttonDisabledText : buttonDisabledText }]}>
+            {resendTimer > 0 ? `${t("resendEmail")} (${resendTimer}s)` : t("resendEmail")}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={handleVerifyEmail}
+          disabled={loading}
           style={[styles.button, { backgroundColor: buttonBackground }]}
         >
-          <Text style={[styles.buttonText, { color: buttonText }]}>{t("auth.continue")}</Text>
+          {loading ? (
+            <ActivityIndicator color={buttonText} />
+          ) : (
+            <Text style={[styles.buttonText, { color: buttonText }]}>{t("verifyEmailButton")}</Text>
+          )}
         </TouchableOpacity>
       </View>
     </ScrollWrapper>

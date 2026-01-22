@@ -79,13 +79,15 @@ export default function SignUpComponent() {
             await signup(values.email, values.password);
 
             posthog?.capture("signup_success", { email: values.email });
-            showToast(t("congrats"), {
+            showToast(t("signupSuccessVerification"), {
                 title: t("congrats"),
                 variant: "success",
-                duration: 2500,
+                duration: 3500,
             });
 
-            resetToPath(navigation, routerPathnames.home);
+            // Navigate to lastStep after successful signup
+            resetToPath(navigation, routerPathnames.lastStep);
+
 
         } catch (error: any) {
             console.error(error);
