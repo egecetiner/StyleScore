@@ -7,8 +7,12 @@ import { config } from '../config/index.js';
  * Register rate limiting plugin with Redis store
  */
 export async function registerRateLimiter(fastify: FastifyInstance): Promise<void> {
+    // In development, use much higher limits
+    const isDev = config.NODE_ENV === 'development';
+    const maxRequests = isDev ? 1000 : config.RATE_LIMIT_MAX;
+    
     await fastify.register(rateLimit, {
-        max: config.RATE_LIMIT_MAX,
+        max: maxRequests,
         timeWindow: config.RATE_LIMIT_WINDOW_MS,
         redis,
         nameSpace: 'ratelimit:',

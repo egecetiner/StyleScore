@@ -1,8 +1,9 @@
 import { Text, StyleSheet, useWindowDimensions, View } from "react-native";
 import { TabView } from "react-native-tab-view";
-import { useCallback, useState, useMemo } from "react";
+import { useCallback, useState, useRef } from "react";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { useFocusEffect } from "@react-navigation/native";
 
 import Hamburger from "@/assets/icons/hamburger.svg";
 import TrophyIcon from "@/assets/icons/trophy.svg";
@@ -14,7 +15,7 @@ import ResponsesFillIcon from "@/assets/icons/responses-fill.svg";
 
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { routerPathnames } from "@/utils/constants/routes";
-import { userData as mockUserData, pollData } from "@/utils/mockData";
+import { userData as mockUserData } from "@/utils/mockData";
 import { Poll } from "@/utils/types";
 
 import GridPoll from "@/components/Polls/GridPoll";
@@ -45,6 +46,28 @@ export default function ProfileComponent() {
   // View mode state for grid/feed toggle
   const [viewMode, setViewMode] = useState<"grid" | "feed">("grid");
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
+  // Store polls from GridPoll to use in feed view
+  const [userPolls, setUserPolls] = useState<Poll[]>([]);
+  // Refresh trigger - increment to refresh GridPoll
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+  const isFirstFocus = useRef(true);
+
+  // Refresh polls when screen comes into focus (but not on initial mount)
+  useFocusEffect(
+    useCallback(() => {
+      if (isFirstFocus.current) {
+        isFirstFocus.current = false;
+        return;
+      }
+      // Trigger refresh when coming back to profile
+      setRefreshTrigger(prev => prev + 1);
+    }, [])
+  );
+
+  // Callback when GridPoll loads/updates polls
+  const handlePollsLoaded = useCallback((polls: Poll[]) => {
+    setUserPolls(polls);
+  }, []);
 
   const handleGridItemPress = useCallback((item: Poll, itemIndex: number) => {
     setSelectedIndex(itemIndex);
@@ -58,18 +81,15 @@ export default function ProfileComponent() {
   const renderScene = useCallback(({ route }: any) => {
     switch (route.key) {
       case "outfits":
-        return <GridPoll onItemPress={handleGridItemPress} />;
+        return <GridPoll onItemPress={handleGridItemPress} onPollsLoaded={handlePollsLoaded} refreshTrigger={refreshTrigger} />;
       case "badges":
         return <BadgesList badges={mockUserData.badges} />;
       case "votes":
-        return <GridPoll onItemPress={handleGridItemPress} />;
+        return <GridPoll onItemPress={handleGridItemPress} onPollsLoaded={handlePollsLoaded} refreshTrigger={refreshTrigger} />;
       default:
         return null;
     }
-  }, [handleGridItemPress]);
-
-  // Memoize feed data to prevent re-creation
-  const feedData = useMemo(() => pollData as Poll[], []);
+  }, [handleGridItemPress, handlePollsLoaded, refreshTrigger]);
 
   const handleIndexChange = useCallback((index: number) => {
     setIndex(index);
@@ -120,7 +140,7 @@ export default function ProfileComponent() {
       {viewMode === "feed" && (
         <View style={styles.feedLayer}>
           <ProfileFeedList
-            data={feedData}
+            data={userPolls}
             initialScrollIndex={selectedIndex}
             onBack={handleBackToGrid}
           />

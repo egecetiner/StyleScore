@@ -69,10 +69,10 @@ export const ChangePasswordSheet = memo(({ setBottomSheetType }: any) => {
 
     try {
       // 1. Re-authenticate with old password to verify it
-      const { getAuth, EmailAuthProvider, reauthenticateWithCredential } = require("@react-native-firebase/auth");
-      const auth = getAuth();
+      const firebaseAuth = require("@react-native-firebase/auth").default;
+      const { EmailAuthProvider, reauthenticateWithCredential } = require("@react-native-firebase/auth");
       const credential = EmailAuthProvider.credential(user.email, oldPassword);
-      await reauthenticateWithCredential(auth.currentUser, credential);
+      await reauthenticateWithCredential(firebaseAuth().currentUser, credential);
 
       // 2. Change password
       await changePassword(newPassword);

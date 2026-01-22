@@ -10,7 +10,7 @@ import { routerPathnames } from "@/utils/constants/routes";
 import { resetToPath } from "@/utils/helpers/navigationDispatch";
 import { useAuthContext } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
-import { getAuth } from "@react-native-firebase/auth";
+import auth from "@react-native-firebase/auth";
 
 
 
@@ -63,7 +63,7 @@ export default function WelcomeComponent() {
       await reloadUser();
 
       // Get fresh user instance directly from Auth to ensure we have latest status
-      const currentUser = getAuth().currentUser;
+      const currentUser = auth().currentUser;
 
       if (currentUser?.emailVerified) {
         await updateUserStatus({ welcomeDone: true });

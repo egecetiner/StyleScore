@@ -1,5 +1,4 @@
-import {
-  getAuth,
+import auth, {
   onAuthStateChanged,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -16,6 +15,7 @@ import {
   useContext,
   useState,
   useEffect,
+  useRef,
   ReactNode,
 } from "react";
 
@@ -64,22 +64,35 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<FirebaseAuthTypes.User | null>(null);
   const [userData, setUserData] = useState<UserProfile | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  
+  // Ref to prevent duplicate API calls
+  const isFetchingProfile = useRef(false);
+  const lastFetchedUserId = useRef<string | null>(null);
 
   useEffect(() => {
-    const auth = getAuth();
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+    const firebaseAuth = auth();
+    const unsubscribe = onAuthStateChanged(firebaseAuth, async (firebaseUser) => {
       setUser(firebaseUser);
 
       if (firebaseUser) {
+        // Skip if already fetching or same user
+        if (isFetchingProfile.current || lastFetchedUserId.current === firebaseUser.uid) {
+          setAuthLoading(false);
+          return;
+        }
+        
+        isFetchingProfile.current = true;
+        
         try {
           // Verify if user still exists in Firebase (in case they were deleted from console)
           await firebaseUser.reload();
         } catch (error) {
           console.error("User invalid or deleted from Firebase", error);
-          await signOut(auth);
+          await signOut(firebaseAuth);
           setUser(null);
           setUserData(null);
           setAuthLoading(false);
+          isFetchingProfile.current = false;
           return;
         }
 
@@ -100,23 +113,26 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
 
         setUserData(profile);
+        lastFetchedUserId.current = firebaseUser.uid;
+        isFetchingProfile.current = false;
       } else {
         setUserData(null);
+        lastFetchedUserId.current = null;
       }
 
-      if (authLoading) setAuthLoading(false);
+      setAuthLoading(false);
     });
     return unsubscribe; // unsubscribe on unmount
-  }, [authLoading]);
+  }, []); // Empty dependency array - only run once on mount
 
   const login = async (email: string, password: string) => {
-    const auth = getAuth();
-    await signInWithEmailAndPassword(auth, email, password);
+    const firebaseAuth = auth();
+    await signInWithEmailAndPassword(firebaseAuth, email, password);
   };
 
   const signup = async (email: string, password: string) => {
-    const auth = getAuth();
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    const firebaseAuth = auth();
+    const userCredential = await createUserWithEmailAndPassword(firebaseAuth, email, password);
 
     // Sync with backend
     try {
@@ -136,16 +152,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const logout = async () => {
-    const auth = getAuth();
-    await signOut(auth);
+    const firebaseAuth = auth();
+    await signOut(firebaseAuth);
     setUserData(null);
   };
 
   const reloadUser = async () => {
-    const auth = getAuth();
-    if (auth.currentUser) {
-      await auth.currentUser.reload();
-      setUser(auth.currentUser);
+    const firebaseAuth = auth();
+    if (firebaseAuth.currentUser) {
+      await firebaseAuth.currentUser.reload();
+      setUser(firebaseAuth.currentUser);
       // Also reload backend profile
       const profile = await getUserProfile();
       setUserData(profile);
@@ -153,27 +169,27 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const resendVerificationEmail = async () => {
-    const auth = getAuth();
-    if (auth.currentUser) {
-      await auth.currentUser.sendEmailVerification();
+    const firebaseAuth = auth();
+    if (firebaseAuth.currentUser) {
+      await firebaseAuth.currentUser.sendEmailVerification();
     }
   };
 
   const deleteAccount = async (password?: string) => {
-    const auth = getAuth();
-    if (auth.currentUser) {
+    const firebaseAuth = auth();
+    if (firebaseAuth.currentUser) {
       try {
         // Re-authenticate if password provided (for requires-recent-login)
-        if (password && auth.currentUser.email) {
+        if (password && firebaseAuth.currentUser.email) {
           const credential = EmailAuthProvider.credential(
-            auth.currentUser.email,
+            firebaseAuth.currentUser.email,
             password
           );
-          await reauthenticateWithCredential(auth.currentUser, credential);
+          await reauthenticateWithCredential(firebaseAuth.currentUser, credential);
         }
 
         // Get token BEFORE deleting from Firebase (token will be invalid after)
-        const token = await auth.currentUser.getIdToken();
+        const token = await firebaseAuth.currentUser.getIdToken();
 
         // Delete from backend FIRST while we have valid token
         try {
@@ -186,7 +202,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
         // Then delete from Firebase
         // Using modular API (firebaseDeleteUser) instead of deprecated .delete()
-        await firebaseDeleteUser(auth.currentUser);
+        await firebaseDeleteUser(firebaseAuth.currentUser);
 
         // Clear local state
         setUser(null);
@@ -199,14 +215,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const sendPasswordReset = async (email: string) => {
-    const auth = getAuth();
-    await sendPasswordResetEmail(auth, email);
+    const firebaseAuth = auth();
+    await sendPasswordResetEmail(firebaseAuth, email);
   };
 
   const changePassword = async (password: string) => {
-    const auth = getAuth();
-    if (auth.currentUser) {
-      await updatePassword(auth.currentUser, password);
+    const firebaseAuth = auth();
+    if (firebaseAuth.currentUser) {
+      await updatePassword(firebaseAuth.currentUser, password);
     }
   };
 

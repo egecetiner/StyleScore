@@ -111,8 +111,8 @@ export default function EmailLoginForm({ styles, setIsEmailLogin }: EmailLoginFo
         try {
             await login(values.email, values.password);
 
-            const { getAuth } = require("@react-native-firebase/auth");
-            const currentUser = getAuth().currentUser;
+            const firebaseAuth = require("@react-native-firebase/auth").default;
+            const currentUser = firebaseAuth().currentUser;
 
             if (currentUser && !currentUser.emailVerified) {
                 const { logout } = useAuthContext();

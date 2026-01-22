@@ -16,6 +16,7 @@ import PollItem from "@/components/Polls/PollItem";
 import { PollsBottomSheetContent } from "@/components/Polls/BottomSheetContents";
 
 import DetailsHeader from "../Headers/DetailsHeader";
+import { useAuthContext } from "@/context/AuthContext";
 
 interface ProfileFeedListProps {
     data: Poll[];
@@ -31,6 +32,7 @@ export default function ProfileFeedList({
     const backgroundColor = useThemeColor("background");
     const borderColor = useThemeColor("borderColor");
     const text = useThemeColor("text");
+    const { userData } = useAuthContext();
 
     const flatListRef = useRef<FlatList<Poll>>(null);
     const hasScrolledRef = useRef(false);
@@ -158,7 +160,7 @@ export default function ProfileFeedList({
 
     return (
         <View style={[styles.container, { backgroundColor }]}>
-            <DetailsHeader title="Egectnr" onBackPress={onBack} />
+            <DetailsHeader title={userData?.username || ""} onBackPress={onBack} />
 
             <FlatList
                 ref={flatListRef}

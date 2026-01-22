@@ -10,6 +10,7 @@
   "rewardProgress": "Vote on {{targetProgress}} polls to earn\ndouble-vote rights.",
   "select": "Select",
   "touchUpload": "Touch to Upload",
+  "noPostsYet": "No posts yet",
   "videoTimeLimit": "- Video cannot be longer than 10 seconds.",
   "videoSizeLimit": "- Video size cannot exceed 30 MB.",
   "photoSizeLimit": "- Photo size cannot exceed 10 MB.",
@@ -294,5 +295,8 @@
     "passwordResetSent": "Password reset email sent. Check your inbox.",
     "success": "Success",
     "error": "Error"
-  }
+  },
+  "pollCreatedSuccess": "Poll created successfully!",
+  "pollCreatedError": "Failed to create poll. Please try again.",
+  "creating": "Creating..."
 }

@@ -101,7 +101,7 @@ export const sendMessageSchema = z.object({
 
 export const paginationSchema = z.object({
     cursor: z.string().optional(),
-    limit: z.number().int().min(1).max(50).optional().default(20),
+    limit: z.string().transform(Number).pipe(z.number().int().min(1).max(50)).optional(),
 });
 
 export const feedQuerySchema = paginationSchema.extend({

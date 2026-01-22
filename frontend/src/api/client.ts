@@ -1,4 +1,4 @@
-import { getAuth } from "@react-native-firebase/auth";
+import auth from "@react-native-firebase/auth";
 
 // TODO: Move to environment variable
 // Use your local network IP for development (find with `ifconfig | grep inet`)
@@ -30,8 +30,8 @@ interface UpdateUserParams {
 }
 
 const getHeaders = async () => {
-    const auth = getAuth();
-    const token = await auth.currentUser?.getIdToken();
+    const currentUser = auth().currentUser;
+    const token = await currentUser?.getIdToken();
     return {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
@@ -99,8 +99,8 @@ export const syncUserWithBackend = async (data: { email: string; username: strin
 export const deleteUser = async (token?: string): Promise<void> => {
     // Use provided token or get fresh one
     // Don't include Content-Type for DELETE without body
-    const auth = getAuth();
-    const authToken = token || await auth.currentUser?.getIdToken();
+    const currentUser = auth().currentUser;
+    const authToken = token || await currentUser?.getIdToken();
     
     const headers: HeadersInit = {
         Authorization: `Bearer ${authToken}`,
@@ -187,4 +187,140 @@ export const uploadMedia = async (base64Image: string): Promise<UploadAvatarResu
 
     const json = await response.json();
     return json.data;
+};
+
+// ============ POLL API ============
+
+export interface CreatePollMedia {
+    url: string;
+    type: 'IMAGE' | 'VIDEO';
+    order?: number;
+    userId?: string;
+}
+
+export interface CreatePollParams {
+    type: 'HOT_OR_NOT' | 'BEST_PIECE' | 'RATE_IT' | 'COMPETITION';
+    title?: string;
+    commentsAllowed?: boolean;
+    messagesAllowed?: boolean;
+    media: CreatePollMedia[];
+    expiresAt?: string;
+}
+
+export interface PollResponse {
+    id: string;
+    creatorId: string;
+    type: string;
+    title: string | null;
+    status: string;
+    commentsAllowed: boolean;
+    messagesAllowed: boolean;
+    voteCount: number;
+    commentCount: number;
+    messageCount: number;
+    popularityScore: number;
+    isReady: boolean;
+    participants: string[];
+    createdAt: string;
+    updatedAt: string;
+    expiresAt: string | null;
+    media: {
+        id: string;
+        url: string;
+        type: string;
+        order: number;
+        userId: string | null;
+    }[];
+    creator: {
+        id: string;
+        username: string;
+        avatarUrl: string | null;
+    };
+}
+
+/**
+ * Create a new poll
+ */
+export const createPoll = async (data: CreatePollParams): Promise<PollResponse> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/polls`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        console.error('Create poll error response:', error);
+        throw new Error(error.error || 'Failed to create poll');
+    }
+
+    const json = await response.json();
+    return json.data;
+};
+
+/**
+ * Get polls by user ID
+ */
+export const getUserPolls = async (userId: string, cursor?: string, limit = 20): Promise<{
+    data: PollResponse[];
+    nextCursor: string | null;
+    hasMore: boolean;
+}> => {
+    const headers = await getHeaders();
+    const params = new URLSearchParams();
+    if (cursor) params.append('cursor', cursor);
+    if (limit) params.append('limit', limit.toString());
+
+    const response = await fetch(`${API_URL}/polls/user/${userId}?${params.toString()}`, {
+        method: 'GET',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to fetch user polls');
+    }
+
+    const json = await response.json();
+    return {
+        data: json.data,
+        nextCursor: json.nextCursor,
+        hasMore: json.hasMore,
+    };
+};
+
+/**
+ * Get poll by ID
+ */
+export const getPollById = async (pollId: string): Promise<PollResponse & { hasVoted: boolean; votedChoice: any }> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/polls/${pollId}`, {
+        method: 'GET',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to fetch poll');
+    }
+
+    const json = await response.json();
+    return json.data;
+};
+
+/**
+ * Delete a poll
+ */
+export const deletePoll = async (pollId: string): Promise<void> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/polls/${pollId}`, {
+        method: 'DELETE',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to delete poll');
+    }
 };

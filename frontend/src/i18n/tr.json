@@ -10,6 +10,7 @@
   "rewardProgress": "İki kere oy verme hakkı kazanmak\niçin {{targetProgress}} oylamaya katıl.",
   "select": "Seç",
   "touchUpload": "Yüklemek için dokunun",
+  "noPostsYet": "Henüz gönderi yok",
   "videoTimeLimit": "- Video 10 saniyeden uzun olamaz.",
   "videoSizeLimit": "- Video boyutu 30 MB'ı geçemez.",
   "photoSizeLimit": "- Fotoğraf boyutu 10 MB'ı geçemez.",
@@ -294,5 +295,8 @@
     "passwordResetSent": "Şifre sıfırlama e-postası gönderildi. Gelen kutunuzu kontrol edin.",
     "success": "Başarılı",
     "error": "Hata"
-  }
+  },
+  "pollCreatedSuccess": "Anket başarıyla oluşturuldu!",
+  "pollCreatedError": "Anket oluşturulamadı. Lütfen tekrar deneyin.",
+  "creating": "Oluşturuluyor..."
 }
