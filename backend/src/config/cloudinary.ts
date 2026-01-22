@@ -88,4 +88,62 @@ export async function deleteImage(publicId: string): Promise<void> {
     await cloudinary.uploader.destroy(publicId);
 }
 
+/**
+ * Delete a video from Cloudinary
+ */
+export async function deleteVideo(publicId: string): Promise<void> {
+    await cloudinary.uploader.destroy(publicId, { resource_type: 'video' });
+}
+
+/**
+ * Delete multiple resources from Cloudinary
+ * Supports both images and videos
+ */
+export async function deleteResources(
+    publicIds: string[], 
+    resourceType: 'image' | 'video' = 'image'
+): Promise<void> {
+    if (publicIds.length === 0) return;
+    
+    // Cloudinary allows max 100 resources per request
+    const chunks = [];
+    for (let i = 0; i < publicIds.length; i += 100) {
+        chunks.push(publicIds.slice(i, i + 100));
+    }
+    
+    for (const chunk of chunks) {
+        await cloudinary.api.delete_resources(chunk, { resource_type: resourceType });
+    }
+}
+
+/**
+ * Delete all resources in a folder
+ */
+export async function deleteFolder(folderPath: string): Promise<void> {
+    try {
+        // Delete all resources in the folder
+        await cloudinary.api.delete_resources_by_prefix(folderPath);
+        // Delete the folder itself
+        await cloudinary.api.delete_folder(folderPath);
+    } catch (error) {
+        // Folder might not exist, ignore
+        console.warn(`Could not delete folder ${folderPath}:`, error);
+    }
+}
+
+/**
+ * Extract public ID from Cloudinary URL
+ */
+export function extractPublicIdFromUrl(url: string): string | null {
+    if (!url) return null;
+    
+    try {
+        // Cloudinary URL format: https://res.cloudinary.com/{cloud}/image/upload/{version}/{public_id}.{format}
+        const match = url.match(/\/upload\/(?:v\d+\/)?(.+?)(?:\.[^.]+)?$/);
+        return match ? match[1] : null;
+    } catch {
+        return null;
+    }
+}
+
 export { cloudinary };

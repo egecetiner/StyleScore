@@ -4,6 +4,8 @@ import { CreateUserInput, UpdateUserInput, UserProfile } from '../types/index.js
 import { ConflictError, NotFoundError } from '../middleware/errorHandler.js';
 import { normalizeUsername } from '../utils/helpers.js';
 import { trackEvent, identifyUser } from '../utils/analytics.js';
+import { deleteResources, extractPublicIdFromUrl } from '../config/cloudinary.js';
+import { logger } from '../utils/logger.js';
 import type { Gender } from '@prisma/client';
 
 /**
@@ -121,15 +123,77 @@ export async function updateUser(
 }
 
 /**
- * Delete user
+ * Delete user and all associated Cloudinary media
  */
 export async function deleteUser(userId: string): Promise<void> {
+    // First, get the user and their media to delete from Cloudinary
+    const user = await prisma.user.findUnique({
+        where: { id: userId },
+        include: {
+            polls: {
+                include: {
+                    media: true,
+                },
+            },
+        },
+    });
+
+    // If user doesn't exist, just return success (already deleted or never existed)
+    if (!user) {
+        logger.info({ userId }, 'User not found in database, skipping deletion');
+        return;
+    }
+
+    // Collect all Cloudinary public IDs to delete
+    const imagePublicIds: string[] = [];
+    const videoPublicIds: string[] = [];
+
+    // Add avatar if exists
+    if (user.avatarUrl) {
+        const avatarPublicId = extractPublicIdFromUrl(user.avatarUrl);
+        if (avatarPublicId) {
+            imagePublicIds.push(avatarPublicId);
+        }
+    }
+
+    // Add all poll media
+    for (const poll of user.polls) {
+        for (const media of poll.media) {
+            const publicId = extractPublicIdFromUrl(media.url);
+            if (publicId) {
+                if (media.type === 'VIDEO') {
+                    videoPublicIds.push(publicId);
+                } else {
+                    imagePublicIds.push(publicId);
+                }
+            }
+        }
+    }
+
+    // Delete user from database (cascades to polls, media, etc.)
     await prisma.user.delete({
         where: { id: userId },
     });
 
-    // Optional: Trigger any cleanup (e.g., redis keys, analytics)
-    trackEvent(userId, 'user_deleted');
+    // Delete media from Cloudinary (after DB delete to ensure consistency)
+    // Do this in parallel but don't fail if Cloudinary delete fails
+    try {
+        await Promise.all([
+            imagePublicIds.length > 0 ? deleteResources(imagePublicIds, 'image') : Promise.resolve(),
+            videoPublicIds.length > 0 ? deleteResources(videoPublicIds, 'video') : Promise.resolve(),
+        ]);
+        logger.info({ userId, imageCount: imagePublicIds.length, videoCount: videoPublicIds.length }, 
+            'Deleted user media from Cloudinary');
+    } catch (cloudinaryError) {
+        // Log but don't fail - user is already deleted from DB
+        logger.error({ userId, err: cloudinaryError }, 
+            'Failed to delete some media from Cloudinary during user deletion');
+    }
+
+    // Track deletion event
+    trackEvent(userId, 'user_deleted', {
+        mediaDeleted: imagePublicIds.length + videoPublicIds.length,
+    });
 }
 
 /**
