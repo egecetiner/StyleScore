@@ -106,10 +106,10 @@ export const deleteUser = async (): Promise<void> => {
     }
 };
 
-export const checkUsernameAvailability = async (username: string): Promise<boolean> => {
+export const checkDisplayNameAvailability = async (displayName: string): Promise<boolean> => {
     try {
         const headers = await getHeaders();
-        const response = await fetch(`${API_URL}/users/check-username/${encodeURIComponent(username)}`, {
+        const response = await fetch(`${API_URL}/users/check-displayname/${encodeURIComponent(displayName)}`, {
             method: 'GET',
             headers,
         });
@@ -121,7 +121,7 @@ export const checkUsernameAvailability = async (username: string): Promise<boole
         const json = await response.json();
         return json.data.available;
     } catch (error) {
-        console.error('Error checking username availability:', error);
+        console.error('Error checking displayName availability:', error);
         return false;
     }
 };

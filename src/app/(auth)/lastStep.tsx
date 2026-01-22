@@ -25,7 +25,7 @@ import ScrollWrapper from "@/components/ScrollWrapper";
 import { routerPathnames } from "@/utils/constants/routes";
 import { resetToPath } from "@/utils/helpers/navigationDispatch";
 import { useForm, Controller } from "react-hook-form";
-import { checkUsernameAvailability } from "@/api/client";
+import { checkDisplayNameAvailability } from "@/api/client";
 
 interface FormData {
   nickname: string;
@@ -73,7 +73,7 @@ export default function LastStep() {
     bottomSheetModalRef.current?.present();
   }, []);
 
-  const validateUsername = async (value: string): Promise<string | true> => {
+  const validateDisplayName = async (value: string): Promise<string | true> => {
     if (!value || value.trim() === "") {
       return t("auth.nicknameRequired");
     }
@@ -83,13 +83,9 @@ export default function LastStep() {
     if (value.length > 20) {
       return t("auth.nicknameTooLong");
     }
-    // Check for valid characters (alphanumeric, underscore, hyphen)
-    if (!/^[a-zA-Z0-9_-]+$/.test(value)) {
-      return t("auth.nicknameInvalidChars");
-    }
     
     // Check availability from backend
-    const isAvailable = await checkUsernameAvailability(value);
+    const isAvailable = await checkDisplayNameAvailability(value);
     if (!isAvailable) {
       return t("auth.nicknameAlreadyTaken");
     }
@@ -139,7 +135,7 @@ export default function LastStep() {
             control={control}
             name="nickname"
             rules={{
-              validate: validateUsername,
+              validate: validateDisplayName,
             }}
             render={({ field, fieldState }) => (
               <View>
