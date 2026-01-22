@@ -25,7 +25,7 @@ export const userData = {
   votedPollIds: ["poll1", "poll2"],
   filters: [],
   bio: "Fashion enthusiast 📸 | Style explorer 🌍",
-  avatar: RandomGirl,
+  avatar: null,
   //yeni mesaj atacağında buranın sıralamasını karşındaki için de düzenlemen lazım.
   nonReadChatCount: 2,
   badges: [

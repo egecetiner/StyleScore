@@ -7,6 +7,7 @@ import { routerPathnames } from "@/utils/constants/routes";
 import ProfileStats from "../ProfileStats";
 import ProfileActionButton from "../ProfileActionButton";
 import { useTranslation } from "react-i18next";
+import BlankProfile from "@/assets/images/blank-profile.png";
 
 export default function ProfileRow() {
   const { t } = useTranslation();
@@ -16,7 +17,7 @@ export default function ProfileRow() {
   return (
     <View style={styles.profileRow}>
       <Image
-        source={userData.avatar}
+        source={userData.avatar || BlankProfile}
         contentFit="cover"
         style={styles.avatar}
       />

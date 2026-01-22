@@ -10,12 +10,13 @@ import { userData } from "@/utils/mockData";
 import ProfileActionButton from "@/components/Profiles/ProfileActionButton";
 import { useTranslation } from "react-i18next";
 import { useToast } from "@/context/ToastContext";
+import BlankProfile from "@/assets/images/blank-profile.png";
 
 export default function EditProfile() {
     const { t } = useTranslation();
     const { showToast } = useToast();
     const [bio, setBio] = useState(userData.bio || "");
-    const [avatar, setAvatar] = useState(userData.avatar);
+    const [avatar, setAvatar] = useState(userData.avatar || null);
     const bgColor = useThemeColor("background");
     const textColor = useThemeColor("text");
     const borderColor = useThemeColor("borderColor");
@@ -57,7 +58,7 @@ export default function EditProfile() {
                     <TouchableOpacity onPress={pickImage} activeOpacity={0.8}>
                         <View style={styles.avatarWrapper}>
                             <Image
-                                source={avatar}
+                                source={avatar || BlankProfile}
                                 style={[styles.avatar, { borderColor }]}
                                 contentFit="cover"
                             />
