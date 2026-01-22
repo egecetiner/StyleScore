@@ -14,6 +14,7 @@ export const styles = StyleSheet.create({
     marginHorizontal: 24,
   },
   textInput: {
+     textAlignVertical: "center", 
     marginTop: 10,
     height: 46,
     borderRadius: 8,
