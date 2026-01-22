@@ -1,0 +1,173 @@
+import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
+import { queryKeys } from './index';
+import { 
+    createPoll, 
+    getUserPolls, 
+    getPollById, 
+    deletePoll,
+    uploadMedia,
+    CreatePollParams,
+    PollResponse,
+} from '../client';
+import { Poll, PollType } from '@/utils/types';
+
+// Transform API response to frontend Poll type
+export const transformPollResponse = (poll: PollResponse): Poll => {
+    const medias = poll.media.map(m => ({
+        uri: m.url,
+        type: m.type.toLowerCase() as 'image' | 'video',
+        userId: m.userId || undefined,
+    }));
+
+    const basePoll = {
+        id: poll.id as any,
+        medias,
+        createdAt: poll.createdAt,
+        commentsAllowed: poll.commentsAllowed,
+        messagesAllowed: poll.messagesAllowed,
+        messageCount: poll.messageCount,
+        comments: [],
+        creatorId: poll.creatorId as any,
+    };
+
+    // Return appropriate poll type based on backend type
+    switch (poll.type) {
+        case 'HOT_OR_NOT':
+            return {
+                ...basePoll,
+                pollType: PollType.HotOrNot,
+                title: poll.title || '',
+                votes: { all: poll.voteCount, hot: {}, not: {} },
+            } as Poll;
+        case 'BEST_PIECE':
+            return {
+                ...basePoll,
+                pollType: PollType.BestPiece,
+                title: poll.title || '',
+                votes: { all: poll.voteCount, first: {}, second: {}, third: {}, fourth: {} },
+            } as Poll;
+        case 'RATE_IT':
+            return {
+                ...basePoll,
+                pollType: PollType.RateIt,
+                title: poll.title || '',
+                votes: { all: { totalVotes: poll.voteCount, totalScore: 0 } },
+            } as Poll;
+        case 'COMPETITION':
+            return {
+                ...basePoll,
+                pollType: PollType.Competition,
+                isReady: poll.isReady,
+                participants: poll.participants,
+                votes: {
+                    all: { first: 0, second: 0, third: 0, fourth: 0, total: poll.voteCount, count: poll.voteCount }
+                },
+            } as Poll;
+        default:
+            return {
+                ...basePoll,
+                pollType: PollType.HotOrNot,
+                title: poll.title || '',
+                votes: { all: poll.voteCount, hot: {}, not: {} },
+            } as Poll;
+    }
+};
+
+/**
+ * Hook to fetch user polls with infinite scrolling support
+ */
+export function useUserPolls(userId: string | undefined, pageSize = 12) {
+    return useInfiniteQuery({
+        queryKey: queryKeys.polls.byUser(userId || ''),
+        queryFn: async ({ pageParam }) => {
+            if (!userId) throw new Error('User ID is required');
+            return getUserPolls(userId, pageParam, pageSize);
+        },
+        initialPageParam: undefined as string | undefined,
+        getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.nextCursor : undefined,
+        enabled: !!userId,
+        staleTime: 2 * 60 * 1000, // 2 minutes
+        gcTime: 10 * 60 * 1000, // 10 minutes
+    });
+}
+
+/**
+ * Hook to fetch a single poll by ID
+ */
+export function usePollById(pollId: string | undefined) {
+    return useQuery({
+        queryKey: queryKeys.polls.byId(pollId || ''),
+        queryFn: () => {
+            if (!pollId) throw new Error('Poll ID is required');
+            return getPollById(pollId);
+        },
+        enabled: !!pollId,
+        staleTime: 1 * 60 * 1000, // 1 minute
+    });
+}
+
+/**
+ * Hook to create a new poll
+ */
+export function useCreatePoll() {
+    const queryClient = useQueryClient();
+    
+    return useMutation({
+        mutationFn: (data: CreatePollParams) => createPoll(data),
+        onSuccess: (newPoll) => {
+            // Invalidate user polls to refetch with new poll
+            queryClient.invalidateQueries({ queryKey: queryKeys.polls.byUser(newPoll.creatorId) });
+            // Also invalidate feed if it exists
+            queryClient.invalidateQueries({ queryKey: queryKeys.polls.feed() });
+        },
+    });
+}
+
+/**
+ * Hook to delete a poll
+ */
+export function useDeletePoll() {
+    const queryClient = useQueryClient();
+    
+    return useMutation({
+        mutationFn: (pollId: string) => deletePoll(pollId),
+        onSuccess: (_, pollId) => {
+            // Remove from cache
+            queryClient.removeQueries({ queryKey: queryKeys.polls.byId(pollId) });
+            // Invalidate user polls to refetch
+            queryClient.invalidateQueries({ queryKey: queryKeys.polls.all });
+        },
+    });
+}
+
+/**
+ * Hook to upload media
+ */
+export function useUploadMedia() {
+    return useMutation({
+        mutationFn: (base64Image: string) => uploadMedia(base64Image),
+    });
+}
+
+/**
+ * Helper to get all polls from infinite query data
+ */
+export function getAllPollsFromInfiniteData(data: ReturnType<typeof useUserPolls>['data']): Poll[] {
+    if (!data?.pages) return [];
+    return data.pages.flatMap(page => page.data.map(transformPollResponse));
+}
+
+/**
+ * Hook to invalidate user polls cache
+ */
+export function useInvalidateUserPolls() {
+    const queryClient = useQueryClient();
+    
+    return (userId?: string) => {
+        if (userId) {
+            queryClient.invalidateQueries({ queryKey: queryKeys.polls.byUser(userId) });
+        } else {
+            queryClient.invalidateQueries({ queryKey: queryKeys.polls.all });
+        }
+    };
+}

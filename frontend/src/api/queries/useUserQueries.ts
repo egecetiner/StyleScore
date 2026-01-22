@@ -1,0 +1,134 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryKeys } from './index';
+import { 
+    getUserProfile, 
+    updateUserProfile, 
+    syncUserWithBackend, 
+    deleteUser,
+    checkUsernameAvailability,
+    uploadAvatar,
+} from '../client';
+
+// Types
+interface UserProfile {
+    id: string;
+    username: string;
+    bio: string | null;
+    avatarUrl: string | null;
+    gender: string;
+    isVerified: boolean;
+    followersCount: number;
+    followingCount: number;
+    pollsCount: number;
+    createdAt: string;
+    lastStepDone: boolean;
+    welcomeDone: boolean;
+}
+
+interface UpdateUserParams {
+    username?: string;
+    bio?: string;
+    avatarUrl?: string;
+    gender?: string;
+    lastStepDone?: boolean;
+    welcomeDone?: boolean;
+}
+
+/**
+ * Hook to fetch current user profile
+ */
+export function useUserProfile(enabled = true) {
+    return useQuery({
+        queryKey: queryKeys.user.profile(),
+        queryFn: getUserProfile,
+        enabled,
+        staleTime: 5 * 60 * 1000, // 5 minutes
+        gcTime: 30 * 60 * 1000, // 30 minutes (formerly cacheTime)
+        retry: 2,
+    });
+}
+
+/**
+ * Hook to update user profile
+ */
+export function useUpdateUserProfile() {
+    const queryClient = useQueryClient();
+    
+    return useMutation({
+        mutationFn: (data: UpdateUserParams) => updateUserProfile(data),
+        onSuccess: (updatedProfile) => {
+            // Update the cache with new data
+            queryClient.setQueryData(queryKeys.user.profile(), updatedProfile);
+        },
+        onError: (error) => {
+            console.error('Failed to update user profile:', error);
+        },
+    });
+}
+
+/**
+ * Hook to sync user with backend (after Firebase signup)
+ */
+export function useSyncUser() {
+    const queryClient = useQueryClient();
+    
+    return useMutation({
+        mutationFn: (data: { email: string; username: string; gender?: string; avatarUrl?: string }) => 
+            syncUserWithBackend(data),
+        onSuccess: (profile) => {
+            queryClient.setQueryData(queryKeys.user.profile(), profile);
+        },
+    });
+}
+
+/**
+ * Hook to delete user account
+ */
+export function useDeleteUser() {
+    const queryClient = useQueryClient();
+    
+    return useMutation({
+        mutationFn: (token?: string) => deleteUser(token),
+        onSuccess: () => {
+            // Clear all user-related cache
+            queryClient.removeQueries({ queryKey: queryKeys.user.all });
+            queryClient.removeQueries({ queryKey: queryKeys.polls.all });
+        },
+    });
+}
+
+/**
+ * Hook to check username availability
+ */
+export function useCheckUsername() {
+    return useMutation({
+        mutationFn: (username: string) => checkUsernameAvailability(username),
+    });
+}
+
+/**
+ * Hook to upload avatar
+ */
+export function useUploadAvatar() {
+    const queryClient = useQueryClient();
+    
+    return useMutation({
+        mutationFn: (base64Image: string) => uploadAvatar(base64Image),
+        onSuccess: (result) => {
+            // Optionally update the profile with new avatar URL
+            // This will be handled by the component calling updateUserProfile
+        },
+    });
+}
+
+/**
+ * Custom hook to invalidate user profile cache
+ * Useful after actions that change user data
+ */
+export function useInvalidateUserProfile() {
+    const queryClient = useQueryClient();
+    
+    return () => {
+        queryClient.invalidateQueries({ queryKey: queryKeys.user.profile() });
+    };
+}

@@ -201,6 +201,19 @@ model Follow {
   @@index([followingId])
 }
 
+// ============ BLOCKS ============
+model Block {
+  id          String    @id @default(cuid())
+  blockerId   String    // User who blocked
+  blockedId   String    // User who was blocked
+  
+  createdAt   DateTime  @default(now())
+  
+  @@unique([blockerId, blockedId])
+  @@index([blockerId])
+  @@index([blockedId])
+}
+
 // ============ BADGES ============
 model Badge {
   id        String        @id @default(cuid())

@@ -4,12 +4,12 @@ import { PollType } from "@/utils/types";
 import { useNavigation } from "expo-router";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { useState } from "react";
 import GenericButton from "@/components/GenericButton";
 import { routerPathnames } from "@/utils/constants/routes";
 import { resetToPath } from "@/utils/helpers/navigationDispatch";
-import { createPoll, uploadMedia, CreatePollParams } from "@/api/client";
+import { CreatePollParams } from "@/api/client";
 import { useToast } from "@/context/ToastContext";
+import { useCreatePoll, useUploadMedia } from "@/api/queries/usePollQueries";
 
 // Map frontend PollType to backend PollType
 const pollTypeToBackend = (type: PollType): CreatePollParams['type'] => {
@@ -47,7 +47,12 @@ export default function PreviewComponent({ params }: any) {
   const { t } = useTranslation();
   const navigation = useNavigation();
   const { showToast } = useToast();
-  const [isLoading, setIsLoading] = useState(false);
+  
+  // TanStack Query mutations
+  const uploadMediaMutation = useUploadMedia();
+  const createPollMutation = useCreatePoll();
+  
+  const isLoading = uploadMediaMutation.isPending || createPollMutation.isPending;
 
   const parsedMedia = JSON.parse(params.media as string);
   const media = parsedMedia.map((mediaItem: any) => {
@@ -58,7 +63,6 @@ export default function PreviewComponent({ params }: any) {
   });
 
   const handlePress = async () => {
-    setIsLoading(true);
     try {
       // Upload all media files first
       const uploadedMedia = await Promise.all(
@@ -69,8 +73,8 @@ export default function PreviewComponent({ params }: any) {
           // Convert to base64
           const base64WithPrefix = await uriToBase64(mediaItem.uri, mimeType);
 
-          // Upload to server
-          const uploadResult = await uploadMedia(base64WithPrefix);
+          // Upload to server using mutation
+          const uploadResult = await uploadMediaMutation.mutateAsync(base64WithPrefix);
           
           return {
             url: uploadResult.url,
@@ -80,7 +84,7 @@ export default function PreviewComponent({ params }: any) {
         })
       );
 
-      // Create the poll
+      // Create the poll using mutation
       const pollData: CreatePollParams = {
         type: pollTypeToBackend(params.type as PollType),
         title: params.title || undefined,
@@ -89,15 +93,13 @@ export default function PreviewComponent({ params }: any) {
         media: uploadedMedia,
       };
 
-      await createPoll(pollData);
+      await createPollMutation.mutateAsync(pollData);
       
       showToast(t("pollCreatedSuccess"), { variant: "success" });
       resetToPath(navigation, routerPathnames.profile);
     } catch (error) {
       console.error("Error creating poll:", error);
       showToast(t("pollCreatedError"), { variant: "error" });
-    } finally {
-      setIsLoading(false);
     }
   };
 

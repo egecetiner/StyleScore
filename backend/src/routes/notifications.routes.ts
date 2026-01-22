@@ -8,7 +8,7 @@ export async function notificationRoutes(fastify: FastifyInstance): Promise<void
     // Get user's notifications
     fastify.get(
         '/',
-        { preHandler: [authMiddleware, validateQuery(paginationSchema)] },
+        { preHandler: [authMiddleware, validateQuery(paginationSchema as any)] },
         async (request, reply) => {
             const { cursor, limit } = request.query as { cursor?: string; limit?: number };
             const unreadOnly = (request.query as any).unreadOnly === 'true';

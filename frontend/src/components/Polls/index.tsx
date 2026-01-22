@@ -6,11 +6,13 @@ import {
   ViewToken,
   Platform,
   Dimensions,
+  ActivityIndicator,
+  Text,
+  StyleSheet as RNStyleSheet,
 } from "react-native";
 import { AnimatedFlashList } from "@shopify/flash-list";
 import ProgressBar from "@/components/ProgressBar";
 
-import { pollData } from "@/utils/mockData";
 import { BottomSheetType, Poll } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
@@ -24,6 +26,8 @@ import { usePathname } from "expo-router";
 import { PollsBottomSheetContent } from "./BottomSheetContents";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import StickyProgressLine from "@/components/ProgressBar/StickyProgressLine";
+import { useTranslation } from "react-i18next";
+import { useDiscoverFeed, getAllFeedItemsFromInfiniteData } from "@/api/queries/useFeedQueries";
 
 const HEADER_HEIGHT = 45;
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
@@ -35,14 +39,27 @@ export default function PollsComponent() {
   const borderColor = useThemeColor("borderColor");
   const text = useThemeColor("text");
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
 
   const colors = React.useMemo(() => ({
     borderColor,
     text
   }), [borderColor, text]);
 
-  const [refreshing, setRefreshing] = useState(false);
-  const [fetchedPollData, setFetchedPollData] = useState<Poll[]>(pollData as any);
+  // TanStack Query for discover feed
+  const {
+    data,
+    isLoading,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+    refetch,
+    isRefetching,
+  } = useDiscoverFeed();
+
+  // Transform data to Poll array
+  const fetchedPollData = getAllFeedItemsFromInfiniteData(data);
+
   const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
   // Ref to avoid recreating renderPollItem callback on every visibility change
   const visibleItemIdsRef = useRef<number[]>([]);
@@ -179,17 +196,12 @@ export default function PollsComponent() {
     { useNativeDriver: true }
   );
 
-  const refetch = useCallback(async () => {
-    setRefreshing(true);
-    try {
-      const newData = [...fetchedPollData];
-      setFetchedPollData(newData);
-    } catch (error) {
-      console.error("Veri çekme hatası:", error);
-    } finally {
-      setRefreshing(false);
+  // Load more when reaching end of list
+  const loadMore = useCallback(() => {
+    if (hasNextPage && !isLoading && !isFetchingNextPage) {
+      fetchNextPage();
     }
-  }, [fetchedPollData]);
+  }, [hasNextPage, isLoading, isFetchingNextPage, fetchNextPage]);
 
   const openFilters = useCallback(() => {
     if (isSheetOpenRef.current) {
@@ -222,6 +234,37 @@ export default function PollsComponent() {
     bottomSheetModalRef.current?.dismiss();
   }, []);
 
+  // Footer component for loading indicator
+  const renderFooter = useCallback(() => {
+    if (!isFetchingNextPage) return null;
+    return (
+      <View style={{ padding: 16, alignItems: 'center' }}>
+        <ActivityIndicator size="small" color={text} />
+      </View>
+    );
+  }, [isFetchingNextPage, text]);
+
+  // Empty state component
+  const renderEmpty = useCallback(() => {
+    if (isLoading) return null;
+    return (
+      <View style={emptyStyles.emptyContainer}>
+        <Text style={[emptyStyles.emptyText, { color: text }]}>
+          {t("noPostsYet")}
+        </Text>
+      </View>
+    );
+  }, [isLoading, text, t]);
+
+  // Initial loading state
+  if (isLoading && fetchedPollData.length === 0) {
+    return (
+      <View style={[styles.container, { backgroundColor, justifyContent: 'center', alignItems: 'center' }]}>
+        <ActivityIndicator size="large" color={text} />
+      </View>
+    );
+  }
+
   return (
     <View style={[styles.container, { backgroundColor }]}>
       <AnimatedHeader setOpenFilters={openFilters} scrollY={scrollY} clampedScrollY={clampedScrollY} />
@@ -237,11 +280,13 @@ export default function PollsComponent() {
         onScroll={onScroll}
         scrollEventThrottle={16}
         ListHeaderComponent={<ProgressBar />}
+        ListFooterComponent={renderFooter}
+        ListEmptyComponent={renderEmpty}
         showsVerticalScrollIndicator={false}
         data={fetchedPollData}
         renderItem={renderPollItem}
         keyExtractor={(item) => item.id.toString()}
-        disableScrollViewPanResponder={true} // Verify if FlashList supports this
+        disableScrollViewPanResponder={true}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         extraData={visibleItemIds}
@@ -253,14 +298,12 @@ export default function PollsComponent() {
           height: SCREEN_HEIGHT,
           width: SCREEN_WIDTH
         }}
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.5}
         refreshControl={
           <RefreshControl
-            refreshing={refreshing}
-            onRefresh={async () => {
-              setRefreshing(true);
-              await refetch();
-              setRefreshing(false);
-            }}
+            refreshing={isRefetching}
+            onRefresh={() => refetch()}
             progressViewOffset={90}
           />
         }
@@ -284,3 +327,18 @@ export default function PollsComponent() {
     </View>
   );
 }
+
+const emptyStyles = RNStyleSheet.create({
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: 100,
+  },
+  emptyText: {
+    fontSize: 16,
+    fontFamily: "ibmplexsans-regular",
+    textAlign: "center",
+    opacity: 0.6,
+  },
+});

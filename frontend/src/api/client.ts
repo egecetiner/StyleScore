@@ -324,3 +324,243 @@ export const deletePoll = async (pollId: string): Promise<void> => {
         throw new Error(error.error || 'Failed to delete poll');
     }
 };
+
+// ============ FEED API ============
+
+export interface FeedItem extends PollResponse {
+    hasVoted?: boolean;
+}
+
+export interface FeedResult {
+    data: FeedItem[];
+    nextCursor: string | null;
+    hasMore: boolean;
+}
+
+/**
+ * Get discover feed (newest polls first)
+ * Excludes: user's own polls, blocked users' polls, already voted polls
+ */
+export const getDiscoverFeed = async (cursor?: string, limit = 20, type?: string): Promise<FeedResult> => {
+    const headers = await getHeaders();
+    const params = new URLSearchParams();
+    if (cursor) params.append('cursor', cursor);
+    if (limit) params.append('limit', limit.toString());
+    if (type) params.append('type', type);
+
+    const response = await fetch(`${API_URL}/feed/discover?${params.toString()}`, {
+        method: 'GET',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to fetch discover feed');
+    }
+
+    const json = await response.json();
+    return {
+        data: json.data,
+        nextCursor: json.nextCursor,
+        hasMore: json.hasMore,
+    };
+};
+
+// ============ VOTE API ============
+
+export interface VoteParams {
+    pollId: string;
+    choice: string;
+    score?: number; // For RATE_IT polls
+}
+
+/**
+ * Cast a vote on a poll
+ */
+export const castVote = async (data: VoteParams): Promise<void> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/polls/${data.pollId}/vote`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ choice: data.choice, score: data.score }),
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to cast vote');
+    }
+};
+
+// ============ FOLLOW API ============
+
+/**
+ * Follow a user
+ */
+export const followUser = async (userId: string): Promise<void> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/follow/${userId}`, {
+        method: 'POST',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to follow user');
+    }
+};
+
+/**
+ * Unfollow a user
+ */
+export const unfollowUser = async (userId: string): Promise<void> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/follow/${userId}`, {
+        method: 'DELETE',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to unfollow user');
+    }
+};
+
+/**
+ * Get followers list
+ */
+export const getFollowers = async (userId: string, cursor?: string, limit = 20): Promise<{
+    data: { id: string; username: string; avatarUrl: string | null; isFollowing: boolean }[];
+    nextCursor: string | null;
+    hasMore: boolean;
+}> => {
+    const headers = await getHeaders();
+    const params = new URLSearchParams();
+    if (cursor) params.append('cursor', cursor);
+    if (limit) params.append('limit', limit.toString());
+
+    const response = await fetch(`${API_URL}/follow/${userId}/followers?${params.toString()}`, {
+        method: 'GET',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to fetch followers');
+    }
+
+    const json = await response.json();
+    return {
+        data: json.data,
+        nextCursor: json.nextCursor,
+        hasMore: json.hasMore,
+    };
+};
+
+/**
+ * Get following list
+ */
+export const getFollowing = async (userId: string, cursor?: string, limit = 20): Promise<{
+    data: { id: string; username: string; avatarUrl: string | null; isFollowing: boolean }[];
+    nextCursor: string | null;
+    hasMore: boolean;
+}> => {
+    const headers = await getHeaders();
+    const params = new URLSearchParams();
+    if (cursor) params.append('cursor', cursor);
+    if (limit) params.append('limit', limit.toString());
+
+    const response = await fetch(`${API_URL}/follow/${userId}/following?${params.toString()}`, {
+        method: 'GET',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to fetch following');
+    }
+
+    const json = await response.json();
+    return {
+        data: json.data,
+        nextCursor: json.nextCursor,
+        hasMore: json.hasMore,
+    };
+};
+
+// ============ BLOCK API ============
+
+export interface BlockedUser {
+    id: string;
+    username: string;
+    avatarUrl: string | null;
+}
+
+/**
+ * Block a user
+ */
+export const blockUser = async (userId: string): Promise<void> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/feed/block/${userId}`, {
+        method: 'POST',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to block user');
+    }
+};
+
+/**
+ * Unblock a user
+ */
+export const unblockUser = async (userId: string): Promise<void> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/feed/block/${userId}`, {
+        method: 'DELETE',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to unblock user');
+    }
+};
+
+/**
+ * Get blocked users list
+ */
+export const getBlockedUsers = async (): Promise<BlockedUser[]> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/feed/blocked`, {
+        method: 'GET',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to fetch blocked users');
+    }
+
+    const json = await response.json();
+    return json.data;
+};
+
+/**
+ * Check if a user is blocked
+ */
+export const checkBlockStatus = async (userId: string): Promise<boolean> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/feed/block/${userId}/status`, {
+        method: 'GET',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to check block status');
+    }
+
+    const json = await response.json();
+    return json.data.isBlocked;
+};

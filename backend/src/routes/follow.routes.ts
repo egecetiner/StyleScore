@@ -38,7 +38,7 @@ export async function followRoutes(fastify: FastifyInstance): Promise<void> {
     // Get followers of a user
     fastify.get(
         '/:id/followers',
-        { preHandler: [validateParams(idParamSchema), validateQuery(paginationSchema)] },
+        { preHandler: [validateParams(idParamSchema), validateQuery(paginationSchema as any)] },
         async (request, reply) => {
             const { id } = request.params as { id: string };
             const { cursor, limit } = request.query as { cursor?: string; limit?: number };
@@ -57,7 +57,7 @@ export async function followRoutes(fastify: FastifyInstance): Promise<void> {
     // Get following of a user
     fastify.get(
         '/:id/following',
-        { preHandler: [validateParams(idParamSchema), validateQuery(paginationSchema)] },
+        { preHandler: [validateParams(idParamSchema), validateQuery(paginationSchema as any)] },
         async (request, reply) => {
             const { id } = request.params as { id: string };
             const { cursor, limit } = request.query as { cursor?: string; limit?: number };

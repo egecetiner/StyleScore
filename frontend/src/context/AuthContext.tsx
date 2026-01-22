@@ -18,8 +18,9 @@ import {
   useRef,
   ReactNode,
 } from "react";
-
+import { useQueryClient } from "@tanstack/react-query";
 import { getUserProfile, updateUserProfile, syncUserWithBackend, deleteUser } from "../api/client";
+import { queryKeys } from "../api/queries";
 
 interface UserProfile {
   id: string;
@@ -64,6 +65,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<FirebaseAuthTypes.User | null>(null);
   const [userData, setUserData] = useState<UserProfile | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const queryClient = useQueryClient();
   
   // Ref to prevent duplicate API calls
   const isFetchingProfile = useRef(false);
@@ -113,17 +115,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
 
         setUserData(profile);
+        // Update TanStack Query cache
+        if (profile) {
+          queryClient.setQueryData(queryKeys.user.profile(), profile);
+        }
         lastFetchedUserId.current = firebaseUser.uid;
         isFetchingProfile.current = false;
       } else {
         setUserData(null);
         lastFetchedUserId.current = null;
+        // Clear all queries on logout
+        queryClient.clear();
       }
 
       setAuthLoading(false);
     });
     return unsubscribe; // unsubscribe on unmount
-  }, []); // Empty dependency array - only run once on mount
+  }, [queryClient]); // Added queryClient to deps
 
   const login = async (email: string, password: string) => {
     const firebaseAuth = auth();
@@ -142,10 +150,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         username,
       });
       setUserData(profile);
+      // Update TanStack Query cache
+      queryClient.setQueryData(queryKeys.user.profile(), profile);
     } catch (e) {
       console.error("Failed to sync new user with backend", e);
-      // Optional: Maybe delete firebase user if sync fails? 
-      // For now, let's proceed. API might be down or something.
     }
 
     await userCredential.user.sendEmailVerification();
@@ -155,6 +163,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const firebaseAuth = auth();
     await signOut(firebaseAuth);
     setUserData(null);
+    // Clear all cached data on logout
+    queryClient.clear();
   };
 
   const reloadUser = async () => {
@@ -165,6 +175,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // Also reload backend profile
       const profile = await getUserProfile();
       setUserData(profile);
+      // Update TanStack Query cache
+      if (profile) {
+        queryClient.setQueryData(queryKeys.user.profile(), profile);
+      }
     }
   };
 
@@ -204,9 +218,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         // Using modular API (firebaseDeleteUser) instead of deprecated .delete()
         await firebaseDeleteUser(firebaseAuth.currentUser);
 
-        // Clear local state
+        // Clear local state and cache
         setUser(null);
         setUserData(null);
+        queryClient.clear();
       } catch (error) {
         console.error("Failed to delete account", error);
         throw error;
@@ -238,6 +253,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (!userData) return;
       const updatedProfile = await updateUserProfile(data);
       setUserData(updatedProfile);
+      // Update TanStack Query cache
+      queryClient.setQueryData(queryKeys.user.profile(), updatedProfile);
     } catch (error) {
       console.error("Failed to update user status", error);
       throw error;
