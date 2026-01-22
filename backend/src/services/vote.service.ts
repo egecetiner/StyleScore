@@ -64,12 +64,6 @@ export async function castVote(
             data: { voteCount: { increment: 1 } },
         });
 
-        // Increment voter's vote count
-        await tx.user.update({
-            where: { id: voterId },
-            data: { votesCount: { increment: 1 } },
-        });
-
         // Create notification for poll creator (if not self-vote)
         if (poll.creatorId !== voterId) {
             await tx.notification.create({

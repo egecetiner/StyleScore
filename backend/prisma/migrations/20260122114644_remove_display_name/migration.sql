@@ -31,13 +31,11 @@ CREATE TABLE "User" (
     "avatarUrl" TEXT,
     "gender" "Gender" NOT NULL DEFAULT 'OTHER',
     "isVerified" BOOLEAN NOT NULL DEFAULT false,
-    "reviewStatus" "ReviewStatus" NOT NULL DEFAULT 'PENDING',
     "lastStepDone" BOOLEAN NOT NULL DEFAULT false,
     "welcomeDone" BOOLEAN NOT NULL DEFAULT false,
     "followersCount" INTEGER NOT NULL DEFAULT 0,
     "followingCount" INTEGER NOT NULL DEFAULT 0,
     "pollsCount" INTEGER NOT NULL DEFAULT 0,
-    "votesCount" INTEGER NOT NULL DEFAULT 0,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 

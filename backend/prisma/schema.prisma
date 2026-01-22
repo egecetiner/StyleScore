@@ -16,7 +16,6 @@ model User {
   avatarUrl       String?
   gender          Gender    @default(OTHER)
   isVerified      Boolean   @default(false)
-  reviewStatus    ReviewStatus @default(PENDING)
 
   // Onboarding Status
   lastStepDone    Boolean   @default(false)
@@ -26,7 +25,6 @@ model User {
   followersCount  Int       @default(0)
   followingCount  Int       @default(0)
   pollsCount      Int       @default(0)
-  votesCount      Int       @default(0)
 
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
@@ -53,12 +51,6 @@ enum Gender {
   WOMEN
   NONBINARY
   OTHER
-}
-
-enum ReviewStatus {
-  PENDING
-  APPROVED
-  REJECTED
 }
 
 // ============ POLLS ============
