@@ -1,22 +1,29 @@
-import { View, Text, TextInput, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
+import { View, Text, TextInput, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator } from "react-native";
 import { useState } from "react";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
+import * as FileSystem from "expo-file-system/legacy";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { userData } from "@/utils/mockData";
+import { useAuthContext } from "@/context/AuthContext";
 import ProfileActionButton from "@/components/Profiles/ProfileActionButton";
 import { useTranslation } from "react-i18next";
 import { useToast } from "@/context/ToastContext";
 import BlankProfile from "@/assets/images/blank-profile.png";
+import { uploadAvatar } from "@/api/client";
 
 export default function EditProfile() {
     const { t } = useTranslation();
     const { showToast } = useToast();
-    const [bio, setBio] = useState(userData.bio || "");
-    const [avatar, setAvatar] = useState(userData.avatar || null);
+    const { userData, updateUserStatus } = useAuthContext();
+    
+    const [bio, setBio] = useState(userData?.bio || "");
+    const [avatar, setAvatar] = useState<string | null>(userData?.avatarUrl || null);
+    const [newAvatarUri, setNewAvatarUri] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
+    
     const bgColor = useThemeColor("background");
     const textColor = useThemeColor("text");
     const borderColor = useThemeColor("borderColor");
@@ -26,27 +33,68 @@ export default function EditProfile() {
 
     const pickImage = async () => {
         let result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ImagePicker.MediaTypeOptions.Images,
+            mediaTypes: ['images'],
             allowsEditing: true,
             aspect: [1, 1],
-            quality: 1,
+            quality: 0.8,
         });
 
         if (!result.canceled) {
-            setAvatar({ uri: result.assets[0].uri });
+            const uri = result.assets[0].uri;
+            setAvatar(uri);
+            setNewAvatarUri(uri);
         }
     };
 
-    const handleSave = () => {
+    const handleSave = async () => {
+        if (isLoading) return;
+        
+        setIsLoading(true);
         try {
-            // @ts-ignore
-            userData.bio = bio;
-            // @ts-ignore
-            userData.avatar = avatar;
+            let avatarUrl = userData?.avatarUrl;
+
+            // If user selected a new avatar, upload it first
+            if (newAvatarUri) {
+                // Convert image to base64
+                const base64 = await FileSystem.readAsStringAsync(newAvatarUri, {
+                    encoding: FileSystem.EncodingType.Base64,
+                });
+                
+                // Get mime type from uri
+                const extension = newAvatarUri.split('.').pop()?.toLowerCase() || 'jpeg';
+                const mimeType = extension === 'png' ? 'image/png' : 'image/jpeg';
+                const base64Image = `data:${mimeType};base64,${base64}`;
+                
+                console.log('Uploading avatar, base64 length:', base64Image.length);
+                
+                // Upload to server
+                const uploadResult = await uploadAvatar(base64Image);
+                avatarUrl = uploadResult.url;
+                console.log('Avatar uploaded successfully:', avatarUrl);
+            }
+
+            // Update user profile
+            await updateUserStatus({
+                bio: bio.trim() || undefined,
+                avatarUrl: avatarUrl || undefined,
+            });
+
+            showToast(t("profileUpdated") || "Profile updated successfully", { variant: "success" });
             router.back();
-        } catch {
-            showToast(t("saveProfileError"), { variant: "error" });
+        } catch (error: any) {
+            console.error("Failed to save profile:", error);
+            console.error("Error message:", error.message);
+            showToast(error.message || t("saveProfileError") || "Failed to save profile", { variant: "error" });
+        } finally {
+            setIsLoading(false);
         }
+    };
+
+    const getAvatarSource = () => {
+        if (avatar) {
+            return { uri: avatar };
+        }
+        return BlankProfile;
     };
 
     return (
@@ -55,10 +103,10 @@ export default function EditProfile() {
 
                 {/* Avatar Section */}
                 <View style={styles.avatarContainer}>
-                    <TouchableOpacity onPress={pickImage} activeOpacity={0.8}>
+                    <TouchableOpacity onPress={pickImage} activeOpacity={0.8} disabled={isLoading}>
                         <View style={styles.avatarWrapper}>
                             <Image
-                                source={avatar || BlankProfile}
+                                source={getAvatarSource()}
                                 style={[styles.avatar, { borderColor }]}
                                 contentFit="cover"
                             />
@@ -67,7 +115,7 @@ export default function EditProfile() {
                             </View>
                         </View>
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={pickImage}>
+                    <TouchableOpacity onPress={pickImage} disabled={isLoading}>
                         <Text style={[styles.changePhotoText, { color: textColor }]}>{t("changePhoto")}</Text>
                     </TouchableOpacity>
                 </View>
@@ -94,6 +142,7 @@ export default function EditProfile() {
                         placeholderTextColor="#888"
                         multiline
                         textAlignVertical="top"
+                        editable={!isLoading}
                     />
                     <Text style={styles.helperText}>
                         {t("bioHelper")}
@@ -101,19 +150,25 @@ export default function EditProfile() {
                 </View>
 
                 <View style={styles.saveButtonContainer}>
-                    <ProfileActionButton
-                        label={t("save")}
-                        backgroundColor={buttonBg}
-                        onPress={handleSave}
-                        flex
-                        containerStyle={{
-                            height: 48,
-                            borderRadius: 10,
-                            justifyContent: "center",
-                            alignItems: "center",
-                            marginTop: 0
-                        }}
-                    />
+                    {isLoading ? (
+                        <View style={[styles.loadingButton, { backgroundColor: buttonBg }]}>
+                            <ActivityIndicator color="#FFF" />
+                        </View>
+                    ) : (
+                        <ProfileActionButton
+                            label={t("save")}
+                            backgroundColor={buttonBg}
+                            onPress={handleSave}
+                            flex
+                            containerStyle={{
+                                height: 48,
+                                borderRadius: 10,
+                                justifyContent: "center",
+                                alignItems: "center",
+                                marginTop: 0
+                            }}
+                        />
+                    )}
                 </View>
 
             </ScrollView>
@@ -204,5 +259,11 @@ const styles = StyleSheet.create({
     saveButtonContainer: {
         width: '100%',
         marginTop: 10,
+    },
+    loadingButton: {
+        height: 48,
+        borderRadius: 10,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
 });

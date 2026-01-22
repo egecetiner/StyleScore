@@ -2,7 +2,7 @@ import { View, StyleSheet } from "react-native";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { userData } from "@/utils/mockData";
+import { useAuthContext } from "@/context/AuthContext";
 import { routerPathnames } from "@/utils/constants/routes";
 import ProfileStats from "../ProfileStats";
 import ProfileActionButton from "../ProfileActionButton";
@@ -11,13 +11,21 @@ import BlankProfile from "@/assets/images/blank-profile.png";
 
 export default function ProfileRow() {
   const { t } = useTranslation();
+  const { userData } = useAuthContext();
   const textColor = useThemeColor("text");
   const buttonBg = useThemeColor("buttonDisabledBackground");
+
+  const getAvatarSource = () => {
+    if (userData?.avatarUrl) {
+      return { uri: userData.avatarUrl };
+    }
+    return BlankProfile;
+  };
 
   return (
     <View style={styles.profileRow}>
       <Image
-        source={userData.avatar || BlankProfile}
+        source={getAvatarSource()}
         contentFit="cover"
         style={styles.avatar}
       />
@@ -26,14 +34,14 @@ export default function ProfileRow() {
         <ProfileStats
           textColor={textColor}
           stats={[
-            { value: userData.polls.length, label: t("polls") },
+            { value: userData?.pollsCount || 0, label: t("polls") },
             {
-              value: userData.followers.length,
+              value: userData?.followersCount || 0,
               label: t("followers"),
               onPress: () => router.navigate(routerPathnames.followers),
             },
             {
-              value: userData.following.length,
+              value: userData?.followingCount || 0,
               label: t("following"),
               onPress: () => router.navigate(routerPathnames.following),
             },

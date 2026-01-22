@@ -125,3 +125,53 @@ export const checkDisplayNameAvailability = async (displayName: string): Promise
         return false;
     }
 };
+
+// ============ UPLOAD API ============
+
+export interface UploadAvatarResult {
+    url: string;
+    publicId: string;
+}
+
+/**
+ * Upload avatar image to server
+ * @param base64Image - Base64 encoded image string (including data:image/... prefix)
+ */
+export const uploadAvatar = async (base64Image: string): Promise<UploadAvatarResult> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/upload/avatar`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ image: base64Image }),
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        console.error('Upload avatar error response:', error);
+        throw new Error(error.error || error.details || 'Failed to upload avatar');
+    }
+
+    const json = await response.json();
+    return json.data;
+};
+
+/**
+ * Upload poll media to server
+ * @param base64Image - Base64 encoded image string
+ */
+export const uploadMedia = async (base64Image: string): Promise<UploadAvatarResult> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/upload/media`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ image: base64Image }),
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to upload media');
+    }
+
+    const json = await response.json();
+    return json.data;
+};

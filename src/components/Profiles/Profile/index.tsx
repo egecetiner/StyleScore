@@ -2,6 +2,7 @@ import { Text, StyleSheet, useWindowDimensions, View } from "react-native";
 import { TabView } from "react-native-tab-view";
 import { useCallback, useState, useMemo } from "react";
 import { router } from "expo-router";
+import { useTranslation } from "react-i18next";
 
 import Hamburger from "@/assets/icons/hamburger.svg";
 import TrophyIcon from "@/assets/icons/trophy.svg";
@@ -13,7 +14,7 @@ import ResponsesFillIcon from "@/assets/icons/responses-fill.svg";
 
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { routerPathnames } from "@/utils/constants/routes";
-import { userData, pollData } from "@/utils/mockData";
+import { userData as mockUserData, pollData } from "@/utils/mockData";
 import { Poll } from "@/utils/types";
 
 import GridPoll from "@/components/Polls/GridPoll";
@@ -26,6 +27,7 @@ import { useAuthContext } from "@/context/AuthContext";
 import { usePostHog } from "posthog-react-native";
 
 export default function ProfileComponent() {
+  const { t } = useTranslation();
   const textColor = useThemeColor("text");
   const background = useThemeColor("background");
   const layout = useWindowDimensions();
@@ -37,7 +39,7 @@ export default function ProfileComponent() {
     { key: "votes", icon: ResponsesIcon, activeIcon: ResponsesFillIcon },
   ]);
 
-  const { user } = useAuthContext();
+  const { user, userData } = useAuthContext();
   const posthog = usePostHog();
 
   // View mode state for grid/feed toggle
@@ -58,7 +60,7 @@ export default function ProfileComponent() {
       case "outfits":
         return <GridPoll onItemPress={handleGridItemPress} />;
       case "badges":
-        return <BadgesList badges={userData.badges} />;
+        return <BadgesList badges={mockUserData.badges} />;
       case "votes":
         return <GridPoll onItemPress={handleGridItemPress} />;
       default:
@@ -83,7 +85,7 @@ export default function ProfileComponent() {
       {/* Grid View - always mounted */}
       <View style={[styles.gridLayer, viewMode === "feed" && styles.hidden]}>
         <ProfileHeader
-          title={userData.username}
+          title={userData?.displayName || userData?.username || ""}
           icon={<Hamburger width={24} height={24} color={textColor} />}
           onPressIcon={() => {
             router.navigate(routerPathnames.settings);
@@ -92,8 +94,8 @@ export default function ProfileComponent() {
 
         <ProfileRow />
 
-        <Text style={[styles.bioText, { color: textColor }]}>
-          {userData.bio}
+        <Text style={[styles.bioText, { color: textColor, opacity: userData?.bio ? 1 : 0.5 }]}>
+          {userData?.bio || t("emptyBio")}
         </Text>
 
         <TabView
