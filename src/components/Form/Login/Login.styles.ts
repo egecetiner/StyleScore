@@ -9,6 +9,17 @@ export const styles = StyleSheet.create({
         marginBottom: 30,
         textAlign: "center",
     },
+    textInput: {
+        fontSize: 14,
+        fontFamily: "sen-regular",
+        alignSelf: "stretch",
+        marginHorizontal: 40,
+        marginBottom: 16,
+        borderWidth: 0.5,
+        borderRadius: 8,
+        paddingHorizontal: 16,
+        height: 48,
+    },
 
     socialRow: {
         flexDirection: "row",
@@ -25,6 +36,7 @@ export const styles = StyleSheet.create({
         alignItems: "center",
         flexDirection: "row",
         paddingHorizontal: 12,
+        marginHorizontal: 40
     },
 
     socialText: {
@@ -32,10 +44,6 @@ export const styles = StyleSheet.create({
         fontSize: 14,
         marginLeft: 8,
         marginRight: 10,
-    },
-
-    appleIcon: {
-        marginBottom: 1.5,
     },
 
     orWrapper: {
@@ -57,18 +65,6 @@ export const styles = StyleSheet.create({
         fontSize: 12,
     },
 
-    textInput: {
-        fontSize: 14,
-        fontFamily: "sen-regular",
-        alignSelf: "stretch",
-        marginHorizontal: 40,
-        marginBottom: 16,
-        borderWidth: 0.5,
-        borderRadius: 8,
-        paddingHorizontal: 16,
-        height: 48,
-    },
-
     passwordInput: {
         paddingRight: 48,
     },
@@ -84,7 +80,7 @@ export const styles = StyleSheet.create({
     },
 
     forgotPasswordWrapper: {
-        marginBottom: 24,
+        marginBottom: 14,
         alignSelf: "center",
     },
 

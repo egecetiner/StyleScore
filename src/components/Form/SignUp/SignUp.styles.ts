@@ -16,7 +16,6 @@ export const styles = StyleSheet.create({
         alignItems: "center",
         marginHorizontal: 40,
     },
-
     socialButton: {
         flex: 1,
         height: 48,
@@ -25,12 +24,7 @@ export const styles = StyleSheet.create({
         alignItems: "center",
         flexDirection: "row",
         paddingHorizontal: 12,
-        marginRight: 5,
-    },
-
-    socialButtonLeft: {
-        marginLeft: 5,
-        marginRight: 0,
+        marginHorizontal: 40
     },
 
     socialText: {
