@@ -1,9 +1,9 @@
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
-import { queryKeys } from './index';
-import { 
-    createPoll, 
-    getUserPolls, 
-    getPollById, 
+import { queryKeys } from './queryKeys';
+import {
+    createPoll,
+    getUserPolls,
+    getPollById,
     deletePoll,
     uploadMedia,
     CreatePollParams,
@@ -24,8 +24,7 @@ export const transformPollResponse = (poll: PollResponse): Poll => {
         medias,
         createdAt: poll.createdAt,
         commentsAllowed: poll.commentsAllowed,
-        messagesAllowed: poll.messagesAllowed,
-        messageCount: poll.messageCount,
+        goProfileAllowed: poll.goProfileAllowed,
         comments: [],
         creatorId: poll.creatorId as any,
     };
@@ -37,14 +36,14 @@ export const transformPollResponse = (poll: PollResponse): Poll => {
                 ...basePoll,
                 pollType: PollType.HotOrNot,
                 title: poll.title || '',
-                votes: { all: poll.voteCount, hot: {}, not: {} },
+                votes: { hot: {}, not: {} },
             } as Poll;
         case 'BEST_PIECE':
             return {
                 ...basePoll,
                 pollType: PollType.BestPiece,
                 title: poll.title || '',
-                votes: { all: poll.voteCount, first: {}, second: {}, third: {}, fourth: {} },
+                votes: { choice0: {}, choice1: {}, choice2: {}, choice3: {} },
             } as Poll;
         case 'RATE_IT':
             return {
@@ -57,10 +56,13 @@ export const transformPollResponse = (poll: PollResponse): Poll => {
             return {
                 ...basePoll,
                 pollType: PollType.Competition,
-                isReady: poll.isReady,
-                participants: poll.participants,
+                isReady: poll.status === 'ACTIVE',
+                participants: poll.participants || [],
                 votes: {
-                    all: { first: 0, second: 0, third: 0, fourth: 0, total: poll.voteCount, count: poll.voteCount }
+                    choice0: { all: { first: 0, second: 0, third: 0, fourth: 0, count: 0 } },
+                    choice1: { all: { first: 0, second: 0, third: 0, fourth: 0, count: 0 } },
+                    choice2: { all: { first: 0, second: 0, third: 0, fourth: 0, count: 0 } },
+                    choice3: { all: { first: 0, second: 0, third: 0, fourth: 0, count: 0 } },
                 },
             } as Poll;
         default:
@@ -68,7 +70,7 @@ export const transformPollResponse = (poll: PollResponse): Poll => {
                 ...basePoll,
                 pollType: PollType.HotOrNot,
                 title: poll.title || '',
-                votes: { all: poll.voteCount, hot: {}, not: {} },
+                votes: { hot: {}, not: {} },
             } as Poll;
     }
 };
@@ -111,7 +113,7 @@ export function usePollById(pollId: string | undefined) {
  */
 export function useCreatePoll() {
     const queryClient = useQueryClient();
-    
+
     return useMutation({
         mutationFn: (data: CreatePollParams) => createPoll(data),
         onSuccess: (newPoll) => {
@@ -128,7 +130,7 @@ export function useCreatePoll() {
  */
 export function useDeletePoll() {
     const queryClient = useQueryClient();
-    
+
     return useMutation({
         mutationFn: (pollId: string) => deletePoll(pollId),
         onSuccess: (_, pollId) => {
@@ -162,7 +164,7 @@ export function getAllPollsFromInfiniteData(data: ReturnType<typeof useUserPolls
  */
 export function useInvalidateUserPolls() {
     const queryClient = useQueryClient();
-    
+
     return (userId?: string) => {
         if (userId) {
             queryClient.invalidateQueries({ queryKey: queryKeys.polls.byUser(userId) });

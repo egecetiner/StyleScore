@@ -77,7 +77,6 @@ export async function checkCompetitionReadiness(): Promise<void> {
                 where: { id: poll.id },
                 data: {
                     status: 'ACTIVE',
-                    isReady: true,
                 },
             });
 

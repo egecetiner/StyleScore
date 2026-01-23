@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { queryKeys } from './index';
+import { queryKeys } from './queryKeys';
 import {
     getDiscoverFeed,
     FeedItem,
@@ -7,17 +7,8 @@ import {
 import { Poll, PollType } from '@/utils/types';
 import { useMemo } from 'react';
 
-// Cache for transformed polls to avoid re-creating objects
-const transformedPollsCache = new Map<string, Poll>();
-
-// Transform feed item to frontend Poll type (with caching)
+// Transform feed item to frontend Poll type
 export const transformFeedItemToPoll = (item: FeedItem): Poll => {
-    // Check cache first
-    const cached = transformedPollsCache.get(item.id);
-    if (cached && cached.createdAt === item.createdAt) {
-        return cached;
-    }
-
     const medias = item.media.map(m => ({
         uri: m.url,
         type: m.type.toLowerCase() as 'image' | 'video',
@@ -29,78 +20,60 @@ export const transformFeedItemToPoll = (item: FeedItem): Poll => {
         medias,
         createdAt: item.createdAt,
         commentsAllowed: item.commentsAllowed,
-        messagesAllowed: item.messagesAllowed,
-        messageCount: item.messageCount,
+        goProfileAllowed: item.goProfileAllowed,
         comments: [],
         creatorId: item.creatorId as any,
         hasVoted: item.hasVoted,
         creator: item.creator,
     };
 
-    let poll: Poll;
-
+    // Use votes from backend directly - backend now returns frontend-compatible format
     switch (item.type) {
         case 'HOT_OR_NOT':
-            poll = {
+            return {
                 ...basePoll,
                 pollType: PollType.HotOrNot,
                 title: item.title || '',
-                votes: { all: item.voteCount, hot: {}, not: {} },
+                votes: item.votes,
             } as Poll;
-            break;
         case 'BEST_PIECE':
-            poll = {
+            return {
                 ...basePoll,
                 pollType: PollType.BestPiece,
                 title: item.title || '',
-                votes: { all: item.voteCount, first: {}, second: {}, third: {}, fourth: {} },
+                votes: item.votes,
             } as Poll;
-            break;
         case 'RATE_IT':
-            poll = {
+            return {
                 ...basePoll,
                 pollType: PollType.RateIt,
                 title: item.title || '',
-                votes: { all: { totalVotes: item.voteCount, totalScore: 0 } },
+                votes: item.votes,
             } as Poll;
-            break;
         case 'COMPETITION':
-            poll = {
+            return {
                 ...basePoll,
                 pollType: PollType.Competition,
-                isReady: item.isReady,
+                // status determines if competition is ready (ACTIVE = ready, ACCUMULATING = not ready)
+                isReady: item.status === 'ACTIVE',
                 participants: item.participants,
-                votes: {
-                    all: { first: 0, second: 0, third: 0, fourth: 0, total: item.voteCount, count: item.voteCount }
-                },
+                votes: item.votes,
             } as Poll;
-            break;
         default:
-            poll = {
+            return {
                 ...basePoll,
                 pollType: PollType.HotOrNot,
                 title: item.title || '',
-                votes: { all: item.voteCount, hot: {}, not: {} },
+                votes: item.votes,
             } as Poll;
     }
-
-    // Cache the transformed poll
-    transformedPollsCache.set(item.id, poll);
-    
-    // Limit cache size to prevent memory bloat
-    if (transformedPollsCache.size > 200) {
-        const firstKey = transformedPollsCache.keys().next().value;
-        if (firstKey) transformedPollsCache.delete(firstKey);
-    }
-
-    return poll;
 };
 
 /**
  * Hook to fetch discover feed with infinite scrolling
  * Shows newest polls first, excluding user's own, blocked users', and already voted polls
  */
-export function useDiscoverFeed(pollType?: string, pageSize = 20) {
+export function useDiscoverFeed(pollType?: string, pageSize = 10) {
     return useInfiniteQuery({
         queryKey: [...queryKeys.polls.feed(), 'discover', pollType],
         queryFn: async ({ pageParam }) => {
@@ -108,10 +81,10 @@ export function useDiscoverFeed(pollType?: string, pageSize = 20) {
         },
         initialPageParam: undefined as string | undefined,
         getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.nextCursor : undefined,
-        staleTime: 60 * 1000, // 1 minute
-        gcTime: 5 * 60 * 1000, // 5 minutes
-        // Limit pages in memory to prevent memory bloat
-        maxPages: 5,
+        staleTime: 30 * 1000, // 30 seconds
+        gcTime: 60 * 1000, // 1 minute - aggressively clean up
+        // Only keep 2 pages in memory
+        maxPages: 2,
     });
 }
 
@@ -133,19 +106,12 @@ export function getAllFeedItemsFromInfiniteData(
 export function useFeedItems(data: ReturnType<typeof useDiscoverFeed>['data']): Poll[] {
     const pageCount = data?.pages?.length ?? 0;
     const lastPageItemCount = data?.pages?.[pageCount - 1]?.data?.length ?? 0;
-    
+
     return useMemo(() => {
         if (!data?.pages) return [];
         return data.pages.flatMap(page => page.data.map(transformFeedItemToPoll));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [pageCount, lastPageItemCount]);
-}
-
-/**
- * Clear the transform cache (call on logout or when needed)
- */
-export function clearFeedCache() {
-    transformedPollsCache.clear();
 }
 
 /**

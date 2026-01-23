@@ -1,4 +1,5 @@
-import auth, {
+import {
+  getAuth,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -8,7 +9,7 @@ import auth, {
   reauthenticateWithCredential,
   sendPasswordResetEmail,
   updatePassword,
-  deleteUser as firebaseDeleteUser
+  reload,
 } from "@react-native-firebase/auth";
 import {
   createContext,
@@ -19,8 +20,9 @@ import {
   ReactNode,
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "../api/queries/queryKeys";
+
 import { getUserProfile, updateUserProfile, syncUserWithBackend, deleteUser } from "../api/client";
-import { queryKeys } from "../api/queries";
 
 interface UserProfile {
   id: string;
@@ -65,36 +67,34 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<FirebaseAuthTypes.User | null>(null);
   const [userData, setUserData] = useState<UserProfile | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+
   const queryClient = useQueryClient();
-  
-  // Ref to prevent duplicate API calls
-  const isFetchingProfile = useRef(false);
   const lastFetchedUserId = useRef<string | null>(null);
 
   useEffect(() => {
-    const firebaseAuth = auth();
-    const unsubscribe = onAuthStateChanged(firebaseAuth, async (firebaseUser) => {
+    const auth = getAuth();
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);
 
       if (firebaseUser) {
-        // Skip if already fetching or same user
-        if (isFetchingProfile.current || lastFetchedUserId.current === firebaseUser.uid) {
-          setAuthLoading(false);
+        // Prevent duplicate fetches for the same user
+        if (lastFetchedUserId.current === firebaseUser.uid) {
           return;
         }
-        
-        isFetchingProfile.current = true;
-        
+        lastFetchedUserId.current = firebaseUser.uid;
+
         try {
           // Verify if user still exists in Firebase (in case they were deleted from console)
-          await firebaseUser.reload();
+          await reload(firebaseUser);
         } catch (error) {
           console.error("User invalid or deleted from Firebase", error);
-          await signOut(firebaseAuth);
+          await signOut(auth);
           setUser(null);
           setUserData(null);
           setAuthLoading(false);
-          isFetchingProfile.current = false;
+          lastFetchedUserId.current = null;
+          // Clear query cache
+          queryClient.setQueryData(queryKeys.user.profile(), null);
           return;
         }
 
@@ -108,6 +108,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             profile = await syncUserWithBackend({
               email: firebaseUser.email,
               username,
+              firebaseCreatedAt: firebaseUser.metadata.creationTime,
             });
           } catch (syncError) {
             console.error("Auto-sync failed", syncError);
@@ -115,32 +116,29 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
 
         setUserData(profile);
-        // Update TanStack Query cache
+        // Populate React Query cache to prevent redundant fetches by useUserProfile
         if (profile) {
           queryClient.setQueryData(queryKeys.user.profile(), profile);
         }
-        lastFetchedUserId.current = firebaseUser.uid;
-        isFetchingProfile.current = false;
       } else {
         setUserData(null);
         lastFetchedUserId.current = null;
-        // Clear all queries on logout
-        queryClient.clear();
+        queryClient.setQueryData(queryKeys.user.profile(), null);
       }
 
-      setAuthLoading(false);
+      if (authLoading) setAuthLoading(false);
     });
     return unsubscribe; // unsubscribe on unmount
-  }, [queryClient]); // Added queryClient to deps
+  }, []); // Only run once on mount
 
   const login = async (email: string, password: string) => {
-    const firebaseAuth = auth();
-    await signInWithEmailAndPassword(firebaseAuth, email, password);
+    const auth = getAuth();
+    await signInWithEmailAndPassword(auth, email, password);
   };
 
   const signup = async (email: string, password: string) => {
-    const firebaseAuth = auth();
-    const userCredential = await createUserWithEmailAndPassword(firebaseAuth, email, password);
+    const auth = getAuth();
+    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
 
     // Sync with backend
     try {
@@ -148,80 +146,65 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const profile = await syncUserWithBackend({
         email,
         username,
+        firebaseCreatedAt: userCredential.user.metadata.creationTime,
       });
       setUserData(profile);
-      // Update TanStack Query cache
-      queryClient.setQueryData(queryKeys.user.profile(), profile);
     } catch (e) {
       console.error("Failed to sync new user with backend", e);
+      // Optional: Maybe delete firebase user if sync fails? 
+      // For now, let's proceed. API might be down or something.
     }
 
     await userCredential.user.sendEmailVerification();
   };
 
   const logout = async () => {
-    const firebaseAuth = auth();
-    await signOut(firebaseAuth);
+    const auth = getAuth();
+    await signOut(auth);
     setUserData(null);
-    // Clear all cached data on logout
-    queryClient.clear();
   };
 
   const reloadUser = async () => {
-    const firebaseAuth = auth();
-    if (firebaseAuth.currentUser) {
-      await firebaseAuth.currentUser.reload();
-      setUser(firebaseAuth.currentUser);
+    const auth = getAuth();
+    if (auth.currentUser) {
+      await reload(auth.currentUser);
+      setUser(auth.currentUser);
       // Also reload backend profile
       const profile = await getUserProfile();
       setUserData(profile);
-      // Update TanStack Query cache
-      if (profile) {
-        queryClient.setQueryData(queryKeys.user.profile(), profile);
-      }
     }
   };
 
   const resendVerificationEmail = async () => {
-    const firebaseAuth = auth();
-    if (firebaseAuth.currentUser) {
-      await firebaseAuth.currentUser.sendEmailVerification();
+    const auth = getAuth();
+    if (auth.currentUser) {
+      await auth.currentUser.sendEmailVerification();
     }
   };
 
   const deleteAccount = async (password?: string) => {
-    const firebaseAuth = auth();
-    if (firebaseAuth.currentUser) {
+    const auth = getAuth();
+    if (auth.currentUser) {
       try {
         // Re-authenticate if password provided (for requires-recent-login)
-        if (password && firebaseAuth.currentUser.email) {
+        if (password && auth.currentUser.email) {
           const credential = EmailAuthProvider.credential(
-            firebaseAuth.currentUser.email,
+            auth.currentUser.email,
             password
           );
-          await reauthenticateWithCredential(firebaseAuth.currentUser, credential);
+          await reauthenticateWithCredential(auth.currentUser, credential);
         }
 
-        // Get token BEFORE deleting from Firebase (token will be invalid after)
-        const token = await firebaseAuth.currentUser.getIdToken();
-
-        // Delete from backend FIRST while we have valid token
-        try {
-          await deleteUser(token);
-        } catch (backendError) {
-          // Log but continue - we'll still delete from Firebase
-          // Backend cleanup job will handle orphaned records if needed
-          console.error("Backend delete failed:", backendError);
-        }
+        // Delete from backend first (requires valid token)
+        await deleteUser();
 
         // Then delete from Firebase
-        // Using modular API (firebaseDeleteUser) instead of deprecated .delete()
-        await firebaseDeleteUser(firebaseAuth.currentUser);
+        await auth.currentUser.delete();
 
-        // Clear local state and cache
+        // User is automatically signed out after delete
+        // We manually clear local state just in case
         setUser(null);
         setUserData(null);
-        queryClient.clear();
       } catch (error) {
         console.error("Failed to delete account", error);
         throw error;
@@ -230,20 +213,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const sendPasswordReset = async (email: string) => {
-    const firebaseAuth = auth();
-    await sendPasswordResetEmail(firebaseAuth, email);
+    const auth = getAuth();
+    await sendPasswordResetEmail(auth, email);
   };
 
   const changePassword = async (password: string) => {
-    const firebaseAuth = auth();
-    if (firebaseAuth.currentUser) {
-      await updatePassword(firebaseAuth.currentUser, password);
+    const auth = getAuth();
+    if (auth.currentUser) {
+      await updatePassword(auth.currentUser, password);
     }
   };
 
   const updateUserStatus = async (data: {
     lastStepDone?: boolean;
     welcomeDone?: boolean;
+    displayName?: string;
     gender?: string;
     bio?: string;
     username?: string;
@@ -253,8 +237,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (!userData) return;
       const updatedProfile = await updateUserProfile(data);
       setUserData(updatedProfile);
-      // Update TanStack Query cache
-      queryClient.setQueryData(queryKeys.user.profile(), updatedProfile);
     } catch (error) {
       console.error("Failed to update user status", error);
       throw error;

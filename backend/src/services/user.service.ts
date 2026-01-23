@@ -12,8 +12,18 @@ import type { Gender } from '@prisma/client';
  * Create a new user (sync with Firebase)
  * Uses upsert to handle cases where user already exists
  */
-export async function createUser(input: CreateUserInput & { id: string }): Promise<UserProfile> {
+export async function createUser(input: CreateUserInput & { id: string; firebaseCreatedAt?: Date }): Promise<UserProfile> {
     const normalizedUsername = normalizeUsername(input.username);
+
+    // First, check if this user already exists by ID
+    const existingUserById = await prisma.user.findUnique({
+        where: { id: input.id },
+    });
+
+    if (existingUserById) {
+        // User already synced, just return existing profile
+        return mapToUserProfile(existingUserById);
+    }
 
     // Check if username is taken by another user
     const existingUsername = await prisma.user.findFirst({
@@ -39,25 +49,27 @@ export async function createUser(input: CreateUserInput & { id: string }): Promi
         throw ConflictError('Email already registered');
     }
 
-    // Upsert: create if not exists, or return existing
-    const user = await prisma.user.upsert({
-        where: { id: input.id },
-        update: {
-            // Only update if these fields are provided and user exists
-            // This handles re-sync scenarios
-        },
-        create: {
+    // Check if this is a returning user (Firebase account created more than 1 minute ago)
+    // This handles cases where backend DB was reset but Firebase users still exist
+    const isReturningUser = input.firebaseCreatedAt && 
+        (Date.now() - new Date(input.firebaseCreatedAt).getTime()) > 60 * 1000;
+
+    // Create new user
+    const user = await prisma.user.create({
+        data: {
             id: input.id,
             email: input.email,
             username: normalizedUsername,
             gender: input.gender || 'OTHER',
             avatarUrl: input.avatarUrl,
+            // If returning user (DB was reset), skip onboarding
+            lastStepDone: isReturningUser ? true : false,
+            welcomeDone: isReturningUser ? true : false,
         },
     });
 
-    // Track signup event only for new users
-    const isNewUser = user.createdAt.getTime() > Date.now() - 5000; // Created within last 5 seconds
-    if (isNewUser) {
+    // Track signup event for new users only
+    if (!isReturningUser) {
         trackEvent(user.id, 'user_signup', { gender: user.gender });
         identifyUser(user.id, {
             email: user.email,

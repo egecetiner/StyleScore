@@ -32,9 +32,8 @@ export async function createPoll(
                 type: input.type,
                 title: input.title,
                 commentsAllowed: input.commentsAllowed ?? true,
-                messagesAllowed: input.messagesAllowed ?? true,
+                goProfileAllowed: input.goProfileAllowed ?? true,
                 status: 'ACTIVE',
-                isReady: true,
                 expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
                 media: {
                     create: input.media.map((m, index) => ({
@@ -124,7 +123,6 @@ async function findMatchingCompetition(
         where: {
             type: 'COMPETITION',
             status: 'ACCUMULATING',
-            isReady: false,
             // User not already a participant
             NOT: {
                 participants: {
@@ -252,7 +250,6 @@ async function joinCompetition(
                 participants: newParticipants,
                 // If we have 4 participants, activate the competition
                 status: isNowFull ? 'ACTIVE' : 'ACCUMULATING',
-                isReady: isNowFull,
             },
             include: {
                 media: { orderBy: { order: 'asc' } },
@@ -297,9 +294,8 @@ async function createNewCompetition(
                 type: 'COMPETITION',
                 title: input.title,
                 commentsAllowed: input.commentsAllowed ?? true,
-                messagesAllowed: input.messagesAllowed ?? true,
+                goProfileAllowed: input.goProfileAllowed ?? true,
                 status: 'ACCUMULATING', // Waiting for more participants
-                isReady: false, // Not ready until 4 participants
                 participants: [creatorId], // Creator is first participant
                 expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
                 media: {

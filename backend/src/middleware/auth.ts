@@ -7,6 +7,7 @@ declare module 'fastify' {
         user?: {
             uid: string;
             email?: string;
+            firebaseCreatedAt?: Date;
         };
     }
 }

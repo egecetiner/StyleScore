@@ -89,7 +89,7 @@ export default function PreviewComponent({ params }: any) {
         type: pollTypeToBackend(params.type as PollType),
         title: params.title || undefined,
         commentsAllowed: true,
-        messagesAllowed: true,
+        goProfileAllowed: true,
         media: uploadedMedia,
       };
 

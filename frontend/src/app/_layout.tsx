@@ -1,21 +1,7 @@
 import { initI18n } from "@/i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-// Configure QueryClient with sensible defaults
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 2 * 60 * 1000, // 2 minutes - data is considered fresh
-      gcTime: 10 * 60 * 1000, // 10 minutes - cache garbage collection time
-      retry: 2, // Retry failed requests twice
-      refetchOnWindowFocus: false, // Don't refetch on window focus (mobile)
-      refetchOnReconnect: true, // Refetch when network reconnects
-    },
-    mutations: {
-      retry: 1, // Retry failed mutations once
-    },
-  },
-});
+const queryClient = new QueryClient();
 
 import { useTranslation } from "react-i18next";
 import { DarkTheme } from "@/utils/constants/Colors";
@@ -27,7 +13,7 @@ import { Stack, usePathname } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { useColorScheme, StyleSheet, Platform } from "react-native";
+import { useColorScheme, StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { AppProvider } from "@/context/AppContext";
@@ -42,24 +28,22 @@ import * as Sentry from '@sentry/react-native';
 Sentry.init({
   dsn: 'https://2b0c1cf1815a421cf7434e9351fa301f@o4510748639690752.ingest.de.sentry.io/4510748646178896',
   environment: __DEV__ ? 'development' : 'production',
-  tracesSampleRate: 1.0,
-  enableAutoSessionTracking: true,
-  sessionTrackingIntervalMillis: 10000,
+  tracesSampleRate: __DEV__ ? 0 : 0.1,
+  enableAutoSessionTracking: !__DEV__, // Only in production
   beforeSend(event, hint) {
     const error = hint.originalException;
     if (error && typeof error === 'object' && 'code' in error) {
       const code = (error as any).code;
-      // List of Firebase auth error codes to ignore
       const ignoredCodes = [
         'auth/wrong-password',
         'auth/user-not-found',
         'auth/invalid-email',
-        'auth/too-many-requests', // excessive failed attempts
-        'auth/email-already-in-use', // user trying to signup with existing email
+        'auth/too-many-requests',
+        'auth/email-already-in-use',
         'auth/weak-password',
       ];
       if (ignoredCodes.includes(code)) {
-        return null; // Drop the event
+        return null;
       }
     }
     return event;
@@ -70,16 +54,12 @@ SplashScreen.preventAutoHideAsync().catch((e) => {
   console.warn('Error preventing auto hide splash screen', e);
 });
 
-// Component that checks network - must be inside ToastProvider
+// Network checker - only once on mount
 function NetworkChecker() {
   const { checkNetwork } = useCheckNetwork();
 
   useEffect(() => {
     checkNetwork();
-    const intervalId = setInterval(checkNetwork, 10000);
-
-    return () => clearInterval(intervalId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return null;
@@ -90,20 +70,16 @@ function RootLayoutContent() {
   const colorScheme = useColorScheme();
   const { t } = useTranslation();
   const posthog = usePostHog();
-
   const pathname = usePathname();
 
-  // Send test event to verify PostHog integration
+  // Track app opened event
   useEffect(() => {
     if (posthog) {
       posthog.capture('app_opened', {
         platform: 'react-native',
         timestamp: new Date().toISOString(),
       });
-      console.log('✅ PostHog test event sent: app_opened');
     }
-
-
   }, [posthog]);
 
   // Track screen views
@@ -225,21 +201,13 @@ export default function RootLayout() {
     return null;
   }
 
-  // Only render the content component after i18n is ready
   return (
     <PostHogProvider
       apiKey="phc_dEhk2qDUw37Fh4W791XwE8tBImHWRH9Bior0ZqzfjCQ"
       options={{
         host: "https://eu.i.posthog.com",
-        enableSessionReplay: true,
-        sessionReplayConfig: {
-          maskAllTextInputs: false,
-          maskAllImages: false,
-          maskAllSandboxedViews: false,// iOS only
-          captureLog: true, // Android only
-          captureNetworkTelemetry: true, // iOS only
-          throttleDelayMs: 1000,
-        },
+        // ⚠️ SESSION REPLAY DISABLED - causes severe memory leaks!
+        enableSessionReplay: false,
       }}
     >
       <QueryClientProvider client={queryClient}>

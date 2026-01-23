@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { queryKeys } from './index';
+import { queryKeys } from './queryKeys';
 import {
     followUser,
     unfollowUser,

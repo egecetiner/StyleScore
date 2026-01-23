@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef, useMemo, useEffect } from "react";
+import React, { useState, useCallback, useRef, useMemo } from "react";
 import {
   Animated,
   RefreshControl,
@@ -7,8 +7,6 @@ import {
   Platform,
   Dimensions,
   ActivityIndicator,
-  Text,
-  StyleSheet as RNStyleSheet,
 } from "react-native";
 import { AnimatedFlashList } from "@shopify/flash-list";
 import ProgressBar from "@/components/ProgressBar";
@@ -26,8 +24,7 @@ import { usePathname } from "expo-router";
 import { PollsBottomSheetContent } from "./BottomSheetContents";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import StickyProgressLine from "@/components/ProgressBar/StickyProgressLine";
-import { useTranslation } from "react-i18next";
-import { useDiscoverFeed, useFeedItems } from "@/api/queries/useFeedQueries";
+import { useDiscoverFeed, getAllFeedItemsFromInfiniteData } from "@/api/queries/useFeedQueries";
 
 const HEADER_HEIGHT = 45;
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
@@ -39,37 +36,34 @@ export default function PollsComponent() {
   const borderColor = useThemeColor("borderColor");
   const text = useThemeColor("text");
   const insets = useSafeAreaInsets();
-  const { t } = useTranslation();
 
-  const colors = React.useMemo(() => ({
+  const colors = useMemo(() => ({
     borderColor,
     text
   }), [borderColor, text]);
 
-  // TanStack Query for discover feed
+  // Backend data fetching with infinite scroll
   const {
     data,
-    isLoading,
-    isFetchingNextPage,
-    hasNextPage,
     fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading,
     refetch,
     isRefetching,
   } = useDiscoverFeed();
 
-  // Transform data to Poll array (memoized)
-  const fetchedPollData = useFeedItems(data);
+  // Transform backend data to Poll[] format
+  const feedData = useMemo(() => getAllFeedItemsFromInfiniteData(data), [data]);
 
-  const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
-  // Ref to avoid recreating renderPollItem callback on every visibility change
-  const visibleItemIdsRef = useRef<number[]>([]);
+  const [visibleItemIds, setVisibleItemIds] = useState<(string | number)[]>([]);
+  const visibleItemIdsRef = useRef<(string | number)[]>([]);
   const [bottomSheetType, setBottomSheetType] = useState<BottomSheetType | "">("");
   const [bottomSheetPollItem, setBottomSheetPollItem] = useState<Poll | undefined>(undefined);
   const [bottomSheetPollItemIsVoted, setBottomSheetPollItemIsVoted] = useState(false);
 
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const isSheetOpenRef = useRef(false);
-
   const pendingOpenRef = useRef<null | { type: BottomSheetType }>(null);
 
   const [filters, setFilters] = useState({
@@ -79,10 +73,6 @@ export default function PollsComponent() {
   });
   const scrollY = useRef(new Animated.Value(0)).current;
 
-  // diffClamp for bidirectional header animation
-  // This clamps the accumulated scroll delta to [0, HEADER_HEIGHT + SCROLL_UP_THRESHOLD]
-  // We add a threshold so when scrolling up, it has to traverse the threshold before
-  // the value drops below HEADER_HEIGHT (which is where the header starts showing).
   const SCROLL_UP_THRESHOLD = 300;
   const clampedScrollY = useMemo(
     () => Animated.diffClamp(scrollY, 0, HEADER_HEIGHT + SCROLL_UP_THRESHOLD),
@@ -91,10 +81,8 @@ export default function PollsComponent() {
   const isAndroid = Platform.OS === "android";
   const isLargeInset = insets.top >= 30;
 
-  // Calculate total header height including safe area
   const totalHeaderHeight = HEADER_HEIGHT + insets.top - 5 + (isAndroid ? (isLargeInset ? 5 : 10) : 0);
 
-  // For header visibility factor (used in AnimatedHeader)
   const scrollBasedFactor = useMemo(() =>
     scrollY.interpolate({
       inputRange: [0, HEADER_HEIGHT],
@@ -104,7 +92,6 @@ export default function PollsComponent() {
     [scrollY]
   );
 
-  // Header's translate value (matches AnimatedHeader logic)
   const headerTranslate = useMemo(() =>
     Animated.multiply(
       clampedScrollY.interpolate({
@@ -117,15 +104,12 @@ export default function PollsComponent() {
     [clampedScrollY, scrollBasedFactor]
   );
 
-  // Sticky progress line position: follows header animation
   const stickyProgressLineTranslateY = useMemo(() =>
     headerTranslate,
     [headerTranslate]
   );
 
-  // ProgressBar height + insets.top + margins = when it scrolls out of view
-  // Show sticky progress line only after ProgressBar is scrolled out
-  const PROGRESS_BAR_SCROLL_THRESHOLD = 100 + insets.top + 10 + 14; // height + insets.top + marginTop + marginBottom
+  const PROGRESS_BAR_SCROLL_THRESHOLD = 100 + insets.top + 10 + 14;
 
   const stickyProgressLineOpacity = useMemo(() =>
     scrollY.interpolate({
@@ -156,7 +140,7 @@ export default function PollsComponent() {
     isVoted: boolean
   ) => {
     if (isSheetOpenRef.current) {
-      pendingOpenRef.current = { type }; // sadece type beklemede
+      pendingOpenRef.current = { type };
       bottomSheetModalRef.current?.dismiss();
       return;
     }
@@ -165,7 +149,6 @@ export default function PollsComponent() {
     setBottomSheetPollItem(pollItem);
     setBottomSheetPollItemIsVoted(isVoted);
     setBottomSheetType(type);
-
     bottomSheetModalRef.current?.present();
   }, []);
 
@@ -185,31 +168,17 @@ export default function PollsComponent() {
     [openBottomSheet, filters.resultGender, colors]
   );
 
-  // Force re-render of list items when visibility changes
-  useEffect(() => {
-    // This effect triggers when visibleItemIds changes,
-    // but renderPollItem uses the ref so it doesn't recreate on each change
-  }, [visibleItemIds]);
-
   const onScroll = Animated.event(
     [{ nativeEvent: { contentOffset: { y: scrollY } } }],
     { useNativeDriver: true }
   );
 
-  // Stable keyExtractor to prevent re-renders
-  const keyExtractor = useCallback((item: Poll) => item.id.toString(), []);
-
-  // Override item layout for better performance
-  const overrideItemLayout = useCallback((layout: { span?: number; size?: number }, item: Poll) => {
-    layout.size = 450; // Estimated height for each poll item
-  }, []);
-
-  // Load more when reaching end of list
-  const loadMore = useCallback(() => {
-    if (hasNextPage && !isLoading && !isFetchingNextPage) {
+  // Load more when reaching end
+  const onEndReached = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
     }
-  }, [hasNextPage, isLoading, isFetchingNextPage, fetchNextPage]);
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const openFilters = useCallback(() => {
     if (isSheetOpenRef.current) {
@@ -243,35 +212,14 @@ export default function PollsComponent() {
   }, []);
 
   // Footer component for loading indicator
-  const renderFooter = useCallback(() => {
+  const ListFooterComponent = useCallback(() => {
     if (!isFetchingNextPage) return null;
     return (
-      <View style={{ padding: 16, alignItems: 'center' }}>
+      <View style={{ padding: 20, alignItems: 'center' }}>
         <ActivityIndicator size="small" color={text} />
       </View>
     );
   }, [isFetchingNextPage, text]);
-
-  // Empty state component
-  const renderEmpty = useCallback(() => {
-    if (isLoading) return null;
-    return (
-      <View style={emptyStyles.emptyContainer}>
-        <Text style={[emptyStyles.emptyText, { color: text }]}>
-          {t("noPostsYet")}
-        </Text>
-      </View>
-    );
-  }, [isLoading, text, t]);
-
-  // Initial loading state
-  if (isLoading && fetchedPollData.length === 0) {
-    return (
-      <View style={[styles.container, { backgroundColor, justifyContent: 'center', alignItems: 'center' }]}>
-        <ActivityIndicator size="large" color={text} />
-      </View>
-    );
-  }
 
   return (
     <View style={[styles.container, { backgroundColor }]}>
@@ -288,29 +236,24 @@ export default function PollsComponent() {
         onScroll={onScroll}
         scrollEventThrottle={16}
         ListHeaderComponent={<ProgressBar />}
-        ListFooterComponent={renderFooter}
-        ListEmptyComponent={renderEmpty}
+        ListFooterComponent={ListFooterComponent}
         showsVerticalScrollIndicator={false}
-        data={fetchedPollData}
+        data={feedData}
         renderItem={renderPollItem}
-        keyExtractor={keyExtractor}
-        disableScrollViewPanResponder={true}
+        keyExtractor={(item) => item.id.toString()}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         extraData={visibleItemIds}
         contentContainerStyle={styles.listStyle}
-        // @ts-ignore
-        estimatedItemSize={450}
-        drawDistance={SCREEN_HEIGHT * 2}
+        // @ts-ignore - FlashList specific prop
+        estimatedItemSize={400}
+        drawDistance={400}
         estimatedListSize={{
           height: SCREEN_HEIGHT,
           width: SCREEN_WIDTH
         }}
-        onEndReached={loadMore}
-        onEndReachedThreshold={0.7}
-        // Memory optimizations
-        removeClippedSubviews={true}
-        overrideItemLayout={overrideItemLayout}
+        onEndReached={onEndReached}
+        onEndReachedThreshold={0.5}
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
@@ -338,18 +281,3 @@ export default function PollsComponent() {
     </View>
   );
 }
-
-const emptyStyles = RNStyleSheet.create({
-  emptyContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingTop: 100,
-  },
-  emptyText: {
-    fontSize: 16,
-    fontFamily: "ibmplexsans-regular",
-    textAlign: "center",
-    opacity: 0.6,
-  },
-});

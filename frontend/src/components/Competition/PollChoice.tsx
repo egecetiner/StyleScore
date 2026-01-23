@@ -125,11 +125,13 @@ const PollChoice = ({
             </View>
           )}
 
-          <SmallMediaItem
-            media={rateMedias[index]}
-            isVisible={isVisible}
-            size={75}
-          />
+          {rateMedias[index] && (
+            <SmallMediaItem
+              media={rateMedias[index]}
+              isVisible={isVisible}
+              size={75}
+            />
+          )}
         </TouchableOpacity>
       </View>
     );

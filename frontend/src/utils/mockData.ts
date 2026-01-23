@@ -466,30 +466,27 @@ export const pollData = [
       { type: "image", uri: Person4 },
     ],
     votes: {
-      all: 183,
-      first: {
-        all: 109,
+      choice0: {
         men: 47,
         women: 22,
         others: 18,
         nonbinary: 12,
       },
-      second: {
-        all: 28,
+      choice1: {
         men: 12,
         women: 11,
         others: 5,
         nonbinary: 0,
       },
-      third: {
-        all: 28,
+      choice2: {
         men: 12,
+        women: 0,
         others: 11,
         nonbinary: 5,
       },
-      fourth: {
-        all: 28,
+      choice3: {
         men: 12,
+        women: 0,
         others: 11,
         nonbinary: 5,
       },
@@ -497,10 +494,8 @@ export const pollData = [
     id: 2,
     createdAt: "2024-12-28T12:00:00Z",
     creatorId: "asd",
-    popularity: 8.2, // messageCount/geçen gün her mesajdan sonra güncelle.
     commentsAllowed: true,
-    messagesAllowed: true,
-    messageCount: 10,
+    goProfileAllowed: true,
     comments: [
 
     ],
@@ -524,20 +519,16 @@ export const pollData = [
       },
       { type: "image", uri: Person3 },
     ],
-    popularity: 8.2, // messageCount/geçen gün her mesajdan sonra güncelle.
     commentsAllowed: true,
-    messagesAllowed: true,
-    messageCount: 0,
+    goProfileAllowed: true,
     votes: {
-      all: 125,
       hot: {
-        all: 77,
         men: 47,
         women: 22,
         others: 18,
+        nonbinary: 5,
       },
       not: {
-        all: 28,
         men: 12,
         women: 11,
         others: 5,
@@ -637,12 +628,10 @@ export const pollData = [
     pollType: PollType.Competition,
     isReady: true,
     commentsAllowed: true,
-    messagesAllowed: true,
-    popularity: [8.2, 5, 7, 5], // messageCount/geçen gün her mesajdan sonra güncelle.
-    messageCount: [0, 2, 3, 4],
+    goProfileAllowed: true,
     participants: ["user1", "user2", "user3", "user4"],
     medias: [
-    {
+      {
         type: "video",
         uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
         userId: "000"
@@ -665,40 +654,33 @@ export const pollData = [
       },
     ],
     votes: {
-      all: {
-        first: 370,
-        second: 40000,
-        third: 125,
-        fourth: 185,
-        count: 220,
+      choice0: {
+        all: { first: 20, second: 10, third: 5, fourth: 5, count: 40 },
+        men: { first: 10, second: 5, third: 2, fourth: 3, count: 20 },
+        women: { first: 5, second: 3, third: 2, fourth: 1, count: 11 },
+        others: { first: 3, second: 1, third: 1, fourth: 1, count: 6 },
+        nonbinary: { first: 2, second: 1, third: 0, fourth: 0, count: 3 },
       },
-      men: {
-        first: 210,
-        second: 70,
-        third: 70,
-        fourth: 70,
-        count: 70,
+      choice1: {
+        all: { first: 15, second: 15, third: 5, fourth: 5, count: 40 },
+        men: { first: 5, second: 10, third: 2, fourth: 3, count: 20 },
+        women: { first: 6, second: 2, third: 2, fourth: 1, count: 11 },
+        others: { first: 2, second: 2, third: 1, fourth: 1, count: 6 },
+        nonbinary: { first: 2, second: 1, third: 0, fourth: 0, count: 3 },
       },
-      women: {
-        first: 140,
-        second: 210,
-        third: 35,
-        fourth: 35,
-        count: 70,
+      choice2: {
+        all: { first: 5, second: 10, third: 20, fourth: 5, count: 40 },
+        men: { first: 2, second: 3, third: 13, fourth: 2, count: 20 },
+        women: { first: 1, second: 5, third: 4, fourth: 1, count: 11 },
+        others: { first: 1, second: 1, third: 3, fourth: 1, count: 6 },
+        nonbinary: { first: 1, second: 1, third: 0, fourth: 1, count: 3 },
       },
-      nonbinary: {
-        first: 20,
-        second: 120,
-        third: 20,
-        fourth: 80,
-        count: 40,
-      },
-      others: {
-        first: 20,
-        second: 120,
-        third: 20,
-        fourth: 80,
-        count: 40,
+      choice3: {
+        all: { first: 5, second: 5, third: 5, fourth: 25, count: 40 },
+        men: { first: 3, second: 2, third: 3, fourth: 12, count: 20 },
+        women: { first: 1, second: 1, third: 3, fourth: 6, count: 11 },
+        others: { first: 0, second: 2, third: 1, fourth: 3, count: 6 },
+        nonbinary: { first: 1, second: 0, third: 0, fourth: 2, count: 3 },
       },
     },
     id: 4,
@@ -783,9 +765,7 @@ export const pollData = [
     pollType: PollType.RateIt,
     title: "Rate It!",
     commentsAllowed: true,
-    messagesAllowed: true,
-    popularity: 8.2, // messageCount/geçen gün rateit puanından hangisi yüksekse her mesajdan sonra güncelle.
-    messageCount: 0,
+    goProfileAllowed: true,
     medias: [
       {
         type: "video",
@@ -904,16 +884,13 @@ export const pollData = [
       { type: "image", uri: Person3 },
     ],
     votes: {
-      all: 125,
       hot: {
-        all: 87,
         men: 47,
         women: 22,
         others: 18,
         nonbinary: 5,
       },
       not: {
-        all: 28,
         men: 12,
         women: 11,
         others: 5,
@@ -1009,30 +986,25 @@ export const pollData = [
       { type: "image", uri: Person4 },
     ],
     votes: {
-      all: 191,
-      first: {
-        all: 92,
+      choice0: {
         men: 47,
         women: 22,
         others: 18,
         nonbinary: 5,
       },
-      second: {
-        all: 33,
+      choice1: {
         men: 12,
         women: 11,
         others: 5,
         nonbinary: 5,
       },
-      third: {
-        all: 33,
+      choice2: {
         men: 12,
         women: 11,
         others: 5,
         nonbinary: 5,
       },
-      fourth: {
-        all: 33,
+      choice3: {
         men: 12,
         women: 11,
         others: 5,
@@ -1236,56 +1208,55 @@ export const pollData = [
     popularity: [8.2, 5, 7, 5],
     participants: ["user1", "user2", "user3", "user4"],
     medias: [
-  {
+      {
         type: "video",
         uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-           userId: "333"
-      },
-  {
-        type: "video",
-        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-           userId: "222"
+        userId: "333"
       },
       {
         type: "video",
         uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-           userId: "666"
+        userId: "222"
       },
-  {
+      {
         type: "video",
         uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-           userId: "111"
+        userId: "666"
+      },
+      {
+        type: "video",
+        uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+        userId: "111"
       },
     ],
     votes: {
-      all: {
-        first: 370,
-        second: 400,
-        third: 125,
-        fourth: 185,
-        total: 1080,
-        count: 180,
+      choice0: {
+        all: { first: 20, second: 10, third: 5, fourth: 5, count: 40 },
+        men: { first: 10, second: 5, third: 2, fourth: 3, count: 20 },
+        women: { first: 5, second: 3, third: 2, fourth: 1, count: 11 },
+        others: { first: 3, second: 1, third: 1, fourth: 1, count: 6 },
+        nonbinary: { first: 2, second: 1, third: 0, fourth: 0, count: 3 },
       },
-      men: {
-        first: 210,
-        second: 70,
-        third: 70,
-        fourth: 70,
-        count: 70,
+      choice1: {
+        all: { first: 15, second: 15, third: 5, fourth: 5, count: 40 },
+        men: { first: 5, second: 10, third: 2, fourth: 3, count: 20 },
+        women: { first: 6, second: 2, third: 2, fourth: 1, count: 11 },
+        others: { first: 2, second: 2, third: 1, fourth: 1, count: 6 },
+        nonbinary: { first: 2, second: 1, third: 0, fourth: 0, count: 3 },
       },
-      women: {
-        first: 140,
-        second: 210,
-        third: 35,
-        fourth: 35,
-        count: 70,
+      choice2: {
+        all: { first: 5, second: 10, third: 20, fourth: 5, count: 40 },
+        men: { first: 2, second: 3, third: 13, fourth: 2, count: 20 },
+        women: { first: 1, second: 5, third: 4, fourth: 1, count: 11 },
+        others: { first: 1, second: 1, third: 3, fourth: 1, count: 6 },
+        nonbinary: { first: 1, second: 1, third: 0, fourth: 1, count: 3 },
       },
-      trans: {
-        first: 20,
-        second: 120,
-        third: 20,
-        fourth: 80,
-        count: 40,
+      choice3: {
+        all: { first: 5, second: 5, third: 5, fourth: 25, count: 40 },
+        men: { first: 3, second: 2, third: 3, fourth: 12, count: 20 },
+        women: { first: 1, second: 1, third: 3, fourth: 6, count: 11 },
+        others: { first: 0, second: 2, third: 1, fourth: 3, count: 6 },
+        nonbinary: { first: 1, second: 0, third: 0, fourth: 2, count: 3 },
       },
     },
     id: 12312312333441,
@@ -1386,15 +1357,13 @@ export const pollData = [
       { type: "image", uri: Person3 },
     ],
     votes: {
-      all: 125,
       hot: {
-        all: 77,
         men: 47,
         women: 22,
         others: 18,
+        nonbinary: 5,
       },
       not: {
-        all: 28,
         men: 12,
         women: 11,
         others: 5,
@@ -3254,9 +3223,7 @@ export const bestStylesData = [
     pollType: PollType.RateIt,
     title: "Bir gün bir sahabe, çölde yürüyormuş, sonra demiş ki inna a teyna kel kevser. Yani her kuşun eti yenmez.",
     commentsAllowed: true,
-    messagesAllowed: true,
-    popularity: 8.2, // messageCount/geçen gün rateit puanından hangisi yüksekse her mesajdan sonra güncelle.
-    messageCount: 0,
+    goProfileAllowed: true,
     medias: [
       {
         type: "video",
@@ -3480,9 +3447,7 @@ export const bestStylesData = [
     pollType: PollType.RateIt,
     title: "Rate It!",
     commentsAllowed: true,
-    messagesAllowed: true,
-    popularity: 8.2, // messageCount/geçen gün rateit puanından hangisi yüksekse her mesajdan sonra güncelle.
-    messageCount: 0,
+    goProfileAllowed: true,
     medias: [
       {
         type: "video",
@@ -3706,9 +3671,7 @@ export const bestStylesData = [
     pollType: PollType.RateIt,
     title: "Rate It!",
     commentsAllowed: true,
-    messagesAllowed: true,
-    popularity: 8.2, // messageCount/geçen gün rateit puanından hangisi yüksekse her mesajdan sonra güncelle.
-    messageCount: 0,
+    goProfileAllowed: true,
     medias: [
       {
         type: "video",
@@ -3932,9 +3895,7 @@ export const bestStylesData = [
     pollType: PollType.RateIt,
     title: "Rate It!",
     commentsAllowed: true,
-    messagesAllowed: true,
-    popularity: 8.2, // messageCount/geçen gün rateit puanından hangisi yüksekse her mesajdan sonra güncelle.
-    messageCount: 0,
+    goProfileAllowed: true,
     medias: [
       {
         type: "video",
@@ -4158,9 +4119,7 @@ export const bestStylesData = [
     pollType: PollType.RateIt,
     title: "Rate It!",
     commentsAllowed: true,
-    messagesAllowed: true,
-    popularity: 8.2, // messageCount/geçen gün rateit puanından hangisi yüksekse her mesajdan sonra güncelle.
-    messageCount: 0,
+    goProfileAllowed: true,
     medias: [
       {
         type: "video",

@@ -281,22 +281,21 @@ const HotOrNot = memo(
             </Text>
           </TouchableOpacity>}
 
-
-          <TouchableOpacity
+          {item.goProfileAllowed && <TouchableOpacity
             activeOpacity={1}
             style={styles.iconButtonWithMargin}
             onPress={() => router.navigate({
               pathname: routerPathnames.otherProfile,
               params: {
-                id: 1123123
+                id: item.creator?.id || item.creatorId
               }
             })}
           >
             <GoProfileIcon height={20} color={text} />
             <Text style={[styles.voteNumber, { color: text }]}>
-              {truncateName("Egectnrasdasdasdasdasdasdasdasdas", 7)}
+              {truncateName(item.creator?.username || "", 7)}
             </Text>
-          </TouchableOpacity>
+          </TouchableOpacity>}
 
         </View>
       </View>

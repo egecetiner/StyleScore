@@ -12,6 +12,7 @@ export const createUserSchema = z.object({
         .regex(/^[a-zA-Z0-9_]+$/, 'Username can only contain letters, numbers, and underscores'),
     gender: z.nativeEnum(Gender).optional(),
     avatarUrl: z.string().url().optional(),
+    firebaseCreatedAt: z.string().datetime().optional(),  // ISO date string
 });
 
 export const updateUserSchema = z.object({
@@ -41,7 +42,7 @@ export const createPollSchema = z.object({
     type: z.nativeEnum(PollType),
     title: z.string().min(1).max(200).optional(),
     commentsAllowed: z.boolean().optional().default(true),
-    messagesAllowed: z.boolean().optional().default(true),
+    goProfileAllowed: z.boolean().optional().default(true),
     media: z.array(createMediaSchema).min(1).max(4),
     expiresAt: z.string().datetime().optional(),
 });

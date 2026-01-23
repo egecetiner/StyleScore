@@ -46,42 +46,45 @@ const Competition = memo(
     const calculateVotes = useCallback(
       (gender: Array<string>, currentRateMedias?: any[]) => {
         const mediasToUse = currentRateMedias || rateMedias;
-        const totalVotes =
-          gender.length === 4
-            ? item.votes.all
-            : gender.reduce(
-              (acc, gen) => {
-                const genVotes = item.votes[gen] || {
-                  first: 0,
-                  second: 0,
-                  third: 0,
-                  fourth: 0,
-                };
-                acc.first += genVotes.first;
-                acc.second += genVotes.second;
-                acc.third += genVotes.third;
-                acc.fourth += genVotes.fourth;
-                return acc;
-              },
-              { first: 0, second: 0, third: 0, fourth: 0 }
-            );
+        const choiceKeys = ["choice0", "choice1", "choice2", "choice3"] as const;
+
+        // Her medya için puanları hesapla
+        const mediaScores = choiceKeys.map((choiceKey) => {
+          const choiceVotes = item.votes[choiceKey] || {};
+
+          // Seçili cinsiyetler için toplamları topla
+          const stats = gender.reduce(
+            (acc, gen) => {
+              const genVotes = choiceVotes[gen] || { first: 0, second: 0, third: 0, fourth: 0 };
+              acc.first += genVotes.first || 0;
+              acc.second += genVotes.second || 0;
+              acc.third += genVotes.third || 0;
+              acc.fourth += genVotes.fourth || 0;
+              return acc;
+            },
+            { first: 0, second: 0, third: 0, fourth: 0 }
+          );
+
+          // Puan hesapla (1. sıra=4, 2. sıra=3, 3. sıra=2, 4. sıra=1)
+          return (stats.first * 4) + (stats.second * 3) + (stats.third * 2) + (stats.fourth * 1);
+        });
+
+        // Toplam puanı bul (yüzde hesaplamak için)
+        const totalScore = mediaScores.reduce((sum, score) => sum + score, 0);
 
         // Kullanıcı sıralamasına göre voteData oluştur
         const percentages = mediasToUse.map((media) => {
           if (!media) return 0;
           const mediaIndex = item.medias.findIndex((m) => m.uri === media.uri);
-          switch (mediaIndex) {
-            case 0:
-              return totalVotes.first;
-            case 1:
-              return totalVotes.second;
-            case 2:
-              return totalVotes.third;
-            case 3:
-              return totalVotes.fourth;
-            default:
-              return 0;
+
+          if (mediaIndex >= 0 && mediaIndex < choiceKeys.length) {
+            // Yüzde mi yoksa direkt puan mı göstermek istiyorsun?
+            // Şimdilik puanın toplam içindeki yüzdesini gösterelim
+            return totalScore > 0
+              ? ((mediaScores[mediaIndex] / totalScore) * 100).toFixed(0)
+              : 0;
           }
+          return 0;
         });
 
         setVoteData(percentages);
@@ -112,30 +115,35 @@ const Competition = memo(
     const [pointsEarned, setPointsEarned] = useState(0);
 
     const checkMajorityAndShowAnimation = useCallback((userRateMedias: any[]) => {
-      // Calculate total votes for each contestant position
-      const totalVotes = resultGender.length === 4
-        ? item.votes.all
-        : resultGender.reduce(
+      // Calculate scores for each media using Borda count
+      const choiceKeys = ["choice0", "choice1", "choice2", "choice3"] as const;
+
+      const mediaScores = choiceKeys.map((choiceKey, index) => {
+        const choiceVotes = item.votes[choiceKey] || {};
+
+        // Sum across selected genders
+        const stats = resultGender.reduce(
           (acc, gen) => {
-            const genVotes = item.votes[gen] || { first: 0, second: 0, third: 0, fourth: 0 };
-            acc.first += genVotes.first;
-            acc.second += genVotes.second;
-            acc.third += genVotes.third;
-            acc.fourth += genVotes.fourth;
-            return acc;
+            const genVotes = choiceVotes[gen] || { first: 0, second: 0, third: 0, fourth: 0 };
+            return {
+              first: acc.first + (genVotes.first || 0),
+              second: acc.second + (genVotes.second || 0),
+              third: acc.third + (genVotes.third || 0),
+              fourth: acc.fourth + (genVotes.fourth || 0),
+            };
           },
           { first: 0, second: 0, third: 0, fourth: 0 }
         );
 
-      // Create an array of vote counts aligned with media index
-      const voteCounts = item.medias.map((_, index) => {
-        const positions = ['first', 'second', 'third', 'fourth'] as const;
-        return { index, count: totalVotes[positions[index]] || 0 };
+        // Calculate score
+        const score = (stats.first * 4) + (stats.second * 3) + (stats.third * 2) + (stats.fourth * 1);
+
+        return { index, score };
       });
 
-      // Sort by vote count descending to get the majority ranking
-      voteCounts.sort((a, b) => b.count - a.count);
-      const majorityRankingIndices = voteCounts.map(v => v.index);
+      // Sort by score descending to get the majority ranking
+      mediaScores.sort((a, b) => b.score - a.score);
+      const majorityRankingIndices = mediaScores.map(v => v.index);
 
       // Get user ranking indices
       const userRankingIndices = userRateMedias.map(media => {
@@ -299,9 +307,9 @@ const Competition = memo(
               isVoteRequired={isVoteRequired}
               isVisible={isVisible}
               rateMedias={
-                rateMedias.every((val) => val === 0) && isVoted
+                rateMedias.every((val) => val === 0 || !val) && isVoted
                   ? item.medias
-                  : rateMedias
+                  : rateMedias.map((val, i) => (val && val !== 0) ? val : item.medias[i])
               }
               removeMedia={removeMedia}
               orderIndex={orderIndex}
@@ -336,7 +344,7 @@ const Competition = memo(
               </TouchableOpacity>
             )}
 
-            {item.messagesAllowed && (
+            {item.goProfileAllowed && (
               <TouchableOpacity
                 activeOpacity={1}
                 style={styles.iconButtonWithMargin}

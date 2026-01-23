@@ -15,7 +15,13 @@ export async function userRoutes(fastify: FastifyInstance): Promise<void> {
         },
         async (request, reply) => {
             const { uid } = request.user!;
-            const body = request.body as { email: string; username: string; gender?: string; avatarUrl?: string };
+            const body = request.body as { 
+                email: string; 
+                username: string; 
+                gender?: string; 
+                avatarUrl?: string;
+                firebaseCreatedAt?: string;  // ISO date string from Firebase user.metadata.creationTime
+            };
 
             const user = await userService.createUser({
                 id: uid,
@@ -23,6 +29,7 @@ export async function userRoutes(fastify: FastifyInstance): Promise<void> {
                 username: body.username,
                 gender: body.gender as any,
                 avatarUrl: body.avatarUrl,
+                firebaseCreatedAt: body.firebaseCreatedAt ? new Date(body.firebaseCreatedAt) : undefined,
             });
 
             return reply.send({ success: true, data: user });

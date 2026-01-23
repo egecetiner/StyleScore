@@ -1,4 +1,4 @@
-import auth from "@react-native-firebase/auth";
+import { getAuth, getIdToken } from "@react-native-firebase/auth";
 
 // TODO: Move to environment variable
 // Use your local network IP for development (find with `ifconfig | grep inet`)
@@ -30,8 +30,9 @@ interface UpdateUserParams {
 }
 
 const getHeaders = async () => {
-    const currentUser = auth().currentUser;
-    const token = await currentUser?.getIdToken();
+    const auth = getAuth();
+    const currentUser = auth.currentUser;
+    const token = currentUser ? await getIdToken(currentUser) : null;
     return {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
@@ -77,7 +78,13 @@ export const updateUserProfile = async (data: UpdateUserParams): Promise<UserPro
     return json.data;
 };
 
-export const syncUserWithBackend = async (data: { email: string; username: string; gender?: string; avatarUrl?: string }) => {
+export const syncUserWithBackend = async (data: {
+    email: string;
+    username: string;
+    gender?: string;
+    avatarUrl?: string;
+    firebaseCreatedAt?: string;  // ISO date string
+}) => {
     const headers = await getHeaders();
     console.log('Syncing user with backend:', data);
     const response = await fetch(`${API_URL}/users/sync`, {
@@ -99,13 +106,14 @@ export const syncUserWithBackend = async (data: { email: string; username: strin
 export const deleteUser = async (token?: string): Promise<void> => {
     // Use provided token or get fresh one
     // Don't include Content-Type for DELETE without body
-    const currentUser = auth().currentUser;
-    const authToken = token || await currentUser?.getIdToken();
-    
+    const authInstance = getAuth();
+    const currentUser = authInstance.currentUser;
+    const authToken = token || (currentUser ? await getIdToken(currentUser) : null);
+
     const headers: HeadersInit = {
         Authorization: `Bearer ${authToken}`,
     };
-    
+
     console.log('Deleting user from backend...');
     const response = await fetch(`${API_URL}/users/me`, {
         method: 'DELETE',
@@ -202,7 +210,7 @@ export interface CreatePollParams {
     type: 'HOT_OR_NOT' | 'BEST_PIECE' | 'RATE_IT' | 'COMPETITION';
     title?: string;
     commentsAllowed?: boolean;
-    messagesAllowed?: boolean;
+    goProfileAllowed?: boolean;
     media: CreatePollMedia[];
     expiresAt?: string;
 }
@@ -214,12 +222,10 @@ export interface PollResponse {
     title: string | null;
     status: string;
     commentsAllowed: boolean;
-    messagesAllowed: boolean;
+    goProfileAllowed: boolean;
     voteCount: number;
     commentCount: number;
-    messageCount: number;
-    isReady: boolean;
-    participants: string[];
+    participants: string[];  // Only relevant for COMPETITION
     createdAt: string;
     updatedAt: string;
     expiresAt: string | null;
@@ -328,6 +334,7 @@ export const deletePoll = async (pollId: string): Promise<void> => {
 
 export interface FeedItem extends PollResponse {
     hasVoted?: boolean;
+    votes?: any; // Vote statistics in frontend-compatible format from backend
 }
 
 export interface FeedResult {

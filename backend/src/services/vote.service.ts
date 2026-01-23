@@ -147,8 +147,12 @@ function validateVoteChoice(
             }
             break;
         case 'BEST_PIECE':
-            if (!('rankings' in choice) || !(choice as BestPieceChoice).rankings) {
-                throw BadRequestError('Invalid vote choice for BEST_PIECE poll');
+            const bestPieceChoice = choice as BestPieceChoice;
+            if (!('choiceIndex' in choice) ||
+                typeof bestPieceChoice.choiceIndex !== 'number' ||
+                bestPieceChoice.choiceIndex < 0 ||
+                bestPieceChoice.choiceIndex > 3) {
+                throw BadRequestError('Invalid vote choice for BEST_PIECE poll. choiceIndex must be 0-3.');
             }
             break;
         case 'RATE_IT':

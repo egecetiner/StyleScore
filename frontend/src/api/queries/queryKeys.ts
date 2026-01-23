@@ -1,0 +1,30 @@
+// Query Keys - Centralized query key management
+export const queryKeys = {
+    // User queries
+    user: {
+        all: ['user'] as const,
+        profile: () => [...queryKeys.user.all, 'profile'] as const,
+        byId: (id: string) => [...queryKeys.user.all, id] as const,
+    },
+
+    // Poll queries
+    polls: {
+        all: ['polls'] as const,
+        byUser: (userId: string) => [...queryKeys.polls.all, 'user', userId] as const,
+        byId: (pollId: string) => [...queryKeys.polls.all, pollId] as const,
+        feed: () => [...queryKeys.polls.all, 'feed'] as const,
+    },
+
+    // Follow queries
+    follows: {
+        all: ['follows'] as const,
+        followers: (userId: string) => [...queryKeys.follows.all, 'followers', userId] as const,
+        following: (userId: string) => [...queryKeys.follows.all, 'following', userId] as const,
+    },
+
+    // Notification queries
+    notifications: {
+        all: ['notifications'] as const,
+        unread: () => [...queryKeys.notifications.all, 'unread'] as const,
+    },
+} as const;

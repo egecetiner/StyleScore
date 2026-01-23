@@ -97,10 +97,9 @@ async function main() {
             title: 'Bu kombinim nasıl?',
             status: PollStatus.ACTIVE,
             commentsAllowed: true,
-            messagesAllowed: true,
+            goProfileAllowed: true,
             voteCount: 3,
             commentCount: 2,
-            isReady: true,
             media: {
                 create: [
                     {
@@ -140,10 +139,9 @@ async function main() {
             title: 'Hangi elbiseyi almalıyım?',
             status: PollStatus.ACTIVE,
             commentsAllowed: true,
-            messagesAllowed: false,
+            goProfileAllowed: false,
             voteCount: 4,
             commentCount: 3,
-            isReady: true,
             media: {
                 create: [
                     {
@@ -171,13 +169,13 @@ async function main() {
         },
     });
 
-    // Add votes for BEST_PIECE
+    // Add votes for BEST_PIECE (choiceIndex = selected media index)
     await prisma.vote.createMany({
         data: [
-            { pollId: bestPiecePoll.id, voterId: 'user1', choice: { rankings: { first: 0, second: 2, third: 1, fourth: 3 } }, voterGender: Gender.MEN },
-            { pollId: bestPiecePoll.id, voterId: 'user3', choice: { rankings: { first: 2, second: 0, third: 3, fourth: 1 } }, voterGender: Gender.MEN },
-            { pollId: bestPiecePoll.id, voterId: 'user4', choice: { rankings: { first: 0, second: 1, third: 2, fourth: 3 } }, voterGender: Gender.WOMEN },
-            { pollId: bestPiecePoll.id, voterId: 'user6', choice: { rankings: { first: 1, second: 0, third: 3, fourth: 2 } }, voterGender: Gender.NONBINARY },
+            { pollId: bestPiecePoll.id, voterId: 'user1', choice: { choiceIndex: 0 }, voterGender: Gender.MEN },
+            { pollId: bestPiecePoll.id, voterId: 'user3', choice: { choiceIndex: 2 }, voterGender: Gender.MEN },
+            { pollId: bestPiecePoll.id, voterId: 'user4', choice: { choiceIndex: 0 }, voterGender: Gender.WOMEN },
+            { pollId: bestPiecePoll.id, voterId: 'user6', choice: { choiceIndex: 1 }, voterGender: Gender.NONBINARY },
         ],
     });
 
@@ -200,10 +198,9 @@ async function main() {
             title: 'Bugünkü stilime puan ver',
             status: PollStatus.ACTIVE,
             commentsAllowed: true,
-            messagesAllowed: true,
+            goProfileAllowed: true,
             voteCount: 5,
             commentCount: 2,
-            isReady: true,
             media: {
                 create: [
                     {
@@ -244,10 +241,9 @@ async function main() {
             type: PollType.COMPETITION,
             status: PollStatus.ACTIVE,
             commentsAllowed: true,
-            messagesAllowed: false,
+            goProfileAllowed: false,
             voteCount: 6,
             commentCount: 4,
-            isReady: true,
             participants: ['user1', 'user3', 'user5', 'user6'], // 3 men + 1 nonbinary (allowed)
             media: {
                 create: [
@@ -312,10 +308,9 @@ async function main() {
             type: PollType.COMPETITION,
             status: PollStatus.ACCUMULATING,
             commentsAllowed: true,
-            messagesAllowed: false,
+            goProfileAllowed: false,
             voteCount: 0,
             commentCount: 0,
-            isReady: false,
             participants: ['user1', 'user3', 'user5'], // 3 MEN, waiting for 4th
             media: {
                 create: [
@@ -343,6 +338,172 @@ async function main() {
     });
 
     console.log('✅ Created ACCUMULATING COMPETITION poll (3 MEN, waiting for 4th participant)');
+
+    // ============ 6. BEST_PIECE Poll 2 (Clear Winner) ============
+    const bestPiecePoll2 = await prisma.poll.create({
+        data: {
+            creatorId: 'user3',
+            type: PollType.BEST_PIECE,
+            title: 'Hangi sneaker daha iyi? 👟',
+            status: PollStatus.ACTIVE,
+            commentsAllowed: true,
+            goProfileAllowed: false,
+            voteCount: 5,
+            commentCount: 2,
+            media: {
+                create: [
+                    { url: 'https://images.unsplash.com/photo-1552346154-21d32810aba3?w=600', type: MediaType.IMAGE, order: 0 },
+                    { url: 'https://images.unsplash.com/photo-1543508282-6319a3e2621f?w=600', type: MediaType.IMAGE, order: 1 },
+                    { url: 'https://images.unsplash.com/photo-1560769629-975e1216f110?w=600', type: MediaType.IMAGE, order: 2 },
+                    { url: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=600', type: MediaType.IMAGE, order: 3 },
+                ],
+            },
+        },
+    });
+
+    await prisma.vote.createMany({
+        data: [
+            { pollId: bestPiecePoll2.id, voterId: 'user1', choice: { choiceIndex: 0 }, voterGender: Gender.MEN },
+            { pollId: bestPiecePoll2.id, voterId: 'user2', choice: { choiceIndex: 0 }, voterGender: Gender.WOMEN },
+            { pollId: bestPiecePoll2.id, voterId: 'user4', choice: { choiceIndex: 0 }, voterGender: Gender.WOMEN },
+            { pollId: bestPiecePoll2.id, voterId: 'user5', choice: { choiceIndex: 2 }, voterGender: Gender.MEN },
+            { pollId: bestPiecePoll2.id, voterId: 'user6', choice: { choiceIndex: 0 }, voterGender: Gender.NONBINARY },
+        ],
+    });
+
+    await prisma.comment.createMany({
+        data: [
+            { pollId: bestPiecePoll2.id, commentorId: 'user2', content: 'Nike her zaman favorim!' },
+            { pollId: bestPiecePoll2.id, commentorId: 'user5', content: '3. sıradaki model de fena değil' },
+        ],
+    });
+    console.log('✅ Created BEST_PIECE poll 2 (Sneakers)');
+
+    // ============ 7. BEST_PIECE Poll 3 (Close Call) ============
+    const bestPiecePoll3 = await prisma.poll.create({
+        data: {
+            creatorId: 'user2',
+            type: PollType.BEST_PIECE,
+            title: 'Yaz akşamı için hangisi? 🌅',
+            status: PollStatus.ACTIVE,
+            commentsAllowed: true,
+            goProfileAllowed: true,
+            voteCount: 4,
+            commentCount: 1,
+            media: {
+                create: [
+                    { url: 'https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=600', type: MediaType.IMAGE, order: 0 },
+                    { url: 'https://images.unsplash.com/photo-1502716119720-b23a93e5fe1b?w=600', type: MediaType.IMAGE, order: 1 },
+                ],
+            },
+        },
+    });
+
+    await prisma.vote.createMany({
+        data: [
+            { pollId: bestPiecePoll3.id, voterId: 'user1', choice: { choiceIndex: 0 }, voterGender: Gender.MEN },
+            { pollId: bestPiecePoll3.id, voterId: 'user3', choice: { choiceIndex: 1 }, voterGender: Gender.MEN },
+            { pollId: bestPiecePoll3.id, voterId: 'user4', choice: { choiceIndex: 0 }, voterGender: Gender.WOMEN },
+            { pollId: bestPiecePoll3.id, voterId: 'user6', choice: { choiceIndex: 1 }, voterGender: Gender.NONBINARY },
+        ],
+    });
+    console.log('✅ Created BEST_PIECE poll 3 (Summer Outfit)');
+
+    // ============ 8. COMPETITION Poll 2 (Clear Winner) ============
+    const compPoll2 = await prisma.poll.create({
+        data: {
+            creatorId: 'user5',
+            type: PollType.COMPETITION,
+            status: PollStatus.ACTIVE,
+            commentsAllowed: true,
+            goProfileAllowed: true,
+            voteCount: 5,
+            commentCount: 2,
+            participants: ['user1', 'user3', 'user5', 'user6'],
+            media: {
+                create: [
+                    { url: 'https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?w=600', type: MediaType.IMAGE, order: 0, userId: 'user1' },
+                    { url: 'https://images.unsplash.com/photo-1480455624313-e29b44bbfde1?w=600', type: MediaType.IMAGE, order: 1, userId: 'user3' },
+                    { url: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=600', type: MediaType.IMAGE, order: 2, userId: 'user5' },
+                    { url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600', type: MediaType.IMAGE, order: 3, userId: 'user6' }, // Winner
+                ],
+            },
+        },
+    });
+
+    await prisma.vote.createMany({
+        data: [
+            // User 6 wins most 1st place votes
+            { pollId: compPoll2.id, voterId: 'user2', choice: { rankings: [3, 0, 1, 2] }, voterGender: Gender.WOMEN },
+            { pollId: compPoll2.id, voterId: 'user4', choice: { rankings: [3, 1, 0, 2] }, voterGender: Gender.WOMEN },
+            { pollId: compPoll2.id, voterId: 'user1', choice: { rankings: [3, 0, 2, 1] }, voterGender: Gender.MEN },
+            { pollId: compPoll2.id, voterId: 'user3', choice: { rankings: [0, 3, 1, 2] }, voterGender: Gender.MEN },
+            { pollId: compPoll2.id, voterId: 'user5', choice: { rankings: [3, 2, 0, 1] }, voterGender: Gender.MEN },
+        ],
+    });
+    console.log('✅ Created COMPETITION poll 2 (Street Style)');
+
+    // ============ 9. COMPETITION Poll 3 (Mixed) ============
+    const compPoll3 = await prisma.poll.create({
+        data: {
+            creatorId: 'user2',
+            type: PollType.COMPETITION,
+            status: PollStatus.ACTIVE,
+            commentsAllowed: false,
+            voteCount: 4,
+            participants: ['user2', 'user4', 'user1', 'user3'],
+            media: {
+                create: [
+                    { url: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600', type: MediaType.IMAGE, order: 0, userId: 'user2' },
+                    { url: 'https://images.unsplash.com/photo-1529139574466-a302c2d56aee?w=600', type: MediaType.IMAGE, order: 1, userId: 'user4' },
+                    { url: 'https://images.unsplash.com/photo-1496345875659-11f7dd282d1d?w=600', type: MediaType.IMAGE, order: 2, userId: 'user1' },
+                    { url: 'https://images.unsplash.com/photo-1506634572416-48cdfe530110?w=600', type: MediaType.IMAGE, order: 3, userId: 'user3' },
+                ],
+            },
+        },
+    });
+
+    await prisma.vote.createMany({
+        data: [
+            { pollId: compPoll3.id, voterId: 'user5', choice: { rankings: [0, 1, 2, 3] }, voterGender: Gender.MEN },
+            { pollId: compPoll3.id, voterId: 'user6', choice: { rankings: [1, 0, 3, 2] }, voterGender: Gender.NONBINARY },
+            { pollId: compPoll3.id, voterId: 'user1', choice: { rankings: [2, 3, 0, 1] }, voterGender: Gender.MEN },
+            { pollId: compPoll3.id, voterId: 'user3', choice: { rankings: [3, 2, 1, 0] }, voterGender: Gender.MEN },
+        ],
+    });
+    console.log('✅ Created COMPETITION poll 3 (Formal)');
+
+    // ============ 10. COMPETITION Poll 4 (Close Race) ============
+    const compPoll4 = await prisma.poll.create({
+        data: {
+            creatorId: 'user6',
+            type: PollType.COMPETITION,
+            status: PollStatus.ACTIVE,
+            commentsAllowed: true,
+            voteCount: 6,
+            participants: ['user1', 'user3', 'user5', 'user6'],
+            media: {
+                create: [
+                    { url: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600', type: MediaType.IMAGE, order: 0, userId: 'user1' },
+                    { url: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=600', type: MediaType.IMAGE, order: 1, userId: 'user3' },
+                    { url: 'https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?w=600', type: MediaType.IMAGE, order: 2, userId: 'user5' },
+                    { url: 'https://images.unsplash.com/photo-1499996860823-5214fcc65f8f?w=600', type: MediaType.IMAGE, order: 3, userId: 'user6' },
+                ],
+            },
+        },
+    });
+
+    await prisma.vote.createMany({
+        data: [
+            { pollId: compPoll4.id, voterId: 'user2', choice: { rankings: [0, 1, 2, 3] }, voterGender: Gender.WOMEN },
+            { pollId: compPoll4.id, voterId: 'user4', choice: { rankings: [1, 0, 3, 2] }, voterGender: Gender.WOMEN },
+            { pollId: compPoll4.id, voterId: 'user5', choice: { rankings: [2, 3, 0, 1] }, voterGender: Gender.MEN },
+            { pollId: compPoll4.id, voterId: 'user6', choice: { rankings: [3, 2, 1, 0] }, voterGender: Gender.NONBINARY },
+            { pollId: compPoll4.id, voterId: 'user1', choice: { rankings: [0, 2, 1, 3] }, voterGender: Gender.MEN },
+            { pollId: compPoll4.id, voterId: 'user3', choice: { rankings: [1, 3, 0, 2] }, voterGender: Gender.MEN },
+        ],
+    });
+    console.log('✅ Created COMPETITION poll 4 (Accessories)');
 
     // Update user poll counts
     await prisma.user.update({ where: { id: 'user1' }, data: { pollsCount: 3 } });

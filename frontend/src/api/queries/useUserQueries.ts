@@ -1,9 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { queryKeys } from './index';
-import { 
-    getUserProfile, 
-    updateUserProfile, 
-    syncUserWithBackend, 
+import { queryKeys } from './queryKeys';
+import {
+    getUserProfile,
+    updateUserProfile,
+    syncUserWithBackend,
     deleteUser,
     checkUsernameAvailability,
     uploadAvatar,
@@ -53,7 +53,7 @@ export function useUserProfile(enabled = true) {
  */
 export function useUpdateUserProfile() {
     const queryClient = useQueryClient();
-    
+
     return useMutation({
         mutationFn: (data: UpdateUserParams) => updateUserProfile(data),
         onSuccess: (updatedProfile) => {
@@ -71,9 +71,15 @@ export function useUpdateUserProfile() {
  */
 export function useSyncUser() {
     const queryClient = useQueryClient();
-    
+
     return useMutation({
-        mutationFn: (data: { email: string; username: string; gender?: string; avatarUrl?: string }) => 
+        mutationFn: (data: {
+            email: string;
+            username: string;
+            gender?: string;
+            avatarUrl?: string;
+            firebaseCreatedAt?: string;
+        }) =>
             syncUserWithBackend(data),
         onSuccess: (profile) => {
             queryClient.setQueryData(queryKeys.user.profile(), profile);
@@ -86,7 +92,7 @@ export function useSyncUser() {
  */
 export function useDeleteUser() {
     const queryClient = useQueryClient();
-    
+
     return useMutation({
         mutationFn: (token?: string) => deleteUser(token),
         onSuccess: () => {
@@ -111,7 +117,7 @@ export function useCheckUsername() {
  */
 export function useUploadAvatar() {
     const queryClient = useQueryClient();
-    
+
     return useMutation({
         mutationFn: (base64Image: string) => uploadAvatar(base64Image),
         onSuccess: (result) => {
@@ -127,7 +133,7 @@ export function useUploadAvatar() {
  */
 export function useInvalidateUserProfile() {
     const queryClient = useQueryClient();
-    
+
     return () => {
         queryClient.invalidateQueries({ queryKey: queryKeys.user.profile() });
     };

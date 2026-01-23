@@ -62,17 +62,21 @@ export enum HotOrNotEnums {
 
 // Base Interfaces
 export interface PollBase {
-  commentsAllowed: false,
-  messagesAllowed: false,
-  messageCount: number,
+  commentsAllowed: boolean;
+  goProfileAllowed: boolean;
   pollType: PollType;
   medias: MediaItemType[];
-  id: number;
+  id: number | string;
   createdAt: string;
   comments: CommentItem[];
-  creatorId?: number
-  votedChoice?: any
-  hasVoted?: boolean
+  creatorId?: number | string;
+  votedChoice?: any;
+  hasVoted?: boolean;
+  creator?: {
+    id: string;
+    username: string;
+    avatarUrl: string | null;
+  };
 }
 
 export interface CommentItem {
@@ -100,11 +104,12 @@ export interface BestPiecePoll extends PollBase {
   title: string;
   pollType: PollType.BestPiece;
   votes: {
-    all: number
-    first: Record<string, number>;
-    second: Record<string, number>;
-    third: Record<string, number>;
-    fourth: Record<string, number>;
+    // Each choice represents votes for that media index
+    // Same structure as HotOrNot (hot/not -> choice0/choice1/...)
+    choice0: Record<string, number>;  // Votes for first media
+    choice1: Record<string, number>;  // Votes for second media
+    choice2: Record<string, number>;  // Votes for third media (optional)
+    choice3: Record<string, number>;  // Votes for fourth media (optional)
   };
 }
 
@@ -128,21 +133,12 @@ export interface CompetitionPoll extends PollBase {
   isReady: boolean;
   participants: string[];
   votes: {
-    all: {
-      first: number;
-      second: number;
-      third: number;
-      fourth: number;
-      total: number;
-      count: number;
-    };
-    [gender: string]: {
-      first: number;
-      second: number;
-      third: number;
-      fourth: number;
-      count: number;
-    };
+    // Each choice represents votes for that media index
+    // Each choice represents votes for that media index, accessed by gender key
+    choice0: Record<string, { first: number; second: number; third: number; fourth: number; count: number }>;
+    choice1: Record<string, { first: number; second: number; third: number; fourth: number; count: number }>;
+    choice2: Record<string, { first: number; second: number; third: number; fourth: number; count: number }>;
+    choice3: Record<string, { first: number; second: number; third: number; fourth: number; count: number }>;
   };
 }
 
@@ -150,7 +146,6 @@ export interface HotOrNotPoll extends PollBase {
   title: string;
   pollType: PollType.HotOrNot;
   votes: {
-    all: number;
     hot: Record<string, number>;
     not: Record<string, number>;
   };
@@ -351,7 +346,7 @@ export interface FilterContentProps {
 }
 export interface PollItemProps {
   item: any;
-  visibleItemIds: number[];
+  visibleItemIds: (string | number)[];
   isVoteRequired?: boolean;
   openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
   resultGender: Genders[];

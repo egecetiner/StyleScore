@@ -39,32 +39,37 @@ const ResultCompetition = ({
 
   const calculateVotes = useCallback(
     (gender: string[]) => {
-      const totalVotes =
-        gender.length === 4
-          ? item.votes.all
-          : gender.reduce(
-            (acc, gen) => {
-              const genVotes = item.votes[gen] || {
-                first: 0,
-                second: 0,
-                third: 0,
-                fourth: 0,
-              };
-              acc.first += genVotes.first;
-              acc.second += genVotes.second;
-              acc.third += genVotes.third;
-              acc.fourth += genVotes.fourth;
-              return acc;
-            },
-            { first: 0, second: 0, third: 0, fourth: 0 }
-          );
+      const choiceKeys = ["choice0", "choice1", "choice2", "choice3"] as const;
 
-      const percentages = [
-        totalVotes.first,
-        totalVotes.second,
-        totalVotes.third,
-        totalVotes.fourth,
-      ];
+      // Calculate scores for each media choice
+      const scores = choiceKeys.map(key => {
+        const choiceVotes = item.votes[key] || {};
+
+        // Sum stats for selected genders
+        const stats = gender.reduce(
+          (acc, gen) => {
+            const genVotes = choiceVotes[gen] || { first: 0, second: 0, third: 0, fourth: 0 };
+            return {
+              first: acc.first + (genVotes.first || 0),
+              second: acc.second + (genVotes.second || 0),
+              third: acc.third + (genVotes.third || 0),
+              fourth: acc.fourth + (genVotes.fourth || 0),
+            };
+          },
+          { first: 0, second: 0, third: 0, fourth: 0 }
+        );
+
+        // Calculate total score using Borda count (4 pts for 1st, 3 for 2nd, etc)
+        // Note: 'first' here means how many times it was ranked 1st
+        return (stats.first * 4) + (stats.second * 3) + (stats.third * 2) + (stats.fourth * 1);
+      });
+
+      const totalScore = scores.reduce((sum, score) => sum + score, 0);
+
+      const percentages = scores.map(score =>
+        totalScore > 0 ? ((score / totalScore) * 100).toFixed(0) : "0"
+      );
+
       setVoteData(percentages);
     },
     [item.votes]

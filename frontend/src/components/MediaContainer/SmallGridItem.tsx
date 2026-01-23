@@ -8,13 +8,20 @@ const blurhash = '|rF?hV%2WCj[ayj[a|j[az_NaeWBj@ayfRayfQfQM{M|azj[azf6teleAWj[ay
 
 function SmallGridItem({ item, size }: any) {
   let maxIndex = 0;
-  if (item.pollType === PollType.Competition && item.votes?.all) {
-    // Find the participant with the most votes
-    const votes = (item as CompetitionPoll).votes.all;
-    const votesCounts = [votes.first || 0, votes.second || 0, votes.third || 0, votes.fourth || 0];
-    const maxVotes = Math.max(...votesCounts);
-    if (maxVotes > 0) {
-      maxIndex = votesCounts.indexOf(maxVotes);
+  if (item.pollType === PollType.Competition && item.votes) {
+    // Find the participant with the highest score
+    const poll = item as CompetitionPoll;
+    const choiceKeys = ["choice0", "choice1", "choice2", "choice3"] as const;
+
+    // Calculate score for each choice (Borda count: 4, 3, 2, 1)
+    const scores = choiceKeys.map(key => {
+      const stats = poll.votes[key]?.all || { first: 0, second: 0, third: 0, fourth: 0 };
+      return (stats.first * 4) + (stats.second * 3) + (stats.third * 2) + (stats.fourth * 1);
+    });
+
+    const maxScore = Math.max(...scores);
+    if (maxScore > 0) {
+      maxIndex = scores.indexOf(maxScore);
     }
   }
   const media = item.medias[maxIndex] || item.medias[0];

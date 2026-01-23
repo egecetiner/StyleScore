@@ -64,20 +64,22 @@ const ResultBestPiece = ({
   const calculateVotes = useCallback(
     (gender: string[]) => {
       const pollChoiceCount = item.medias.length;
-      const allKeys = ["first", "second", "third", "fourth"];
-      const relevantKeys = allKeys.slice(0, pollChoiceCount);
+      const choiceKeys = ["choice0", "choice1", "choice2", "choice3"] as const;
+      const relevantChoices = choiceKeys.slice(0, pollChoiceCount);
 
-      const totals = new Array(pollChoiceCount).fill(0);
-      let selectedGenderTotalVotes = 0;
-
-      // Seçili cinsiyetlerin toplam oy sayısını hesapla
-      gender.forEach((genderType) => {
-        selectedGenderTotalVotes += (Object.values(item.votes) as any[])
-          .slice(1) // "all" key'ini atlıyoruz
-          .reduce((acc: number, vote: any) => acc + (vote[genderType] ?? 0), 0);
+      // Calculate total votes for selected genders in each choice
+      const voteTotals = relevantChoices.map((choiceKey) => {
+        const choiceVotes = item.votes[choiceKey] || {};
+        return gender.reduce(
+          (sum, gen) => sum + (choiceVotes[gen] ?? 0),
+          0
+        );
       });
 
-      if (selectedGenderTotalVotes === 0) {
+      // Calculate total votes across all choices
+      const total = voteTotals.reduce((sum, v) => sum + v, 0);
+
+      if (total === 0) {
         setVoteData({
           percentages: new Array(pollChoiceCount).fill("0"),
           positions: new Array(pollChoiceCount).fill(componentWidth),
@@ -85,25 +87,17 @@ const ResultBestPiece = ({
         return;
       }
 
-      // Seçili cinsiyetlerin oy dağılımını hesapla
-      for (let i = 0; i < pollChoiceCount; i++) {
-        const key = relevantKeys[i];
-        gender.forEach((genderType) => {
-          totals[i] += item.votes[key]?.[genderType] ?? 0;
-        });
-      }
-
-      // Yüzdeleri hesapla
-      const percentages = totals.map((total) =>
-        ((total / selectedGenderTotalVotes) * 100).toFixed(0)
+      // Calculate percentages for each choice
+      const percentages = voteTotals.map((votes) =>
+        ((votes / total) * 100).toFixed(0)
       );
 
-      // Çubuk pozisyonlarını hesapla
-      const positions = totals.map(
-        (total) => componentWidth - componentWidth * (total / selectedGenderTotalVotes)
+      // Calculate bar positions for each choice
+      const barPositions = voteTotals.map(
+        (votes) => componentWidth - componentWidth * (votes / total)
       );
 
-      setVoteData({ percentages, positions });
+      setVoteData({ percentages, positions: barPositions });
     },
     [item.votes, componentWidth, item.medias.length]
   );

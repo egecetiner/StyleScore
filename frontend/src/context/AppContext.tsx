@@ -1,7 +1,4 @@
-import { Poll } from "@/utils/types";
-import { createContext, useContext, useState, ReactNode, useRef, RefObject, useEffect } from "react";
-import { FlashList } from "@shopify/flash-list";
-import { useAuthContext } from "./AuthContext";
+import { createContext, useContext, useState, ReactNode, useRef, RefObject } from "react";
 
 interface AppContextType {
   flatListRef: RefObject<any | null>;
@@ -14,15 +11,7 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
   const flatListRef = useRef<any | null>(null);
-  const { user } = useAuthContext();
   const [voteCount, setVoteCount] = useState(0);
-
-  // Initialize voteCount from user data
-  useEffect(() => {
-    if (user?.voteCount !== undefined) {
-      setVoteCount(user.voteCount);
-    }
-  }, [user]);
 
   const incrementVoteCount = () => {
     setVoteCount(prev => {
@@ -30,8 +19,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         return 0;
       }
       const newCount = prev + 1;
-      // TODO: Backend'e yeni voteCount'u gönder
-      // await updateUserVoteCount(newCount);
       return newCount;
     });
   };

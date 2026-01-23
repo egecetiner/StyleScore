@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { queryKeys } from './index';
+import { queryKeys } from './queryKeys';
 import {
     blockUser,
     unblockUser,

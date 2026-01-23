@@ -65,7 +65,7 @@ export interface CreatePollInput {
     type: PollType;
     title?: string;
     commentsAllowed?: boolean;
-    messagesAllowed?: boolean;
+    goProfileAllowed?: boolean;
     media: CreateMediaInput[];
     expiresAt?: Date;
 }
@@ -88,12 +88,7 @@ export interface HotOrNotChoice {
 }
 
 export interface BestPieceChoice {
-    rankings: {
-        first: number;
-        second: number;
-        third: number;
-        fourth: number;
-    };
+    choiceIndex: number;  // 0, 1, 2, or 3 - index of the selected media
 }
 
 export interface RateItChoice {

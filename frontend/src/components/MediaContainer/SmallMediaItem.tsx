@@ -12,6 +12,11 @@ function SmallMediaItem({ media, size }: MediaItemProps) {
   const textColor = useThemeColor("text");
   const competitionLayoutColor = useThemeColor("progressBarBackground");
 
+  // If media is undefined, return null
+  if (!media) {
+    return null;
+  }
+
   // If contestant has left the competition, show placeholder
   if (media.hasLeft) {
     return (
@@ -41,6 +46,8 @@ function SmallMediaItem({ media, size }: MediaItemProps) {
       contentFit="cover"
       style={[styles.smallImage, { width: size, height: size }]}
       source={typeof media.uri === "number" ? media.uri : { uri: media.uri }}
+      cachePolicy="memory-disk"
+      recyclingKey={media.uri}
     />
   );
 }

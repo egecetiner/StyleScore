@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient, InfiniteData } from '@tanstack/react-query';
-import { queryKeys } from './index';
+import { queryKeys } from './queryKeys';
 import { castVote, VoteParams, FeedResult } from '../client';
 
 /**
@@ -14,7 +14,7 @@ export function useCastVote() {
         onMutate: async (variables) => {
             // Cancel any outgoing refetches to avoid overwriting optimistic update
             await queryClient.cancelQueries({ queryKey: queryKeys.polls.feed() });
-            
+
             // Snapshot the previous value
             const previousFeedData = queryClient.getQueryData<InfiniteData<FeedResult>>(
                 [...queryKeys.polls.feed(), 'discover', undefined]
@@ -67,11 +67,11 @@ export function useCastVote() {
  */
 export function useHasVoted(pollId: string) {
     const queryClient = useQueryClient();
-    
+
     // Get from cache if available
     const pollData = queryClient.getQueryData<{ hasVoted?: boolean }>(
         queryKeys.polls.byId(pollId)
     );
-    
+
     return pollData?.hasVoted ?? false;
 }
