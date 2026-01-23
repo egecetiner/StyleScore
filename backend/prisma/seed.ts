@@ -213,14 +213,14 @@ async function main() {
         },
     });
 
-    // Add votes for RATE_IT (ratings 1-10)
+    // Add votes for RATE_IT (ratings array with mediaIndex and score 1-10)
     await prisma.vote.createMany({
         data: [
-            { pollId: rateItPoll.id, voterId: 'user1', choice: { rating: 9 }, voterGender: Gender.MEN },
-            { pollId: rateItPoll.id, voterId: 'user2', choice: { rating: 8 }, voterGender: Gender.WOMEN },
-            { pollId: rateItPoll.id, voterId: 'user3', choice: { rating: 7 }, voterGender: Gender.MEN },
-            { pollId: rateItPoll.id, voterId: 'user5', choice: { rating: 9 }, voterGender: Gender.MEN },
-            { pollId: rateItPoll.id, voterId: 'user6', choice: { rating: 10 }, voterGender: Gender.NONBINARY },
+            { pollId: rateItPoll.id, voterId: 'user1', choice: { ratings: [{ mediaIndex: 0, score: 9 }] }, voterGender: Gender.MEN },
+            { pollId: rateItPoll.id, voterId: 'user2', choice: { ratings: [{ mediaIndex: 0, score: 8 }] }, voterGender: Gender.WOMEN },
+            { pollId: rateItPoll.id, voterId: 'user3', choice: { ratings: [{ mediaIndex: 0, score: 7 }] }, voterGender: Gender.MEN },
+            { pollId: rateItPoll.id, voterId: 'user5', choice: { ratings: [{ mediaIndex: 0, score: 9 }] }, voterGender: Gender.MEN },
+            { pollId: rateItPoll.id, voterId: 'user6', choice: { ratings: [{ mediaIndex: 0, score: 10 }] }, voterGender: Gender.NONBINARY },
         ],
     });
 

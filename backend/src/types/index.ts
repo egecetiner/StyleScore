@@ -94,7 +94,7 @@ export interface BestPieceChoice {
 export interface RateItChoice {
     ratings: Array<{
         mediaIndex: number;
-        score: number; // 1-5
+        score: number; // 1-10
     }>;
 }
 
