@@ -39,40 +39,15 @@ const ResultCompetition = ({
 
   const calculateVotes = useCallback(
     (gender: string[]) => {
-      const choiceKeys = ["choice0", "choice1", "choice2", "choice3"] as const;
+      // Points for each rank position: 1st=10, 2nd=6, 3rd=3, 4th=0
+      const RANK_POINTS = [10, 6, 3, 0];
 
-      // Calculate scores for each media choice
-      const scores = choiceKeys.map(key => {
-        const choiceVotes = item.votes[key] || {};
+      // For result view, show the rank points for each position
+      const scores = RANK_POINTS.map(points => points.toString());
 
-        // Sum stats for selected genders
-        const stats = gender.reduce(
-          (acc, gen) => {
-            const genVotes = choiceVotes[gen] || { first: 0, second: 0, third: 0, fourth: 0 };
-            return {
-              first: acc.first + (genVotes.first || 0),
-              second: acc.second + (genVotes.second || 0),
-              third: acc.third + (genVotes.third || 0),
-              fourth: acc.fourth + (genVotes.fourth || 0),
-            };
-          },
-          { first: 0, second: 0, third: 0, fourth: 0 }
-        );
-
-        // Calculate total score using Borda count (4 pts for 1st, 3 for 2nd, etc)
-        // Note: 'first' here means how many times it was ranked 1st
-        return (stats.first * 4) + (stats.second * 3) + (stats.third * 2) + (stats.fourth * 1);
-      });
-
-      const totalScore = scores.reduce((sum, score) => sum + score, 0);
-
-      const percentages = scores.map(score =>
-        totalScore > 0 ? ((score / totalScore) * 100).toFixed(0) : "0"
-      );
-
-      setVoteData(percentages);
+      setVoteData(scores);
     },
-    [item.votes]
+    []
   );
 
   useEffect(() => {

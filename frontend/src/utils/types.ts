@@ -133,12 +133,14 @@ export interface CompetitionPoll extends PollBase {
   isReady: boolean;
   participants: string[];
   votes: {
-    // Each choice represents votes for that media index
-    // Each choice represents votes for that media index, accessed by gender key
-    choice0: Record<string, { first: number; second: number; third: number; fourth: number; count: number }>;
-    choice1: Record<string, { first: number; second: number; third: number; fourth: number; count: number }>;
-    choice2: Record<string, { first: number; second: number; third: number; fourth: number; count: number }>;
-    choice3: Record<string, { first: number; second: number; third: number; fourth: number; count: number }>;
+    // Aggregated votes per gender - tracks which medias got which rankings
+    // first/second/third/fourth represent total points from all votes for that gender
+    // Each media gets: 1st place = 10 pts, 2nd = 6 pts, 3rd = 3 pts, 4th = 0 pts
+    all: { first: number; second: number; third: number; fourth: number; count: number };
+    men: { first: number; second: number; third: number; fourth: number; count: number };
+    women: { first: number; second: number; third: number; fourth: number; count: number };
+    nonbinary: { first: number; second: number; third: number; fourth: number; count: number };
+    others: { first: number; second: number; third: number; fourth: number; count: number };
   };
 }
 

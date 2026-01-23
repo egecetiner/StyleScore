@@ -46,50 +46,20 @@ const Competition = memo(
     const calculateVotes = useCallback(
       (gender: Array<string>, currentRateMedias?: any[]) => {
         const mediasToUse = currentRateMedias || rateMedias;
-        const choiceKeys = ["choice0", "choice1", "choice2", "choice3"] as const;
 
-        // Her medya için puanları hesapla
-        const mediaScores = choiceKeys.map((choiceKey) => {
-          const choiceVotes = item.votes[choiceKey] || {};
+        // Points for each rank position: 1st=10, 2nd=6, 3rd=3, 4th=0
+        const RANK_POINTS = [10, 6, 3, 0];
 
-          // Seçili cinsiyetler için toplamları topla
-          const stats = gender.reduce(
-            (acc, gen) => {
-              const genVotes = choiceVotes[gen] || { first: 0, second: 0, third: 0, fourth: 0 };
-              acc.first += genVotes.first || 0;
-              acc.second += genVotes.second || 0;
-              acc.third += genVotes.third || 0;
-              acc.fourth += genVotes.fourth || 0;
-              return acc;
-            },
-            { first: 0, second: 0, third: 0, fourth: 0 }
-          );
-
-          // Puan hesapla (1. sıra=4, 2. sıra=3, 3. sıra=2, 4. sıra=1)
-          return (stats.first * 4) + (stats.second * 3) + (stats.third * 2) + (stats.fourth * 1);
+        // Calculate scores for user's choices
+        const scores = mediasToUse.map((media, rankIndex) => {
+          if (!media || media === 0) return 0;
+          // Return the points for this rank position
+          return RANK_POINTS[rankIndex] ?? 0;
         });
 
-        // Toplam puanı bul (yüzde hesaplamak için)
-        const totalScore = mediaScores.reduce((sum, score) => sum + score, 0);
-
-        // Kullanıcı sıralamasına göre voteData oluştur
-        const percentages = mediasToUse.map((media) => {
-          if (!media) return 0;
-          const mediaIndex = item.medias.findIndex((m) => m.uri === media.uri);
-
-          if (mediaIndex >= 0 && mediaIndex < choiceKeys.length) {
-            // Yüzde mi yoksa direkt puan mı göstermek istiyorsun?
-            // Şimdilik puanın toplam içindeki yüzdesini gösterelim
-            return totalScore > 0
-              ? ((mediaScores[mediaIndex] / totalScore) * 100).toFixed(0)
-              : 0;
-          }
-          return 0;
-        });
-
-        setVoteData(percentages);
+        setVoteData(scores);
       },
-      [item.votes, rateMedias, resultGender]
+      [rateMedias]
     );
 
     useEffect(() => {
@@ -115,64 +85,28 @@ const Competition = memo(
     const [pointsEarned, setPointsEarned] = useState(0);
 
     const checkMajorityAndShowAnimation = useCallback((userRateMedias: any[]) => {
-      // Calculate scores for each media using Borda count
-      const choiceKeys = ["choice0", "choice1", "choice2", "choice3"] as const;
+      // Points based on rank: 1st=10, 2nd=6, 3rd=3, 4th=0
+      const RANK_POINTS = [10, 6, 3, 0];
 
-      const mediaScores = choiceKeys.map((choiceKey, index) => {
-        const choiceVotes = item.votes[choiceKey] || {};
-
-        // Sum across selected genders
-        const stats = resultGender.reduce(
-          (acc, gen) => {
-            const genVotes = choiceVotes[gen] || { first: 0, second: 0, third: 0, fourth: 0 };
-            return {
-              first: acc.first + (genVotes.first || 0),
-              second: acc.second + (genVotes.second || 0),
-              third: acc.third + (genVotes.third || 0),
-              fourth: acc.fourth + (genVotes.fourth || 0),
-            };
-          },
-          { first: 0, second: 0, third: 0, fourth: 0 }
-        );
-
-        // Calculate score
-        const score = (stats.first * 4) + (stats.second * 3) + (stats.third * 2) + (stats.fourth * 1);
-
-        return { index, score };
-      });
-
-      // Sort by score descending to get the majority ranking
-      mediaScores.sort((a, b) => b.score - a.score);
-      const majorityRankingIndices = mediaScores.map(v => v.index);
-
-      // Get user ranking indices
-      const userRankingIndices = userRateMedias.map(media => {
-        if (!media) return -1;
-        return item.medias.findIndex((m) => m.uri === media.uri);
-      });
-
-      // Count matches
-      let matchCount = 0;
-      userRankingIndices.forEach((userIndex, rankPosition) => {
-        if (userIndex !== -1 && userIndex === majorityRankingIndices[rankPosition]) {
-          matchCount++;
+      // Calculate total points user would earn based on their ranking
+      let totalPoints = 0;
+      userRateMedias.forEach((media, rankIndex) => {
+        if (media && media !== 0) {
+          totalPoints += RANK_POINTS[rankIndex] ?? 0;
         }
       });
 
-      let points = matchCount * 2;
-
-      // Double points if user is on their 10th vote (voteCount is 10 because it represents the state where the bar is full)
+      // Double points if user is on their 10th vote
       if (voteCount === 10) {
-        points *= 2;
+        totalPoints *= 2;
       }
-
 
       // Show animation if user earned any points
-      if (points > 0) {
-        setPointsEarned(points);
+      if (totalPoints > 0) {
+        setPointsEarned(totalPoints);
         setShowPointsAnimation(true);
       }
-    }, [item.votes, item.medias, resultGender, voteCount]);
+    }, [voteCount]);
 
     const handleVote = useCallback(() => {
       if (Platform.OS === "ios" && !isVoted) {
@@ -307,9 +241,11 @@ const Competition = memo(
               isVoteRequired={isVoteRequired}
               isVisible={isVisible}
               rateMedias={
-                rateMedias.every((val) => val === 0 || !val) && isVoted
+                isVoted && rateMedias.every((val) => val === 0 || !val)
                   ? item.medias
-                  : rateMedias.map((val, i) => (val && val !== 0) ? val : item.medias[i])
+                  : isVoted
+                    ? rateMedias.map((val, i) => (val && val !== 0) ? val : item.medias[i])
+                    : rateMedias
               }
               removeMedia={removeMedia}
               orderIndex={orderIndex}

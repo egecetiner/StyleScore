@@ -54,24 +54,9 @@ export const voteNumberCompetition = (
   item: CompetitionPoll,
   genders: string[]
 ) => {
-  const choiceKeys = ["choice0", "choice1", "choice2", "choice3"] as const;
-
-  // Sum votes across all choices for selected genders
-  return choiceKeys.reduce((total, choiceKey) => {
-    const choiceVotes = item.votes[choiceKey];
-    if (!choiceVotes) return total;
-
-    return total + genders.reduce((sum, gender) => {
-      // In new structure, detailed breakdown is inside choice, but simple count is also there?
-      // Wait, in mockData we have `count` inside gender object.
-      // Yes: men: { count: 20 }
-
-      // But type definition shows choice0 has { first, second... } properties by gender?
-      // Let's check type definition again.
-
-      const genVotes = choiceVotes[gender]; // This accesses the gender object inside choice
-      return sum + (genVotes?.count ?? 0);
-    }, 0);
+  // Sum votes across selected genders
+  return genders.reduce((total, gender) => {
+    const genVotes = item.votes[gender as keyof typeof item.votes];
+    return total + (genVotes?.count ?? 0);
   }, 0);
 };
-
