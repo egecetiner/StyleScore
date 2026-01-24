@@ -27,7 +27,7 @@ export function generateSignedUploadParams(folder: string = 'avatars'): {
     uploadPreset?: string;
 } {
     const timestamp = Math.round(new Date().getTime() / 1000);
-    
+
     const paramsToSign = {
         timestamp,
         folder,
@@ -82,6 +82,58 @@ export async function uploadImage(
 }
 
 /**
+ * Upload media (image or video) from base64 string
+ * Automatically detects the type from the base64 prefix
+ */
+export async function uploadMedia(
+    base64Data: string,
+    folder: string = 'polls',
+    publicId?: string
+): Promise<UploadResult & { resourceType: 'image' | 'video' }> {
+    const isVideo = base64Data.startsWith('data:video/');
+    const resourceType = isVideo ? 'video' : 'image';
+
+    const uploadOptions: any = {
+        folder,
+        resource_type: resourceType,
+    };
+
+    if (isVideo) {
+        // Video-specific transformations
+        uploadOptions.transformation = [
+            { quality: 'auto:good' },
+            { fetch_format: 'mp4' },
+        ];
+        uploadOptions.eager = [
+            { format: 'mp4', transformation: [{ quality: 'auto:good' }] },
+        ];
+        uploadOptions.eager_async = true;
+    } else {
+        // Image transformations
+        uploadOptions.transformation = [
+            { width: 1080, crop: 'limit' }, // Limit max width while preserving aspect ratio
+            { quality: 'auto:good' },
+            { fetch_format: 'auto' },
+        ];
+    }
+
+    if (publicId) {
+        uploadOptions.public_id = publicId;
+        uploadOptions.overwrite = true;
+    }
+
+    const result = await cloudinary.uploader.upload(base64Data, uploadOptions);
+
+    return {
+        url: result.secure_url,
+        publicId: result.public_id,
+        width: result.width,
+        height: result.height,
+        resourceType,
+    };
+}
+
+/**
  * Delete an image from Cloudinary
  */
 export async function deleteImage(publicId: string): Promise<void> {
@@ -100,17 +152,17 @@ export async function deleteVideo(publicId: string): Promise<void> {
  * Supports both images and videos
  */
 export async function deleteResources(
-    publicIds: string[], 
+    publicIds: string[],
     resourceType: 'image' | 'video' = 'image'
 ): Promise<void> {
     if (publicIds.length === 0) return;
-    
+
     // Cloudinary allows max 100 resources per request
     const chunks = [];
     for (let i = 0; i < publicIds.length; i += 100) {
         chunks.push(publicIds.slice(i, i + 100));
     }
-    
+
     for (const chunk of chunks) {
         await cloudinary.api.delete_resources(chunk, { resource_type: resourceType });
     }
@@ -136,7 +188,7 @@ export async function deleteFolder(folderPath: string): Promise<void> {
  */
 export function extractPublicIdFromUrl(url: string): string | null {
     if (!url) return null;
-    
+
     try {
         // Cloudinary URL format: https://res.cloudinary.com/{cloud}/image/upload/{version}/{public_id}.{format}
         const match = url.match(/\/upload\/(?:v\d+\/)?(.+?)(?:\.[^.]+)?$/);

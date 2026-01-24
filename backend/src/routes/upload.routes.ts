@@ -1,6 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import { authMiddleware } from '../middleware/auth.js';
-import { generateSignedUploadParams, uploadImage } from '../config/cloudinary.js';
+import { generateSignedUploadParams, uploadImage, uploadMedia } from '../config/cloudinary.js';
 import { RateLimits } from '../middleware/rateLimiter.js';
 import { z } from 'zod';
 import { validateBody } from '../middleware/validate.js';
@@ -97,13 +97,14 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
             }
 
             try {
-                const result = await uploadImage(image, 'polls');
+                const result = await uploadMedia(image, 'polls');
 
                 return reply.send({
                     success: true,
                     data: {
                         url: result.url,
                         publicId: result.publicId,
+                        resourceType: result.resourceType,
                     },
                 });
             } catch (error) {
