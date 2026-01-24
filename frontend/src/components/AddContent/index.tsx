@@ -100,11 +100,26 @@ export default function AddContentComponent() {
       uri = uri.replace("file://", "content://");
     }
 
-    if (media.some((item: any) => item.fileName === result.assets[0].fileName)) {
+    const newAsset = result.assets[0];
+
+    const isDuplicate = media.some((item: any) => {
+      // If both have assetId (mostly iOS), use it
+      if (item.assetId && newAsset.assetId) {
+        return item.assetId === newAsset.assetId;
+      }
+      // If fileName exists on both and is not null, use it (backup)
+      if (item.fileName && newAsset.fileName) {
+        return item.fileName === newAsset.fileName;
+      }
+      // Fallback to URI
+      return item.uri === newAsset.uri;
+    });
+
+    if (isDuplicate) {
       showToast(t("mediaExistError"), { variant: "error" });
       return;
     }
-    setMedia((prevMedia) => [...prevMedia, result.assets[0]]);
+    setMedia((prevMedia) => [...prevMedia, newAsset]);
   };
 
   const removeMedia = (uri: string) => {
