@@ -1,4 +1,4 @@
-import { Pressable, Text, StyleSheet } from "react-native";
+import { Pressable, Text, StyleSheet, View } from "react-native";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { ProfileActionButtonProps } from "@/utils/types";
 
@@ -7,25 +7,32 @@ export default function ProfileActionButton({
   backgroundColor,
   onPress,
   flex = false,
-  containerStyle
+  containerStyle,
+  disabled = false,
+  icon
 }: ProfileActionButtonProps) {
   const textColor = useThemeColor("text");
 
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       style={[
         styles.button,
         flex && styles.flexButton,
         { backgroundColor },
+        disabled && styles.disabled,
         containerStyle
       ]}
     >
-      <Text style={[styles.buttonText, { color: textColor }]}>
-        {label}
-      </Text>
+      {icon ? (
+        <View style={styles.iconContainer}>{icon}</View>
+      ) : (
+        <Text style={[styles.buttonText, { color: textColor }]}>
+          {label}
+        </Text>
+      )}
     </Pressable>
-
   );
 }
 
@@ -46,5 +53,14 @@ const styles = StyleSheet.create({
   buttonText: {
     opacity: 0.6,
     fontFamily: "ibmplexsans-bold",
+  },
+
+  disabled: {
+    opacity: 0.6,
+  },
+
+  iconContainer: {
+    justifyContent: "center",
+    alignItems: "center",
   },
 });

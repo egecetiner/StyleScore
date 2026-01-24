@@ -66,6 +66,7 @@ export interface UserProfile {
     lastStepDone: boolean;
     welcomeDone: boolean;
     badges: any[];
+    isFollowing?: boolean;
 }
 
 interface UpdateUserParams {
@@ -525,6 +526,7 @@ export const followUser = async (userId: string): Promise<void> => {
     const response = await fetch(`${API_URL}/users/${userId}/follow`, {
         method: 'POST',
         headers,
+        body: JSON.stringify({}),
     });
 
     if (!response.ok) {

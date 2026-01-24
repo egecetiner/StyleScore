@@ -410,7 +410,9 @@ export interface ProfileActionButtonProps {
   backgroundColor: string;
   onPress?: () => void;
   flex?: boolean;
-  containerStyle?: any
+  containerStyle?: any;
+  disabled?: boolean;
+  icon?: React.ReactNode;
 }
 
 // Badge Types

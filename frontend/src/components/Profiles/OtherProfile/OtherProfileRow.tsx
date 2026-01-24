@@ -1,6 +1,6 @@
-import { View, StyleSheet } from "react-native";
-import { Image } from "expo-image";
+import { View, StyleSheet, ActivityIndicator } from "react-native";
 import { useState, useEffect } from "react";
+import { Image } from "expo-image";
 import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 
@@ -11,6 +11,7 @@ import ProfileStats from "../ProfileStats";
 import ProfileActionButton from "../ProfileActionButton";
 import { useTranslation } from "react-i18next";
 import { UserProfile } from "@/api/client";
+import { useFollowUser, useUnfollowUser } from "@/api/queries/useFollowQueries";
 
 interface Props {
   openSheet: (type: BottomSheetType) => void;
@@ -20,11 +21,40 @@ interface Props {
 
 export default function OtherProfileRow({ openSheet, userId, user }: Props) {
   const { t } = useTranslation();
-  const [isFollowed, setIsFollowed] = useState(false);
 
   const textColor = useThemeColor("text");
   const buttonBg = useThemeColor("buttonDisabledBackground");
   const followBg = useThemeColor("rateColor");
+
+  const followMutation = useFollowUser();
+  const unfollowMutation = useUnfollowUser();
+
+  // Use local optimistic state for better UX
+  const [optimisticIsFollowing, setOptimisticIsFollowing] = useState(user?.isFollowing ?? false);
+  const isLoading = followMutation.isPending || unfollowMutation.isPending;
+
+  // Sync local state if prop changes (e.g. on mount or re-fetch)
+  useEffect(() => {
+    setOptimisticIsFollowing(user?.isFollowing ?? false);
+  }, [user?.isFollowing]);
+
+  const handleFollowPress = () => {
+    if (!userId || isLoading) return;
+
+    // Optimistic update
+    const newFollowState = !optimisticIsFollowing;
+    setOptimisticIsFollowing(newFollowState);
+
+    if (optimisticIsFollowing) {
+      unfollowMutation.mutate(userId, {
+        onError: () => setOptimisticIsFollowing(true), // Revert on error
+      });
+    } else {
+      followMutation.mutate(userId, {
+        onError: () => setOptimisticIsFollowing(false), // Revert on error
+      });
+    }
+  };
 
   return (
     <View style={styles.profileRow}>
@@ -60,11 +90,13 @@ export default function OtherProfileRow({ openSheet, userId, user }: Props) {
 
         <View style={styles.actionRow}>
           <ProfileActionButton
-            label={isFollowed ? t("profilePage.actions.unfollow") : t("profilePage.actions.follow")}
-            backgroundColor={isFollowed ? buttonBg : followBg}
-            onPress={() => setIsFollowed(p => !p)}
+            label={optimisticIsFollowing ? t("profilePage.actions.unfollow") : t("profilePage.actions.follow")}
+            backgroundColor={optimisticIsFollowing ? buttonBg : followBg}
+            onPress={handleFollowPress}
             flex
             containerStyle={{ marginTop: 0 }}
+            disabled={isLoading}
+            icon={isLoading ? <ActivityIndicator size="small" color={textColor} /> : undefined}
           />
 
           <ProfileActionButton

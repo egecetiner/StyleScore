@@ -1,5 +1,5 @@
 import { FastifyInstance } from 'fastify';
-import { authMiddleware } from '../middleware/auth.js';
+import { authMiddleware, optionalAuthMiddleware } from '../middleware/auth.js';
 import * as userService from '../services/user.service.js';
 import { createUserSchema, updateUserSchema, usernameParamSchema, idParamSchema } from '../types/schemas.js';
 import { validateBody, validateParams } from '../middleware/validate.js';
@@ -15,10 +15,10 @@ export async function userRoutes(fastify: FastifyInstance): Promise<void> {
         },
         async (request, reply) => {
             const { uid } = request.user!;
-            const body = request.body as { 
-                email: string; 
-                username: string; 
-                gender?: string; 
+            const body = request.body as {
+                email: string;
+                username: string;
+                gender?: string;
                 avatarUrl?: string;
                 firebaseCreatedAt?: string;  // ISO date string from Firebase user.metadata.creationTime
             };
@@ -78,7 +78,7 @@ export async function userRoutes(fastify: FastifyInstance): Promise<void> {
     // Get user by username
     fastify.get(
         '/username/:username',
-        { preHandler: [validateParams(usernameParamSchema)] },
+        { preHandler: [optionalAuthMiddleware, validateParams(usernameParamSchema)] },
         async (request, reply) => {
             const { username } = request.params as { username: string };
             const viewerId = request.user?.uid;
@@ -99,7 +99,7 @@ export async function userRoutes(fastify: FastifyInstance): Promise<void> {
     // Get user by ID
     fastify.get(
         '/:id',
-        { preHandler: [validateParams(idParamSchema)] },
+        { preHandler: [optionalAuthMiddleware, validateParams(idParamSchema)] },
         async (request, reply) => {
             const { id } = request.params as { id: string };
             const viewerId = request.user?.uid;

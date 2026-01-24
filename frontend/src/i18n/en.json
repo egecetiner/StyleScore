@@ -183,7 +183,7 @@
   "bioHelper": "Add a short description that will appear on your profile.",
   "emptyBio": "They look here 👀",
   "save": "Save",
-  "error": "Error",
+  "errorTitle": "Error",
   "saveProfileError": "Profile could not be saved",
   "profileUpdated": "Profile updated successfully",
   "detailsSettings": "Settings",
@@ -283,7 +283,12 @@
       "follow": "Follow",
       "unfollow": "Unfollow",
       "message": "Message"
-    }
+    },
+    "noFollowers": "No followers yet",
+    "noFollowing": "Not following anyone yet"
+  },
+  "error": {
+    "generic": "An error occurred"
   },
   "common": {
     "remainingTime": "Remaining Time: {{time}}",

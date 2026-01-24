@@ -18,7 +18,7 @@
   "media": "Medya",
   "title": "Başlık",
   "setPollTitle": "Bir anket başlığı belirle...",
-  "error": "Hata",
+  "errorTitle": "Hata",
   "videoTimeLimitError": "Video 30 saniyeden uzun olamaz.",
   "videoSizeLimitError": "Video dosyasının boyutu 50 MB'ı geçemez.",
   "photoSizeLimitError": "Fotoğraf dosyasının boyutu 10 MB'ı geçemez.",
@@ -283,7 +283,12 @@
       "follow": "Takip Et",
       "unfollow": "Takibi Bırak",
       "message": "Mesaj"
-    }
+    },
+    "noFollowers": "Henüz takipçi yok",
+    "noFollowing": "Henüz kimse takip edilmiyor"
+  },
+  "error": {
+    "generic": "Bir hata oluştu"
   },
   "common": {
     "remainingTime": "Kalan Zaman: {{time}}",

@@ -1,11 +1,31 @@
-import React, { memo } from "react";
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import React, { memo, useState } from "react";
+import { View, Text, StyleSheet, Pressable, ActivityIndicator } from "react-native";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import RandomGirl from "@/assets/images/randomGirl.png";
 import { truncateName } from "@/utils/scripts/basicScripts";
-import { FollowUserItemProps } from "@/utils/types";
 import { useTranslation } from "react-i18next";
+import { useFollowUser, useUnfollowUser } from "@/api/queries/useFollowQueries";
+import { useAuthContext } from "@/context/AuthContext";
+
+interface FollowUserItemProps {
+    user: {
+        id: string;
+        username: string;
+        avatarUrl?: string | null;
+        bio?: string;
+        isFollowing?: boolean;
+    };
+    showFollowButton?: boolean;
+    buttonLabel?: string;
+    following?: boolean;
+    colors: {
+        textColor: string;
+        buttonBg: string;
+        backgroundColor: string;
+        followBg: string;
+    };
+}
 
 function FollowUserItem({
     user,
@@ -13,23 +33,57 @@ function FollowUserItem({
     buttonLabel,
     following = false,
     colors
-}: FollowUserItemProps & { colors: any }) {
+}: FollowUserItemProps) {
     const { t } = useTranslation();
+    const { user: currentUser, userData } = useAuthContext();
     const { textColor, buttonBg, backgroundColor, followBg } = colors;
 
+    const followMutation = useFollowUser();
+    const unfollowMutation = useUnfollowUser();
+
+    // Use local optimistic state for better UX
+    const [isFollowing, setIsFollowing] = useState(user.isFollowing ?? following);
+    const isLoading = followMutation.isPending || unfollowMutation.isPending;
+
+    const isSelf = currentUser?.uid === user.id;
+    const shouldShowFollowButton = showFollowButton && !isSelf;
+
+    const avatarSource = isSelf && userData?.avatarUrl
+        ? { uri: userData.avatarUrl }
+        : user.avatarUrl
+            ? { uri: user.avatarUrl }
+            : RandomGirl;
+
     const handlePress = () => {
-        // Navigate to other profile
         router.navigate({
             pathname: "/otherProfile",
             params: { id: user.id },
         });
     };
 
+    const handleFollowPress = () => {
+        if (isLoading) return;
+
+        // Optimistic update
+        const newFollowState = !isFollowing;
+        setIsFollowing(newFollowState);
+
+        if (newFollowState) {
+            followMutation.mutate(user.id, {
+                onError: () => setIsFollowing(false), // Revert on error
+            });
+        } else {
+            unfollowMutation.mutate(user.id, {
+                onError: () => setIsFollowing(true), // Revert on error
+            });
+        }
+    };
+
     const getButtonLabel = () => {
         if (buttonLabel) return buttonLabel;
-        if (user.isFollowing === undefined) return t("unfollow");
-        return user.isFollowing ? t("unfollow") : t("follow");
+        return isFollowing ? t("unfollow") : t("follow");
     };
+
     return (
         <Pressable
             style={[styles.container, { backgroundColor }]}
@@ -37,7 +91,7 @@ function FollowUserItem({
         >
             <View style={styles.leftContent}>
                 <Image
-                    source={RandomGirl}
+                    source={avatarSource}
                     contentFit="cover"
                     style={styles.avatar}
                 />
@@ -45,23 +99,30 @@ function FollowUserItem({
                     <Text style={[styles.username, { color: textColor }]}>
                         {truncateName(user.username, 13)}
                     </Text>
-                    <Text style={[styles.name, { color: textColor }]}>
-                        {truncateName(user.bio, 13)}
-                    </Text>
+                    {user.bio && (
+                        <Text style={[styles.name, { color: textColor }]}>
+                            {truncateName(user.bio, 13)}
+                        </Text>
+                    )}
                 </View>
             </View>
 
-            {showFollowButton && (
+            {shouldShowFollowButton && (
                 <Pressable
-                    style={[styles.followButton, { backgroundColor: user.isFollowing || following ? buttonBg : followBg }]}
+                    style={[styles.followButton, { backgroundColor: isFollowing ? buttonBg : followBg }]}
                     onPress={(e) => {
                         e.stopPropagation();
-                        // Handle follow/unfollow action
+                        handleFollowPress();
                     }}
+                    disabled={isLoading}
                 >
-                    <Text style={[styles.followButtonText, { color: textColor }]}>
-                        {getButtonLabel()}
-                    </Text>
+                    {isLoading ? (
+                        <ActivityIndicator size="small" color={textColor} />
+                    ) : (
+                        <Text style={[styles.followButtonText, { color: textColor }]}>
+                            {getButtonLabel()}
+                        </Text>
+                    )}
                 </Pressable>
             )}
         </Pressable>
@@ -111,16 +172,16 @@ const styles = StyleSheet.create({
         paddingVertical: 8,
         borderRadius: 8,
         marginLeft: 12,
+        minWidth: 100,
+        alignItems: "center",
+        justifyContent: "center",
     },
 
     followButtonText: {
         fontFamily: "ibmplexsans-semibold",
         fontSize: 14,
-        width: 90,
-        textAlign: "center"
+        textAlign: "center",
     },
 });
 
 export default memo(FollowUserItem);
-
-
