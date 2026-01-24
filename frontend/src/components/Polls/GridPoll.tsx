@@ -25,9 +25,10 @@ interface GridPollProps {
     onItemPress: (item: Poll, index: number) => void;
     onPollsLoaded?: (polls: Poll[]) => void;
     refreshTrigger?: number; // Increment to trigger refresh
+    userId?: string;
 }
 
-export default function GridPoll({ onItemPress, onPollsLoaded, refreshTrigger }: GridPollProps) {
+export default function GridPoll({ onItemPress, onPollsLoaded, refreshTrigger, userId }: GridPollProps) {
     const backgroundColor = useThemeColor("progressBarBackground");
     const borderColor = useThemeColor("borderColor");
     const textColor = useThemeColor("text");
@@ -40,6 +41,7 @@ export default function GridPoll({ onItemPress, onPollsLoaded, refreshTrigger }:
     }).current;
 
     // Use TanStack Query infinite query for user polls
+    const queryUserId = userId || userData?.id;
     const {
         data,
         isLoading,
@@ -47,7 +49,7 @@ export default function GridPoll({ onItemPress, onPollsLoaded, refreshTrigger }:
         hasNextPage,
         fetchNextPage,
         refetch,
-    } = useUserPolls(userData?.id, PAGE_SIZE);
+    } = useUserPolls(queryUserId, PAGE_SIZE);
 
     // Transform data to Poll array
     const fetchedPollData = getAllPollsFromInfiniteData(data);

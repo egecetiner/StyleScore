@@ -125,16 +125,22 @@ export default function OtherProfileComponent({ userId }: Props) {
     const renderScene = useCallback(({ route }: any) => {
         switch (route.key) {
             case "outfits":
-                return <GridPoll onItemPress={handleGridItemPress} />;
+                return (
+                    <GridPoll
+                        onItemPress={handleGridItemPress}
+                        userId={userId}
+                        onPollsLoaded={setFetchedPolls}
+                    />
+                );
             case "badges":
                 return <BadgesList badges={userData.badges} />;
             default:
                 return null;
         }
-    }, [handleGridItemPress]);
+    }, [handleGridItemPress, userId]);
 
-    // Memoize feed data to prevent re-creation
-    const feedData = useMemo(() => pollData as Poll[], []);
+    // Store fetched polls for the feed view
+    const [fetchedPolls, setFetchedPolls] = useState<Poll[]>([]);
 
     return (
         <View style={[styles.container, { backgroundColor: background }]}>
@@ -186,7 +192,7 @@ export default function OtherProfileComponent({ userId }: Props) {
             {viewMode === "feed" && (
                 <View style={styles.feedLayer}>
                     <ProfileFeedList
-                        data={feedData}
+                        data={fetchedPolls}
                         initialScrollIndex={selectedIndex}
                         onBack={handleBackToGrid}
                     />
