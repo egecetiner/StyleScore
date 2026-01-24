@@ -124,12 +124,16 @@ export async function unfollowUser(
 /**
  * Get followers of a user
  */
+/**
+ * Get followers of a user
+ */
 export async function getFollowers(
     userId: string,
+    viewerId?: string,
     cursor?: string,
     limit = 20
 ): Promise<{
-    users: Array<{ id: string; username: string; avatarUrl: string | null }>;
+    users: Array<{ id: string; username: string; avatarUrl: string | null; isFollowing: boolean }>;
     nextCursor: string | null;
 }> {
     const follows = await prisma.follow.findMany({
@@ -153,9 +157,31 @@ export async function getFollowers(
 
     const hasMore = follows.length > limit;
     const items = hasMore ? follows.slice(0, -1) : follows;
+    const users = items.map((f) => f.follower);
+
+    // If viewer is logged in, check follow status for each user
+    let userFollowStatus: Record<string, boolean> = {};
+
+    if (viewerId && users.length > 0) {
+        const userIds = users.map(u => u.id);
+        const following = await prisma.follow.findMany({
+            where: {
+                followerId: viewerId,
+                followingId: { in: userIds }
+            },
+            select: { followingId: true }
+        });
+
+        following.forEach(f => {
+            userFollowStatus[f.followingId] = true;
+        });
+    }
 
     return {
-        users: items.map((f) => f.follower),
+        users: users.map(u => ({
+            ...u,
+            isFollowing: viewerId === u.id ? false : !!userFollowStatus[u.id] // Cannot follow self
+        })),
         nextCursor: hasMore ? items[items.length - 1].id : null,
     };
 }
@@ -163,12 +189,16 @@ export async function getFollowers(
 /**
  * Get users that a user is following
  */
+/**
+ * Get users that a user is following
+ */
 export async function getFollowing(
     userId: string,
+    viewerId?: string,
     cursor?: string,
     limit = 20
 ): Promise<{
-    users: Array<{ id: string; username: string; avatarUrl: string | null }>;
+    users: Array<{ id: string; username: string; avatarUrl: string | null; isFollowing: boolean }>;
     nextCursor: string | null;
 }> {
     const follows = await prisma.follow.findMany({
@@ -192,9 +222,31 @@ export async function getFollowing(
 
     const hasMore = follows.length > limit;
     const items = hasMore ? follows.slice(0, -1) : follows;
+    const users = items.map((f) => f.following);
+
+    // If viewer is logged in, check follow status for each user
+    let userFollowStatus: Record<string, boolean> = {};
+
+    if (viewerId && users.length > 0) {
+        const userIds = users.map(u => u.id);
+        const following = await prisma.follow.findMany({
+            where: {
+                followerId: viewerId,
+                followingId: { in: userIds }
+            },
+            select: { followingId: true }
+        });
+
+        following.forEach(f => {
+            userFollowStatus[f.followingId] = true;
+        });
+    }
 
     return {
-        users: items.map((f) => f.following),
+        users: users.map(u => ({
+            ...u,
+            isFollowing: viewerId === u.id ? false : !!userFollowStatus[u.id] // Cannot follow self
+        })),
         nextCursor: hasMore ? items[items.length - 1].id : null,
     };
 }

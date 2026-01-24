@@ -543,6 +543,7 @@ export const unfollowUser = async (userId: string): Promise<void> => {
     const response = await fetch(`${API_URL}/users/${userId}/follow`, {
         method: 'DELETE',
         headers,
+        body: JSON.stringify({}),
     });
 
     if (!response.ok) {

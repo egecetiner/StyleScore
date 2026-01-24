@@ -1,5 +1,5 @@
 import { FastifyInstance } from 'fastify';
-import { authMiddleware } from '../middleware/auth.js';
+import { authMiddleware, optionalAuthMiddleware } from '../middleware/auth.js';
 import * as followService from '../services/follow.service.js';
 import { idParamSchema, paginationSchema } from '../types/schemas.js';
 import { validateParams, validateQuery } from '../middleware/validate.js';
@@ -38,12 +38,13 @@ export async function followRoutes(fastify: FastifyInstance): Promise<void> {
     // Get followers of a user
     fastify.get(
         '/:id/followers',
-        { preHandler: [validateParams(idParamSchema), validateQuery(paginationSchema as any)] },
+        { preHandler: [optionalAuthMiddleware, validateParams(idParamSchema), validateQuery(paginationSchema as any)] },
         async (request, reply) => {
             const { id } = request.params as { id: string };
             const { cursor, limit } = request.query as { cursor?: string; limit?: number };
+            const viewerId = request.user?.uid;
 
-            const result = await followService.getFollowers(id, cursor, limit);
+            const result = await followService.getFollowers(id, viewerId, cursor, limit);
 
             return reply.send({
                 success: true,
@@ -57,12 +58,13 @@ export async function followRoutes(fastify: FastifyInstance): Promise<void> {
     // Get following of a user
     fastify.get(
         '/:id/following',
-        { preHandler: [validateParams(idParamSchema), validateQuery(paginationSchema as any)] },
+        { preHandler: [optionalAuthMiddleware, validateParams(idParamSchema), validateQuery(paginationSchema as any)] },
         async (request, reply) => {
             const { id } = request.params as { id: string };
             const { cursor, limit } = request.query as { cursor?: string; limit?: number };
+            const viewerId = request.user?.uid;
 
-            const result = await followService.getFollowing(id, cursor, limit);
+            const result = await followService.getFollowing(id, viewerId, cursor, limit);
 
             return reply.send({
                 success: true,

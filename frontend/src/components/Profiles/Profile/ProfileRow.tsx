@@ -3,6 +3,7 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useAuthContext } from "@/context/AuthContext";
+import { useUserProfile } from "@/api/queries/useUserQueries";
 import { routerPathnames } from "@/utils/constants/routes";
 import ProfileStats from "../ProfileStats";
 import ProfileActionButton from "../ProfileActionButton";
@@ -11,7 +12,14 @@ import BlankProfile from "@/assets/images/blank-profile.png";
 
 export default function ProfileRow() {
   const { t } = useTranslation();
-  const { userData } = useAuthContext();
+  const { userData: authUserData } = useAuthContext();
+
+  // Use React Query for reactive cache updates (optimistic updates work here)
+  const { data: queryUserData } = useUserProfile();
+
+  // Prefer React Query data for reactive updates, fallback to AuthContext
+  const userData = queryUserData || authUserData;
+
   const textColor = useThemeColor("text");
   const buttonBg = useThemeColor("buttonDisabledBackground");
 
@@ -38,12 +46,18 @@ export default function ProfileRow() {
             {
               value: userData?.followersCount || 0,
               label: t("followers"),
-              onPress: () => router.navigate(routerPathnames.followers),
+              onPress: () => router.navigate({
+                pathname: routerPathnames.followers,
+                params: { userId: userData?.id }
+              }),
             },
             {
               value: userData?.followingCount || 0,
               label: t("following"),
-              onPress: () => router.navigate(routerPathnames.following),
+              onPress: () => router.navigate({
+                pathname: routerPathnames.following,
+                params: { userId: userData?.id }
+              }),
             },
           ]}
         />
