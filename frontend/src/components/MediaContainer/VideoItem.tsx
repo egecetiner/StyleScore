@@ -4,8 +4,12 @@ import { styles } from "./MediaContainer.styles";
 import { VideoItemProps } from "@/utils/types";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useIsFocused } from "@react-navigation/native";
+import { Image } from "expo-image";
 
 const { width } = Dimensions.get("window");
+
+// Blurhash placeholder for better UX
+const blurhash = '|rF?hV%2WCj[ayj[a|j[az_NaeWBj@ayfRayfQfQM{M|azj[azf6teleAWj[ayfRazfQfQayj[ayjn%NWFo#aeV}o2aeWCj@ayjkayjibHj]ayjnj]ayj]';
 
 // Sub-component to handle active player lifecycle
 // This only mounts (and creates a player) when the video is actually visible
@@ -143,7 +147,13 @@ function VideoItem({
           style={[styles.video, styleCondition]}
         />
       ) : (
-        <View style={[styles.video, styleCondition, { backgroundColor: 'black' }]} />
+        <Image
+          source={typeof uri === 'string' ? { uri: uri.replace(/\.(mp4|mov|avi|mkv)$/i, ".jpg") } : uri}
+          style={[styles.video, styleCondition]}
+          contentFit="cover"
+          placeholder={{ blurhash }}
+          transition={200}
+        />
       )}
       {(selectedStars as number) > 0 && (
         <Animated.View style={overlayStyle}>
