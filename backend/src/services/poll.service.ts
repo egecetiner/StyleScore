@@ -144,7 +144,7 @@ async function findMatchingCompetition(
 
         // Check if user can join this competition based on ALL participants' genders
         const canJoin = await canUserJoinCompetition(userId, userGender, competition.participants);
-        
+
         if (canJoin) {
             return competition;
         }
@@ -193,7 +193,7 @@ function isGenderCompatible(userGender: Gender, competitionGender: Gender): bool
     // MEN and WOMEN cannot be together
     if (userGender === 'MEN' && competitionGender === 'WOMEN') return false;
     if (userGender === 'WOMEN' && competitionGender === 'MEN') return false;
-    
+
     // All other combinations are allowed
     return true;
 }
@@ -440,6 +440,13 @@ export async function getPollsByUser(
     cursor?: string,
     limit = 20
 ): Promise<{ polls: PollWithMedia[]; nextCursor: string | null }> {
+    // First, get competition poll IDs where user is a participant
+    const competitionEntries = await prisma.competitionEntry.findMany({
+        where: { userId, hasLeft: false },
+        select: { pollId: true },
+    });
+    const competitionPollIds = competitionEntries.map(e => e.pollId);
+
     const polls = await prisma.poll.findMany({
         where: {
             OR: [
@@ -447,7 +454,7 @@ export async function getPollsByUser(
                 // Also include competitions where user is a participant
                 {
                     type: 'COMPETITION',
-                    participants: { has: userId },
+                    id: { in: competitionPollIds },
                 },
             ],
         },
