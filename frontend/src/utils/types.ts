@@ -419,7 +419,7 @@ export type BadgeTimeframe = 'Daily' | 'Weekly' | 'Monthly';
 export type BadgeRank = 1 | 2 | 3;
 
 export type Badge = {
-  id: number;
+  id: number | string;
   category: BadgeCategory;
   timeframe: BadgeTimeframe;
   rank: BadgeRank;

@@ -126,6 +126,32 @@ export default function OtherProfileComponent({ userId }: Props) {
         }
     };
 
+    // Map backend badges to frontend format
+    const mappedBadges = useMemo(() => {
+        if (!userProfile?.badges) return [];
+
+        return userProfile.badges.map((b: any) => {
+            // Map Category
+            let category: any = 'Style';
+            if (b.category === 'COMPETITION_CHAMPIONSHIP') category = 'Champion';
+            else if (b.category === 'BEST_STYLIST') category = 'Stylist';
+            else if (b.category === 'BEST_STYLES') category = 'Style';
+
+            // Map Timeframe
+            let timeframe: any = 'Daily';
+            if (b.period === 'WEEKLY') timeframe = 'Weekly';
+            else if (b.period === 'MONTHLY') timeframe = 'Monthly';
+
+            return {
+                id: b.id,
+                category,
+                timeframe,
+                rank: b.placement,
+                date: b.awardedAt,
+            };
+        });
+    }, [userProfile?.badges]);
+
     const renderScene = useCallback(({ route }: any) => {
         switch (route.key) {
             case "outfits":
@@ -137,11 +163,11 @@ export default function OtherProfileComponent({ userId }: Props) {
                     />
                 );
             case "badges":
-                return <BadgesList badges={userData.badges} />;
+                return <BadgesList badges={mappedBadges} />;
             default:
                 return null;
         }
-    }, [handleGridItemPress, userId]);
+    }, [handleGridItemPress, userId, mappedBadges]);
 
     // Store fetched polls for the feed view
     const [fetchedPolls, setFetchedPolls] = useState<Poll[]>([]);

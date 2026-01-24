@@ -27,6 +27,8 @@ function SmallGridItem({ item, size }: any) {
   const media = item.medias[maxIndex] || item.medias[0];
   const containerStyle = useMemo(() => ({ width: size, height: size }), [size]);
 
+  if (!media) return null;
+
   if (media.type === "video") {
     return (
       <VideoItem

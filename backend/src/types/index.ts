@@ -57,6 +57,7 @@ export interface UserProfile {
     createdAt: Date;
     lastStepDone: boolean;
     welcomeDone: boolean;
+    badges: Badge[];
 }
 
 // ============ Poll Types ============
@@ -158,4 +159,4 @@ export interface NotificationData {
 }
 
 // Re-export Prisma types
-export type { Gender, PollType, PollStatus } from '@prisma/client';
+export type { Gender, PollType, PollStatus, Badge } from '@prisma/client';

@@ -18,6 +18,7 @@ export async function createUser(input: CreateUserInput & { id: string; firebase
     // First, check if this user already exists by ID
     const existingUserById = await prisma.user.findUnique({
         where: { id: input.id },
+        include: { badges: true },
     });
 
     if (existingUserById) {
@@ -51,7 +52,7 @@ export async function createUser(input: CreateUserInput & { id: string; firebase
 
     // Check if this is a returning user (Firebase account created more than 1 minute ago)
     // This handles cases where backend DB was reset but Firebase users still exist
-    const isReturningUser = input.firebaseCreatedAt && 
+    const isReturningUser = input.firebaseCreatedAt &&
         (Date.now() - new Date(input.firebaseCreatedAt).getTime()) > 60 * 1000;
 
     // Create new user
@@ -87,6 +88,7 @@ export async function createUser(input: CreateUserInput & { id: string; firebase
 export async function getUserById(userId: string): Promise<UserProfile | null> {
     const user = await prisma.user.findUnique({
         where: { id: userId },
+        include: { badges: true },
     });
 
     return user ? mapToUserProfile(user) : null;
@@ -98,6 +100,7 @@ export async function getUserById(userId: string): Promise<UserProfile | null> {
 export async function getUserByUsername(username: string): Promise<UserProfile | null> {
     const user = await prisma.user.findUnique({
         where: { username: normalizeUsername(username) },
+        include: { badges: true },
     });
 
     return user ? mapToUserProfile(user) : null;
@@ -129,6 +132,7 @@ export async function updateUser(
     const user = await prisma.user.update({
         where: { id: userId },
         data: input,
+        include: { badges: true },
     });
 
     return mapToUserProfile(user);
@@ -194,11 +198,11 @@ export async function deleteUser(userId: string): Promise<void> {
             imagePublicIds.length > 0 ? deleteResources(imagePublicIds, 'image') : Promise.resolve(),
             videoPublicIds.length > 0 ? deleteResources(videoPublicIds, 'video') : Promise.resolve(),
         ]);
-        logger.info({ userId, imageCount: imagePublicIds.length, videoCount: videoPublicIds.length }, 
+        logger.info({ userId, imageCount: imagePublicIds.length, videoCount: videoPublicIds.length },
             'Deleted user media from Cloudinary');
     } catch (cloudinaryError) {
         // Log but don't fail - user is already deleted from DB
-        logger.error({ userId, err: cloudinaryError }, 
+        logger.error({ userId, err: cloudinaryError },
             'Failed to delete some media from Cloudinary during user deletion');
     }
 
@@ -217,6 +221,7 @@ export async function getUserProfile(
 ): Promise<UserProfile | null> {
     const user = await prisma.user.findUnique({
         where: { id: userId },
+        include: { badges: true },
     });
 
     if (!user) return null;
@@ -255,6 +260,7 @@ export async function searchUsers(
         },
         take: limit,
         orderBy: { followersCount: 'desc' },
+        include: { badges: true },
     });
 
     return users.map(mapToUserProfile);
@@ -270,6 +276,8 @@ export async function checkUsernameAvailability(username: string): Promise<boole
     });
     return !existingUser;
 }
+
+import { Badge } from '@prisma/client';
 
 /**
  * Helper to map Prisma user to UserProfile
@@ -287,6 +295,7 @@ function mapToUserProfile(user: {
     createdAt: Date;
     lastStepDone: boolean;
     welcomeDone: boolean;
+    badges?: Badge[];
 }): UserProfile {
     return {
         id: user.id,
@@ -301,5 +310,6 @@ function mapToUserProfile(user: {
         createdAt: user.createdAt,
         lastStepDone: user.lastStepDone,
         welcomeDone: user.welcomeDone,
+        badges: user.badges || [],
     };
 }

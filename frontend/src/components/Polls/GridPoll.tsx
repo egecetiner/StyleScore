@@ -28,6 +28,15 @@ interface GridPollProps {
     userId?: string;
 }
 
+const emptyStyles = StyleSheet.create({
+    emptyText: {
+        fontSize: 16,
+        fontFamily: "ibmplexsans-regular",
+        textAlign: "center",
+        opacity: 0.6,
+    },
+});
+
 export default function GridPoll({ onItemPress, onPollsLoaded, refreshTrigger, userId }: GridPollProps) {
     const backgroundColor = useThemeColor("progressBarBackground");
     const borderColor = useThemeColor("borderColor");
@@ -144,12 +153,5 @@ export default function GridPoll({ onItemPress, onPollsLoaded, refreshTrigger, u
     )
 }
 
-const emptyStyles = StyleSheet.create({
-    emptyText: {
-        fontSize: 16,
-        fontFamily: "ibmplexsans-regular",
-        textAlign: "center",
-        opacity: 0.6,
-    },
-});
+
 

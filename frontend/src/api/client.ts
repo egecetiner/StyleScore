@@ -65,6 +65,7 @@ export interface UserProfile {
     createdAt: string;
     lastStepDone: boolean;
     welcomeDone: boolean;
+    badges: any[];
 }
 
 interface UpdateUserParams {

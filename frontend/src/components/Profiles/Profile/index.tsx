@@ -1,6 +1,6 @@
 import { Text, StyleSheet, useWindowDimensions, View } from "react-native";
 import { TabView } from "react-native-tab-view";
-import { useCallback, useState, useRef } from "react";
+import { useCallback, useState, useRef, useMemo } from "react";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useFocusEffect } from "@react-navigation/native";
@@ -78,18 +78,44 @@ export default function ProfileComponent() {
     setViewMode("grid");
   }, []);
 
+  // Map backend badges to frontend format
+  const mappedBadges = useMemo(() => {
+    if (!userData?.badges) return [];
+
+    return userData.badges.map((b: any) => {
+      // Map Category
+      let category: any = 'Style';
+      if (b.category === 'COMPETITION_CHAMPIONSHIP') category = 'Champion';
+      else if (b.category === 'BEST_STYLIST') category = 'Stylist';
+      else if (b.category === 'BEST_STYLES') category = 'Style';
+
+      // Map Timeframe
+      let timeframe: any = 'Daily';
+      if (b.period === 'WEEKLY') timeframe = 'Weekly';
+      else if (b.period === 'MONTHLY') timeframe = 'Monthly';
+
+      return {
+        id: b.id,
+        category,
+        timeframe,
+        rank: b.placement,
+        date: b.awardedAt,
+      };
+    });
+  }, [userData?.badges]);
+
   const renderScene = useCallback(({ route }: any) => {
     switch (route.key) {
       case "outfits":
         return <GridPoll onItemPress={handleGridItemPress} onPollsLoaded={handlePollsLoaded} refreshTrigger={refreshTrigger} />;
       case "badges":
-        return <BadgesList badges={mockUserData.badges} />;
+        return <BadgesList badges={mappedBadges} />;
       case "votes":
         return <GridPoll onItemPress={handleGridItemPress} onPollsLoaded={handlePollsLoaded} refreshTrigger={refreshTrigger} />;
       default:
         return null;
     }
-  }, [handleGridItemPress, handlePollsLoaded, refreshTrigger]);
+  }, [handleGridItemPress, handlePollsLoaded, refreshTrigger, mappedBadges]);
 
   const handleIndexChange = useCallback((index: number) => {
     setIndex(index);
