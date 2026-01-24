@@ -298,5 +298,6 @@
   },
   "pollCreatedSuccess": "Anket başarıyla oluşturuldu!",
   "pollCreatedError": "Anket oluşturulamadı. Lütfen tekrar deneyin.",
-  "creating": "Oluşturuluyor..."
+  "creating": "Oluşturuluyor...",
+  "checking": "Kontrol ediliyor..."
 }

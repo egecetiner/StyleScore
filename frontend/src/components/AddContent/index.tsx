@@ -348,7 +348,7 @@ export default function AddContentComponent() {
       <GenericButton
         handlePress={handlePress}
         disabled={buttonDisabledCondition || isLoading}
-        text={isLoading ? t("creating") : t("continueToPreview")}
+        text={isLoading ? t("checking") : t("continueToPreview")}
       />
     </ScrollView>
   );

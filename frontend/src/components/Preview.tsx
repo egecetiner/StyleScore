@@ -10,6 +10,7 @@ import { resetToPath } from "@/utils/helpers/navigationDispatch";
 import { CreatePollParams } from "@/api/client";
 import { useToast } from "@/context/ToastContext";
 import { useCreatePoll, useUploadMedia } from "@/api/queries/usePollQueries";
+import { useAuthContext } from "@/context/AuthContext";
 
 // Map frontend PollType to backend PollType
 const pollTypeToBackend = (type: PollType): CreatePollParams['type'] => {
@@ -48,6 +49,7 @@ export default function PreviewComponent({ params }: any) {
   const { t } = useTranslation();
   const navigation = useNavigation();
   const { showToast } = useToast();
+  const { reloadUser } = useAuthContext();
 
   // TanStack Query mutations
   const uploadMediaMutation = useUploadMedia();
@@ -99,6 +101,9 @@ export default function PreviewComponent({ params }: any) {
       };
 
       await createPollMutation.mutateAsync(pollData);
+
+      // Reload user to update profile stats (e.g. polls count)
+      await reloadUser();
 
       showToast(t("pollCreatedSuccess"), { variant: "success" });
       resetToPath(navigation, routerPathnames.profile);

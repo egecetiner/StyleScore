@@ -298,5 +298,6 @@
   },
   "pollCreatedSuccess": "Poll created successfully!",
   "pollCreatedError": "Failed to create poll. Please try again.",
-  "creating": "Creating..."
+  "creating": "Creating...",
+  "checking": "Checking..."
 }
