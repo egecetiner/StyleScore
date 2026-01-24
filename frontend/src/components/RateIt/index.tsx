@@ -202,7 +202,7 @@ const RateIt = memo(
         try {
           await castVote({
             pollId: item.id,
-            choice: { ratings: [{ mediaIndex: 0, score: selectedStars }] },
+            choice: { rating: selectedStars },
           });
         } catch (error) {
           console.error('Failed to submit RateIt vote:', error);

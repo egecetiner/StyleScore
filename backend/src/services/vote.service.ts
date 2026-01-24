@@ -215,7 +215,7 @@ function validateVoteChoice(
             }
             break;
         case 'RATE_IT':
-            if (!('ratings' in choice) || !Array.isArray((choice as RateItChoice).ratings)) {
+            if (!('rating' in choice) || typeof (choice as RateItChoice).rating !== 'number') {
                 throw BadRequestError('Invalid vote choice for RATE_IT poll');
             }
             break;
@@ -251,10 +251,8 @@ async function updateVoteCache(
         }
         case 'RATE_IT': {
             const rateIt = choice as RateItChoice;
-            for (const rating of rateIt.ratings) {
-                pipeline.hincrby(cacheKey, `media:${rating.mediaIndex}:total`, rating.score);
-                pipeline.hincrby(cacheKey, `media:${rating.mediaIndex}:count`, 1);
-            }
+            pipeline.hincrby(cacheKey, 'rating:total', rateIt.rating);
+            pipeline.hincrby(cacheKey, 'rating:count', 1);
             break;
         }
         // Add more cases as needed
@@ -390,8 +388,7 @@ function calculateBestPiecePoints(choice: BestPieceChoice, poll: any): number {
 function calculateRateItPoints(choice: RateItChoice, poll: any): number {
     if (!poll.ratingAverage) return 0;
 
-    // Assuming single rating for simplicity (can be extended for multiple items)
-    const userRating = choice.ratings[0]?.score || 0;
+    const userRating = choice.rating;
     const average = poll.ratingAverage;
 
     return Math.abs(userRating - average) <= 0.5 ? 5 : 0;
@@ -522,20 +519,17 @@ async function updateResultsByGender(
         case 'RATE_IT': {
             const rateIt = choice as RateItChoice;
             // Track sum and count for average calculation
-            for (const rating of rateIt.ratings) {
-                const key = `media${rating.mediaIndex}`;
-                if (!results.all[key]) results.all[key] = { sum: 0, count: 0 };
-                if (!results[genderKey][key]) results[genderKey][key] = { sum: 0, count: 0 };
+            if (!results.all.rating) results.all.rating = { sum: 0, count: 0 };
+            if (!results[genderKey].rating) results[genderKey].rating = { sum: 0, count: 0 };
 
-                results.all[key].sum += rating.score;
-                results.all[key].count += 1;
-                results[genderKey][key].sum += rating.score;
-                results[genderKey][key].count += 1;
-            }
+            results.all.rating.sum += rateIt.rating;
+            results.all.rating.count += 1;
+            results[genderKey].rating.sum += rateIt.rating;
+            results[genderKey].rating.count += 1;
 
             // Update poll's ratingAverage
-            const totalSum = results.all.media0?.sum || 0;
-            const totalCount = results.all.media0?.count || 0;
+            const totalSum = results.all.rating.sum;
+            const totalCount = results.all.rating.count;
             if (totalCount > 0) {
                 await tx.poll.update({
                     where: { id: pollId },

@@ -230,13 +230,19 @@ function calculateVotes(
             const others = initRateItData();
 
             for (const vote of votes) {
-                const choice = vote.choice as { ratings: Array<{ mediaIndex: number; score: number }> };
+                const choice = vote.choice as { rating?: number; ratings?: Array<{ mediaIndex: number; score: number }> };
                 const gKey = genderKey(vote.voterGender);
 
-                // Sum all scores from this vote
+                // Handle both new { rating } format and legacy { ratings: [...] } format
                 let voteScore = 0;
-                for (const rating of choice.ratings || []) {
-                    voteScore += rating.score;
+                if (typeof choice.rating === 'number') {
+                    // New format: { rating: number }
+                    voteScore = choice.rating;
+                } else if (choice.ratings && Array.isArray(choice.ratings)) {
+                    // Legacy format: { ratings: [{ mediaIndex, score }] }
+                    for (const rating of choice.ratings) {
+                        voteScore += rating.score;
+                    }
                 }
 
                 all.totalVotes++;
@@ -270,7 +276,7 @@ function calculateVotes(
             const choice3 = initMediaData();
             const choices = [choice0, choice1, choice2, choice3];
             let totalVoteCount = 0;
-            
+
             // Track vote counts per gender
             const countByGender = initGenderMap();
 
@@ -278,7 +284,7 @@ function calculateVotes(
                 const choice = vote.choice as { rankings: number[] };
                 const gKey = genderKey(vote.voterGender);
                 totalVoteCount++;
-                
+
                 // Increment gender-specific vote count
                 countByGender.all++;
                 countByGender[gKey]++;

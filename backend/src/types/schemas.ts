@@ -57,12 +57,7 @@ export const bestPieceChoiceSchema = z.object({
 });
 
 export const rateItChoiceSchema = z.object({
-    ratings: z.array(
-        z.object({
-            mediaIndex: z.number().int().min(0),
-            score: z.number().int().min(1).max(5),
-        })
-    ),
+    rating: z.number().int().min(1).max(10),
 });
 
 export const competitionChoiceSchema = z.object({

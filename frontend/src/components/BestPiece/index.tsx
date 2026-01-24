@@ -238,8 +238,14 @@ const BestPiece = memo(
               pollId: item.id,
               choice: { choiceIndex: index },
             });
-          } catch (error) {
-            console.error('Failed to submit BestPiece vote:', error);
+          } catch (error: any) {
+            // If already voted (409 Conflict), this is fine - the vote exists on the backend
+            // Keep the optimistic update in place
+            if (error?.message?.includes('Already voted')) {
+              console.log('Vote already recorded on backend');
+            } else {
+              console.error('Failed to submit BestPiece vote:', error);
+            }
           }
         }
       }

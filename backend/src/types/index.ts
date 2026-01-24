@@ -94,10 +94,7 @@ export interface BestPieceChoice {
 }
 
 export interface RateItChoice {
-    ratings: Array<{
-        mediaIndex: number;
-        score: number; // 1-10
-    }>;
+    rating: number; // 1-10
 }
 
 export interface CompetitionChoice {
