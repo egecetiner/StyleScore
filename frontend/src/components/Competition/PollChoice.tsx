@@ -37,9 +37,11 @@ const PollChoice = ({
   const text = useThemeColor("text");
   const competitionBorderColor = useThemeColor("competitionBorderColor");
 
-  const animatedPercentage = useSharedValue(percentage);
+  // Ensure percentage is never undefined
+  const safePercentage = percentage ?? 0;
+  const animatedPercentage = useSharedValue(safePercentage);
   const shakeAnim = useSharedValue(0);
-  const [displayedPercentage, setDisplayedPercentage] = useState(percentage);
+  const [displayedPercentage, setDisplayedPercentage] = useState(safePercentage);
 
   const ptsLabel = t("pts");
 
@@ -59,7 +61,7 @@ const PollChoice = ({
   useEffect(() => {
     if (isVoteRequired) {
       if (isVoted) {
-        animatedPercentage.value = withTiming(percentage, { duration: 1000 });
+        animatedPercentage.value = withTiming(safePercentage, { duration: 1000 });
       }
 
       if (orderIndex === index && !isVoted) {
@@ -77,10 +79,10 @@ const PollChoice = ({
         cancelAnimation(shakeAnim);
       };
     } else {
-      animatedPercentage.value = percentage;
+      animatedPercentage.value = safePercentage;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isVoted, percentage, orderIndex, isVoteRequired]);
+  }, [isVoted, safePercentage, orderIndex, isVoteRequired]);
 
   // -------------------------
   // ANIMATED STYLE (SHAKE)
