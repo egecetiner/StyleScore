@@ -1,6 +1,6 @@
 import { View, StyleSheet } from "react-native";
 import { Image } from "expo-image";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 
@@ -10,13 +10,15 @@ import { BottomSheetType } from "@/utils/types";
 import ProfileStats from "../ProfileStats";
 import ProfileActionButton from "../ProfileActionButton";
 import { useTranslation } from "react-i18next";
+import { UserProfile } from "@/api/client";
 
 interface Props {
   openSheet: (type: BottomSheetType) => void;
   userId?: string;
+  user?: UserProfile | null;
 }
 
-export default function OtherProfileRow({ openSheet, userId }: Props) {
+export default function OtherProfileRow({ openSheet, userId, user }: Props) {
   const { t } = useTranslation();
   const [isFollowed, setIsFollowed] = useState(false);
 
@@ -27,7 +29,7 @@ export default function OtherProfileRow({ openSheet, userId }: Props) {
   return (
     <View style={styles.profileRow}>
       <Image
-        source={RandomGirl}
+        source={user?.avatarUrl ? { uri: user.avatarUrl } : RandomGirl}
         contentFit="cover"
         style={styles.avatar}
       />
@@ -36,9 +38,9 @@ export default function OtherProfileRow({ openSheet, userId }: Props) {
         <ProfileStats
           textColor={textColor}
           stats={[
-            { value: 15, label: t("profilePage.stats.polls") },
+            { value: user?.pollsCount || 0, label: t("profilePage.stats.polls") },
             {
-              value: 15,
+              value: user?.followersCount || 0,
               label: t("profilePage.stats.followers"),
               onPress: () => router.navigate({
                 pathname: routerPathnames.followers,
@@ -46,7 +48,7 @@ export default function OtherProfileRow({ openSheet, userId }: Props) {
               })
             },
             {
-              value: 15,
+              value: user?.followingCount || 0,
               label: t("profilePage.stats.following"),
               onPress: () => router.navigate({
                 pathname: routerPathnames.following,

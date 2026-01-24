@@ -52,7 +52,7 @@ export const checkBackendHealth = async (): Promise<boolean> => {
     }
 };
 
-interface UserProfile {
+export interface UserProfile {
     id: string;
     username: string;
     bio: string | null;
@@ -105,6 +105,29 @@ export const getUserProfile = async (): Promise<UserProfile | null> => {
         return json.data;
     } catch (error) {
         console.error('Error fetching user profile:', error);
+        return null;
+    }
+};
+
+export const getUserProfileById = async (userId: string): Promise<UserProfile | null> => {
+    try {
+        const headers = await getHeaders();
+        const response = await fetch(`${API_URL}/users/${userId}`, {
+            method: 'GET',
+            headers,
+        });
+
+        if (!response.ok) {
+            if (response.status === 404) return null;
+            const errorText = await response.text();
+            console.error('getUserProfileById error response:', response.status, errorText);
+            throw new Error(`Failed to fetch user profile: ${response.status}`);
+        }
+
+        const json = await response.json();
+        return json.data;
+    } catch (error) {
+        console.error('Error fetching user profile by ID:', error);
         return null;
     }
 };

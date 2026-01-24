@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, useWindowDimensions } from "react-native";
+import { View, Text, StyleSheet, useWindowDimensions, ActivityIndicator } from "react-native";
 import Hamburger from "@/assets/icons/hamburger.svg";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { router } from "expo-router";
@@ -22,6 +22,7 @@ import BadgesList from "../Badges/BadgesList";
 import { useTranslation } from "react-i18next";
 import ProfileFeedList from "../ProfileFeedList";
 import { usePostHog } from "posthog-react-native";
+import { useUserProfileById } from "@/api/queries/useUserQueries";
 
 interface Props {
     userId?: string;
@@ -40,6 +41,9 @@ export default function OtherProfileComponent({ userId }: Props) {
         { key: "badges", icon: TrophyIcon, activeIcon: TrophyFilledIcon },
     ]);
     const posthog = usePostHog();
+
+    // Fetch user profile data
+    const { data: userProfile, isLoading: isProfileLoading } = useUserProfileById(userId);
 
     const handleIndexChange = useCallback((index: number) => {
         setIndex(index);
@@ -142,13 +146,21 @@ export default function OtherProfileComponent({ userId }: Props) {
     // Store fetched polls for the feed view
     const [fetchedPolls, setFetchedPolls] = useState<Poll[]>([]);
 
+    if (isProfileLoading) {
+        return (
+            <View style={[styles.container, { backgroundColor: background, justifyContent: 'center', alignItems: 'center' }]}>
+                <ActivityIndicator size="large" color={textColor} />
+            </View>
+        );
+    }
+
     return (
         <View style={[styles.container, { backgroundColor: background }]}>
             {/* Grid View - always mounted */}
             <View style={[styles.gridLayer, viewMode === "feed" && styles.hidden]}>
                 <ProfileHeader
                     onPressBack={() => router.back()}
-                    title={userData.username}
+                    title={userProfile?.username || ""}
                     icon={<Hamburger width={24} height={24} color={textColor} />}
                     onPressIcon={() => { openSheet(BottomSheetType.ProfileSettings); }}
                 />
@@ -156,11 +168,19 @@ export default function OtherProfileComponent({ userId }: Props) {
                 <OtherProfileRow
                     openSheet={openSheet}
                     userId={userId}
+                    user={userProfile}
                 />
 
-                <Text style={[styles.bioText, { color: textColor }]}>
-                    {t("profilePage.bioPlaceholder")}
-                </Text>
+                {userProfile?.bio && (
+                    <Text style={[styles.bioText, { color: textColor }]}>
+                        {userProfile.bio}
+                    </Text>
+                )}
+                {!userProfile?.bio && (
+                    <Text style={[styles.bioText, { color: textColor }]}>
+                        {t("profilePage.bioPlaceholder")}
+                    </Text>
+                )}
 
                 <TabView
                     lazy

@@ -7,6 +7,7 @@ import {
     deleteUser,
     checkUsernameAvailability,
     uploadAvatar,
+    getUserProfileById,
 } from '../client';
 
 // Types
@@ -45,6 +46,21 @@ export function useUserProfile(enabled = true) {
         staleTime: 5 * 60 * 1000, // 5 minutes
         gcTime: 30 * 60 * 1000, // 30 minutes (formerly cacheTime)
         retry: 2,
+    });
+}
+
+/**
+ * Hook to fetch a user profile by ID
+ */
+export function useUserProfileById(userId?: string) {
+    return useQuery({
+        queryKey: queryKeys.user.byId(userId || ''),
+        queryFn: async () => {
+            if (!userId) return null;
+            return getUserProfileById(userId);
+        },
+        enabled: !!userId,
+        staleTime: 2 * 60 * 1000, // 2 minutes
     });
 }
 
