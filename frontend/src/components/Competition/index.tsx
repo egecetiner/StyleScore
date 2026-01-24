@@ -64,10 +64,10 @@ const Competition = memo(
             const choiceKey = `choice${rankIndex}` as keyof typeof localVotes;
             // @ts-ignore
             const choiceData = localVotes[choiceKey];
-            
+
             // Ensure choiceData is an object with gender breakdown
             if (!choiceData || typeof choiceData !== 'object') return 0;
-            
+
             // Sum points from all selected genders
             if (gender && gender.length > 0) {
               // @ts-ignore
@@ -76,24 +76,24 @@ const Competition = memo(
                 return sum + ((choiceData as any)[genderKey] || 0);
               }, 0);
             }
-            
+
             // @ts-ignore
             return choiceData.all || 0;
           }
-          
+
           // For filled slots (user voted), find which media index this corresponds to
           const mediaIndex = item.medias.findIndex((m: any) =>
             m.uri === media.uri || (m.userId && media.userId && m.userId === media.userId)
           );
-          
+
           if (mediaIndex >= 0 && mediaIndex <= 3) {
             const choiceKey = `choice${mediaIndex}` as keyof typeof localVotes;
             // @ts-ignore
             const choiceData = localVotes[choiceKey];
-            
+
             // Ensure choiceData is an object with gender breakdown
             if (!choiceData || typeof choiceData !== 'object') return 0;
-            
+
             // Sum points from all selected genders
             if (gender && gender.length > 0) {
               // @ts-ignore
@@ -102,11 +102,11 @@ const Competition = memo(
                 return sum + ((choiceData as any)[genderKey] || 0);
               }, 0);
             }
-            
+
             // @ts-ignore
             return choiceData.all || 0;
           }
-          
+
           return 0;
         });
 
@@ -235,12 +235,12 @@ const Competition = memo(
 
           // Increment vote count
           newState.count = (safeVotes.count || 0) + 1;
-          
+
           // Initialize countByGender if it doesn't exist
           if (!newState.countByGender) {
             newState.countByGender = { ...defaultChoice };
           }
-          
+
           // Increment gender-specific vote count
           newState.countByGender.all = (safeVotes.countByGender?.all || 0) + 1;
           newState.countByGender[genderKey] = (safeVotes.countByGender?.[genderKey] || 0) + 1;
@@ -277,6 +277,8 @@ const Competition = memo(
 
     const handleSelectMedia = useCallback(
       (selectedMedia: MediaItemType) => {
+        if (!selectedMedia) return;
+
         posthog?.capture("competition_media_selected", {
           poll_id: item.id,
           media_uri: selectedMedia.uri,

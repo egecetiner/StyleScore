@@ -66,8 +66,11 @@ function MediaContainer({
     if (isSelectingRef.current) return;
     isSelectingRef.current = true;
 
-    selectMedia(medias[currentIndex]);
-    const newRateMedias = [...(rateMedias || []), medias[currentIndex]];
+    const selectedMediaItem = medias[currentIndex];
+    if (!selectedMediaItem) return;
+
+    selectMedia(selectedMediaItem);
+    const newRateMedias = [...(rateMedias || []), selectedMediaItem];
     const isRated = (target: any) => {
       return newRateMedias.some((rated: any) => {
         if (target.userId && rated.userId) {
