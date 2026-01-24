@@ -16,7 +16,9 @@ const PollChoice = ({
   votedChoice
 }: HotOrNotPollChoiceTypes) => {
   const { t } = useTranslation();
-  const [pressChoice, setPressChoice] = useState(votedChoice);
+  // votedChoice is the type that was voted (HOT or NOT)
+  const initialSelected = votedChoice === type;
+  const [isSelected, setIsSelected] = useState(initialSelected);
   const [isPressing, setIsPressing] = useState(false);
   const text = useThemeColor("text");
   const pollChoiceBackground = useThemeColor("pollChoiceBackground");
@@ -25,25 +27,24 @@ const PollChoice = ({
 
   const containerStyleCondition = useMemo(
     () => ({
-      borderWidth: pressChoice === type || isPressing ? 1 : 0,
+      borderWidth: isSelected || isPressing ? 1 : 0,
       borderColor: text,
       marginTop: type === HotOrNotEnums.HOT ? 16 : 12,
     }),
-    [type, isPressing, pressChoice, text]
+    [type, isPressing, isSelected, text]
   );
 
   const layoutCondition = useMemo(
     () => ({
-      height: pressChoice === type ? 38 : 40,
       right: positionAnim,
       borderTopRightRadius: percentage === "100" ? 10 : 0,
       borderBottomRightRadius: percentage === "100" ? 10 : 0,
     }),
-    [positionAnim, percentage, pressChoice, type]
+    [positionAnim, percentage]
   );
 
   const handleVoteAgain = useCallback(() => {
-    setPressChoice(type);
+    setIsSelected(true);
     handleVote && handleVote();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [handleVote]);
@@ -69,6 +70,8 @@ const PollChoice = ({
             styles.layoutHot,
             { backgroundColor: hotLayout },
             layoutCondition,
+            // Height is separate to not interfere with animation
+            { height: isSelected ? 38 : 40 },
           ]}
         />
       )}
@@ -88,7 +91,7 @@ const PollChoice = ({
       </View>
       {isVoted && (
         <Text style={[styles.percentageText, { color: text }]}>
-          {currentLanguage === "tr-TR" ? `%${percentage}` : `${percentage}%`}
+          {currentLanguage === "tr-TR" ? `%${percentage ?? "0"}` : `${percentage ?? "0"}%`}
         </Text>
       )}
     </TouchableOpacity>

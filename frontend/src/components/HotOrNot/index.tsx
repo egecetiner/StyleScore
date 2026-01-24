@@ -60,6 +60,9 @@ const HotOrNot = memo(
     const { t } = useTranslation();
     const { incrementVoteCount, voteCount } = useAppContext();
     const [localVotes, setLocalVotes] = useState(item.votes);
+    const [votedChoice, setVotedChoiceState] = useState<HotOrNotEnums | undefined>(
+      item.votedChoice as HotOrNotEnums | undefined
+    );
     const { userData } = useAuthContext();
     const [voteData, setVoteData] = useState({
       percentages: ["0", "0"],
@@ -98,14 +101,18 @@ const HotOrNot = memo(
       if (item.votedChoice) {
         // Daha önce oy verilmişse
         setIsVoted(true);
+        setVotedChoiceState(item.votedChoice as HotOrNotEnums);
         calculateVotes(resultGender);
       } else if (!isVoteRequired) {
         // Oy zorunlu değilse
         setIsVoted(true);
         calculateVotes(resultGender);
+      } else if (isVoted) {
+        // Yeni oy verildi
+        calculateVotes(resultGender);
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [item.votedChoice, isVoteRequired, resultGender, localVotes]);
+    }, [item.votedChoice, isVoteRequired, resultGender, localVotes, isVoted]);
 
     const calculateVotes = useCallback(
       (gender: Genders[]) => {
@@ -193,8 +200,8 @@ const HotOrNot = memo(
     }, [userData?.gender]);
 
     const handleVoteHot = useCallback(() => {
-      // @ts-ignore
-      item.votedChoice = HotOrNotEnums.HOT;
+      // Store voted choice in local state
+      setVotedChoiceState(HotOrNotEnums.HOT);
 
       // Optimistic update
       const genderKey = getVoteGenderKey();
@@ -213,11 +220,11 @@ const HotOrNot = memo(
         value: HotOrNotEnums.HOT,
       });
       handleCommonEvents();
-    }, [calculateVotes, checkMajorityAndShowAnimation, getVoteGenderKey]);
+    }, [checkMajorityAndShowAnimation, getVoteGenderKey]);
 
     const handleVoteNot = useCallback(() => {
-      // @ts-ignore
-      item.votedChoice = HotOrNotEnums.NOT;
+      // Store voted choice in local state
+      setVotedChoiceState(HotOrNotEnums.NOT);
 
       // Optimistic update
       const genderKey = getVoteGenderKey();
@@ -236,7 +243,7 @@ const HotOrNot = memo(
         value: HotOrNotEnums.NOT,
       });
       handleCommonEvents();
-    }, [calculateVotes, checkMajorityAndShowAnimation, getVoteGenderKey]);
+    }, [checkMajorityAndShowAnimation, getVoteGenderKey]);
 
     const handleCommonEvents = () => {
       if (Platform.OS === "ios" && !isVoted) {
@@ -258,10 +265,10 @@ const HotOrNot = memo(
           percentage={voteData.percentages[0]}
           isVoted={isVoted}
           handleVote={handleVoteHot}
-          votedChoice={item.votedChoice}
+          votedChoice={votedChoice}
         />
       ),
-      [positionAnims[0], voteData.percentages[0], isVoted, handleCommonEvents]
+      [positionAnims, voteData.percentages, isVoted, handleVoteHot, votedChoice]
     );
 
     const memoizedPollChoiceNot = useMemo(
@@ -273,10 +280,10 @@ const HotOrNot = memo(
           percentage={voteData.percentages[1]}
           isVoted={isVoted}
           handleVote={handleVoteNot}
-          votedChoice={item.votedChoice}
+          votedChoice={votedChoice}
         />
       ),
-      [positionAnims[1], voteData.percentages[1], isVoted, handleCommonEvents]
+      [positionAnims, voteData.percentages, isVoted, handleVoteNot, votedChoice]
     );
 
     return (

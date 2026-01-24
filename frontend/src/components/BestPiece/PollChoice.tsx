@@ -15,18 +15,21 @@ const PollChoice = ({
   index,
   votedChoice
 }: BestPiecePollChoiceProps) => {
-  const [pressChoice, setPressChoice] = useState<undefined | number>(votedChoice);
+  // votedChoice can be the index (number) or sometimes an array from API
+  const initialSelected = typeof votedChoice === 'number' ? votedChoice === index : false;
+  const [isSelected, setIsSelected] = useState(initialSelected);
   const [isPressing, setIsPressing] = useState(false);
   const currentLanguage = i18n.language;
+
+  // Keep layoutCondition stable - only depends on positionAnim and percentage
+  // This prevents animation flicker when isSelected changes
   const layoutCondition = useMemo(() => {
     const borderRadius = percentage === "100" ? 10 : 0;
     return {
-      height: pressChoice === index ? 38 : 40,
       right: positionAnim,
       borderTopRightRadius: borderRadius,
       borderBottomRightRadius: borderRadius,
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [positionAnim, percentage]);
 
   const textColor = useThemeColor("text");
@@ -34,17 +37,17 @@ const PollChoice = ({
   const bestLayout = useThemeColor("bestLayoutColor");
 
   const handleVoteAgain = useCallback(() => {
-    setPressChoice(index);
+    setIsSelected(true);
     handleVote && handleVote(index);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [handleVote]);
+  }, [handleVote, index]);
 
   const containerStyleCondition = useMemo(
     () => ({
-      borderWidth: pressChoice === index || isPressing ? 1 : 0,
+      borderWidth: isSelected || isPressing ? 1 : 0,
       borderColor: textColor,
     }),
-    [index, isPressing, pressChoice, textColor]
+    [isSelected, isPressing, textColor]
   );
 
   return (
@@ -67,13 +70,15 @@ const PollChoice = ({
             styles.layoutHot,
             { backgroundColor: bestLayout },
             layoutCondition,
+            // Height is separate to not interfere with animation
+            { height: isSelected ? 38 : 40 },
           ]}
         />
       )}
       <Text style={[styles.pollChoiceText, { color: textColor }]}>{text}</Text>
       {isVoted && (
         <Text style={[styles.percentageText, { color: textColor }]}>
-          {currentLanguage === "tr-TR" ? `%${percentage}` : `${percentage}%`}
+          {currentLanguage === "tr-TR" ? `%${percentage ?? "0"}` : `${percentage ?? "0"}%`}
         </Text>
       )}
     </TouchableOpacity>

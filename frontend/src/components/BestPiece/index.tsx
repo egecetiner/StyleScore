@@ -58,6 +58,9 @@ const BestPiece = memo(
     }));
 
     const [localVotes, setLocalVotes] = useState(item.votes);
+    const [votedIndex, setVotedIndex] = useState<number | undefined>(
+      typeof item.votedChoice === 'number' ? item.votedChoice : undefined
+    );
     const { userData } = useAuthContext();
 
     useEffect(() => {
@@ -93,17 +96,23 @@ const BestPiece = memo(
     }, [voteData.positions, positionAnims]);
 
     useEffect(() => {
-      if (item.votedChoice) {
+      if (item.votedChoice !== undefined && item.votedChoice !== null) {
         // Daha önce oy verilmişse
         setIsVoted(true);
+        if (typeof item.votedChoice === 'number') {
+          setVotedIndex(item.votedChoice);
+        }
         calculateVotes(resultGender);
       } else if (!isVoteRequired) {
         // Oy zorunlu değilse
         setIsVoted(true);
         calculateVotes(resultGender);
+      } else if (isVoted) {
+        // Yeni oy verildi
+        calculateVotes(resultGender);
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [item.votedChoice, isVoteRequired, resultGender, localVotes]);
+    }, [item.votedChoice, isVoteRequired, resultGender, localVotes, isVoted]);
 
     const calculateVotes = useCallback(
       (gender: string[]) => {
@@ -218,9 +227,10 @@ const BestPiece = memo(
               [genderKey]: (prev[choiceKey][genderKey] ?? 0) + 1
             }
           }));
+          
+          // Store voted index in local state
+          setVotedIndex(index);
         }
-        // @ts-ignore
-        item.votedChoice = item.medias;
       }
       setIsVoted(true);
       // calculateVotes triggered by effect
@@ -237,7 +247,7 @@ const BestPiece = memo(
           text={`${t("media")}#${index + 1}`}
           isVoted={isVoted}
           handleVote={handleVote}
-          votedChoice={item.votedChoice}
+          votedChoice={votedIndex}
           style={[
             { width: componentWidth },
             index % 2 === 0
@@ -246,7 +256,7 @@ const BestPiece = memo(
           ]}
         />
       ),
-      [voteData.percentages, positionAnims, isVoted, handleVote, componentWidth]
+      [voteData.percentages, positionAnims, isVoted, handleVote, componentWidth, votedIndex, t]
     );
 
     const chunkedIndices = useMemo(() => {
