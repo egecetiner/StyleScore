@@ -234,6 +234,7 @@ async function main() {
 
     console.log('✅ Created RATE_IT poll with votes and comments');
 
+
     // ============ 4. COMPETITION Poll (ACTIVE - 4 participants) ============
     const competitionPoll = await prisma.poll.create({
         data: {
@@ -244,7 +245,14 @@ async function main() {
             goProfileAllowed: false,
             voteCount: 6,
             commentCount: 4,
-            participants: ['user1', 'user3', 'user5', 'user6'], // 3 men + 1 nonbinary (allowed)
+            competitionEntries: {
+                create: [
+                    { userId: 'user1', joinedAt: new Date(), mediaUrl: 'https://images.unsplash.com/photo-1617137968427-85924c800a22?w=600' },
+                    { userId: 'user3', joinedAt: new Date(), mediaUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600' },
+                    { userId: 'user5', joinedAt: new Date(), mediaUrl: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=600' },
+                    { userId: 'user6', joinedAt: new Date(), mediaUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600' },
+                ]
+            },
             media: {
                 create: [
                     {
@@ -273,6 +281,15 @@ async function main() {
                     },
                 ],
             },
+            resultsByGender: {
+                // Pre-calculated points for the 6 votes below
+                // Points: 1st=10, 2nd=6, 3rd=3, 4th=0
+                choice0: { all: 45, men: 26, women: 10, nonbinary: 9, others: 0 },
+                choice1: { all: 31, men: 18, women: 7, nonbinary: 6, others: 0 },
+                choice2: { all: 32, men: 19, women: 10, nonbinary: 3, others: 0 },
+                choice3: { all: 6, men: 3, women: 3, nonbinary: 0, others: 0 },
+                count: 6
+            }
         },
     });
 
@@ -311,7 +328,13 @@ async function main() {
             goProfileAllowed: false,
             voteCount: 0,
             commentCount: 0,
-            participants: ['user1', 'user3', 'user5'], // 3 MEN, waiting for 4th
+            competitionEntries: {
+                create: [
+                    { userId: 'user1', joinedAt: new Date(), mediaUrl: 'https://images.unsplash.com/photo-1617137968427-85924c800a22?w=600' },
+                    { userId: 'user3', joinedAt: new Date(), mediaUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600' },
+                    { userId: 'user5', joinedAt: new Date(), mediaUrl: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=600' },
+                ]
+            },
             media: {
                 create: [
                     {
@@ -419,14 +442,21 @@ async function main() {
             goProfileAllowed: true,
             voteCount: 5,
             commentCount: 2,
-            participants: ['user1', 'user3', 'user5', 'user6'],
-            media: {
+            competitionEntries: {
                 create: [
-                    { url: 'https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?w=600', type: MediaType.IMAGE, order: 0, userId: 'user1' },
-                    { url: 'https://images.unsplash.com/photo-1480455624313-e29b44bbfde1?w=600', type: MediaType.IMAGE, order: 1, userId: 'user3' },
-                    { url: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=600', type: MediaType.IMAGE, order: 2, userId: 'user5' },
-                    { url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600', type: MediaType.IMAGE, order: 3, userId: 'user6' }, // Winner
-                ],
+                    { userId: 'user1', joinedAt: new Date(), mediaUrl: 'https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?w=600' },
+                    { userId: 'user3', joinedAt: new Date(), mediaUrl: 'https://images.unsplash.com/photo-1480455624313-e29b44bbfde1?w=600' },
+                    { userId: 'user5', joinedAt: new Date(), mediaUrl: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=600' },
+                    { userId: 'user6', joinedAt: new Date(), mediaUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600' },
+                ]
+            },
+            resultsByGender: {
+                // Mock results for seed
+                choice0: { all: 20, men: 10, women: 10, nonbinary: 0, others: 0 },
+                choice1: { all: 15, men: 5, women: 10, nonbinary: 0, others: 0 },
+                choice2: { all: 30, men: 15, women: 15, nonbinary: 0, others: 0 },
+                choice3: { all: 40, men: 20, women: 20, nonbinary: 0, others: 0 },
+                count: 5
             },
         },
     });
@@ -451,7 +481,22 @@ async function main() {
             status: PollStatus.ACTIVE,
             commentsAllowed: false,
             voteCount: 4,
-            participants: ['user2', 'user4', 'user1', 'user3'],
+            competitionEntries: {
+                create: [
+                    { userId: 'user2', joinedAt: new Date(), mediaUrl: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600' },
+                    { userId: 'user4', joinedAt: new Date(), mediaUrl: 'https://images.unsplash.com/photo-1529139574466-a302c2d56aee?w=600' },
+                    { userId: 'user1', joinedAt: new Date(), mediaUrl: 'https://images.unsplash.com/photo-1496345875659-11f7dd282d1d?w=600' },
+                    { userId: 'user3', joinedAt: new Date(), mediaUrl: 'https://images.unsplash.com/photo-1506634572416-48cdfe530110?w=600' },
+                ]
+            },
+            resultsByGender: {
+                // Mock results for seed
+                choice0: { all: 25, men: 15, women: 10, nonbinary: 0, others: 0 },
+                choice1: { all: 25, men: 15, women: 10, nonbinary: 0, others: 0 },
+                choice2: { all: 25, men: 15, women: 10, nonbinary: 0, others: 0 },
+                choice3: { all: 25, men: 15, women: 10, nonbinary: 0, others: 0 },
+                count: 4
+            },
             media: {
                 create: [
                     { url: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600', type: MediaType.IMAGE, order: 0, userId: 'user2' },
@@ -481,7 +526,22 @@ async function main() {
             status: PollStatus.ACTIVE,
             commentsAllowed: true,
             voteCount: 6,
-            participants: ['user1', 'user3', 'user5', 'user6'],
+            competitionEntries: {
+                create: [
+                    { userId: 'user1', joinedAt: new Date(), mediaUrl: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600' },
+                    { userId: 'user3', joinedAt: new Date(), mediaUrl: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=600' },
+                    { userId: 'user5', joinedAt: new Date(), mediaUrl: 'https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?w=600' },
+                    { userId: 'user6', joinedAt: new Date(), mediaUrl: 'https://images.unsplash.com/photo-1499996860823-5214fcc65f8f?w=600' },
+                ]
+            },
+            resultsByGender: {
+                // Mock results for seed
+                choice0: { all: 28, men: 14, women: 14, nonbinary: 0, others: 0 },
+                choice1: { all: 28, men: 14, women: 14, nonbinary: 0, others: 0 },
+                choice2: { all: 28, men: 14, women: 14, nonbinary: 0, others: 0 },
+                choice3: { all: 28, men: 14, women: 14, nonbinary: 0, others: 0 },
+                count: 6
+            },
             media: {
                 create: [
                     { url: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600', type: MediaType.IMAGE, order: 0, userId: 'user1' },

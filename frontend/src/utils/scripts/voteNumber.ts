@@ -54,9 +54,20 @@ export const voteNumberCompetition = (
   item: CompetitionPoll,
   genders: string[]
 ) => {
-  // Sum votes across selected genders
-  return genders.reduce((total, gender) => {
-    const genVotes = item.votes[gender as keyof typeof item.votes];
-    return total + (genVotes?.count ?? 0);
-  }, 0);
+  // Use the new countByGender structure if available
+  if (item.votes?.countByGender) {
+    // If "all" genders selected or no specific gender, return total count
+    if (!genders || genders.length === 0 || genders.includes("all")) {
+      return item.votes.countByGender.all ?? item.votes.count ?? 0;
+    }
+
+    // Sum votes from selected genders
+    return genders.reduce((total, gender) => {
+      const genderKey = gender.toLowerCase();
+      return total + ((item.votes.countByGender as any)[genderKey] ?? 0);
+    }, 0);
+  }
+
+  // Fallback to old structure (just total count)
+  return item.votes?.count ?? 0;
 };

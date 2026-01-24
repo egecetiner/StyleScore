@@ -25,6 +25,15 @@ model User {
   followersCount  Int       @default(0)
   followingCount  Int       @default(0)
   pollsCount      Int       @default(0)
+  
+  // Stylist Points System
+  stylistPoints   Int       @default(0)
+  votesCount      Int       @default(0) // For 2x multiplier tracking
+  
+  // Status
+  isBlocked       Boolean   @default(false)
+  blockedAt       DateTime?
+  lastActiveAt    DateTime  @default(now())
 
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
@@ -40,10 +49,15 @@ model User {
   sentMessages    Message[] @relation("sender")
   receivedMessages Message[] @relation("receiver")
   notifications   Notification[]
+  competitionEntries CompetitionEntry[]
+  blocking        Block[]   @relation("blocker")
+  blockedBy       Block[]   @relation("blocked")
 
   @@index([username])
   @@index([createdAt])
   @@index([isVerified])
+  @@index([stylistPoints(sort: Desc)]) // For Best Stylist leaderboard
+  @@index([lastActiveAt])
 }
 
 enum Gender {
@@ -71,22 +85,39 @@ model Poll {
   voteCount       Int       @default(0)
   commentCount    Int       @default(0)
   
-  // Competition-specific fields (only used when type = COMPETITION)
-  participants    String[]  @default([])   // Array of user IDs for competition polls
+  // Popularity scoring for feed ranking
+  popularityScore Float     @default(0)
+  lastVoteAt      DateTime?
+  
+  // Rate It specific
+  ratingAverage   Float?
+  ratingSum       Int?
+  
+  // Results aggregated by gender (JSONB)
+  resultsByGender Json?     // {male: {option: count}, female: {...}, ...}
+  
+  // Poll-specific data (JSONB for flexibility)
+  pollData        Json?
   
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
   expiresAt       DateTime?
+  archivedAt      DateTime? // For soft archive (6 months no votes)
   
   // Relations
   media           Media[]
   votes           Vote[]
   comments        Comment[]
+  competitionEntries CompetitionEntry[]
   
   @@index([creatorId])
   @@index([type])
   @@index([status])
   @@index([createdAt(sort: Desc)])
+  @@index([popularityScore(sort: Desc)]) // Critical for feed performance
+  @@index([voteCount(sort: Desc)])
+  @@index([ratingAverage(sort: Desc)]) // For Rate It leaderboard
+  @@index([lastVoteAt]) // For archive job
 }
 
 enum PollType {
@@ -99,7 +130,7 @@ enum PollType {
 enum PollStatus {
   ACCUMULATING  // Competition waiting for participants
   ACTIVE
-  ENDED
+  ARCHIVED
 }
 
 // ============ MEDIA ============
@@ -112,7 +143,6 @@ model Media {
   type      MediaType
   order     Int       @default(0)
   userId    String?   // For competition: media owner
-  hasLeft   Boolean   @default(false) // If contestant left the competition
   
   createdAt DateTime  @default(now())
   
@@ -122,6 +152,30 @@ model Media {
 enum MediaType {
   IMAGE
   VIDEO
+}
+
+// ============ COMPETITION ENTRIES ============
+model CompetitionEntry {
+  id              String    @id @default(cuid())
+  pollId          String
+  poll            Poll      @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  mediaUrl        String    // User's competition photo
+  
+  // Competition scoring
+  totalPoints     Int       @default(0) // Sum of all placement points
+  placement       Int?      // Final placement (1-4)
+  
+  hasLeft         Boolean   @default(false) // If contestant withdrew
+  
+  joinedAt        DateTime  @default(now())
+  
+  @@unique([pollId, userId]) // One entry per user per competition
+  @@index([userId])
+  @@index([totalPoints(sort: Desc)]) // For Competition Championship leaderboard
 }
 
 // ============ VOTES ============
@@ -141,11 +195,16 @@ model Vote {
   
   voterGender Gender
   
+  // Stylist points tracking
+  source      String?   // "home_feed" for stylist points eligibility
+  pointsEarned Int      @default(0)
+  
   createdAt DateTime  @default(now())
   
   @@unique([pollId, voterId]) // Prevent double voting
   @@index([pollId])
   @@index([voterId])
+  @@index([createdAt])
 }
 
 // ============ COMMENTS ============
@@ -201,7 +260,9 @@ model Follow {
 model Block {
   id          String    @id @default(cuid())
   blockerId   String    // User who blocked
+  blocker     User      @relation("blocker", fields: [blockerId], references: [id], onDelete: Cascade)
   blockedId   String    // User who was blocked
+  blocked     User      @relation("blocked", fields: [blockedId], references: [id], onDelete: Cascade)
   
   createdAt   DateTime  @default(now())
   
@@ -216,26 +277,38 @@ model Badge {
   userId    String
   user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   
+  type      BadgeType
   category  BadgeCategory
-  timeframe BadgeTimeframe
-  rank      Int           // 1, 2, or 3
+  period    BadgePeriod
+  placement Int           // 1, 2, or 3
   
-  awardedAt DateTime      @default(now())
-  periodStart DateTime    // Start of the period this badge covers
+  // Reference data
+  pollId    String?       // For Best Styles
+  score     Float         // The score/points that earned this badge
+  
+  awardedAt   DateTime    @default(now())
+  periodStart DateTime    // Start of the period
   periodEnd   DateTime    // End of the period
   
+  @@unique([userId, category, period, periodStart]) // One badge per period
   @@index([userId])
   @@index([awardedAt(sort: Desc)])
-  @@index([category, timeframe])
+  @@index([category, period])
+}
+
+enum BadgeType {
+  FIRST_PLACE
+  SECOND_PLACE
+  THIRD_PLACE
 }
 
 enum BadgeCategory {
-  STYLIST   // Top voters
-  CHAMPION  // Most votes received
-  STYLE     // Best ratings received
+  BEST_STYLES              // Rate It competition
+  COMPETITION_CHAMPIONSHIP // Competition poll winners
+  BEST_STYLIST            // Best voters
 }
 
-enum BadgeTimeframe {
+enum BadgePeriod {
   DAILY
   WEEKLY
   MONTHLY

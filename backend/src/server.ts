@@ -12,6 +12,7 @@ import { registerRateLimiter } from './middleware/rateLimiter.js';
 import { registerRoutes } from './routes/index.js';
 import { setupSocketIO } from './sockets/index.js';
 import { scheduleCleanupJobs, cleanupWorker } from './jobs/cleanup.job.js';
+import { scheduleLeaderboardJobs, cleanupLeaderboardWorker } from './jobs/leaderboard.job.js';
 
 // Initialize Sentry first
 initSentry();
@@ -81,6 +82,9 @@ async function start() {
 
         // Schedule cleanup jobs
         await scheduleCleanupJobs();
+        
+        // Schedule leaderboard calculation jobs
+        await scheduleLeaderboardJobs();
 
         // Build and start server
         const app = await buildServer();
@@ -104,6 +108,7 @@ async function start() {
                 disconnectRedis(),
                 shutdownAnalytics(),
                 cleanupWorker.close(),
+                cleanupLeaderboardWorker(),
             ]);
 
             logger.info('Graceful shutdown completed');

@@ -18,13 +18,14 @@ type RateItGenderData = {
     totalScore: number;
 };
 
-// COMPETITION gender vote data
-type CompetitionGenderData = {
-    first: number;
-    second: number;
-    third: number;
-    fourth: number;
-    count: number;
+// COMPETITION per-media vote data (total points per gender)
+// Similar to GenderVoteMap but values are accumulated points, not vote counts
+type CompetitionMediaData = {
+    all: number;
+    men: number;
+    women: number;
+    nonbinary: number;
+    others: number;
 };
 
 // Frontend-compatible vote structures for each poll type
@@ -50,10 +51,13 @@ type RateItVotes = {
 };
 
 type CompetitionVotes = {
-    choice0: CompetitionGenderData;
-    choice1: CompetitionGenderData;
-    choice2: CompetitionGenderData;
-    choice3: CompetitionGenderData;
+    // Each choice (media) tracks total accumulated points per gender
+    choice0: CompetitionMediaData;  // Total points for media 0
+    choice1: CompetitionMediaData;  // Total points for media 1
+    choice2: CompetitionMediaData;  // Total points for media 2
+    choice3: CompetitionMediaData;  // Total points for media 3
+    count: number;  // Total number of votes
+    countByGender: GenderVoteMap;  // Number of votes per gender
 };
 
 type PollWithMedia = Poll & {
@@ -160,13 +164,13 @@ function calculateVotes(
         totalScore: 0,
     });
 
-    // Initialize Competition gender data
-    const initCompetitionData = (): CompetitionGenderData => ({
-        first: 0,
-        second: 0,
-        third: 0,
-        fourth: 0,
-        count: 0,
+    // Initialize Competition media data
+    const initCompetitionMediaData = (): CompetitionMediaData => ({
+        all: 0,
+        men: 0,
+        women: 0,
+        nonbinary: 0,
+        others: 0,
     });
 
     switch (pollType) {
@@ -248,43 +252,52 @@ function calculateVotes(
         }
 
         case 'COMPETITION': {
-            // Initialize data for each media choice
-            const choice0 = initCompetitionData();
-            const choice1 = initCompetitionData();
-            const choice2 = initCompetitionData();
-            const choice3 = initCompetitionData();
+            // Points for each rank: 1st=10, 2nd=6, 3rd=3, 4th=0
+            const RANK_POINTS = [10, 6, 3, 0];
 
+            // Initialize per-media accumulated points
+            const initMediaData = (): CompetitionMediaData => ({
+                all: 0,
+                men: 0,
+                women: 0,
+                nonbinary: 0,
+                others: 0,
+            });
+
+            const choice0 = initMediaData();
+            const choice1 = initMediaData();
+            const choice2 = initMediaData();
+            const choice3 = initMediaData();
             const choices = [choice0, choice1, choice2, choice3];
-
-            // Points for each rank: 1st place = 4 pts, 2nd = 3 pts, 3rd = 2 pts, 4th = 1 pt
-            // We'll store these in the corresponding fields: first=4, second=3, third=2, fourth=1
-            // But actually we want to count how many times it was ranked 1st, 2nd, etc.
-            // Then calculate score on frontend: (first*4 + second*3 + third*2 + fourth*1)
+            let totalVoteCount = 0;
+            
+            // Track vote counts per gender
+            const countByGender = initGenderMap();
 
             for (const vote of votes) {
                 const choice = vote.choice as { rankings: number[] };
-                // rankings is an array where index is rank (0=1st place) and value is mediaIndex
-                // e.g. [2, 0, 1, 3] -> Media 2 is 1st, Media 0 is 2nd, etc.
+                const gKey = genderKey(vote.voterGender);
+                totalVoteCount++;
+                
+                // Increment gender-specific vote count
+                countByGender.all++;
+                countByGender[gKey]++;
 
+                // rankings is an array where index is rank (0=1st place) and value is mediaIndex
+                // e.g. [2, 0, 1, 3] -> Media 2 is 1st (10pts), Media 0 is 2nd (6pts), etc.
                 if (choice.rankings && Array.isArray(choice.rankings)) {
                     choice.rankings.forEach((mediaIndex, rank) => {
                         if (mediaIndex >= 0 && mediaIndex <= 3 && rank < 4) {
-                            const mediaData = choices[mediaIndex];
-
-                            // Increment total count for this media (it received a vote)
-                            mediaData.count++;
-
-                            // Increment specific rank count
-                            if (rank === 0) mediaData.first++;
-                            if (rank === 1) mediaData.second++;
-                            if (rank === 2) mediaData.third++;
-                            if (rank === 3) mediaData.fourth++;
+                            const points = RANK_POINTS[rank];
+                            // Add points to this media's total
+                            choices[mediaIndex].all += points;
+                            choices[mediaIndex][gKey] += points;
                         }
                     });
                 }
             }
 
-            return { choice0, choice1, choice2, choice3 };
+            return { choice0, choice1, choice2, choice3, count: totalVoteCount, countByGender };
         }
 
         default:
@@ -303,13 +316,19 @@ function calculateVotes(
  * - Blocked users' polls
  * - Already voted polls
  * 
+ * Supports filtering by:
+ * - creatorGenders: Array of creator genders (Competition polls are EXEMPT from this filter)
+ * - pollTypes: Array of poll types to include
+ * 
  * OPTIMIZED: Parallel queries + limited vote fetch
  */
 export async function getDiscoverFeed(
     userId?: string,
     cursor?: string,
     limit = 20,
-    pollType?: PollType
+    pollType?: PollType,
+    creatorGenders?: Gender[],
+    pollTypes?: PollType[]
 ): Promise<FeedResult> {
     // Decode cursor first (no DB call)
     let cursorDate: Date | undefined;
@@ -338,9 +357,33 @@ export async function getDiscoverFeed(
     // Build where clause
     const whereClause: any = {
         status: 'ACTIVE',
-        ...(pollType && { type: pollType }),
         ...(cursorDate && { createdAt: { lt: cursorDate } }),
     };
+
+    // Poll type filter (single or array)
+    if (pollTypes && pollTypes.length > 0) {
+        whereClause.type = { in: pollTypes };
+    } else if (pollType) {
+        whereClause.type = pollType;
+    }
+
+    // Creator gender filter - Competition polls are EXEMPT
+    // We need to use OR logic: either match gender OR be a Competition poll
+    if (creatorGenders && creatorGenders.length > 0) {
+        whereClause.OR = [
+            // Non-competition polls must match the gender filter
+            {
+                type: { not: 'COMPETITION' },
+                creator: {
+                    gender: { in: creatorGenders },
+                },
+            },
+            // Competition polls are always included (exempt from gender filter)
+            {
+                type: 'COMPETITION',
+            },
+        ];
+    }
 
     // Add exclusions if user is logged in
     if (excludeCreatorIds.length > 0) {
@@ -355,7 +398,7 @@ export async function getDiscoverFeed(
         include: {
             media: { orderBy: { order: 'asc' } },
             creator: {
-                select: { id: true, username: true, avatarUrl: true },
+                select: { id: true, username: true, avatarUrl: true, gender: true },
             },
             votes: {
                 select: { choice: true, voterGender: true },

@@ -17,6 +17,9 @@ import MediaContainer from "@/components/MediaContainer";
 import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 
 import { useAppContext } from "@/context/AppContext";
+import { useAuthContext } from "@/context/AuthContext";
+import { Genders } from "@/utils/types";
+
 import { voteNumberBestPiece } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
 import {
@@ -53,6 +56,13 @@ const BestPiece = memo(
       percentages: Array(pollChoiceCount).fill("0"),
       positions: Array(pollChoiceCount).fill(componentWidth),
     }));
+
+    const [localVotes, setLocalVotes] = useState(item.votes);
+    const { userData } = useAuthContext();
+
+    useEffect(() => {
+      setLocalVotes(item.votes);
+    }, [item.votes]);
 
     const posthog = usePostHog();
 
@@ -93,7 +103,7 @@ const BestPiece = memo(
         calculateVotes(resultGender);
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [item.votedChoice, isVoteRequired, resultGender]);
+    }, [item.votedChoice, isVoteRequired, resultGender, localVotes]);
 
     const calculateVotes = useCallback(
       (gender: string[]) => {
@@ -103,7 +113,7 @@ const BestPiece = memo(
 
         // Calculate total votes for selected genders in each choice
         const voteTotals = relevantChoices.map((choiceKey) => {
-          const choiceVotes = item.votes[choiceKey] || {};
+          const choiceVotes = localVotes[choiceKey] || {};
           return gender.reduce(
             (sum, gen) => sum + (choiceVotes[gen] ?? 0),
             0
@@ -133,7 +143,7 @@ const BestPiece = memo(
 
         setVoteData({ percentages, positions: barPositions });
       },
-      [item.votes, item.medias.length, componentWidth]
+      [localVotes, item.medias.length, componentWidth]
     );
 
     const checkMajorityAndShowAnimation = useCallback((votedIndex: number) => {
@@ -144,7 +154,7 @@ const BestPiece = memo(
 
       // Calculate total votes for selected genders in each choice
       const voteTotals = relevantChoices.map((choiceKey) => {
-        const choiceVotes = item.votes[choiceKey] || {};
+        const choiceVotes = localVotes[choiceKey] || {};
         return resultGender.reduce(
           (sum, gen) => sum + (choiceVotes[gen] ?? 0),
           0
@@ -170,7 +180,15 @@ const BestPiece = memo(
         setPointsEarned(points);
         setShowPointsAnimation(true);
       }
-    }, [item.votes, item.medias.length, resultGender, voteCount]);
+    }, [localVotes, item.medias.length, resultGender, voteCount]);
+
+    const getVoteGenderKey = useCallback((): Genders => {
+      const gender = userData?.gender?.toLowerCase();
+      if (gender === 'men') return Genders.Men;
+      if (gender === 'women') return Genders.Women;
+      if (gender === 'nonbinary') return Genders.Nonbinary;
+      return Genders.Others;
+    }, [userData?.gender]);
 
     const handleVote = useCallback((index?: number) => {
       if (Platform.OS === "ios" && !isVoted) {
@@ -189,14 +207,25 @@ const BestPiece = memo(
             voted_item_id: item.medias[index]?.uri,
             value: index,
           });
+
+          // Optimistic update
+          const genderKey = getVoteGenderKey();
+          const choiceKey = `choice${index}` as keyof typeof localVotes;
+          setLocalVotes(prev => ({
+            ...prev,
+            [choiceKey]: {
+              ...prev[choiceKey],
+              [genderKey]: (prev[choiceKey][genderKey] ?? 0) + 1
+            }
+          }));
         }
         // @ts-ignore
         item.votedChoice = item.medias;
       }
       setIsVoted(true);
-      calculateVotes(resultGender);
+      // calculateVotes triggered by effect
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [calculateVotes, checkMajorityAndShowAnimation]);
+    }, [checkMajorityAndShowAnimation, getVoteGenderKey]);
 
     const renderPollChoice = useCallback(
       (index: number) => (
@@ -267,7 +296,7 @@ const BestPiece = memo(
           >
             <ResponsesIcon width={20} height={20} color={text} />
             <Text style={[styles.voteNumber, { color: text }]}>
-              {voteNumberBestPiece(item, resultGender)}
+              {voteNumberBestPiece({ ...item, votes: localVotes }, resultGender)}
             </Text>
           </TouchableOpacity>
           {item.commentsAllowed && <TouchableOpacity

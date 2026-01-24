@@ -24,6 +24,8 @@ import MediaContainer from "@/components/MediaContainer";
 import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 
 import { useAppContext } from "@/context/AppContext";
+import { useAuthContext } from "@/context/AuthContext";
+
 import { voteNumberHotorNot } from "@/utils/scripts/voteNumber";
 import CommentIcon from "@/assets/icons/comment.svg";
 import GoProfileIcon from "@/assets/icons/go-profile.svg";
@@ -57,10 +59,16 @@ const HotOrNot = memo(
     const [pointsEarned, setPointsEarned] = useState(0); // State for dynamic points
     const { t } = useTranslation();
     const { incrementVoteCount, voteCount } = useAppContext();
-    const [voteData, setVoteData] = useState(() => ({
-      percentages: Array(2).fill("0"), // [hotPercentage, notPercentage]
-      positions: Array(2).fill(componentWidth), // [hotPosition, notPosition]
-    }));
+    const [localVotes, setLocalVotes] = useState(item.votes);
+    const { userData } = useAuthContext();
+    const [voteData, setVoteData] = useState({
+      percentages: ["0", "0"],
+      positions: [width - 32, width - 32], // componentWidth initial value
+    });
+
+    useEffect(() => {
+      setLocalVotes(item.votes);
+    }, [item.votes]);
 
     const posthog = usePostHog();
 
@@ -71,6 +79,7 @@ const HotOrNot = memo(
       ],
       [componentWidth]
     );
+
     useEffect(() => {
       if (!isVoteRequired) {
         positionAnims.forEach((anim, index) => {
@@ -96,15 +105,15 @@ const HotOrNot = memo(
         calculateVotes(resultGender);
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [item.votedChoice, isVoteRequired, resultGender]);
+    }, [item.votedChoice, isVoteRequired, resultGender, localVotes]);
 
     const calculateVotes = useCallback(
       (gender: Genders[]) => {
         const totalGenderVotes = gender.reduce(
           (sum, genderItem) =>
             sum +
-            (item.votes.hot[genderItem] ?? 0) +
-            (item.votes.not[genderItem] ?? 0),
+            (localVotes.hot[genderItem] ?? 0) +
+            (localVotes.not[genderItem] ?? 0),
           0
         );
 
@@ -118,8 +127,8 @@ const HotOrNot = memo(
 
         const totalVotes = gender
           .map((genderItem) => [
-            (item.votes.hot[genderItem] ?? 0) / totalGenderVotes,
-            (item.votes.not[genderItem] ?? 0) / totalGenderVotes,
+            (localVotes.hot[genderItem] ?? 0) / totalGenderVotes,
+            (localVotes.not[genderItem] ?? 0) / totalGenderVotes,
           ])
           .reduce(
             (totals, curr) => [totals[0] + curr[0], totals[1] + curr[1]],
@@ -133,7 +142,7 @@ const HotOrNot = memo(
           ),
         });
       },
-      [item.votes, componentWidth, resultGender]
+      [localVotes, componentWidth, resultGender]
     );
 
     const checkMajorityAndShowAnimation = useCallback((votedType: HotOrNotEnums) => {
@@ -141,26 +150,25 @@ const HotOrNot = memo(
       const totalGenderVotes = resultGender.reduce(
         (sum, genderItem) =>
           sum +
-          (item.votes.hot[genderItem] ?? 0) +
-          (item.votes.not[genderItem] ?? 0),
+          (localVotes.hot[genderItem] ?? 0) +
+          (localVotes.not[genderItem] ?? 0),
         0
       );
 
       if (totalGenderVotes === 0) return;
 
       const hotVotes = resultGender.reduce(
-        (sum, genderItem) => sum + (item.votes.hot[genderItem] ?? 0),
+        (sum, genderItem) => sum + (localVotes.hot[genderItem] ?? 0),
         0
       );
       const notVotes = resultGender.reduce(
-        (sum, genderItem) => sum + (item.votes.not[genderItem] ?? 0),
+        (sum, genderItem) => sum + (localVotes.not[genderItem] ?? 0),
         0
       );
 
       const isMajorityHot = hotVotes > notVotes;
       const isMajorityNot = notVotes > hotVotes;
 
-      // Show animation if user voted on the majority choice
       // Show animation if user voted on the majority choice
       if (
         (votedType === HotOrNotEnums.HOT && isMajorityHot) ||
@@ -174,11 +182,30 @@ const HotOrNot = memo(
         setPointsEarned(points);
         setShowPointsAnimation(true);
       }
-    }, [item.votes, resultGender, voteCount]);
+    }, [localVotes, resultGender, voteCount]);
+
+    const getVoteGenderKey = useCallback((): Genders => {
+      const gender = userData?.gender?.toLowerCase();
+      if (gender === 'men') return Genders.Men;
+      if (gender === 'women') return Genders.Women;
+      if (gender === 'nonbinary') return Genders.Nonbinary;
+      return Genders.Others;
+    }, [userData?.gender]);
 
     const handleVoteHot = useCallback(() => {
       // @ts-ignore
       item.votedChoice = HotOrNotEnums.HOT;
+
+      // Optimistic update
+      const genderKey = getVoteGenderKey();
+      setLocalVotes(prev => ({
+        ...prev,
+        hot: {
+          ...prev.hot,
+          [genderKey]: (prev.hot[genderKey] ?? 0) + 1
+        }
+      }));
+
       checkMajorityAndShowAnimation(HotOrNotEnums.HOT);
       posthog?.capture("vote_casted", {
         poll_id: item.id,
@@ -186,11 +213,22 @@ const HotOrNot = memo(
         value: HotOrNotEnums.HOT,
       });
       handleCommonEvents();
-    }, [calculateVotes, checkMajorityAndShowAnimation]);
+    }, [calculateVotes, checkMajorityAndShowAnimation, getVoteGenderKey]);
 
     const handleVoteNot = useCallback(() => {
       // @ts-ignore
       item.votedChoice = HotOrNotEnums.NOT;
+
+      // Optimistic update
+      const genderKey = getVoteGenderKey();
+      setLocalVotes(prev => ({
+        ...prev,
+        not: {
+          ...prev.not,
+          [genderKey]: (prev.not[genderKey] ?? 0) + 1
+        }
+      }));
+
       checkMajorityAndShowAnimation(HotOrNotEnums.NOT);
       posthog?.capture("vote_casted", {
         poll_id: item.id,
@@ -198,7 +236,7 @@ const HotOrNot = memo(
         value: HotOrNotEnums.NOT,
       });
       handleCommonEvents();
-    }, [calculateVotes, checkMajorityAndShowAnimation]);
+    }, [calculateVotes, checkMajorityAndShowAnimation, getVoteGenderKey]);
 
     const handleCommonEvents = () => {
       if (Platform.OS === "ios" && !isVoted) {
@@ -208,7 +246,7 @@ const HotOrNot = memo(
         incrementVoteCount();
       }
       setIsVoted(true);
-      calculateVotes(resultGender);
+      // calculateVotes will be triggered by localVotes effect
     };
 
     const memoizedPollChoiceHot = useMemo(
@@ -267,7 +305,7 @@ const HotOrNot = memo(
           >
             <ResponsesIcon width={20} height={20} color={text} />
             <Text style={[styles.voteNumber, { color: text }]}>
-              {voteNumberHotorNot(item, resultGender)}
+              {voteNumberHotorNot({ ...item, votes: localVotes }, resultGender)}
             </Text>
           </TouchableOpacity>
           {item.commentsAllowed && <TouchableOpacity

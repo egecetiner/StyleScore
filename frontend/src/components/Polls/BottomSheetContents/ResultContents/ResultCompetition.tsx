@@ -39,15 +39,25 @@ const ResultCompetition = ({
 
   const calculateVotes = useCallback(
     (gender: string[]) => {
-      // Points for each rank position: 1st=10, 2nd=6, 3rd=3, 4th=0
-      const RANK_POINTS = [10, 6, 3, 0];
+      // New structure: choice0-3, each with { all, men, women, nonbinary, others } points
+      const choiceKeys = ['choice0', 'choice1', 'choice2', 'choice3'] as const;
 
-      // For result view, show the rank points for each position
-      const scores = RANK_POINTS.map(points => points.toString());
+      // Calculate total points for each media based on selected genders
+      const scores = choiceKeys.map((choiceKey) => {
+        const choiceVotes = item.votes?.[choiceKey];
+        if (!choiceVotes) return '0';
+
+        // Sum points from selected genders
+        const totalPoints = gender.reduce((sum, g) => {
+          return sum + ((choiceVotes as any)[g] || 0);
+        }, 0);
+
+        return totalPoints.toString();
+      });
 
       setVoteData(scores);
     },
-    []
+    [item.votes]
   );
 
   useEffect(() => {

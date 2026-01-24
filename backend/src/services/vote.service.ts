@@ -12,13 +12,21 @@ export async function castVote(
     voterId: string,
     voterGender: Gender,
     input: VoteInput
-): Promise<Vote> {
-    const { pollId, choice } = input;
+): Promise<{ vote: Vote; pointsEarned: number; multiplierApplied: boolean }> {
+    const { pollId, choice, source } = input;
 
     // Check if poll exists and is active
     const poll = await prisma.poll.findUnique({
         where: { id: pollId },
-        select: { id: true, type: true, status: true, creatorId: true },
+        select: {
+            id: true,
+            type: true,
+            status: true,
+            creatorId: true,
+            voteCount: true,
+            ratingAverage: true,
+            resultsByGender: true,
+        },
     });
 
     if (!poll) {
@@ -46,6 +54,30 @@ export async function castVote(
         throw ConflictError('Already voted on this poll');
     }
 
+    // Calculate stylist points (ONLY if source is home_feed and poll has 20+ votes)
+    let pointsEarned = 0;
+    let multiplierApplied = false;
+
+    if (source === 'home_feed' && poll.voteCount >= 20) {
+        pointsEarned = await calculateStylistPoints(
+            poll.type,
+            choice,
+            poll,
+            voterGender
+        );
+
+        // Get user's vote count for multiplier check
+        const user = await prisma.user.findUnique({
+            where: { id: voterId },
+            select: { votesCount: true },
+        });
+
+        if (user && user.votesCount >= 10) {
+            pointsEarned *= 2;
+            multiplierApplied = true;
+        }
+    }
+
     // Create vote in transaction
     const vote = await prisma.$transaction(async (tx) => {
         const newVote = await tx.vote.create({
@@ -54,14 +86,41 @@ export async function castVote(
                 voterId,
                 choice: choice as object,
                 voterGender,
+                source,
+                pointsEarned,
             },
         });
 
         // Increment vote count on poll
         await tx.poll.update({
             where: { id: pollId },
-            data: { voteCount: { increment: 1 } },
+            data: {
+                voteCount: { increment: 1 },
+                lastVoteAt: new Date(),
+            },
         });
+
+        // Update user stats if points earned
+        if (pointsEarned > 0) {
+            await tx.user.update({
+                where: { id: voterId },
+                data: {
+                    stylistPoints: { increment: pointsEarned },
+                    votesCount: { increment: 1 },
+                },
+            });
+        }
+
+        // Update competition scores if applicable
+        if (poll.type === 'COMPETITION') {
+            await updateCompetitionScores(pollId, choice as CompetitionChoice, tx);
+        }
+
+        // Update results by gender
+        await updateResultsByGender(pollId, poll.type, choice, voterGender, tx);
+
+        // Update popularity score
+        await updatePopularityScore(pollId, tx);
 
         // Create notification for poll creator (if not self-vote)
         if (poll.creatorId !== voterId) {
@@ -82,9 +141,9 @@ export async function castVote(
     // Update real-time vote cache
     await updateVoteCache(pollId, poll.type, choice, voterGender);
 
-    trackEvent(voterId, 'poll_voted', { pollType: poll.type });
+    trackEvent(voterId, 'poll_voted', { pollType: poll.type, pointsEarned });
 
-    return vote;
+    return { vote, pointsEarned, multiplierApplied };
 }
 
 /**
@@ -254,4 +313,280 @@ function calculateVoteResults(
         byGender,
         details: votes.map((v) => v.choice),
     };
+}
+
+/**
+ * Calculate stylist points based on poll type and vote accuracy
+ */
+async function calculateStylistPoints(
+    pollType: PollType,
+    choice: HotOrNotChoice | BestPieceChoice | RateItChoice | CompetitionChoice,
+    poll: any,
+    voterGender: Gender
+): Promise<number> {
+    switch (pollType) {
+        case 'HOT_OR_NOT':
+            return calculateHotOrNotPoints(choice as HotOrNotChoice, poll);
+
+        case 'BEST_PIECE':
+            return calculateBestPiecePoints(choice as BestPieceChoice, poll);
+
+        case 'RATE_IT':
+            return calculateRateItPoints(choice as RateItChoice, poll);
+
+        case 'COMPETITION':
+            return calculateCompetitionPoints(choice as CompetitionChoice, poll);
+
+        default:
+            return 0;
+    }
+}
+
+/**
+ * Calculate points for Hot or Not votes (2 points if voting with majority)
+ */
+function calculateHotOrNotPoints(choice: HotOrNotChoice, poll: any): number {
+    const results = poll.resultsByGender as any;
+    if (!results || !results.all) return 0;
+
+    const hotVotes = results.all.HOT || 0;
+    const notVotes = results.all.NOT || 0;
+
+    const userChoice = choice.choice;
+    const majorityChoice = hotVotes > notVotes ? 'HOT' : 'NOT';
+
+    return userChoice === majorityChoice ? 2 : 0;
+}
+
+/**
+ * Calculate points for Best Piece votes (points = number of options if voting with majority)
+ */
+function calculateBestPiecePoints(choice: BestPieceChoice, poll: any): number {
+    const results = poll.resultsByGender as any;
+    if (!results || !results.all) return 0;
+
+    // Find which option has the most votes
+    let maxVotes = 0;
+    let majorityIndex = 0;
+    let totalOptions = 0;
+
+    for (const key in results.all) {
+        if (key.startsWith('choice')) {
+            totalOptions++;
+            const votes = results.all[key] || 0;
+            if (votes > maxVotes) {
+                maxVotes = votes;
+                majorityIndex = parseInt(key.replace('choice', ''));
+            }
+        }
+    }
+
+    return choice.choiceIndex === majorityIndex ? totalOptions : 0;
+}
+
+/**
+ * Calculate points for Rate It votes (5 points if within ±0.5 of average)
+ */
+function calculateRateItPoints(choice: RateItChoice, poll: any): number {
+    if (!poll.ratingAverage) return 0;
+
+    // Assuming single rating for simplicity (can be extended for multiple items)
+    const userRating = choice.ratings[0]?.score || 0;
+    const average = poll.ratingAverage;
+
+    return Math.abs(userRating - average) <= 0.5 ? 5 : 0;
+}
+
+/**
+ * Calculate points for Competition votes (2 points per correct placement)
+ * Compares user's ranking with current poll results to award points
+ * Max 8 points (4 positions × 2 points)
+ */
+function calculateCompetitionPoints(choice: CompetitionChoice, poll: any): number {
+    const results = poll.resultsByGender as any;
+    if (!results || !results.all || !results.all.rankings) return 0;
+
+    // Calculate current standings based on all previous rankings
+    const allRankings = results.all.rankings as number[][];
+    if (allRankings.length === 0) return 0;
+
+    // Calculate total points per media from all previous votes
+    const mediaPoints = [0, 0, 0, 0];
+    const RANK_POINTS = [10, 6, 3, 0];
+
+    for (const ranking of allRankings) {
+        ranking.forEach((mediaIndex, rank) => {
+            if (mediaIndex >= 0 && mediaIndex <= 3 && rank < 4) {
+                mediaPoints[mediaIndex] += RANK_POINTS[rank];
+            }
+        });
+    }
+
+    // Determine current ranking order by sorting media by points (highest first)
+    const currentRanking = [0, 1, 2, 3]
+        .sort((a, b) => mediaPoints[b] - mediaPoints[a]);
+
+    // Compare user's ranking with current results
+    // Award 2 points for each correct position
+    let points = 0;
+    const userRanking = choice.rankings;
+
+    for (let position = 0; position < Math.min(userRanking.length, 4); position++) {
+        // User placed mediaX at position Y
+        // Check if mediaX is also at position Y in current results
+        if (userRanking[position] === currentRanking[position]) {
+            points += 2;
+        }
+    }
+
+    return points; // Max 8 (4 positions × 2 points)
+}
+
+/**
+ * Update competition scores when a vote is cast
+ */
+async function updateCompetitionScores(
+    pollId: string,
+    choice: CompetitionChoice,
+    tx: any
+): Promise<void> {
+    const { rankings } = choice;
+
+    // Rankings is an array of indices [0, 2, 1, 3] representing 1st, 2nd, 3rd, 4th
+    const points = [10, 6, 3, 0]; // Points for each placement
+
+    for (let placement = 0; placement < rankings.length; placement++) {
+        const entryIndex = rankings[placement];
+        const pointsToAdd = points[placement];
+
+        // Update the competition entry's total points
+        // We need to find the entry by media index
+        const entries = await tx.competitionEntry.findMany({
+            where: { pollId },
+            orderBy: { joinedAt: 'asc' },
+        });
+
+        if (entries[entryIndex]) {
+            await tx.competitionEntry.update({
+                where: { id: entries[entryIndex].id },
+                data: {
+                    totalPoints: { increment: pointsToAdd },
+                },
+            });
+        }
+    }
+}
+
+/**
+ * Update results by gender aggregate
+ */
+async function updateResultsByGender(
+    pollId: string,
+    pollType: PollType,
+    choice: HotOrNotChoice | BestPieceChoice | RateItChoice | CompetitionChoice,
+    voterGender: Gender,
+    tx: any
+): Promise<void> {
+    const poll = await tx.poll.findUnique({
+        where: { id: pollId },
+        select: { resultsByGender: true },
+    });
+
+    const results = (poll?.resultsByGender as any) || {};
+
+    // Initialize if not exists
+    if (!results.all) results.all = {};
+    if (!results.men) results.men = {};
+    if (!results.women) results.women = {};
+    if (!results.nonbinary) results.nonbinary = {};
+    if (!results.other) results.other = {};
+
+    const genderKey = voterGender.toLowerCase();
+
+    // Update based on poll type
+    switch (pollType) {
+        case 'HOT_OR_NOT': {
+            const hotOrNot = choice as HotOrNotChoice;
+            const voteKey = hotOrNot.choice;
+            results.all[voteKey] = (results.all[voteKey] || 0) + 1;
+            results[genderKey][voteKey] = (results[genderKey][voteKey] || 0) + 1;
+            break;
+        }
+        case 'BEST_PIECE': {
+            const bestPiece = choice as BestPieceChoice;
+            const voteKey = `choice${bestPiece.choiceIndex}`;
+            results.all[voteKey] = (results.all[voteKey] || 0) + 1;
+            results[genderKey][voteKey] = (results[genderKey][voteKey] || 0) + 1;
+            break;
+        }
+        case 'RATE_IT': {
+            const rateIt = choice as RateItChoice;
+            // Track sum and count for average calculation
+            for (const rating of rateIt.ratings) {
+                const key = `media${rating.mediaIndex}`;
+                if (!results.all[key]) results.all[key] = { sum: 0, count: 0 };
+                if (!results[genderKey][key]) results[genderKey][key] = { sum: 0, count: 0 };
+
+                results.all[key].sum += rating.score;
+                results.all[key].count += 1;
+                results[genderKey][key].sum += rating.score;
+                results[genderKey][key].count += 1;
+            }
+
+            // Update poll's ratingAverage
+            const totalSum = results.all.media0?.sum || 0;
+            const totalCount = results.all.media0?.count || 0;
+            if (totalCount > 0) {
+                await tx.poll.update({
+                    where: { id: pollId },
+                    data: {
+                        ratingAverage: totalSum / totalCount,
+                        ratingSum: totalSum,
+                    },
+                });
+            }
+            break;
+        }
+        case 'COMPETITION': {
+            const competition = choice as CompetitionChoice;
+            // Store rankings
+            results.all.rankings = results.all.rankings || [];
+            results.all.rankings.push(competition.rankings);
+            results[genderKey].rankings = results[genderKey].rankings || [];
+            results[genderKey].rankings.push(competition.rankings);
+            break;
+        }
+    }
+
+    // Save updated results
+    await tx.poll.update({
+        where: { id: pollId },
+        data: { resultsByGender: results },
+    });
+}
+
+/**
+ * Update popularity score based on votes and time decay
+ */
+async function updatePopularityScore(pollId: string, tx: any): Promise<void> {
+    const poll = await tx.poll.findUnique({
+        where: { id: pollId },
+        select: {
+            createdAt: true,
+            voteCount: true,
+            commentCount: true,
+        },
+    });
+
+    if (!poll) return;
+
+    const ageInHours = (Date.now() - poll.createdAt.getTime()) / (1000 * 60 * 60);
+    const decayFactor = Math.pow(ageInHours + 2, 1.5);
+
+    const score = (poll.voteCount * 2 + poll.commentCount) / decayFactor;
+
+    await tx.poll.update({
+        where: { id: pollId },
+        data: { popularityScore: score },
+    });
 }

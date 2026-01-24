@@ -85,7 +85,7 @@ export async function pollRoutes(fastify: FastifyInstance): Promise<void> {
         },
         async (request, reply) => {
             const { id } = request.params as { id: string };
-            const body = request.body as { choice: any };
+            const body = request.body as { choice: any; source?: string };
 
             // Get user's gender for vote tracking
             const user = await fastify.prisma.user.findUnique({
@@ -96,7 +96,7 @@ export async function pollRoutes(fastify: FastifyInstance): Promise<void> {
             const vote = await voteService.castVote(
                 request.user!.uid,
                 user?.gender || 'OTHER' as Gender,
-                { pollId: id, choice: body.choice }
+                { pollId: id, choice: body.choice, source: body.source }
             );
 
             return reply.status(201).send({ success: true, data: vote });

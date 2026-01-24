@@ -80,6 +80,7 @@ export interface CreateMediaInput {
 export interface VoteInput {
     pollId: string;
     choice: HotOrNotChoice | BestPieceChoice | RateItChoice | CompetitionChoice;
+    source?: 'home_feed'; // Track vote source for stylist points
 }
 
 // Vote choice types

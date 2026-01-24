@@ -3,7 +3,7 @@ import { authMiddleware, optionalAuthMiddleware } from '../middleware/auth.js';
 import * as feedService from '../services/feed.service.js';
 import { feedQuerySchema } from '../types/schemas.js';
 import { validateQuery } from '../middleware/validate.js';
-import type { PollType } from '@prisma/client';
+import type { PollType, Gender } from '@prisma/client';
 
 export async function feedRoutes(fastify: FastifyInstance): Promise<void> {
     // Get discover feed (public, but enhanced if authenticated)
@@ -11,21 +11,37 @@ export async function feedRoutes(fastify: FastifyInstance): Promise<void> {
     // - User's own polls (if logged in)
     // - Blocked users' polls (if logged in)
     // - Already voted polls (if logged in)
+    // 
+    // Supports filtering by:
+    // - creatorGenders: Comma-separated genders (Competition polls exempt)
+    // - pollTypes: Comma-separated poll types
     fastify.get(
         '/discover',
         { preHandler: [optionalAuthMiddleware, validateQuery(feedQuerySchema as any)] },
         async (request, reply) => {
-            const { cursor, limit, type } = request.query as {
+            const query = request.query as {
                 cursor?: string;
                 limit?: number;
                 type?: PollType;
+                creatorGenders?: string;
+                pollTypes?: string;
             };
+
+            // Parse comma-separated filter values
+            const creatorGenders = query.creatorGenders
+                ? (query.creatorGenders.split(',') as Gender[])
+                : undefined;
+            const pollTypes = query.pollTypes
+                ? (query.pollTypes.split(',') as PollType[])
+                : undefined;
 
             const feed = await feedService.getDiscoverFeed(
                 request.user?.uid,
-                cursor,
-                limit,
-                type
+                query.cursor,
+                query.limit,
+                query.type,
+                creatorGenders,
+                pollTypes
             );
 
             return reply.send({

@@ -4,12 +4,14 @@ import { logger } from '../utils/logger.js';
 import { badgeProcessor } from './badge.job.js';
 import { pollExpiryProcessor } from './poll-expiry.job.js';
 import { feedRefreshProcessor } from './feed-refresh.job.js';
+import { archiveInactivePolls } from './archive.job.js';
 
 // Queue names
 export const QueueNames = {
     BADGE: 'badge-calculation',
     POLL_EXPIRY: 'poll-expiry',
     FEED_REFRESH: 'feed-refresh',
+    ARCHIVE: 'poll-archive',
 } as const;
 
 // Parse Redis URL for BullMQ connection options
@@ -40,6 +42,7 @@ const defaultQueueOptions = {
 export const badgeQueue = new Queue(QueueNames.BADGE, defaultQueueOptions);
 export const pollExpiryQueue = new Queue(QueueNames.POLL_EXPIRY, defaultQueueOptions);
 export const feedRefreshQueue = new Queue(QueueNames.FEED_REFRESH, defaultQueueOptions);
+export const archiveQueue = new Queue(QueueNames.ARCHIVE, defaultQueueOptions);
 
 // Worker options - Workers require maxRetriesPerRequest: null
 const workerOptions = {
@@ -49,6 +52,12 @@ const workerOptions = {
     },
     concurrency: 5,
 };
+
+// Archive job processor
+async function archiveProcessor(job: Job): Promise<void> {
+    logger.info('Starting archive job');
+    await archiveInactivePolls();
+}
 
 // Create workers
 export function initializeWorkers(): void {
@@ -95,6 +104,21 @@ export function initializeWorkers(): void {
 
     feedRefreshWorker.on('failed', (job: Job | undefined, err: Error) => {
         logger.error({ jobId: job?.id, err }, 'Feed refresh job failed');
+    });
+
+    // Archive worker
+    const archiveWorker = new Worker(
+        QueueNames.ARCHIVE,
+        archiveProcessor,
+        workerOptions
+    );
+
+    archiveWorker.on('completed', (job: Job) => {
+        logger.info({ jobId: job.id }, 'Archive job completed');
+    });
+
+    archiveWorker.on('failed', (job: Job | undefined, err: Error) => {
+        logger.error({ jobId: job?.id, err }, 'Archive job failed');
     });
 
     logger.info('BullMQ workers initialized');
@@ -146,5 +170,17 @@ export async function scheduleRecurringJobs(): Promise<void> {
         }
     );
 
+    // Archive inactive polls - daily at 3 AM UTC (off-peak hours)
+    await archiveQueue.add(
+        'archive-inactive-polls',
+        {},
+        {
+            repeat: {
+                pattern: '0 3 * * *', // Every day at 3 AM UTC
+            },
+        }
+    );
+
     logger.info('Recurring jobs scheduled');
 }
+

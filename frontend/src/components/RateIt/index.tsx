@@ -18,6 +18,9 @@ import MediaContainer from "@/components/MediaContainer";
 import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 
 import { useAppContext } from "@/context/AppContext";
+import { useAuthContext } from "@/context/AuthContext";
+import { Genders } from "@/utils/types";
+
 import { voteNumberRateIt } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
 import GenericButton from "@/components/GenericButton";
@@ -54,6 +57,13 @@ const RateIt = memo(
     const { incrementVoteCount, voteCount } = useAppContext();
     const overlayOpacity = useRef(new Animated.Value(0)).current;
 
+    const [localVotes, setLocalVotes] = useState(item.votes);
+    const { userData } = useAuthContext();
+
+    useEffect(() => {
+      setLocalVotes(item.votes);
+    }, [item.votes]);
+
     const posthog = usePostHog();
 
     useEffect(() => {
@@ -67,7 +77,7 @@ const RateIt = memo(
         calculateVotes(resultGender);
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [item.votedChoice, isVoteRequired, resultGender]);
+    }, [item.votedChoice, isVoteRequired, resultGender, localVotes]);
 
     const handlePress = useCallback((index: number) => {
       if (Platform.OS === "ios") {
@@ -85,9 +95,9 @@ const RateIt = memo(
 
         const newScore =
           genders.length === 4
-            ? item.votes.all.totalScore / item.votes.all.totalVotes
+            ? localVotes.all.totalScore / localVotes.all.totalVotes
             : genders.reduce((acc, genderItem) => {
-              const votes = item.votes[genderItem];
+              const votes = localVotes[genderItem];
               return votes.totalVotes > 0
                 ? acc + votes.totalScore / votes.totalVotes
                 : acc;
@@ -95,7 +105,7 @@ const RateIt = memo(
 
         setScore(isNaN(newScore) ? 0 : newScore);
       },
-      [item.votes, resultGender]
+      [localVotes, resultGender]
     );
 
     useLayoutEffect(() => {
@@ -115,12 +125,12 @@ const RateIt = memo(
     const checkMajorityAndShowAnimation = useCallback((userRating: number) => {
       // Calculate current average score
       const totalVotes = resultGender.length === 4
-        ? item.votes.all.totalVotes
-        : resultGender.reduce((acc, g) => acc + (item.votes[g]?.totalVotes ?? 0), 0);
+        ? localVotes.all.totalVotes
+        : resultGender.reduce((acc, g) => acc + (localVotes[g]?.totalVotes ?? 0), 0);
 
       const totalScore = resultGender.length === 4
-        ? item.votes.all.totalScore
-        : resultGender.reduce((acc, g) => acc + (item.votes[g]?.totalScore ?? 0), 0);
+        ? localVotes.all.totalScore
+        : resultGender.reduce((acc, g) => acc + (localVotes[g]?.totalScore ?? 0), 0);
 
       const avgScore = totalVotes > 0 ? totalScore / totalVotes : 2.5;
       const lowerBound = Math.floor(avgScore);
@@ -139,7 +149,15 @@ const RateIt = memo(
         setPointsEarned(points);
         setShowPointsAnimation(true);
       }
-    }, [item.votes, resultGender, voteCount]);
+    }, [localVotes, resultGender, voteCount]);
+
+    const getVoteGenderKey = useCallback((): Genders => {
+      const gender = userData?.gender?.toLowerCase();
+      if (gender === 'men') return Genders.Men;
+      if (gender === 'women') return Genders.Women;
+      if (gender === 'nonbinary') return Genders.Nonbinary;
+      return Genders.Others;
+    }, [userData?.gender]);
 
     const handleVote = useCallback(() => {
       if (Platform.OS === "ios" && !isVoted) {
@@ -156,11 +174,33 @@ const RateIt = memo(
           poll_type: PollType.RateIt,
           value: selectedStars,
         });
+
+        // Optimistic update
+        const genderKey = getVoteGenderKey();
+        setLocalVotes(prev => {
+          const newState = { ...prev };
+
+          // Update All
+          newState.all = {
+            totalVotes: prev.all.totalVotes + 1,
+            totalScore: prev.all.totalScore + selectedStars
+          };
+
+          // Update specific gender
+          if (genderKey) {
+            newState[genderKey] = {
+              totalVotes: (prev[genderKey]?.totalVotes || 0) + 1,
+              totalScore: (prev[genderKey]?.totalScore || 0) + selectedStars
+            };
+          }
+
+          return newState;
+        });
       }
       setIsVoted(true);
-      calculateVotes(resultGender);
+      // calculateVotes triggered by effect
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [calculateVotes, resultGender, selectedStars, checkMajorityAndShowAnimation]);
+    }, [resultGender, selectedStars, checkMajorityAndShowAnimation, getVoteGenderKey]);
 
     const memoizedProgressChart = useMemo(
       () => (
@@ -228,7 +268,7 @@ const RateIt = memo(
               >
                 <ResponsesIcon width={20} height={20} color={text} />
                 <Text style={[styles.voteNumber, { color: text }]}>
-                  {voteNumberRateIt(item, resultGender)}
+                  {voteNumberRateIt({ ...item, votes: localVotes }, resultGender)}
                 </Text>
               </TouchableOpacity>
               {item.commentsAllowed && (

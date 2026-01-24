@@ -10,8 +10,13 @@ const animatePosition = (target: number, animatedValue: Animated.Value) => {
 
 export const updatePosition = (
   targetPosition: number,
-  animValue: Animated.Value
+  animValue: Animated.Value | undefined
 ) => {
+  // Guard against undefined animValue
+  if (!animValue) {
+    return;
+  }
+
   const ANIMATION_THRESHOLD = 0.01; // animasyona treshold koyulabilir
   const currentValue = (animValue as any)._value || 0;
 
@@ -23,3 +28,4 @@ export const updatePosition = (
     }
   });
 };
+

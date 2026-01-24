@@ -11,6 +11,7 @@ import {
   updatePassword,
   reload,
 } from "@react-native-firebase/auth";
+import firebase from "@react-native-firebase/app";
 import {
   createContext,
   useContext,
@@ -72,6 +73,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const lastFetchedUserId = useRef<string | null>(null);
 
   useEffect(() => {
+    if (!firebase.apps.length) {
+      console.error("Firebase is not initialized. Make sure google-services.json/GoogleService-Info.plist are correctly configured and you are using a Development Build (not Expo Go).");
+      setAuthLoading(false);
+      return;
+    }
+
     const auth = getAuth();
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);

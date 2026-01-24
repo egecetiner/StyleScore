@@ -8,6 +8,9 @@ import MediaContainer from "../MediaContainer";
 import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 
 import { useAppContext } from "@/context/AppContext";
+import { useAuthContext } from "@/context/AuthContext";
+import { Genders } from "@/utils/types";
+
 import PollChoice from "./PollChoice";
 import { voteNumberCompetition } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
@@ -40,6 +43,12 @@ const Competition = memo(
     const [voteData, setVoteData] = useState(Array(4).fill("0"));
     const [rateMedias, setRateMedias] = useState<any[]>(Array(4).fill(0));
     const [orderIndex, setOrderIndex] = useState(0);
+    const [localVotes, setLocalVotes] = useState(item.votes);
+    const { userData } = useAuthContext();
+
+    useEffect(() => {
+      setLocalVotes(item.votes);
+    }, [item.votes]);
 
     const posthog = usePostHog();
 
@@ -47,19 +56,63 @@ const Competition = memo(
       (gender: Array<string>, currentRateMedias?: any[]) => {
         const mediasToUse = currentRateMedias || rateMedias;
 
-        // Points for each rank position: 1st=10, 2nd=6, 3rd=3, 4th=0
-        const RANK_POINTS = [10, 6, 3, 0];
-
-        // Calculate scores for user's choices
+        // Calculate total points each media has received from ALL votes
+        // localVotes contains the aggregated points from backend
         const scores = mediasToUse.map((media, rankIndex) => {
-          if (!media || media === 0) return 0;
-          // Return the points for this rank position
-          return RANK_POINTS[rankIndex] ?? 0;
+          if (!media || media === 0) {
+            // For empty slots, get the total points for this media index from backend
+            const choiceKey = `choice${rankIndex}` as keyof typeof localVotes;
+            // @ts-ignore
+            const choiceData = localVotes[choiceKey];
+            
+            // Ensure choiceData is an object with gender breakdown
+            if (!choiceData || typeof choiceData !== 'object') return 0;
+            
+            // Sum points from all selected genders
+            if (gender && gender.length > 0) {
+              // @ts-ignore
+              return gender.reduce((sum, g) => {
+                const genderKey = g?.toLowerCase() || 'all';
+                return sum + ((choiceData as any)[genderKey] || 0);
+              }, 0);
+            }
+            
+            // @ts-ignore
+            return choiceData.all || 0;
+          }
+          
+          // For filled slots (user voted), find which media index this corresponds to
+          const mediaIndex = item.medias.findIndex((m: any) =>
+            m.uri === media.uri || (m.userId && media.userId && m.userId === media.userId)
+          );
+          
+          if (mediaIndex >= 0 && mediaIndex <= 3) {
+            const choiceKey = `choice${mediaIndex}` as keyof typeof localVotes;
+            // @ts-ignore
+            const choiceData = localVotes[choiceKey];
+            
+            // Ensure choiceData is an object with gender breakdown
+            if (!choiceData || typeof choiceData !== 'object') return 0;
+            
+            // Sum points from all selected genders
+            if (gender && gender.length > 0) {
+              // @ts-ignore
+              return gender.reduce((sum, g) => {
+                const genderKey = g?.toLowerCase() || 'all';
+                return sum + ((choiceData as any)[genderKey] || 0);
+              }, 0);
+            }
+            
+            // @ts-ignore
+            return choiceData.all || 0;
+          }
+          
+          return 0;
         });
 
         setVoteData(scores);
       },
-      [rateMedias]
+      [rateMedias, localVotes, item.medias]
     );
 
     useEffect(() => {
@@ -78,6 +131,14 @@ const Competition = memo(
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [item.votedChoice, isVoteRequired, resultGender]);
 
+    // Recalculate votes when localVotes changes (e.g., after optimistic update)
+    useEffect(() => {
+      if (isVoted) {
+        calculateVotes(resultGender, rateMedias.some(m => m && m !== 0) ? rateMedias : undefined);
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [localVotes]);
+
     const openPollSettingsCallback = useCallback(() => {
       openPollSettings(posthog, openBottomSheet, item, isVoted);
     }, [openBottomSheet, item, isVoted]);
@@ -85,28 +146,56 @@ const Competition = memo(
     const [pointsEarned, setPointsEarned] = useState(0);
 
     const checkMajorityAndShowAnimation = useCallback((userRateMedias: any[]) => {
-      // Points based on rank: 1st=10, 2nd=6, 3rd=3, 4th=0
-      const RANK_POINTS = [10, 6, 3, 0];
+      // Calculate current community standing for each media
+      // localVotes has choice0, choice1, etc. with { all: totalPoints }
+      const mediaScores = item.medias.map((_, index) => {
+        const choiceKey = `choice${index}` as keyof typeof localVotes;
+        // @ts-ignore - localVotes structure is dynamic based on poll type
+        const score = localVotes[choiceKey]?.all || 0;
+        return { index, score };
+      });
 
-      // Calculate total points user would earn based on their ranking
-      let totalPoints = 0;
-      userRateMedias.forEach((media, rankIndex) => {
-        if (media && media !== 0) {
-          totalPoints += RANK_POINTS[rankIndex] ?? 0;
+      // Sort to find current community ranking (highest score first)
+      mediaScores.sort((a, b) => b.score - a.score);
+      const communityRanking = mediaScores.map(m => m.index);
+
+      // Compare user's ranking with community ranking
+      // userRateMedias is an array of media objects in the user's ordered preference
+      let points = 0;
+
+      userRateMedias.forEach((userMedia, rankPosition) => {
+        if (!userMedia || userMedia === 0) return;
+
+        // Find the original index of this media in the poll's media list
+        const userMediaIndex = item.medias.findIndex((m: any) =>
+          m.uri === userMedia.uri || (m.userId && userMedia.userId && m.userId === userMedia.userId)
+        );
+
+        // Check if user's ranking matches community ranking for this position
+        if (userMediaIndex !== -1 && communityRanking[rankPosition] === userMediaIndex) {
+          points += 2;
         }
       });
 
       // Double points if user is on their 10th vote
       if (voteCount === 10) {
-        totalPoints *= 2;
+        points *= 2;
       }
 
       // Show animation if user earned any points
-      if (totalPoints > 0) {
-        setPointsEarned(totalPoints);
+      if (points > 0) {
+        setPointsEarned(points);
         setShowPointsAnimation(true);
       }
-    }, [voteCount]);
+    }, [localVotes, item.medias, voteCount]);
+
+    const getVoteGenderKey = useCallback((): Genders => {
+      const gender = userData?.gender?.toLowerCase();
+      if (gender === 'men') return Genders.Men;
+      if (gender === 'women') return Genders.Women;
+      if (gender === 'nonbinary') return Genders.Nonbinary;
+      return Genders.Others;
+    }, [userData?.gender]);
 
     const handleVote = useCallback(() => {
       if (Platform.OS === "ios" && !isVoted) {
@@ -123,11 +212,68 @@ const Competition = memo(
           poll_type: PollType.Competition,
           voted_item_id: rateMedias.map((m: any) => m?.id || 0),
         });
+
+        // Optimistic update - add points to each choice based on ranking
+        // Points: 1st=10, 2nd=6, 3rd=3, 4th=0
+        const RANK_POINTS = [10, 6, 3, 0];
+        const genderKey = getVoteGenderKey();
+
+        setLocalVotes((prev: any) => {
+          // Initialize default structure if prev is undefined or empty
+          const defaultChoice = { all: 0, men: 0, women: 0, nonbinary: 0, others: 0 };
+          const defaultVotes = {
+            choice0: { ...defaultChoice },
+            choice1: { ...defaultChoice },
+            choice2: { ...defaultChoice },
+            choice3: { ...defaultChoice },
+            count: 0,
+            countByGender: { ...defaultChoice },
+          };
+
+          const safeVotes = prev || defaultVotes;
+          const newState = { ...safeVotes };
+
+          // Increment vote count
+          newState.count = (safeVotes.count || 0) + 1;
+          
+          // Initialize countByGender if it doesn't exist
+          if (!newState.countByGender) {
+            newState.countByGender = { ...defaultChoice };
+          }
+          
+          // Increment gender-specific vote count
+          newState.countByGender.all = (safeVotes.countByGender?.all || 0) + 1;
+          newState.countByGender[genderKey] = (safeVotes.countByGender?.[genderKey] || 0) + 1;
+
+          // Add points to each choice based on user's ranking
+          rateMedias.forEach((media: any, rankIndex: number) => {
+            if (media && media !== 0 && rankIndex < 4) {
+              // Find which choice index this media corresponds to
+              const mediaIndex = item.medias.findIndex((m: any) =>
+                m.uri === media.uri || (m.userId && media.userId && m.userId === media.userId)
+              );
+
+              if (mediaIndex >= 0 && mediaIndex <= 3) {
+                const choiceKey = `choice${mediaIndex}` as keyof typeof newState;
+                const points = RANK_POINTS[rankIndex];
+                const prevChoice = safeVotes[choiceKey] || { ...defaultChoice };
+
+                newState[choiceKey] = {
+                  ...prevChoice,
+                  all: (prevChoice.all || 0) + points,
+                  [genderKey]: (prevChoice[genderKey] || 0) + points,
+                };
+              }
+            }
+          });
+
+          return newState;
+        });
       }
       setIsVoted(true);
-      calculateVotes(resultGender);
+      // Note: calculateVotes will be triggered by useEffect when localVotes changes
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [calculateVotes, resultGender, isVoted, rateMedias, checkMajorityAndShowAnimation]);
+    }, [resultGender, isVoted, rateMedias, checkMajorityAndShowAnimation, getVoteGenderKey]);
 
     const handleSelectMedia = useCallback(
       (selectedMedia: MediaItemType) => {
@@ -259,11 +405,11 @@ const Competition = memo(
             <TouchableOpacity
               activeOpacity={1}
               style={styles.iconButton}
-              onPress={() => openResults(posthog, openBottomSheet, item, isVoted)}
+              onPress={() => openResults(posthog, openBottomSheet, { ...item, votes: localVotes }, isVoted)}
             >
               <ResponsesIcon width={20} height={20} color={text} />
               <Text style={[styles.voteNumber, { color: text }]}>
-                {voteNumberCompetition(item, resultGender)}
+                {voteNumberCompetition({ ...item, votes: localVotes }, resultGender)}
               </Text>
             </TouchableOpacity>
 

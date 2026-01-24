@@ -133,14 +133,14 @@ export interface CompetitionPoll extends PollBase {
   isReady: boolean;
   participants: string[];
   votes: {
-    // Aggregated votes per gender - tracks which medias got which rankings
-    // first/second/third/fourth represent total points from all votes for that gender
-    // Each media gets: 1st place = 10 pts, 2nd = 6 pts, 3rd = 3 pts, 4th = 0 pts
-    all: { first: number; second: number; third: number; fourth: number; count: number };
-    men: { first: number; second: number; third: number; fourth: number; count: number };
-    women: { first: number; second: number; third: number; fourth: number; count: number };
-    nonbinary: { first: number; second: number; third: number; fourth: number; count: number };
-    others: { first: number; second: number; third: number; fourth: number; count: number };
+    // Each choice (media) tracks total accumulated points per gender
+    // Points: 1st=10, 2nd=6, 3rd=3, 4th=0 (summed across all voters)
+    choice0: { all: number; men: number; women: number; nonbinary: number; others: number };
+    choice1: { all: number; men: number; women: number; nonbinary: number; others: number };
+    choice2: { all: number; men: number; women: number; nonbinary: number; others: number };
+    choice3: { all: number; men: number; women: number; nonbinary: number; others: number };
+    count: number;  // Total number of votes
+    countByGender?: { all: number; men: number; women: number; nonbinary: number; others: number };  // Vote count per gender
   };
 }
 
