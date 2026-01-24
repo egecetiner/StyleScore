@@ -1,4 +1,5 @@
 import MediaContainer from "@/components/MediaContainer";
+import { useState } from "react";
 import TitleContainer from "@/components/TitleContainer";
 import { PollType } from "@/utils/types";
 import { useNavigation } from "expo-router";
@@ -54,8 +55,9 @@ export default function PreviewComponent({ params }: any) {
   // TanStack Query mutations
   const uploadMediaMutation = useUploadMedia();
   const createPollMutation = useCreatePoll();
+  const [isSuccess, setIsSuccess] = useState(false);
 
-  const isLoading = uploadMediaMutation.isPending || createPollMutation.isPending;
+  const isLoading = uploadMediaMutation.isPending || createPollMutation.isPending || isSuccess;
 
   // Local media passed from AddContent
   const localMedia = JSON.parse(params.media as string);
@@ -101,6 +103,7 @@ export default function PreviewComponent({ params }: any) {
       };
 
       await createPollMutation.mutateAsync(pollData);
+      setIsSuccess(true);
 
       // Reload user to update profile stats (e.g. polls count)
       await reloadUser();
@@ -108,6 +111,7 @@ export default function PreviewComponent({ params }: any) {
       showToast(t("pollCreatedSuccess"), { variant: "success" });
       resetToPath(navigation, routerPathnames.profile);
     } catch (error) {
+      setIsSuccess(false);
       console.error("Error creating poll:", error);
 
       // Handle upload errors specific to Preview
