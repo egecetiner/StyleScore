@@ -30,7 +30,7 @@ const fastify = Fastify({
             },
         }
         : true,
-    bodyLimit: 10485760, // 10MB limit for image uploads
+    bodyLimit: 104857600, // 100MB limit to support 50MB videos (base64 overhead)
 });
 
 // Decorate fastify with prisma for route access
@@ -82,7 +82,7 @@ async function start() {
 
         // Schedule cleanup jobs
         await scheduleCleanupJobs();
-        
+
         // Schedule leaderboard calculation jobs
         await scheduleLeaderboardJobs();
 

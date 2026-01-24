@@ -6,6 +6,7 @@ import {
     getPollById,
     deletePoll,
     uploadMedia,
+    validateMedia,
     CreatePollParams,
     PollResponse,
 } from '../client';
@@ -148,6 +149,15 @@ export function useDeletePoll() {
 export function useUploadMedia() {
     return useMutation({
         mutationFn: (base64Image: string) => uploadMedia(base64Image),
+    });
+}
+
+/**
+ * Hook to validate media
+ */
+export function useValidateMedia() {
+    return useMutation({
+        mutationFn: (base64Image: string) => validateMedia(base64Image),
     });
 }
 

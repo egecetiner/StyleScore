@@ -24,6 +24,24 @@ import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import ArrowDown from "@/assets/icons/arrow-down.svg";
 import { routerPathnames } from "@/utils/constants/routes";
 import { useToast } from "@/context/ToastContext";
+import { UploadError } from "@/api/client";
+import { useValidateMedia } from "@/api/queries/usePollQueries";
+
+// Convert file URI to base64
+const uriToBase64 = async (uri: string, mimeType: string): Promise<string> => {
+  const response = await fetch(uri);
+  const blob = await response.blob();
+
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64 = reader.result as string;
+      resolve(base64);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+};
 
 const BOTTOM_SHEET_ITEMS = [
   { label: "yes", value: true },
@@ -46,32 +64,15 @@ export default function AddContentComponent() {
   const [bottomSheetType, setBottomSheetType] = useState<string>("");
   const [permissionComment, setPermissionComment] = useState<boolean>(true);
   const [permissionMessage, setPermissionMessage] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+
+  const validateMediaMutation = useValidateMedia();
 
   const bottomSheetItems = useRef(
     BOTTOM_SHEET_ITEMS.map((item) => ({ ...item, label: t(item.label) }))
   ).current;
 
-  const checkMediaConstraints = (result: any) => {
-    const { type, duration, fileSize } = result.assets[0];
 
-    if (type === "video") {
-      if (duration! > 10000) {
-        showToast(t("videoTimeLimitError"), { variant: "error" });
-        return false;
-      }
-      if (fileSize! > 30000000) {
-        showToast(t("videoSizeLimitError"), { variant: "error" });
-        return false;
-      }
-    }
-
-    if (type === "image" && fileSize! > 10000000) {
-      showToast(t("photoSizeLimitError"), { variant: "error" });
-      return false;
-    }
-
-    return true;
-  };
 
   const pickMedia = async () => {
     Keyboard.dismiss();
@@ -91,7 +92,7 @@ export default function AddContentComponent() {
 
     if (result.canceled) return;
 
-    if (!checkMediaConstraints(result)) return;
+
 
     let uri = result.assets[0].uri;
 
@@ -115,15 +116,58 @@ export default function AddContentComponent() {
     bottomSheetModalRef.current?.present();
   }, []);
 
-  const handlePress = () => {
-    router.navigate({
-      pathname: routerPathnames.preview,
-      params: {
-        type: params.type,
-        title: pollTitle,
-        media: JSON.stringify(media),
-      },
-    });
+  const handlePress = async () => {
+    setIsLoading(true);
+    try {
+      // Validate all media files first
+      await Promise.all(
+        media.map(async (mediaItem: any) => {
+          // Determine mime type
+          const mimeType = mediaItem.type === 'video' ? 'video/mp4' : 'image/jpeg';
+
+          // Convert to base64
+          const base64WithPrefix = await uriToBase64(mediaItem.uri, mimeType);
+
+          // Validate using mutation (throws if invalid)
+          await validateMediaMutation.mutateAsync(base64WithPrefix);
+        })
+      );
+
+      router.navigate({
+        pathname: routerPathnames.preview,
+        params: {
+          type: params.type,
+          title: pollTitle,
+          media: JSON.stringify(media), // Send local media objects
+        },
+      });
+    } catch (error) {
+      console.error("Error validating media:", error);
+
+      // Map backend error codes to i18n keys
+      // Map backend error codes to i18n keys
+      const errorCodeToI18nKey: Record<string, string> = {
+        'VIDEO_TOO_LONG': 'videoTimeLimitError',
+        'VIDEO_TOO_LARGE': 'videoSizeLimitError',
+        'IMAGE_TOO_LARGE': 'photoSizeLimitError',
+        'INVALID_FORMAT': 'invalidFormatError',
+        'UPLOAD_FAILED': 'uploadFailedError',
+      };
+
+      if (error instanceof UploadError && error.errorCode) {
+        const i18nKey = errorCodeToI18nKey[error.errorCode];
+        if (i18nKey) {
+          // If key doesn't exist in translation, fallback to generic or english? 
+          // Assuming keys exist or t() returns key.
+          showToast(t(i18nKey), { variant: "error" });
+          return;
+        }
+      }
+
+      showToast(t("error"), { variant: "error" });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const buttonDisabledCondition =
@@ -288,8 +332,8 @@ export default function AddContentComponent() {
 
       <GenericButton
         handlePress={handlePress}
-        disabled={buttonDisabledCondition}
-        text={t("continueToPreview")}
+        disabled={buttonDisabledCondition || isLoading}
+        text={isLoading ? t("creating") : t("continueToPreview")}
       />
     </ScrollView>
   );

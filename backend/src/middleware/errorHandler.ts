@@ -39,8 +39,14 @@ export function errorHandler(
         return;
     }
 
+    // Determine status code
+    const statusCode = (error as ApiError).statusCode ||
+        (error as FastifyError).statusCode ||
+        500;
+
     // Capture error in Sentry for production
-    if (isProd) {
+    // Only capture server errors (5xx)
+    if (isProd && statusCode >= 500) {
         Sentry.captureException(error, {
             user: request.user ? { id: request.user.uid } : undefined,
             extra: {
@@ -49,11 +55,6 @@ export function errorHandler(
             },
         });
     }
-
-    // Determine status code
-    const statusCode = (error as ApiError).statusCode ||
-        (error as FastifyError).statusCode ||
-        500;
 
     // Send error response
     reply.status(statusCode).send({

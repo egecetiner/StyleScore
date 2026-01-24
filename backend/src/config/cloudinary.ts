@@ -89,7 +89,7 @@ export async function uploadMedia(
     base64Data: string,
     folder: string = 'polls',
     publicId?: string
-): Promise<UploadResult & { resourceType: 'image' | 'video' }> {
+): Promise<UploadResult & { resourceType: 'image' | 'video'; duration?: number }> {
     const isVideo = base64Data.startsWith('data:video/');
     const resourceType = isVideo ? 'video' : 'image';
 
@@ -130,6 +130,7 @@ export async function uploadMedia(
         width: result.width,
         height: result.height,
         resourceType,
+        duration: isVideo ? result.duration : undefined, // Video duration in seconds
     };
 }
 

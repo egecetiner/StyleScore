@@ -231,6 +231,43 @@ export const uploadAvatar = async (base64Image: string): Promise<UploadAvatarRes
 };
 
 /**
+ * Custom error class for upload errors with error code
+ */
+export class UploadError extends Error {
+    errorCode?: string;
+
+    constructor(message: string, errorCode?: string) {
+        super(message);
+        this.errorCode = errorCode;
+        this.name = 'UploadError';
+    }
+}
+
+/**
+ * Validate poll media (no upload)
+ * @param base64Image - Base64 encoded image string
+ */
+export const validateMedia = async (base64Image: string): Promise<{ success: boolean }> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/upload/media/validate`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ image: base64Image }),
+    });
+
+    if (!response.ok) {
+        if (response.status === 413) {
+            throw new UploadError('Request body is too large', 'VIDEO_TOO_LARGE');
+        }
+        const error = await response.json();
+        throw new UploadError(error.error || 'Failed to validate media', error.errorCode || error.code);
+    }
+
+    const json = await response.json();
+    return json;
+};
+
+/**
  * Upload poll media to server
  * @param base64Image - Base64 encoded image string
  */
@@ -243,8 +280,11 @@ export const uploadMedia = async (base64Image: string): Promise<UploadAvatarResu
     });
 
     if (!response.ok) {
+        if (response.status === 413) {
+            throw new UploadError('Request body is too large', 'VIDEO_TOO_LARGE');
+        }
         const error = await response.json();
-        throw new Error(error.error || 'Failed to upload media');
+        throw new UploadError(error.error || 'Failed to upload media', error.errorCode || error.code);
     }
 
     const json = await response.json();
