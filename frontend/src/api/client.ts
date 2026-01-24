@@ -3,7 +3,54 @@ import { getAuth, getIdToken } from "@react-native-firebase/auth";
 // TODO: Move to environment variable
 // Use your local network IP for development (find with `ifconfig | grep inet`)
 // Backend routes are under /api/v1
-const API_URL = "http://192.168.1.102:3000/api/v1";
+import Constants from "expo-constants";
+
+// Dynamically determine the backend URL based on the Expo host URI
+// This allows the app to work on both simulators (localhost) and physical devices (LAN IP)
+const getApiUrl = () => {
+    // If we're in specific environments (like production), we might want a fixed URL
+    // For now, focusing on development flexibility
+
+    // Check for manual override via environment variable
+    if (process.env.EXPO_PUBLIC_API_URL) {
+        return process.env.EXPO_PUBLIC_API_URL;
+    }
+
+    // Get the host URI (e.g., "192.168.1.102:8081")
+    const debuggerHost = Constants.expoConfig?.hostUri;
+    const localhost = "localhost";
+
+    if (!debuggerHost) {
+        // Fallback for simulators if hostUri is missing
+        // Android emulator sees localhost as 10.0.2.2
+        return "http://localhost:3000/api/v1";
+    }
+
+    // Extract IP address from the host URI
+    const ip = debuggerHost.split(":")[0];
+
+    // Construct the backend URL using the same IP but port 3000
+    return `http://${ip}:3000/api/v1`;
+};
+
+const API_URL = getApiUrl();
+console.log('API URL set to:', API_URL);
+
+/**
+ * Check backend connectivity
+ * Uses the health endpoint which is at the root (not under /api/v1)
+ */
+export const checkBackendHealth = async (): Promise<boolean> => {
+    try {
+        // Construct root URL by removing /api/v1
+        const rootUrl = API_URL.replace('/api/v1', '');
+        const response = await fetch(`${rootUrl}/health`);
+        return response.ok;
+    } catch (error) {
+        console.error('Backend health check failed:', error);
+        return false;
+    }
+};
 
 interface UserProfile {
     id: string;
@@ -136,14 +183,21 @@ export const checkUsernameAvailability = async (username: string): Promise<boole
         });
 
         if (!response.ok) {
-            return false;
+            // dynamic url connection might fail with 404 or 500, but we shouldn't treat that as "taken"
+            // treating non-200 as unavailable is unsafe if it's a network/server error
+            // However, the backend returns { success: true, data: { available: boolean } } for 200 OK.
+            // If the user already exists, it might not be a 404 route, but let's stick to the happy path.
+
+            const errorText = await response.text();
+            console.error('checkUsernameAvailability error response:', response.status, errorText);
+            throw new Error(`Failed to check username availability: ${response.status}`);
         }
 
         const json = await response.json();
         return json.data.available;
     } catch (error) {
         console.error('Error checking username availability:', error);
-        return false;
+        throw error; // Re-throw to let the UI know it failed
     }
 };
 

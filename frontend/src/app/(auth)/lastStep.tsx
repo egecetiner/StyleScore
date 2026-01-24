@@ -54,7 +54,7 @@ export default function LastStep() {
   const inputBackground = useThemeColor("inputBackground");
   const borderColor = useThemeColor("borderColor");
   const errorColor = "#E74C4C";
-  
+
   const {
     control,
     handleSubmit,
@@ -73,7 +73,7 @@ export default function LastStep() {
   const fetchGenders = useGenderSingularLabels();
   const IconComponent =
     genderIcons[formData.gender as keyof typeof genderIcons];
-  
+
   const isDisabled = formData.username.trim() === "" || formData.gender === "" || isSubmitting || isValidating;
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const navigation = useNavigation();
@@ -103,7 +103,7 @@ export default function LastStep() {
     if (!/^[a-zA-Z0-9_]+$/.test(value)) {
       return t("auth.usernameInvalidChars");
     }
-    
+
     // Check availability from backend with debounce
     try {
       const isAvailable = await debouncedCheckAvailability(value);
@@ -111,8 +111,11 @@ export default function LastStep() {
         return t("auth.nicknameAlreadyTaken");
       }
     } catch (error) {
-      // If network fails, let form submit and backend will validate
       console.warn("Username availability check failed:", error);
+      // Fail validation to prevent user from thinking it's fine
+      // But maybe we want to allow retry?
+      // Returning a string message fails validation.
+      return "Network error checking username availability.";
     }
     return true;
   };
@@ -183,10 +186,10 @@ export default function LastStep() {
                     placeholderTextColor={placeholderColor}
                   />
                   {isValidating && (
-                    <ActivityIndicator 
-                      size="small" 
-                      color={textColor} 
-                      style={styles.loadingIndicator} 
+                    <ActivityIndicator
+                      size="small"
+                      color={textColor}
+                      style={styles.loadingIndicator}
                     />
                   )}
                 </View>

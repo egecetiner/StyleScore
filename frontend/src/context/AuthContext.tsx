@@ -23,7 +23,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../api/queries/queryKeys";
 
-import { getUserProfile, updateUserProfile, syncUserWithBackend, deleteUser } from "../api/client";
+import { getUserProfile, updateUserProfile, syncUserWithBackend, deleteUser, checkBackendHealth } from "../api/client";
 
 interface UserProfile {
   id: string;
@@ -144,10 +144,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const signup = async (email: string, password: string) => {
+    // 1. Check backend connectivity first
+    const isBackendAlive = await import("../api/client").then(m => m.checkBackendHealth());
+    if (!isBackendAlive) {
+      throw new Error("Backend is not reachable. Please check your connection.");
+    }
+
     const auth = getAuth();
+    // 2. Create user in Firebase
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
 
-    // Sync with backend
+    // 3. Sync with backend
     try {
       const username = email.split('@')[0] + Math.floor(Math.random() * 1000);
       const profile = await syncUserWithBackend({
@@ -158,8 +165,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUserData(profile);
     } catch (e) {
       console.error("Failed to sync new user with backend", e);
-      // Optional: Maybe delete firebase user if sync fails? 
-      // For now, let's proceed. API might be down or something.
+      // Sync failed (very unlikely if health check passed), but still clean up
+      try {
+        await userCredential.user.delete();
+      } catch (delErr) {
+        console.error("Failed to cleanup firebase user", delErr);
+      }
+      throw e;
     }
 
     await userCredential.user.sendEmailVerification();
