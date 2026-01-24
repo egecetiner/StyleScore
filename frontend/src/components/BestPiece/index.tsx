@@ -302,7 +302,7 @@ const BestPiece = memo(
           <TouchableOpacity
             activeOpacity={1}
             style={styles.iconButton}
-            onPress={() => openResults(posthog, openBottomSheet, item, isVoted)}
+            onPress={() => openResults(posthog, openBottomSheet, { ...item, votes: localVotes }, isVoted)}
           >
             <ResponsesIcon width={20} height={20} color={text} />
             <Text style={[styles.voteNumber, { color: text }]}>
