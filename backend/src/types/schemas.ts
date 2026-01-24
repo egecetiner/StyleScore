@@ -53,12 +53,7 @@ export const hotOrNotChoiceSchema = z.object({
 });
 
 export const bestPieceChoiceSchema = z.object({
-    rankings: z.object({
-        first: z.number().int().min(0).max(3),
-        second: z.number().int().min(0).max(3),
-        third: z.number().int().min(0).max(3),
-        fourth: z.number().int().min(0).max(3),
-    }),
+    choiceIndex: z.number().int().min(0).max(3),
 });
 
 export const rateItChoiceSchema = z.object({
@@ -75,7 +70,6 @@ export const competitionChoiceSchema = z.object({
 });
 
 export const voteSchema = z.object({
-    pollId: z.string(),
     choice: z.union([
         hotOrNotChoiceSchema,
         bestPieceChoiceSchema,

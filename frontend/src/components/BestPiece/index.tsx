@@ -19,6 +19,7 @@ import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 import { useAppContext } from "@/context/AppContext";
 import { useAuthContext } from "@/context/AuthContext";
 import { Genders } from "@/utils/types";
+import { castVote } from "@/api/client";
 
 import { voteNumberBestPiece } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
@@ -199,7 +200,7 @@ const BestPiece = memo(
       return Genders.Others;
     }, [userData?.gender]);
 
-    const handleVote = useCallback((index?: number) => {
+    const handleVote = useCallback(async (index?: number) => {
       if (Platform.OS === "ios" && !isVoted) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
@@ -227,15 +228,25 @@ const BestPiece = memo(
               [genderKey]: (prev[choiceKey][genderKey] ?? 0) + 1
             }
           }));
-          
+
           // Store voted index in local state
           setVotedIndex(index);
+
+          // Send vote to backend
+          try {
+            await castVote({
+              pollId: item.id,
+              choice: { choiceIndex: index },
+            });
+          } catch (error) {
+            console.error('Failed to submit BestPiece vote:', error);
+          }
         }
       }
       setIsVoted(true);
       // calculateVotes triggered by effect
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [checkMajorityAndShowAnimation, getVoteGenderKey]);
+    }, [checkMajorityAndShowAnimation, getVoteGenderKey, item.id]);
 
     const renderPollChoice = useCallback(
       (index: number) => (

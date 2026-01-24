@@ -10,6 +10,7 @@ import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 import { useAppContext } from "@/context/AppContext";
 import { useAuthContext } from "@/context/AuthContext";
 import { Genders } from "@/utils/types";
+import { castVote } from "@/api/client";
 
 import PollChoice from "./PollChoice";
 import { voteNumberCompetition } from "@/utils/scripts/voteNumber";
@@ -197,7 +198,7 @@ const Competition = memo(
       return Genders.Others;
     }, [userData?.gender]);
 
-    const handleVote = useCallback(() => {
+    const handleVote = useCallback(async () => {
       if (Platform.OS === "ios" && !isVoted) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
@@ -212,6 +213,15 @@ const Competition = memo(
           poll_type: PollType.Competition,
           voted_item_id: rateMedias.map((m: any) => m?.id || 0),
         });
+
+        // Convert rateMedias to rankings array (indices of medias in original order)
+        const rankings = rateMedias.map((media: any) => {
+          if (!media || media === 0) return -1;
+          const mediaIndex = item.medias.findIndex((m: any) =>
+            m.uri === media.uri || (m.userId && media.userId && m.userId === media.userId)
+          );
+          return mediaIndex;
+        }).filter((idx: number) => idx !== -1);
 
         // Optimistic update - add points to each choice based on ranking
         // Points: 1st=10, 2nd=6, 3rd=3, 4th=0
@@ -269,11 +279,21 @@ const Competition = memo(
 
           return newState;
         });
+
+        // Send vote to backend
+        try {
+          await castVote({
+            pollId: item.id,
+            choice: { rankings },
+          });
+        } catch (error) {
+          console.error('Failed to submit Competition vote:', error);
+        }
       }
       setIsVoted(true);
       // Note: calculateVotes will be triggered by useEffect when localVotes changes
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [resultGender, isVoted, rateMedias, checkMajorityAndShowAnimation, getVoteGenderKey]);
+    }, [resultGender, isVoted, rateMedias, checkMajorityAndShowAnimation, getVoteGenderKey, item.id]);
 
     const handleSelectMedia = useCallback(
       (selectedMedia: MediaItemType) => {

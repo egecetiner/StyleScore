@@ -1,9 +1,8 @@
 import { Text, StyleSheet, useWindowDimensions, View } from "react-native";
 import { TabView } from "react-native-tab-view";
-import { useCallback, useState, useRef, useMemo } from "react";
+import { useCallback, useState, useMemo } from "react";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { useFocusEffect } from "@react-navigation/native";
 
 import Hamburger from "@/assets/icons/hamburger.svg";
 import TrophyIcon from "@/assets/icons/trophy.svg";
@@ -48,21 +47,9 @@ export default function ProfileComponent() {
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   // Store polls from GridPoll to use in feed view
   const [userPolls, setUserPolls] = useState<Poll[]>([]);
-  // Refresh trigger - increment to refresh GridPoll
-  const [refreshTrigger, setRefreshTrigger] = useState(0);
-  const isFirstFocus = useRef(true);
-
-  // Refresh polls when screen comes into focus (but not on initial mount)
-  useFocusEffect(
-    useCallback(() => {
-      if (isFirstFocus.current) {
-        isFirstFocus.current = false;
-        return;
-      }
-      // Trigger refresh when coming back to profile
-      setRefreshTrigger(prev => prev + 1);
-    }, [])
-  );
+  // Note: Removed useFocusEffect that was forcing refetch on every focus
+  // TanStack Query already handles caching with staleTime (2min) and gcTime (10min)
+  // Poll creation triggers refresh via queryClient.invalidateQueries in useCreatePoll
 
   // Callback when GridPoll loads/updates polls
   const handlePollsLoaded = useCallback((polls: Poll[]) => {
@@ -107,15 +94,15 @@ export default function ProfileComponent() {
   const renderScene = useCallback(({ route }: any) => {
     switch (route.key) {
       case "outfits":
-        return <GridPoll onItemPress={handleGridItemPress} onPollsLoaded={handlePollsLoaded} refreshTrigger={refreshTrigger} />;
+        return <GridPoll onItemPress={handleGridItemPress} onPollsLoaded={handlePollsLoaded} />;
       case "badges":
         return <BadgesList badges={mappedBadges} />;
       case "votes":
-        return <GridPoll onItemPress={handleGridItemPress} onPollsLoaded={handlePollsLoaded} refreshTrigger={refreshTrigger} />;
+        return <GridPoll onItemPress={handleGridItemPress} onPollsLoaded={handlePollsLoaded} />;
       default:
         return null;
     }
-  }, [handleGridItemPress, handlePollsLoaded, refreshTrigger, mappedBadges]);
+  }, [handleGridItemPress, handlePollsLoaded, mappedBadges]);
 
   const handleIndexChange = useCallback((index: number) => {
     setIndex(index);

@@ -25,6 +25,7 @@ import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 
 import { useAppContext } from "@/context/AppContext";
 import { useAuthContext } from "@/context/AuthContext";
+import { castVote } from "@/api/client";
 
 import { voteNumberHotorNot } from "@/utils/scripts/voteNumber";
 import CommentIcon from "@/assets/icons/comment.svg";
@@ -199,7 +200,7 @@ const HotOrNot = memo(
       return Genders.Others;
     }, [userData?.gender]);
 
-    const handleVoteHot = useCallback(() => {
+    const handleVoteHot = useCallback(async () => {
       // Store voted choice in local state
       setVotedChoiceState(HotOrNotEnums.HOT);
 
@@ -220,9 +221,19 @@ const HotOrNot = memo(
         value: HotOrNotEnums.HOT,
       });
       handleCommonEvents();
-    }, [checkMajorityAndShowAnimation, getVoteGenderKey]);
 
-    const handleVoteNot = useCallback(() => {
+      // Send vote to backend
+      try {
+        await castVote({
+          pollId: item.id,
+          choice: { choice: 'HOT' },
+        });
+      } catch (error) {
+        console.error('Failed to submit HOT vote:', error);
+      }
+    }, [checkMajorityAndShowAnimation, getVoteGenderKey, item.id]);
+
+    const handleVoteNot = useCallback(async () => {
       // Store voted choice in local state
       setVotedChoiceState(HotOrNotEnums.NOT);
 
@@ -243,7 +254,17 @@ const HotOrNot = memo(
         value: HotOrNotEnums.NOT,
       });
       handleCommonEvents();
-    }, [checkMajorityAndShowAnimation, getVoteGenderKey]);
+
+      // Send vote to backend
+      try {
+        await castVote({
+          pollId: item.id,
+          choice: { choice: 'NOT' },
+        });
+      } catch (error) {
+        console.error('Failed to submit NOT vote:', error);
+      }
+    }, [checkMajorityAndShowAnimation, getVoteGenderKey, item.id]);
 
     const handleCommonEvents = () => {
       if (Platform.OS === "ios" && !isVoted) {

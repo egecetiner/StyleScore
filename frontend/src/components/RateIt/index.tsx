@@ -20,6 +20,7 @@ import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 import { useAppContext } from "@/context/AppContext";
 import { useAuthContext } from "@/context/AuthContext";
 import { Genders } from "@/utils/types";
+import { castVote } from "@/api/client";
 
 import { voteNumberRateIt } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
@@ -159,7 +160,7 @@ const RateIt = memo(
       return Genders.Others;
     }, [userData?.gender]);
 
-    const handleVote = useCallback(() => {
+    const handleVote = useCallback(async () => {
       if (Platform.OS === "ios" && !isVoted) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
@@ -196,11 +197,21 @@ const RateIt = memo(
 
           return newState;
         });
+
+        // Send vote to backend
+        try {
+          await castVote({
+            pollId: item.id,
+            choice: { ratings: [{ mediaIndex: 0, score: selectedStars }] },
+          });
+        } catch (error) {
+          console.error('Failed to submit RateIt vote:', error);
+        }
       }
       setIsVoted(true);
       // calculateVotes triggered by effect
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [resultGender, selectedStars, checkMajorityAndShowAnimation, getVoteGenderKey]);
+    }, [resultGender, selectedStars, checkMajorityAndShowAnimation, getVoteGenderKey, item.id]);
 
     const memoizedProgressChart = useMemo(
       () => (

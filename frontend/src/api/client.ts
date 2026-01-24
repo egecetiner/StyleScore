@@ -494,7 +494,7 @@ export const getDiscoverFeed = async (cursor?: string, limit = 20, type?: string
 
 export interface VoteParams {
     pollId: string;
-    choice: string;
+    choice: any;  // HotOrNotChoice | BestPieceChoice | RateItChoice | CompetitionChoice
     score?: number; // For RATE_IT polls
 }
 
