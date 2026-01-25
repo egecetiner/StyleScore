@@ -258,7 +258,9 @@ export default function PollsComponent() {
           <RefreshControl
             refreshing={isRefetching}
             onRefresh={() => refetch()}
-            progressViewOffset={90}
+            progressViewOffset={totalHeaderHeight + 20}
+            colors={[text]}
+            tintColor={text}
           />
         }
       />
