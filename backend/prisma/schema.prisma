@@ -29,6 +29,7 @@ model User {
   // Stylist Points System
   stylistPoints   Int       @default(0)
   votesCount      Int       @default(0) // For 2x multiplier tracking
+  votedPolls      String[]  @default([]) // Denormalized list of voted poll IDs
   
   // Status
   isBlocked       Boolean   @default(false)

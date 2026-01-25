@@ -1,7 +1,7 @@
 import { Text, StyleSheet, useWindowDimensions, View } from "react-native";
 import { TabView } from "react-native-tab-view";
 import { useCallback, useState, useMemo } from "react";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import Hamburger from "@/assets/icons/hamburger.svg";
@@ -18,6 +18,7 @@ import { userData as mockUserData } from "@/utils/mockData";
 import { Poll } from "@/utils/types";
 
 import GridPoll from "@/components/Polls/GridPoll";
+import VotedPollsGrid from "@/components/Polls/VotedPollsGrid";
 import ProfileHeader from "../../Headers/ProfileHeader";
 import ProfileRow from "./ProfileRow";
 import ProfileTabBar from "./ProfileTabBar";
@@ -47,9 +48,19 @@ export default function ProfileComponent() {
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   // Store polls from GridPoll to use in feed view
   const [userPolls, setUserPolls] = useState<Poll[]>([]);
-  // Note: Removed useFocusEffect that was forcing refetch on every focus
-  // TanStack Query already handles caching with staleTime (2min) and gcTime (10min)
-  // Poll creation triggers refresh via queryClient.invalidateQueries in useCreatePoll
+
+  // Reset tab to outfits (index 0) when leaving profile screen
+  // This ensures votes tab fetches fresh data when user swipes to it after returning
+  useFocusEffect(
+    useCallback(() => {
+      // On focus: do nothing special
+      return () => {
+        // On blur (leaving profile): reset to outfits tab
+        setIndex(0);
+        setViewMode("grid");
+      };
+    }, [])
+  );
 
   // Callback when GridPoll loads/updates polls
   const handlePollsLoaded = useCallback((polls: Poll[]) => {
@@ -98,11 +109,11 @@ export default function ProfileComponent() {
       case "badges":
         return <BadgesList badges={mappedBadges} />;
       case "votes":
-        return <GridPoll onItemPress={handleGridItemPress} onPollsLoaded={handlePollsLoaded} />;
+        return <VotedPollsGrid onItemPress={handleGridItemPress} onPollsLoaded={handlePollsLoaded} isActive={index === 2} />;
       default:
         return null;
     }
-  }, [handleGridItemPress, handlePollsLoaded, mappedBadges]);
+  }, [handleGridItemPress, handlePollsLoaded, mappedBadges, index]);
 
   const handleIndexChange = useCallback((index: number) => {
     setIndex(index);

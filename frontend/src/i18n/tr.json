@@ -11,6 +11,7 @@
   "select": "Seç",
   "touchUpload": "Yüklemek için dokunun",
   "noPostsYet": "Henüz gönderi yok",
+  "noVotedPollsYet": "Henüz oy verilen anket yok",
   "videoTimeLimit": "- Video 30 saniyeden uzun olamaz.",
   "videoSizeLimit": "- Video boyutu 50 MB'ı geçemez.",
   "photoSizeLimit": "- Fotoğraf boyutu 10 MB'ı geçemez.",

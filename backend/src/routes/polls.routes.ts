@@ -76,6 +76,25 @@ export async function pollRoutes(fastify: FastifyInstance): Promise<void> {
         }
     );
 
+    // Get polls that a user has voted on
+    fastify.get(
+        '/user/:id/voted',
+        { preHandler: [validateParams(idParamSchema), validateQuery(feedQuerySchema as any)] },
+        async (request, reply) => {
+            const { id } = request.params as { id: string };
+            const { cursor, limit } = request.query as { cursor?: string; limit?: number };
+
+            const result = await voteService.getVotedPollsByUser(id, cursor, limit);
+
+            return reply.send({
+                success: true,
+                data: result.polls,
+                nextCursor: result.nextCursor,
+                hasMore: result.nextCursor !== null,
+            });
+        }
+    );
+
     // Vote on a poll
     fastify.post(
         '/:id/vote',

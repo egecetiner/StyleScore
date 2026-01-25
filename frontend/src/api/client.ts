@@ -449,6 +449,37 @@ export const deletePoll = async (pollId: string): Promise<void> => {
     }
 };
 
+/**
+ * Get polls that a user has voted on
+ */
+export const getVotedPolls = async (userId: string, cursor?: string, limit = 20): Promise<{
+    data: PollResponse[];
+    nextCursor: string | null;
+    hasMore: boolean;
+}> => {
+    const headers = await getHeaders();
+    const params = new URLSearchParams();
+    if (cursor) params.append('cursor', cursor);
+    if (limit) params.append('limit', limit.toString());
+
+    const response = await fetch(`${API_URL}/polls/user/${userId}/voted?${params.toString()}`, {
+        method: 'GET',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to fetch voted polls');
+    }
+
+    const json = await response.json();
+    return {
+        data: json.data,
+        nextCursor: json.nextCursor,
+        hasMore: json.hasMore,
+    };
+};
+
 // ============ FEED API ============
 
 export interface FeedItem extends PollResponse {

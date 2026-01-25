@@ -43,9 +43,14 @@ export function useCastVote() {
 
             return { previousFeedData, pollId: variables.pollId };
         },
-        onSuccess: (_, variables) => {
+        onSuccess: (_, variables, context) => {
             // Invalidate the specific poll to get updated vote count
             queryClient.invalidateQueries({ queryKey: queryKeys.polls.byId(variables.pollId) });
+            // Invalidate voted polls cache so votes tab updates
+            queryClient.invalidateQueries({
+                queryKey: ['polls', 'voted'],
+                refetchType: 'none' // Don't refetch immediately, just mark as stale
+            });
             // Don't invalidate feed - let the optimistic update stand until next natural fetch
         },
         onError: (error, variables, context) => {

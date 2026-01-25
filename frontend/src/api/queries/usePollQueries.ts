@@ -3,6 +3,7 @@ import { queryKeys } from './queryKeys';
 import {
     createPoll,
     getUserPolls,
+    getVotedPolls,
     getPollById,
     deletePoll,
     uploadMedia,
@@ -182,6 +183,47 @@ export function useInvalidateUserPolls() {
             queryClient.invalidateQueries({ queryKey: queryKeys.polls.byUser(userId) });
         } else {
             queryClient.invalidateQueries({ queryKey: queryKeys.polls.all });
+        }
+    };
+}
+
+/**
+ * Hook to fetch polls that a user has voted on with infinite scrolling support
+ * staleTime: 0 ensures fresh data every time votes tab is viewed
+ * gcTime keeps cache for instant display while refetching
+ */
+export function useVotedPolls(userId: string | undefined, pageSize = 12) {
+    return useInfiniteQuery({
+        queryKey: queryKeys.polls.votedByUser(userId || ''),
+        queryFn: async ({ pageParam }) => {
+            if (!userId) throw new Error('User ID is required');
+            return getVotedPolls(userId, pageParam, pageSize);
+        },
+        initialPageParam: undefined as string | undefined,
+        getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.nextCursor : undefined,
+        enabled: !!userId,
+        staleTime: 0, // Always refetch when tab is viewed - best for frequently changing data
+        gcTime: 10 * 60 * 1000, // Keep cache for 10 min for instant display
+    });
+}
+
+/**
+ * Helper to get all voted polls from infinite query data
+ */
+export function getAllVotedPollsFromInfiniteData(data: ReturnType<typeof useVotedPolls>['data']): Poll[] {
+    if (!data?.pages) return [];
+    return data.pages.flatMap(page => page.data.map(transformPollResponse));
+}
+
+/**
+ * Hook to invalidate voted polls cache
+ */
+export function useInvalidateVotedPolls() {
+    const queryClient = useQueryClient();
+
+    return (userId?: string) => {
+        if (userId) {
+            queryClient.invalidateQueries({ queryKey: queryKeys.polls.votedByUser(userId) });
         }
     };
 }

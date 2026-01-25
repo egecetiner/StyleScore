@@ -11,6 +11,7 @@ export const queryKeys = {
     polls: {
         all: ['polls'] as const,
         byUser: (userId: string) => [...queryKeys.polls.all, 'user', userId] as const,
+        votedByUser: (userId: string) => [...queryKeys.polls.all, 'voted', userId] as const,
         byId: (pollId: string) => [...queryKeys.polls.all, pollId] as const,
         feed: () => [...queryKeys.polls.all, 'feed'] as const,
     },

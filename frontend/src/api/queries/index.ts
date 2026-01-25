@@ -22,6 +22,9 @@ export {
     useUploadMedia,
     getAllPollsFromInfiniteData,
     useInvalidateUserPolls,
+    useVotedPolls,
+    getAllVotedPollsFromInfiniteData,
+    useInvalidateVotedPolls,
 } from './usePollQueries';
 
 // Re-export feed query hooks

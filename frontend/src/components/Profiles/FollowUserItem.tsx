@@ -83,7 +83,7 @@ function FollowUserItem({
         if (buttonLabel) return buttonLabel;
         return isFollowing ? t("unfollow") : t("follow");
     };
-
+    console.log(user)
     return (
         <Pressable
             style={[styles.container, { backgroundColor }]}

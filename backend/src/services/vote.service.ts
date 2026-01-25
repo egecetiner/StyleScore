@@ -100,16 +100,20 @@ export async function castVote(
             },
         });
 
-        // Update user stats if points earned
+        // Update user stats and votedPolls
+        const userUpdateData: any = {
+            votedPolls: { push: pollId }
+        };
+
         if (pointsEarned > 0) {
-            await tx.user.update({
-                where: { id: voterId },
-                data: {
-                    stylistPoints: { increment: pointsEarned },
-                    votesCount: { increment: 1 },
-                },
-            });
+            userUpdateData.stylistPoints = { increment: pointsEarned };
+            userUpdateData.votesCount = { increment: 1 };
         }
+
+        await tx.user.update({
+            where: { id: voterId },
+            data: userUpdateData
+        });
 
         // Update competition scores if applicable
         if (poll.type === 'COMPETITION') {
@@ -583,4 +587,46 @@ async function updatePopularityScore(pollId: string, tx: any): Promise<void> {
         where: { id: pollId },
         data: { popularityScore: score },
     });
+}
+
+/**
+ * Get polls that a user has voted on
+ * Returns polls with full media data, ordered by vote creation time (most recent first)
+ */
+export async function getVotedPollsByUser(
+    userId: string,
+    cursor?: string,
+    limit = 20
+): Promise<{ polls: any[]; nextCursor: string | null }> {
+    // Get votes with their associated polls
+    const votes = await prisma.vote.findMany({
+        where: { voterId: userId },
+        include: {
+            poll: {
+                include: {
+                    media: { orderBy: { order: 'asc' } },
+                    creator: {
+                        select: { id: true, username: true, avatarUrl: true },
+                    },
+                },
+            },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: limit + 1,
+        ...(cursor && {
+            cursor: { id: cursor },
+            skip: 1,
+        }),
+    });
+
+    const hasMore = votes.length > limit;
+    const items = hasMore ? votes.slice(0, -1) : votes;
+
+    // Extract polls from votes
+    const polls = items.map(vote => vote.poll);
+
+    return {
+        polls,
+        nextCursor: hasMore ? items[items.length - 1].id : null,
+    };
 }
