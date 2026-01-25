@@ -34,6 +34,7 @@ export default function ProfileComponent() {
   const layout = useWindowDimensions();
 
   const [index, setIndex] = useState(0);
+  const [tabKey, setTabKey] = useState(0);
   const [routes] = useState([
     { key: "outfits", icon: GridIcon, activeIcon: GridFilledIcon },
     { key: "badges", icon: TrophyIcon, activeIcon: TrophyFilledIcon },
@@ -49,16 +50,14 @@ export default function ProfileComponent() {
   // Store polls from GridPoll to use in feed view
   const [userPolls, setUserPolls] = useState<Poll[]>([]);
 
-  // Reset tab to outfits (index 0) when leaving profile screen
-  // This ensures votes tab fetches fresh data when user swipes to it after returning
+  // Reset tab to outfits (index 0) when entering profile screen
+  // Increment tabKey to force TabView remount without animation
   useFocusEffect(
     useCallback(() => {
-      // On focus: do nothing special
-      return () => {
-        // On blur (leaving profile): reset to outfits tab
-        setIndex(0);
-        setViewMode("grid");
-      };
+      // On focus (entering profile): reset to outfits tab instantly
+      setIndex(0);
+      setViewMode("grid");
+      setTabKey(prev => prev + 1); // Force remount for instant switch
     }, [])
   );
 
@@ -143,6 +142,7 @@ export default function ProfileComponent() {
         </Text>
 
         <TabView
+          key={tabKey}
           lazy
           swipeEnabled
           removeClippedSubviews

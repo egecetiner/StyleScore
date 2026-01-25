@@ -2,6 +2,7 @@ import { useMutation, useQueryClient, InfiniteData } from '@tanstack/react-query
 import { useCallback } from 'react';
 import { queryKeys } from './queryKeys';
 import { castVote, VoteParams, FeedResult } from '../client';
+import { useAuthContext } from '@/context/AuthContext';
 
 /**
  * Hook to cast a vote on a poll
@@ -9,6 +10,7 @@ import { castVote, VoteParams, FeedResult } from '../client';
  */
 export function useCastVote() {
     const queryClient = useQueryClient();
+    const { userData } = useAuthContext();
 
     return useMutation({
         mutationFn: (data: VoteParams) => castVote(data),
@@ -48,11 +50,13 @@ export function useCastVote() {
         onSuccess: (_, variables, context) => {
             // Invalidate the specific poll to get updated vote count
             queryClient.invalidateQueries({ queryKey: queryKeys.polls.byId(variables.pollId) });
-            // Invalidate voted polls cache so votes tab updates
-            queryClient.invalidateQueries({
-                queryKey: ['polls', 'voted'],
-                refetchType: 'none' // Don't refetch immediately, just mark as stale
-            });
+            // Invalidate voted polls cache with correct query key so votes tab updates
+            if (userData?.id) {
+                queryClient.invalidateQueries({
+                    queryKey: queryKeys.polls.votedByUser(userData.id),
+                    refetchType: 'none' // Don't refetch immediately, just mark as stale
+                });
+            }
             // Don't invalidate feed - let the optimistic update stand until next natural fetch
         },
         onError: (error, variables, context) => {
