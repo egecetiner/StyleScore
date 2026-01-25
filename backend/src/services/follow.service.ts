@@ -133,7 +133,7 @@ export async function getFollowers(
     cursor?: string,
     limit = 20
 ): Promise<{
-    users: Array<{ id: string; username: string; avatarUrl: string | null; isFollowing: boolean }>;
+    users: Array<{ id: string; username: string; avatarUrl: string | null; bio: string | null; isFollowing: boolean }>;
     nextCursor: string | null;
 }> {
     const follows = await prisma.follow.findMany({
@@ -144,6 +144,7 @@ export async function getFollowers(
                     id: true,
                     username: true,
                     avatarUrl: true,
+                    bio: true,
                 },
             },
         },
@@ -198,7 +199,7 @@ export async function getFollowing(
     cursor?: string,
     limit = 20
 ): Promise<{
-    users: Array<{ id: string; username: string; avatarUrl: string | null; isFollowing: boolean }>;
+    users: Array<{ id: string; username: string; avatarUrl: string | null; bio: string | null; isFollowing: boolean }>;
     nextCursor: string | null;
 }> {
     const follows = await prisma.follow.findMany({
@@ -209,6 +210,7 @@ export async function getFollowing(
                     id: true,
                     username: true,
                     avatarUrl: true,
+                    bio: true,
                 },
             },
         },

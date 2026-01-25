@@ -1,4 +1,4 @@
-import React, { memo, useState } from "react";
+import React, { memo, useState, useEffect } from "react";
 import { View, Text, StyleSheet, Pressable, ActivityIndicator } from "react-native";
 import { Image } from "expo-image";
 import { router } from "expo-router";
@@ -13,7 +13,7 @@ interface FollowUserItemProps {
         id: string;
         username: string;
         avatarUrl?: string | null;
-        bio?: string;
+        bio?: string | null;
         isFollowing?: boolean;
     };
     showFollowButton?: boolean;
@@ -44,6 +44,11 @@ function FollowUserItem({
     // Use local optimistic state for better UX
     const [isFollowing, setIsFollowing] = useState(user.isFollowing ?? following);
     const isLoading = followMutation.isPending || unfollowMutation.isPending;
+
+    // Sync local state with prop changes (when cache is invalidated and new data arrives)
+    useEffect(() => {
+        setIsFollowing(user.isFollowing ?? following);
+    }, [user.isFollowing, following, user.id]);
 
     const isSelf = currentUser?.uid === user.id;
     const shouldShowFollowButton = showFollowButton && !isSelf;
@@ -83,7 +88,7 @@ function FollowUserItem({
         if (buttonLabel) return buttonLabel;
         return isFollowing ? t("unfollow") : t("follow");
     };
-    console.log(user)
+
     return (
         <Pressable
             style={[styles.container, { backgroundColor }]}

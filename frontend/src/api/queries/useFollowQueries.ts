@@ -11,6 +11,7 @@ export interface FollowUser {
     id: string;
     username: string;
     avatarUrl: string | null;
+    bio?: string | null;
     isFollowing: boolean;
 }
 
@@ -62,6 +63,7 @@ export function useFollowUser() {
             // Cancel outgoing refetches
             await queryClient.cancelQueries({ queryKey: queryKeys.user.profile() });
             await queryClient.cancelQueries({ queryKey: queryKeys.user.byId(followedUserId) });
+            await queryClient.cancelQueries({ queryKey: queryKeys.follows.all });
 
             // Snapshot previous values
             const previousProfile = queryClient.getQueryData(queryKeys.user.profile());
@@ -83,6 +85,26 @@ export function useFollowUser() {
                 };
             });
 
+            // Optimistically update ALL infinite query caches for followers/following lists
+            // This updates the isFollowing status for the user across all cached lists
+            queryClient.setQueriesData(
+                { queryKey: queryKeys.follows.all },
+                (old: any) => {
+                    if (!old?.pages) return old;
+                    return {
+                        ...old,
+                        pages: old.pages.map((page: any) => ({
+                            ...page,
+                            data: page.data.map((user: FollowUser) =>
+                                user.id === followedUserId
+                                    ? { ...user, isFollowing: true }
+                                    : user
+                            )
+                        }))
+                    };
+                }
+            );
+
             return { previousProfile, previousTargetProfile, followedUserId };
         },
         onError: (err, followedUserId, context) => {
@@ -93,11 +115,36 @@ export function useFollowUser() {
             if (context?.previousTargetProfile) {
                 queryClient.setQueryData(queryKeys.user.byId(followedUserId), context.previousTargetProfile);
             }
+            // Rollback infinite query caches
+            queryClient.setQueriesData(
+                { queryKey: queryKeys.follows.all },
+                (old: any) => {
+                    if (!old?.pages) return old;
+                    return {
+                        ...old,
+                        pages: old.pages.map((page: any) => ({
+                            ...page,
+                            data: page.data.map((user: FollowUser) =>
+                                user.id === followedUserId
+                                    ? { ...user, isFollowing: false }
+                                    : user
+                            )
+                        }))
+                    };
+                }
+            );
         },
         onSettled: (_, __, followedUserId) => {
-            // Refetch to ensure consistency
-            queryClient.refetchQueries({ queryKey: queryKeys.follows.following(queryClient.getQueryData<any>(queryKeys.user.profile())?.id || '') });
+            // Get current user ID
+            const currentUserId = queryClient.getQueryData<any>(queryKeys.user.profile())?.id || '';
+
+            // Invalidate followers list for the user we just followed (we're now in their followers)
             queryClient.invalidateQueries({ queryKey: queryKeys.follows.followers(followedUserId) });
+
+            // Invalidate our own following list
+            queryClient.invalidateQueries({ queryKey: queryKeys.follows.following(currentUserId) });
+
+            // Invalidate feed
             queryClient.invalidateQueries({ queryKey: queryKeys.polls.feed() });
         },
     });
@@ -115,6 +162,7 @@ export function useUnfollowUser() {
             // Cancel outgoing refetches
             await queryClient.cancelQueries({ queryKey: queryKeys.user.profile() });
             await queryClient.cancelQueries({ queryKey: queryKeys.user.byId(unfollowedUserId) });
+            await queryClient.cancelQueries({ queryKey: queryKeys.follows.all });
 
             // Snapshot previous values
             const previousProfile = queryClient.getQueryData(queryKeys.user.profile());
@@ -136,6 +184,26 @@ export function useUnfollowUser() {
                 };
             });
 
+            // Optimistically update ALL infinite query caches for followers/following lists
+            // This updates the isFollowing status for the user across all cached lists
+            queryClient.setQueriesData(
+                { queryKey: queryKeys.follows.all },
+                (old: any) => {
+                    if (!old?.pages) return old;
+                    return {
+                        ...old,
+                        pages: old.pages.map((page: any) => ({
+                            ...page,
+                            data: page.data.map((user: FollowUser) =>
+                                user.id === unfollowedUserId
+                                    ? { ...user, isFollowing: false }
+                                    : user
+                            )
+                        }))
+                    };
+                }
+            );
+
             return { previousProfile, previousTargetProfile, unfollowedUserId };
         },
         onError: (err, unfollowedUserId, context) => {
@@ -146,11 +214,36 @@ export function useUnfollowUser() {
             if (context?.previousTargetProfile) {
                 queryClient.setQueryData(queryKeys.user.byId(unfollowedUserId), context.previousTargetProfile);
             }
+            // Rollback infinite query caches
+            queryClient.setQueriesData(
+                { queryKey: queryKeys.follows.all },
+                (old: any) => {
+                    if (!old?.pages) return old;
+                    return {
+                        ...old,
+                        pages: old.pages.map((page: any) => ({
+                            ...page,
+                            data: page.data.map((user: FollowUser) =>
+                                user.id === unfollowedUserId
+                                    ? { ...user, isFollowing: true }
+                                    : user
+                            )
+                        }))
+                    };
+                }
+            );
         },
         onSettled: (_, __, unfollowedUserId) => {
-            // Refetch to ensure consistency
-            queryClient.refetchQueries({ queryKey: queryKeys.follows.following(queryClient.getQueryData<any>(queryKeys.user.profile())?.id || '') });
+            // Get current user ID
+            const currentUserId = queryClient.getQueryData<any>(queryKeys.user.profile())?.id || '';
+
+            // Invalidate followers list for the user we just unfollowed
             queryClient.invalidateQueries({ queryKey: queryKeys.follows.followers(unfollowedUserId) });
+
+            // Invalidate our own following list
+            queryClient.invalidateQueries({ queryKey: queryKeys.follows.following(currentUserId) });
+
+            // Invalidate feed
             queryClient.invalidateQueries({ queryKey: queryKeys.polls.feed() });
         },
     });
