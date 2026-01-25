@@ -59,7 +59,6 @@ const HotOrNot = memo(
     const [isVoted, setIsVoted] = useState(false);
     const [showPointsAnimation, setShowPointsAnimation] = useState(false);
     const [pointsEarned, setPointsEarned] = useState(0); // State for dynamic points
-    const { t } = useTranslation();
     const { incrementVoteCount, voteCount } = useAppContext();
     const [localVotes, setLocalVotes] = useState(item.votes);
     const [votedChoice, setVotedChoiceState] = useState<HotOrNotEnums | undefined>(
@@ -78,7 +77,10 @@ const HotOrNot = memo(
     // Reset state when item.id changes (FlashList recycling fix)
     useEffect(() => {
       // Reset all vote-related state when component is recycled for a different item
-      setIsVoted(item.hasVoted && (item.votedChoice === 'HOT' || item.votedChoice === 'NOT'));
+      const isHot = item.votedChoice === 'HOT' || item.votedChoice === HotOrNotEnums.HOT;
+      const isNot = item.votedChoice === 'NOT' || item.votedChoice === HotOrNotEnums.NOT;
+
+      setIsVoted(item.hasVoted && (isHot || isNot));
       setVotedChoiceState(item.votedChoice as HotOrNotEnums | undefined);
       setShowPointsAnimation(false);
       setPointsEarned(0);
@@ -86,8 +88,11 @@ const HotOrNot = memo(
 
     // Sync votedChoice from item when component remounts with cached data
     useEffect(() => {
-      // Only sync if hasVoted is true AND votedChoice is a valid HotOrNot enum (HOT or NOT string)
-      if (item.hasVoted && (item.votedChoice === 'HOT' || item.votedChoice === 'NOT') && item.votedChoice !== votedChoice) {
+      // Only sync if hasVoted is true AND votedChoice is a valid HotOrNot enum
+      const isHot = item.votedChoice === 'HOT' || item.votedChoice === HotOrNotEnums.HOT;
+      const isNot = item.votedChoice === 'NOT' || item.votedChoice === HotOrNotEnums.NOT;
+
+      if (item.hasVoted && (isHot || isNot) && item.votedChoice !== votedChoice) {
         setVotedChoiceState(item.votedChoice as HotOrNotEnums);
         setIsVoted(true);
       }
@@ -119,8 +124,11 @@ const HotOrNot = memo(
     }, [voteData.positions, positionAnims]);
 
     useEffect(() => {
-      // Only set isVoted if hasVoted is true AND votedChoice is a valid HotOrNot enum (HOT or NOT)
-      if (item.hasVoted && (item.votedChoice === 'HOT' || item.votedChoice === 'NOT')) {
+      // Only set isVoted if hasVoted is true AND votedChoice is a valid HotOrNot enum
+      const isHot = item.votedChoice === 'HOT' || item.votedChoice === HotOrNotEnums.HOT;
+      const isNot = item.votedChoice === 'NOT' || item.votedChoice === HotOrNotEnums.NOT;
+
+      if (item.hasVoted && (isHot || isNot)) {
         // Daha önce oy verilmişse
         setIsVoted(true);
         setVotedChoiceState(item.votedChoice as HotOrNotEnums);
