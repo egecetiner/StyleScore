@@ -21,6 +21,7 @@ import { useAppContext } from "@/context/AppContext";
 import { useAuthContext } from "@/context/AuthContext";
 import { Genders } from "@/utils/types";
 import { castVote } from "@/api/client";
+import { useUpdateVoteCache } from "@/api/queries";
 
 import { voteNumberRateIt } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
@@ -65,20 +66,43 @@ const RateIt = memo(
       setLocalVotes(item.votes);
     }, [item.votes]);
 
+    // Reset state when item.id changes (FlashList recycling fix)
+    useEffect(() => {
+      // Reset all vote-related state when component is recycled for a different item
+      const hasValidVote = item.hasVoted && typeof item.votedChoice === 'number' && item.votedChoice > 0;
+      setIsVoted(hasValidVote);
+      setSelectedStars(hasValidVote ? item.votedChoice : 0);
+      setShowPointsAnimation(false);
+      setPointsEarned(0);
+      setScore(0);
+    }, [item.id]);
+
+    // Sync selectedStars from item when component remounts with cached data
+    useEffect(() => {
+      // Only sync if hasVoted is true AND votedChoice is valid
+      if (item.hasVoted && item.votedChoice !== undefined && typeof item.votedChoice === 'number') {
+        if (item.votedChoice !== selectedStars && item.votedChoice > 0) {
+          setSelectedStars(item.votedChoice);
+          setIsVoted(true);
+        }
+      }
+    }, [item.hasVoted, item.votedChoice, item.id]);
+
     const posthog = usePostHog();
+    const updateVoteCache = useUpdateVoteCache();
 
     useEffect(() => {
-      if (item.votedChoice) {
+      // Only set isVoted if hasVoted is true AND votedChoice is a valid number > 0
+      if (item.hasVoted && typeof item.votedChoice === 'number' && item.votedChoice > 0) {
         // Daha önce oy verilmişse
         setIsVoted(true);
         calculateVotes(resultGender);
       } else if (!isVoteRequired) {
-        // Oy zorunlu değilse
-        setIsVoted(true);
+        // Oy zorunlu değilse - sadece sonuçları göster, isVoted değiştirme
         calculateVotes(resultGender);
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [item.votedChoice, isVoteRequired, resultGender, localVotes]);
+    }, [item.hasVoted, item.votedChoice, isVoteRequired, resultGender, localVotes]);
 
     const handlePress = useCallback((index: number) => {
       if (Platform.OS === "ios") {
@@ -197,6 +221,9 @@ const RateIt = memo(
 
           return newState;
         });
+
+        // Update query cache for persistence across remounts
+        updateVoteCache(item.id, selectedStars);
 
         // Send vote to backend
         try {

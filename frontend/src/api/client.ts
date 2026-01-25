@@ -484,6 +484,7 @@ export const getVotedPolls = async (userId: string, cursor?: string, limit = 20)
 
 export interface FeedItem extends PollResponse {
     hasVoted?: boolean;
+    votedChoice?: any; // User's vote choice, preserved for state restoration
     votes?: any; // Vote statistics in frontend-compatible format from backend
 }
 

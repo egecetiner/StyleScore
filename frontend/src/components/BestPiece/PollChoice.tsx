@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { BestPiecePollChoiceProps } from "@/utils/types";
 import { Text, Animated, TouchableOpacity } from "react-native";
 import { styles } from "./BestPiece.styles";
@@ -16,10 +16,17 @@ const PollChoice = ({
   votedChoice
 }: BestPiecePollChoiceProps) => {
   // votedChoice can be the index (number) or sometimes an array from API
-  const initialSelected = typeof votedChoice === 'number' ? votedChoice === index : false;
-  const [isSelected, setIsSelected] = useState(initialSelected);
+  const [isSelected, setIsSelected] = useState(() =>
+    typeof votedChoice === 'number' ? votedChoice === index : false
+  );
   const [isPressing, setIsPressing] = useState(false);
   const currentLanguage = i18n.language;
+
+  // Sync isSelected with votedChoice prop when it changes (FlashList recycling fix)
+  useEffect(() => {
+    const shouldBeSelected = typeof votedChoice === 'number' ? votedChoice === index : false;
+    setIsSelected(shouldBeSelected);
+  }, [votedChoice, index]);
 
   // Keep layoutCondition stable - only depends on positionAnim and percentage
   // This prevents animation flicker when isSelected changes

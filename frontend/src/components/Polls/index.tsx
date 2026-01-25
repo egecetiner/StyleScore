@@ -247,7 +247,7 @@ export default function PollsComponent() {
         contentContainerStyle={styles.listStyle}
         // @ts-ignore - FlashList specific prop
         estimatedItemSize={400}
-        drawDistance={400}
+        drawDistance={2500}
         estimatedListSize={{
           height: SCREEN_HEIGHT,
           width: SCREEN_WIDTH

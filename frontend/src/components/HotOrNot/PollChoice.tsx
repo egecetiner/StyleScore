@@ -1,7 +1,7 @@
 import { Animated, View, Text, TouchableOpacity } from "react-native";
 import { styles } from "./HotOrNot.styles";
 import { HotOrNotEnums, HotOrNotPollChoiceTypes } from "../../utils/types";
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import i18n from "@/i18n";
 import { useTranslation } from "react-i18next";
@@ -17,13 +17,17 @@ const PollChoice = ({
 }: HotOrNotPollChoiceTypes) => {
   const { t } = useTranslation();
   // votedChoice is the type that was voted (HOT or NOT)
-  const initialSelected = votedChoice === type;
-  const [isSelected, setIsSelected] = useState(initialSelected);
+  const [isSelected, setIsSelected] = useState(() => votedChoice === type);
   const [isPressing, setIsPressing] = useState(false);
   const text = useThemeColor("text");
   const pollChoiceBackground = useThemeColor("pollChoiceBackground");
   const hotLayout = useThemeColor("hotLayoutColor");
   const currentLanguage = i18n.language;
+
+  // Sync isSelected with votedChoice prop when it changes (FlashList recycling fix)
+  useEffect(() => {
+    setIsSelected(votedChoice === type);
+  }, [votedChoice, type]);
 
   const containerStyleCondition = useMemo(
     () => ({

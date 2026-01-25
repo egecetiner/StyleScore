@@ -173,8 +173,8 @@ export default function ProfileFeedList({
                 extraData={visibleItemIds}
                 initialNumToRender={Math.max(initialScrollIndex + 2, 5)}
                 maxToRenderPerBatch={5}
-                windowSize={3}
-                removeClippedSubviews={true}
+                windowSize={15}
+                removeClippedSubviews={false}
                 onScrollToIndexFailed={onScrollToIndexFailed}
             />
 

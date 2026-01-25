@@ -20,6 +20,7 @@ import { useAppContext } from "@/context/AppContext";
 import { useAuthContext } from "@/context/AuthContext";
 import { Genders } from "@/utils/types";
 import { castVote } from "@/api/client";
+import { useUpdateVoteCache } from "@/api/queries";
 
 import { voteNumberBestPiece } from "@/utils/scripts/voteNumber";
 import { useTranslation } from "react-i18next";
@@ -68,7 +69,29 @@ const BestPiece = memo(
       setLocalVotes(item.votes);
     }, [item.votes]);
 
+    // Reset state when item.id changes (FlashList recycling fix)
+    useEffect(() => {
+      // Reset all vote-related state when component is recycled for a different item
+      const hasValidVote = item.hasVoted && typeof item.votedChoice === 'number';
+      setIsVoted(hasValidVote);
+      setVotedIndex(hasValidVote ? item.votedChoice : undefined);
+      setShowPointsAnimation(false);
+      setPointsEarned(0);
+    }, [item.id]);
+
+    // Sync votedIndex from item when component remounts with cached data
+    useEffect(() => {
+      // Only sync if hasVoted is true AND votedChoice is valid
+      if (item.hasVoted && item.votedChoice !== undefined && item.votedChoice !== null && typeof item.votedChoice === 'number') {
+        if (item.votedChoice !== votedIndex) {
+          setVotedIndex(item.votedChoice);
+          setIsVoted(true);
+        }
+      }
+    }, [item.hasVoted, item.votedChoice, item.id]);
+
     const posthog = usePostHog();
+    const updateVoteCache = useUpdateVoteCache();
 
     const [isVoted, setIsVoted] = useState(false);
     const [showPointsAnimation, setShowPointsAnimation] = useState(false);
@@ -97,23 +120,21 @@ const BestPiece = memo(
     }, [voteData.positions, positionAnims]);
 
     useEffect(() => {
-      if (item.votedChoice !== undefined && item.votedChoice !== null) {
+      // Only set isVoted if hasVoted is true AND votedChoice is a valid index (number including 0 is valid)
+      if (item.hasVoted && typeof item.votedChoice === 'number') {
         // Daha önce oy verilmişse
         setIsVoted(true);
-        if (typeof item.votedChoice === 'number') {
-          setVotedIndex(item.votedChoice);
-        }
+        setVotedIndex(item.votedChoice);
         calculateVotes(resultGender);
       } else if (!isVoteRequired) {
-        // Oy zorunlu değilse
-        setIsVoted(true);
+        // Oy zorunlu değilse - sadece sonuçları göster, isVoted değiştirme
         calculateVotes(resultGender);
       } else if (isVoted) {
         // Yeni oy verildi
         calculateVotes(resultGender);
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [item.votedChoice, isVoteRequired, resultGender, localVotes, isVoted]);
+    }, [item.hasVoted, item.votedChoice, isVoteRequired, resultGender, localVotes, isVoted]);
 
     const calculateVotes = useCallback(
       (gender: string[]) => {
@@ -231,6 +252,9 @@ const BestPiece = memo(
 
           // Store voted index in local state
           setVotedIndex(index);
+
+          // Update query cache for persistence across remounts
+          updateVoteCache(item.id, index);
 
           // Send vote to backend
           try {

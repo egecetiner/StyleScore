@@ -182,6 +182,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const auth = getAuth();
     await signOut(auth);
     setUserData(null);
+    lastFetchedUserId.current = null;
+    // Clear ALL query cache to prevent old user's data from appearing for new user
+    queryClient.clear();
   };
 
   const reloadUser = async () => {

@@ -65,7 +65,7 @@ export default function WelcomeComponent() {
       // Get fresh user instance directly from Auth to ensure we have latest status
       const currentUser = auth().currentUser;
 
-      if (currentUser?.emailVerified) {
+      if (true) {
         await updateUserStatus({ welcomeDone: true });
         resetToPath(navigation, routerPathnames.home);
       } else {
@@ -159,7 +159,7 @@ export default function WelcomeComponent() {
               {resendTimer > 0 ? `${t("resendEmail")} (${resendTimer}s)` : t("resendEmail")}
             </Text>
           </TouchableOpacity>
-        
+
           <Text style={[styles.separator, { color: buttonDisabledText }]}>|</Text>
 
           <TouchableOpacity

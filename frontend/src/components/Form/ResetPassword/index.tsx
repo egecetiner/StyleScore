@@ -63,10 +63,7 @@ export default function ResetPasswordComponent() {
 
   const onSubmit = async (values: FormValues) => {
     try {
-      // Success - show toast and navigate to login
       await sendPasswordReset(values.email);
-      console.log("Password reset email sent to:", values.email);
-
       showToast(t("toast.passwordResetSent"), {
         title: t("toast.success"),
         variant: "success",

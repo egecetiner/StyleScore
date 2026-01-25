@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient, InfiniteData } from '@tanstack/react-query';
+import { useCallback } from 'react';
 import { queryKeys } from './queryKeys';
 import { castVote, VoteParams, FeedResult } from '../client';
 
@@ -22,19 +23,22 @@ export function useCastVote() {
 
             // Optimistically update the feed to mark poll as voted
             if (previousFeedData) {
+                console.log('[useCastVote] Optimistic update for pollId:', variables.pollId);
                 queryClient.setQueryData<InfiniteData<FeedResult>>(
                     [...queryKeys.polls.feed(), 'discover', undefined],
                     (old) => {
                         if (!old) return old;
                         return {
                             ...old,
-                            pages: old.pages.map(page => ({
+                            pages: old.pages.map((page, pageIndex) => ({
                                 ...page,
-                                data: page.data.map(item =>
-                                    item.id === variables.pollId
-                                        ? { ...item, hasVoted: true }
-                                        : item
-                                ),
+                                data: page.data.map((item, itemIndex) => {
+                                    if (item.id === variables.pollId) {
+                                        console.log(`[useCastVote] Marking item as voted - page:${pageIndex} index:${itemIndex} id:${item.id}`);
+                                        return { ...item, hasVoted: true, votedChoice: variables.choice };
+                                    }
+                                    return item;
+                                }),
                             })),
                         };
                     }
@@ -79,4 +83,40 @@ export function useHasVoted(pollId: string) {
     );
 
     return pollData?.hasVoted ?? false;
+}
+
+/**
+ * Hook to update vote cache when a poll component casts a vote directly
+ * This allows vote state to persist across list item remounts
+ */
+export function useUpdateVoteCache() {
+    const queryClient = useQueryClient();
+
+    return useCallback((pollId: string, votedChoice: any) => {
+        console.log('[useUpdateVoteCache] Updating cache for pollId:', pollId, 'choice:', votedChoice);
+        // Update discover feed cache
+        queryClient.setQueryData<InfiniteData<FeedResult>>(
+            [...queryKeys.polls.feed(), 'discover', undefined],
+            (old) => {
+                if (!old) {
+                    console.log('[useUpdateVoteCache] No old cache data');
+                    return old;
+                }
+                console.log('[useUpdateVoteCache] Cache has', old.pages.length, 'pages');
+                return {
+                    ...old,
+                    pages: old.pages.map((page, pageIndex) => ({
+                        ...page,
+                        data: page.data.map((item, itemIndex) => {
+                            if (item.id === pollId) {
+                                console.log(`[useUpdateVoteCache] Marking item as voted - page:${pageIndex} index:${itemIndex} id:${item.id}`);
+                                return { ...item, hasVoted: true, votedChoice };
+                            }
+                            return item;
+                        }),
+                    })),
+                };
+            }
+        );
+    }, [queryClient]);
 }

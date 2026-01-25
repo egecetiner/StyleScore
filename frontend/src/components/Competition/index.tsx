@@ -11,6 +11,7 @@ import { useAppContext } from "@/context/AppContext";
 import { useAuthContext } from "@/context/AuthContext";
 import { Genders } from "@/utils/types";
 import { castVote } from "@/api/client";
+import { useUpdateVoteCache } from "@/api/queries";
 
 import PollChoice from "./PollChoice";
 import { voteNumberCompetition } from "@/utils/scripts/voteNumber";
@@ -51,7 +52,39 @@ const Competition = memo(
       setLocalVotes(item.votes);
     }, [item.votes]);
 
+    // Reset state when item.id changes (FlashList recycling fix)
+    useEffect(() => {
+      // Reset all vote-related state when component is recycled for a different item
+      const hasValidVote = item.hasVoted && Array.isArray(item.votedChoice) && item.votedChoice.some((v: any) => v !== 0 && v !== null && v !== undefined);
+      setIsVoted(hasValidVote);
+      if (hasValidVote && item.votedChoice) {
+        setRateMedias(item.votedChoice);
+        const firstZeroIndex = item.votedChoice.indexOf(0);
+        setOrderIndex(firstZeroIndex !== -1 ? firstZeroIndex : item.votedChoice.length);
+      } else {
+        setRateMedias(Array(4).fill(0));
+        setOrderIndex(0);
+      }
+      setShowPointsAnimation(false);
+      setPointsEarned(0);
+    }, [item.id]);
+
+    // Sync rateMedias from item when component remounts with cached data
+    useEffect(() => {
+      // Only sync if hasVoted is true AND votedChoice is valid
+      if (item.hasVoted && item.votedChoice && Array.isArray(item.votedChoice) && item.votedChoice.length > 0) {
+        const hasVotes = item.votedChoice.some((v: any) => v !== 0 && v !== null && v !== undefined);
+        if (hasVotes && !isVoted) {
+          setRateMedias(item.votedChoice);
+          const firstZeroIndex = item.votedChoice.indexOf(0);
+          setOrderIndex(firstZeroIndex !== -1 ? firstZeroIndex : item.votedChoice.length);
+          setIsVoted(true);
+        }
+      }
+    }, [item.hasVoted, item.votedChoice, item.id]);
+
     const posthog = usePostHog();
+    const updateVoteCache = useUpdateVoteCache();
 
     const calculateVotes = useCallback(
       (gender: Array<string>, currentRateMedias?: any[]) => {
@@ -117,20 +150,23 @@ const Competition = memo(
     );
 
     useEffect(() => {
-      if (item.votedChoice && item.votedChoice.length) {
-        // Daha önce oy verilmişse
-        setRateMedias(item.votedChoice);
-        const firstZeroIndex = item.votedChoice.indexOf(0);
-        setOrderIndex(firstZeroIndex !== -1 ? firstZeroIndex : item.votedChoice.length);
-        setIsVoted(true);
-        calculateVotes(resultGender, item.votedChoice);
+      // Only set isVoted if hasVoted is true AND votedChoice is a valid array with actual media selections
+      if (item.hasVoted && Array.isArray(item.votedChoice) && item.votedChoice.length > 0) {
+        const hasValidVotes = item.votedChoice.some((v: any) => v !== 0 && v !== null && v !== undefined);
+        if (hasValidVotes) {
+          // Daha önce oy verilmişse
+          setRateMedias(item.votedChoice);
+          const firstZeroIndex = item.votedChoice.indexOf(0);
+          setOrderIndex(firstZeroIndex !== -1 ? firstZeroIndex : item.votedChoice.length);
+          setIsVoted(true);
+          calculateVotes(resultGender, item.votedChoice);
+        }
       } else if (!isVoteRequired) {
-        // Oy zorunlu değilse
-        setIsVoted(true);
+        // Oy zorunlu değilse - sadece sonuçları göster, isVoted değiştirme
         calculateVotes(resultGender);
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [item.votedChoice, isVoteRequired, resultGender]);
+    }, [item.hasVoted, item.votedChoice, isVoteRequired, resultGender]);
 
     // Recalculate votes when localVotes changes (e.g., after optimistic update)
     useEffect(() => {
@@ -279,6 +315,9 @@ const Competition = memo(
 
           return newState;
         });
+
+        // Update query cache for persistence across remounts
+        updateVoteCache(item.id, rateMedias);
 
         // Send vote to backend
         try {

@@ -26,6 +26,7 @@ import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 import { useAppContext } from "@/context/AppContext";
 import { useAuthContext } from "@/context/AuthContext";
 import { castVote } from "@/api/client";
+import { useUpdateVoteCache } from "@/api/queries";
 
 import { voteNumberHotorNot } from "@/utils/scripts/voteNumber";
 import CommentIcon from "@/assets/icons/comment.svg";
@@ -74,7 +75,26 @@ const HotOrNot = memo(
       setLocalVotes(item.votes);
     }, [item.votes]);
 
+    // Reset state when item.id changes (FlashList recycling fix)
+    useEffect(() => {
+      // Reset all vote-related state when component is recycled for a different item
+      setIsVoted(item.hasVoted && (item.votedChoice === 'HOT' || item.votedChoice === 'NOT'));
+      setVotedChoiceState(item.votedChoice as HotOrNotEnums | undefined);
+      setShowPointsAnimation(false);
+      setPointsEarned(0);
+    }, [item.id]);
+
+    // Sync votedChoice from item when component remounts with cached data
+    useEffect(() => {
+      // Only sync if hasVoted is true AND votedChoice is a valid HotOrNot enum (HOT or NOT string)
+      if (item.hasVoted && (item.votedChoice === 'HOT' || item.votedChoice === 'NOT') && item.votedChoice !== votedChoice) {
+        setVotedChoiceState(item.votedChoice as HotOrNotEnums);
+        setIsVoted(true);
+      }
+    }, [item.hasVoted, item.votedChoice, item.id]);
+
     const posthog = usePostHog();
+    const updateVoteCache = useUpdateVoteCache();
 
     const positionAnims = useMemo(
       () => [
@@ -99,21 +119,22 @@ const HotOrNot = memo(
     }, [voteData.positions, positionAnims]);
 
     useEffect(() => {
-      if (item.votedChoice) {
+      // Only set isVoted if hasVoted is true AND votedChoice is a valid HotOrNot enum (HOT or NOT)
+      if (item.hasVoted && (item.votedChoice === 'HOT' || item.votedChoice === 'NOT')) {
         // Daha önce oy verilmişse
         setIsVoted(true);
         setVotedChoiceState(item.votedChoice as HotOrNotEnums);
         calculateVotes(resultGender);
       } else if (!isVoteRequired) {
-        // Oy zorunlu değilse
-        setIsVoted(true);
+        // Oy zorunlu değilse - sadece sonuçları göster, isVoted değiştirme
+        // isVoted true yaparsak oylanmış gibi görünür
         calculateVotes(resultGender);
       } else if (isVoted) {
         // Yeni oy verildi
         calculateVotes(resultGender);
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [item.votedChoice, isVoteRequired, resultGender, localVotes, isVoted]);
+    }, [item.hasVoted, item.votedChoice, isVoteRequired, resultGender, localVotes, isVoted]);
 
     const calculateVotes = useCallback(
       (gender: Genders[]) => {
@@ -222,6 +243,9 @@ const HotOrNot = memo(
       });
       handleCommonEvents();
 
+      // Update query cache for persistence across remounts
+      updateVoteCache(item.id, HotOrNotEnums.HOT);
+
       // Send vote to backend
       try {
         await castVote({
@@ -254,6 +278,9 @@ const HotOrNot = memo(
         value: HotOrNotEnums.NOT,
       });
       handleCommonEvents();
+
+      // Update query cache for persistence across remounts
+      updateVoteCache(item.id, HotOrNotEnums.NOT);
 
       // Send vote to backend
       try {

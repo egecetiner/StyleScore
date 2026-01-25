@@ -24,6 +24,7 @@ export const transformFeedItemToPoll = (item: FeedItem): Poll => {
         comments: [],
         creatorId: item.creatorId as any,
         hasVoted: item.hasVoted,
+        votedChoice: item.votedChoice, // Preserve vote choice for state restoration
         creator: item.creator,
     };
 

@@ -131,11 +131,12 @@ function VideoItem({
     ? { width: size, height: size }
     : { width, height: "100%" as DimensionValue };
 
-  // CRITICAL: Only render the player component if it's the current item or small view AND it is visible
-  // This prevents off-screen items from holding a native decoder instance.
-  // Android has a hard limit (e.g. 16-32) on concurrent decoders, and FlatList keeps many items "mounted".
-  // Without this check, scrolling through a long video list will crash the app.
-  const shouldRenderVideo = (isSmall || (currentIndex === itemIndex)) && isVisible;
+  // INSTAGRAM-STYLE APPROACH: Keep video players mounted to preserve position
+  // Mount the player if it's the current carousel item (or small view)
+  // The player will be paused via shouldPlay when not visible, but stays mounted
+  // This preserves video position when scrolling back to a previously viewed item
+  // Note: This uses more memory but provides better UX for nearby items
+  const shouldRenderVideo = isSmall || (currentIndex === itemIndex);
 
   return (
     <View style={containerStyle}>

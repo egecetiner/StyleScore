@@ -51,6 +51,7 @@ export type { FollowUser } from './useFollowQueries';
 export {
     useCastVote,
     useHasVoted,
+    useUpdateVoteCache,
 } from './useVoteQueries';
 
 // Re-export block query hooks
