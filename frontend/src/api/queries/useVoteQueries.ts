@@ -23,7 +23,6 @@ export function useCastVote() {
 
             // Optimistically update the feed to mark poll as voted
             if (previousFeedData) {
-                console.log('[useCastVote] Optimistic update for pollId:', variables.pollId);
                 queryClient.setQueryData<InfiniteData<FeedResult>>(
                     [...queryKeys.polls.feed(), 'discover', undefined],
                     (old) => {
@@ -34,7 +33,6 @@ export function useCastVote() {
                                 ...page,
                                 data: page.data.map((item, itemIndex) => {
                                     if (item.id === variables.pollId) {
-                                        console.log(`[useCastVote] Marking item as voted - page:${pageIndex} index:${itemIndex} id:${item.id}`);
                                         return { ...item, hasVoted: true, votedChoice: variables.choice };
                                     }
                                     return item;
@@ -93,23 +91,19 @@ export function useUpdateVoteCache() {
     const queryClient = useQueryClient();
 
     return useCallback((pollId: string, votedChoice: any) => {
-        console.log('[useUpdateVoteCache] Updating cache for pollId:', pollId, 'choice:', votedChoice);
         // Update discover feed cache
         queryClient.setQueryData<InfiniteData<FeedResult>>(
             [...queryKeys.polls.feed(), 'discover', undefined],
             (old) => {
                 if (!old) {
-                    console.log('[useUpdateVoteCache] No old cache data');
                     return old;
                 }
-                console.log('[useUpdateVoteCache] Cache has', old.pages.length, 'pages');
                 return {
                     ...old,
                     pages: old.pages.map((page, pageIndex) => ({
                         ...page,
                         data: page.data.map((item, itemIndex) => {
                             if (item.id === pollId) {
-                                console.log(`[useUpdateVoteCache] Marking item as voted - page:${pageIndex} index:${itemIndex} id:${item.id}`);
                                 return { ...item, hasVoted: true, votedChoice };
                             }
                             return item;
