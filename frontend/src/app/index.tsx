@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { SplashScreen, useNavigation } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { View, ActivityIndicator } from "react-native";
@@ -9,10 +9,40 @@ import { resetToPath } from "@/utils/helpers/navigationDispatch";
 
 SplashScreen.preventAutoHideAsync();
 
+// Timeout in milliseconds for waiting for userData to load
+const USER_DATA_TIMEOUT = 10000;
+
 export default function Index() {
   const [isReady, setIsReady] = useState(false);
-  const { user, userData, authLoading } = useAuthContext();
+  const [userDataTimeout, setUserDataTimeout] = useState(false);
+  const { user, userData, authLoading, logout } = useAuthContext();
   const navigation = useNavigation();
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Set up timeout for userData loading
+  useEffect(() => {
+    // Only start timeout if user exists but userData hasn't loaded yet
+    if (user && !userData && !authLoading && !userDataTimeout) {
+      console.log('Starting userData timeout...');
+      timeoutRef.current = setTimeout(() => {
+        console.warn('userData loading timed out after', USER_DATA_TIMEOUT, 'ms');
+        setUserDataTimeout(true);
+      }, USER_DATA_TIMEOUT);
+    }
+
+    // Clear timeout if userData loads successfully
+    if (userData && timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, [user, userData, authLoading, userDataTimeout]);
+
   useEffect(() => {
     const init = async () => {
 
@@ -35,7 +65,20 @@ export default function Index() {
         }
 
         // Case 3: User logged in, but userData not loaded yet -> Wait (don't hide splash)
+        // But if timeout occurred, proceed to signup as fallback
         if (!userData) {
+          if (userDataTimeout) {
+            console.warn('userData timeout - redirecting to signup');
+            // Log out the user since their session may be invalid
+            try {
+              await logout();
+            } catch (e) {
+              console.error('Logout failed during timeout recovery:', e);
+            }
+            resetToPath(navigation, routerPathnames.signup);
+            setIsReady(true);
+            SplashScreen.hideAsync();
+          }
           return;
         }
 
@@ -67,7 +110,7 @@ export default function Index() {
     if (!authLoading) {
       init();
     }
-  }, [user, userData, authLoading]);
+  }, [user, userData, authLoading, userDataTimeout]);
 
   if (!isReady || authLoading) {
     return (
