@@ -257,6 +257,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (!userData) return;
       const updatedProfile = await updateUserProfile(data);
       setUserData(updatedProfile);
+      // Also update React Query cache so profile pages show updated data immediately
+      queryClient.setQueryData(queryKeys.user.profile(), updatedProfile);
     } catch (error) {
       console.error("Failed to update user status", error);
       throw error;
