@@ -497,13 +497,44 @@ export interface FeedResult {
 /**
  * Get discover feed (newest polls first)
  * Excludes: user's own polls, blocked users' polls, already voted polls
+ * Filters by poll types and creator genders
  */
-export const getDiscoverFeed = async (cursor?: string, limit = 20, type?: string): Promise<FeedResult> => {
+export const getDiscoverFeed = async (
+    cursor?: string,
+    limit = 20,
+    pollTypes?: string[],
+    creatorGenders?: string[]
+): Promise<FeedResult> => {
     const headers = await getHeaders();
     const params = new URLSearchParams();
     if (cursor) params.append('cursor', cursor);
     if (limit) params.append('limit', limit.toString());
-    if (type) params.append('type', type);
+    if (pollTypes && pollTypes.length > 0) {
+        // Convert frontend poll types to backend format
+        const backendTypes = pollTypes.map(type => {
+            switch (type) {
+                case 'hot-or-not': return 'HOT_OR_NOT';
+                case 'best-piece': return 'BEST_PIECE';
+                case 'rate-it': return 'RATE_IT';
+                case 'competition': return 'COMPETITION';
+                default: return type.toUpperCase().replace(/-/g, '_');
+            }
+        });
+        params.append('pollTypes', backendTypes.join(','));
+    }
+    if (creatorGenders && creatorGenders.length > 0) {
+        // Convert frontend gender types to backend format
+        const backendGenders = creatorGenders.map(gender => {
+            switch (gender) {
+                case 'men': return 'MEN';
+                case 'women': return 'WOMEN';
+                case 'nonbinary': return 'NONBINARY';
+                case 'others': return 'OTHER';
+                default: return gender.toUpperCase();
+            }
+        });
+        params.append('creatorGenders', backendGenders.join(','));
+    }
 
     const response = await fetch(`${API_URL}/feed/discover?${params.toString()}`, {
         method: 'GET',

@@ -97,6 +97,8 @@ export const paginationSchema = z.object({
 
 export const feedQuerySchema = paginationSchema.extend({
     type: z.nativeEnum(PollType).optional(),
+    pollTypes: z.string().optional(), // Comma-separated poll types
+    creatorGenders: z.string().optional(), // Comma-separated genders
 });
 
 // ============ ID Params Schema ============

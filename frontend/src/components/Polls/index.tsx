@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef, useMemo } from "react";
+import React, { useState, useCallback, useRef, useMemo, useEffect } from "react";
 import {
   Animated,
   RefreshControl,
@@ -42,7 +42,16 @@ export default function PollsComponent() {
     text
   }), [borderColor, text]);
 
+  // Filters state - must be declared before useDiscoverFeed
+  const [filters, setFilters] = useState({
+    pollTypes: pollTypes,
+    pollGender: genderTypes,
+    resultGender: genderTypes,
+  });
+
   // Backend data fetching with infinite scroll
+  // pollTypes and pollGender filters trigger new API requests
+  // resultGender is used locally for vote display (no API request)
   const {
     data,
     fetchNextPage,
@@ -51,10 +60,33 @@ export default function PollsComponent() {
     isLoading,
     refetch,
     isRefetching,
-  } = useDiscoverFeed();
+  } = useDiscoverFeed(filters.pollTypes, filters.pollGender);
 
   // Transform backend data to Poll[] format
   const feedData = useMemo(() => getAllFeedItemsFromInfiniteData(data), [data]);
+
+  // Track filter loading state to show loading indicator during filter fetch
+  const [isFilterLoading, setIsFilterLoading] = useState(false);
+  const filterLoadingStartTimeRef = useRef<number>(0);
+  const MIN_LOADING_DURATION = 200; // Minimum loading display time in ms
+
+  // When filter loading ends (new data arrives), reset scroll position
+  useEffect(() => {
+    if (isFilterLoading && !isLoading) {
+      // Calculate remaining time to meet minimum loading duration
+      const elapsedTime = Date.now() - filterLoadingStartTimeRef.current;
+      const remainingTime = Math.max(0, MIN_LOADING_DURATION - elapsedTime);
+
+      setTimeout(() => {
+        // Data has loaded, reset scroll position
+        flatListRef.current?.scrollToOffset({
+          offset: 0,
+          animated: false,
+        });
+        setIsFilterLoading(false);
+      }, remainingTime);
+    }
+  }, [isLoading, isFilterLoading, flatListRef]);
 
   const [visibleItemIds, setVisibleItemIds] = useState<(string | number)[]>([]);
   const visibleItemIdsRef = useRef<(string | number)[]>([]);
@@ -66,11 +98,6 @@ export default function PollsComponent() {
   const isSheetOpenRef = useRef(false);
   const pendingOpenRef = useRef<null | { type: BottomSheetType }>(null);
 
-  const [filters, setFilters] = useState({
-    pollTypes: pollTypes,
-    pollGender: genderTypes,
-    resultGender: genderTypes,
-  });
   const scrollY = useRef(new Animated.Value(0)).current;
 
   const SCROLL_UP_THRESHOLD = 300;
@@ -211,6 +238,28 @@ export default function PollsComponent() {
     bottomSheetModalRef.current?.dismiss();
   }, []);
 
+  // Handle filter change: normalize empty arrays to full arrays and scroll to top
+  const handleFilterChange = useCallback((newFilters: typeof filters) => {
+    // Normalize empty arrays to "all" (empty means all selected in backend, so UI should match)
+    const normalizedFilters = {
+      pollTypes: newFilters.pollTypes.length === 0 ? pollTypes : newFilters.pollTypes,
+      pollGender: newFilters.pollGender.length === 0 ? genderTypes : newFilters.pollGender,
+      resultGender: newFilters.resultGender.length === 0 ? genderTypes : newFilters.resultGender,
+    };
+
+    // Check if pollTypes or pollGender changed (triggers new API request)
+    const pollTypesChanged = JSON.stringify(normalizedFilters.pollTypes) !== JSON.stringify(filters.pollTypes);
+    const pollGenderChanged = JSON.stringify(normalizedFilters.pollGender) !== JSON.stringify(filters.pollGender);
+
+    if (pollTypesChanged || pollGenderChanged) {
+      // Set filter loading state to show loading indicator
+      filterLoadingStartTimeRef.current = Date.now();
+      setIsFilterLoading(true);
+    }
+
+    setFilters(normalizedFilters);
+  }, [filters.pollTypes, filters.pollGender]);
+
   // Footer component for loading indicator
   const ListFooterComponent = useCallback(() => {
     if (!isFetchingNextPage) return null;
@@ -231,39 +280,47 @@ export default function PollsComponent() {
         opacity={stickyProgressLineOpacity}
       />
 
-      <AnimatedFlashList
-        ref={flatListRef}
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        ListHeaderComponent={<ProgressBar />}
-        ListFooterComponent={ListFooterComponent}
-        showsVerticalScrollIndicator={false}
-        data={feedData}
-        renderItem={renderPollItem}
-        keyExtractor={(item) => item.id.toString()}
-        onViewableItemsChanged={onViewableItemsChanged}
-        viewabilityConfig={viewabilityConfig}
-        extraData={visibleItemIds}
-        contentContainerStyle={styles.listStyle}
-        // @ts-ignore - FlashList specific prop
-        estimatedItemSize={400}
-        drawDistance={2500}
-        estimatedListSize={{
-          height: SCREEN_HEIGHT,
-          width: SCREEN_WIDTH
-        }}
-        onEndReached={onEndReached}
-        onEndReachedThreshold={0.5}
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefetching}
-            onRefresh={() => refetch()}
-            progressViewOffset={totalHeaderHeight + 20}
-            colors={[text]}
-            tintColor={text}
-          />
-        }
-      />
+      {/* Show loading indicator during filter fetch */}
+      {isFilterLoading ? (
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <ActivityIndicator size="large" color={text} />
+        </View>
+      ) : (
+
+        <AnimatedFlashList
+          ref={flatListRef}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          ListHeaderComponent={<ProgressBar />}
+          ListFooterComponent={ListFooterComponent}
+          showsVerticalScrollIndicator={false}
+          data={feedData}
+          renderItem={renderPollItem}
+          keyExtractor={(item) => item.id.toString()}
+          onViewableItemsChanged={onViewableItemsChanged}
+          viewabilityConfig={viewabilityConfig}
+          extraData={visibleItemIds}
+          contentContainerStyle={styles.listStyle}
+          // @ts-ignore - FlashList specific prop
+          estimatedItemSize={400}
+          drawDistance={2500}
+          estimatedListSize={{
+            height: SCREEN_HEIGHT,
+            width: SCREEN_WIDTH
+          }}
+          onEndReached={onEndReached}
+          onEndReachedThreshold={0.5}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefetching}
+              onRefresh={() => refetch()}
+              progressViewOffset={totalHeaderHeight + 10}
+              colors={[text]}
+              tintColor={text}
+            />
+          }
+        />
+      )}
 
       <CustomBottomSheet
         ref={bottomSheetModalRef}
@@ -276,7 +333,7 @@ export default function PollsComponent() {
           bottomSheetPollItemIsVoted={bottomSheetPollItemIsVoted}
           handleDismiss={handleDismiss}
           pathname={pathname}
-          setFilters={setFilters}
+          setFilters={handleFilterChange}
           filters={filters}
         />
       </CustomBottomSheet>

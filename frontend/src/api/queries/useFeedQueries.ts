@@ -73,12 +73,17 @@ export const transformFeedItemToPoll = (item: FeedItem): Poll => {
 /**
  * Hook to fetch discover feed with infinite scrolling
  * Shows newest polls first, excluding user's own, blocked users', and already voted polls
+ * Supports filtering by poll types and creator genders
  */
-export function useDiscoverFeed(pollType?: string, pageSize = 10) {
+export function useDiscoverFeed(
+    pollTypes?: string[],
+    creatorGenders?: string[],
+    pageSize = 10
+) {
     return useInfiniteQuery({
-        queryKey: [...queryKeys.polls.feed(), 'discover', pollType],
+        queryKey: [...queryKeys.polls.feed(), 'discover', pollTypes, creatorGenders],
         queryFn: async ({ pageParam }) => {
-            return getDiscoverFeed(pageParam, pageSize, pollType);
+            return getDiscoverFeed(pageParam, pageSize, pollTypes, creatorGenders);
         },
         initialPageParam: undefined as string | undefined,
         getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.nextCursor : undefined,

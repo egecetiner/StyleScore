@@ -92,17 +92,15 @@ const RateIt = memo(
     const updateVoteCache = useUpdateVoteCache();
 
     useEffect(() => {
-      // Only set isVoted if hasVoted is true AND votedChoice is a valid number > 0
+      // Set isVoted if user has already voted
       if (item.hasVoted && typeof item.votedChoice === 'number' && item.votedChoice > 0) {
-        // Daha önce oy verilmişse
         setIsVoted(true);
-        calculateVotes(resultGender);
-      } else if (!isVoteRequired) {
-        // Oy zorunlu değilse - sadece sonuçları göster, isVoted değiştirme
-        calculateVotes(resultGender);
       }
+
+      // Always calculate votes to show current score (regardless of vote status)
+      calculateVotes(resultGender);
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [item.hasVoted, item.votedChoice, isVoteRequired, resultGender, localVotes]);
+    }, [item.hasVoted, item.votedChoice, resultGender, localVotes]);
 
     const handlePress = useCallback((index: number) => {
       if (Platform.OS === "ios") {
@@ -118,19 +116,31 @@ const RateIt = memo(
           return;
         }
 
-        const newScore =
-          genders.length === 4
+        let newScore = 0;
+        if (genders.length === 4) {
+          // All genders selected - use 'all' aggregate
+          newScore = localVotes.all.totalVotes > 0
             ? localVotes.all.totalScore / localVotes.all.totalVotes
-            : genders.reduce((acc, genderItem) => {
-              const votes = localVotes[genderItem];
-              return votes.totalVotes > 0
-                ? acc + votes.totalScore / votes.totalVotes
-                : acc;
-            }, 0) / genders.length;
+            : 0;
+        } else {
+          // Specific genders selected - average their scores
+          let totalScoreSum = 0;
+          let validGenderCount = 0;
+
+          for (const genderItem of genders) {
+            const votes = localVotes[genderItem];
+            if (votes && votes.totalVotes > 0) {
+              totalScoreSum += votes.totalScore / votes.totalVotes;
+              validGenderCount++;
+            }
+          }
+
+          newScore = validGenderCount > 0 ? totalScoreSum / validGenderCount : 0;
+        }
 
         setScore(isNaN(newScore) ? 0 : newScore);
       },
-      [localVotes, resultGender]
+      [localVotes]
     );
 
     useLayoutEffect(() => {

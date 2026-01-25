@@ -89,12 +89,16 @@ function areEqual(prevProps: any, nextProps: any) {
   const wasVisible = (prevProps.visibleItemIds?.includes(prevProps.item.id) ?? false) && (prevProps.isTabActive ?? true);
   const isVisibleNow = (nextProps.visibleItemIds?.includes(nextProps.item.id) ?? false) && (nextProps.isTabActive ?? true);
 
+  // resultGender is an array, needs JSON comparison
+  const sameResultGender = JSON.stringify(prevProps.resultGender) === JSON.stringify(nextProps.resultGender);
+
   return (
     prevProps.item === nextProps.item &&
     wasVisible === isVisibleNow &&
     prevProps.isVoteRequired === nextProps.isVoteRequired &&
     prevProps.rank === nextProps.rank &&
-    prevProps.colors === nextProps.colors
+    prevProps.colors === nextProps.colors &&
+    sameResultGender
   );
 }
 
