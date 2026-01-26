@@ -63,6 +63,8 @@ export async function castVote(
         select: { votesCount: true },
     });
 
+    const voteWeight = (user?.votesCount || 0) >= 10 ? 2 : 1;
+
     if (source === 'home_feed' && poll.voteCount >= 20) {
         pointsEarned = await calculateStylistPoints(
             poll.type,
@@ -71,7 +73,7 @@ export async function castVote(
             voterGender
         );
 
-        if (user && user.votesCount >= 10) {
+        if (voteWeight === 2) {
             pointsEarned *= 2;
             multiplierApplied = true;
         }
@@ -87,6 +89,7 @@ export async function castVote(
                 voterGender,
                 source,
                 pointsEarned,
+                weight: voteWeight,
             },
         });
 
@@ -94,7 +97,7 @@ export async function castVote(
         await tx.poll.update({
             where: { id: pollId },
             data: {
-                voteCount: { increment: 1 },
+                voteCount: { increment: voteWeight },
                 lastVoteAt: new Date(),
             },
         });
@@ -123,7 +126,7 @@ export async function castVote(
         }
 
         // Update results by gender
-        await updateResultsByGender(pollId, poll.type, choice, voterGender, tx);
+        await updateResultsByGender(pollId, poll.type, choice, voterGender, tx, voteWeight);
 
         // Update popularity score
         await updatePopularityScore(pollId, tx);
@@ -192,10 +195,10 @@ export async function getPollVoteResults(pollId: string): Promise<VoteResults> {
     // Calculate from database
     const votes = await prisma.vote.findMany({
         where: { pollId },
-        select: { choice: true, voterGender: true },
+        select: { choice: true, voterGender: true, weight: true },
     });
 
-    return calculateVoteResults(poll.type, votes);
+    return calculateVoteResults(poll.type, votes as any);
 }
 
 /**
@@ -298,9 +301,9 @@ function parseVoteCache(
 
 function calculateVoteResults(
     pollType: PollType,
-    votes: Array<{ choice: unknown; voterGender: Gender }>
+    votes: Array<{ choice: unknown; voterGender: Gender; weight: number }>
 ): VoteResults {
-    const total = votes.length;
+    let total = 0;
     const byGender: Record<Gender, number> = {
         MEN: 0,
         WOMEN: 0,
@@ -309,7 +312,9 @@ function calculateVoteResults(
     };
 
     for (const vote of votes) {
-        byGender[vote.voterGender]++;
+        const weight = vote.weight || 1;
+        total += weight;
+        byGender[vote.voterGender] += weight;
     }
 
     return {
@@ -488,7 +493,8 @@ async function updateResultsByGender(
     pollType: PollType,
     choice: HotOrNotChoice | BestPieceChoice | RateItChoice | CompetitionChoice,
     voterGender: Gender,
-    tx: any
+    tx: any,
+    voteWeight: number = 1
 ): Promise<void> {
     const poll = await tx.poll.findUnique({
         where: { id: pollId },
@@ -511,15 +517,15 @@ async function updateResultsByGender(
         case 'HOT_OR_NOT': {
             const hotOrNot = choice as HotOrNotChoice;
             const voteKey = hotOrNot.choice;
-            results.all[voteKey] = (results.all[voteKey] || 0) + 1;
-            results[genderKey][voteKey] = (results[genderKey][voteKey] || 0) + 1;
+            results.all[voteKey] = (results.all[voteKey] || 0) + voteWeight;
+            results[genderKey][voteKey] = (results[genderKey][voteKey] || 0) + voteWeight;
             break;
         }
         case 'BEST_PIECE': {
             const bestPiece = choice as BestPieceChoice;
             const voteKey = `choice${bestPiece.choiceIndex}`;
-            results.all[voteKey] = (results.all[voteKey] || 0) + 1;
-            results[genderKey][voteKey] = (results[genderKey][voteKey] || 0) + 1;
+            results.all[voteKey] = (results.all[voteKey] || 0) + voteWeight;
+            results[genderKey][voteKey] = (results[genderKey][voteKey] || 0) + voteWeight;
             break;
         }
         case 'RATE_IT': {
@@ -528,10 +534,10 @@ async function updateResultsByGender(
             if (!results.all.rating) results.all.rating = { sum: 0, count: 0 };
             if (!results[genderKey].rating) results[genderKey].rating = { sum: 0, count: 0 };
 
-            results.all.rating.sum += rateIt.rating;
-            results.all.rating.count += 1;
-            results[genderKey].rating.sum += rateIt.rating;
-            results[genderKey].rating.count += 1;
+            results.all.rating.sum += rateIt.rating * voteWeight;
+            results.all.rating.count += voteWeight;
+            results[genderKey].rating.sum += rateIt.rating * voteWeight;
+            results[genderKey].rating.count += voteWeight;
 
             // Update poll's ratingAverage
             const totalSum = results.all.rating.sum;
@@ -549,11 +555,18 @@ async function updateResultsByGender(
         }
         case 'COMPETITION': {
             const competition = choice as CompetitionChoice;
-            // Store rankings
+            // Store rankings logic remains similar, but if we want to weight it:
+            // For rankings, we usually store the *list* of rankings used to calculate placement points.
+            // If we want to weight the "popularity" of the choosing, we might add it multiple times.
+            // However, typical competition logic (calculateCompetitionPoints) iterates over ALL rankings.
+            // So adding it multiple times is the correct way to "weight" it for future voters.
             results.all.rankings = results.all.rankings || [];
-            results.all.rankings.push(competition.rankings);
             results[genderKey].rankings = results[genderKey].rankings || [];
-            results[genderKey].rankings.push(competition.rankings);
+
+            for (let i = 0; i < voteWeight; i++) {
+                results.all.rankings.push(competition.rankings);
+                results[genderKey].rankings.push(competition.rankings);
+            }
             break;
         }
     }

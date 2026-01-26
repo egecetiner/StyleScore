@@ -235,11 +235,13 @@ const HotOrNot = memo(
 
       // Optimistic update
       const genderKey = getVoteGenderKey();
+      const voteWeight = voteCount >= 10 ? 2 : 1;
+
       setLocalVotes(prev => ({
         ...prev,
         hot: {
           ...prev.hot,
-          [genderKey]: (prev.hot[genderKey] ?? 0) + 1
+          [genderKey]: (prev.hot[genderKey] ?? 0) + voteWeight
         }
       }));
 
@@ -271,11 +273,13 @@ const HotOrNot = memo(
 
       // Optimistic update
       const genderKey = getVoteGenderKey();
+      const voteWeight = voteCount >= 10 ? 2 : 1;
+
       setLocalVotes(prev => ({
         ...prev,
         not: {
           ...prev.not,
-          [genderKey]: (prev.not[genderKey] ?? 0) + 1
+          [genderKey]: (prev.not[genderKey] ?? 0) + voteWeight
         }
       }));
 

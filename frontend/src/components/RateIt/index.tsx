@@ -212,20 +212,22 @@ const RateIt = memo(
 
         // Optimistic update
         const genderKey = getVoteGenderKey();
+        const voteWeight = voteCount >= 10 ? 2 : 1;
+
         setLocalVotes(prev => {
           const newState = { ...prev };
 
           // Update All
           newState.all = {
-            totalVotes: prev.all.totalVotes + 1,
-            totalScore: prev.all.totalScore + selectedStars
+            totalVotes: prev.all.totalVotes + voteWeight,
+            totalScore: prev.all.totalScore + (selectedStars * voteWeight)
           };
 
           // Update specific gender
           if (genderKey) {
             newState[genderKey] = {
-              totalVotes: (prev[genderKey]?.totalVotes || 0) + 1,
-              totalScore: (prev[genderKey]?.totalScore || 0) + selectedStars
+              totalVotes: (prev[genderKey]?.totalVotes || 0) + voteWeight,
+              totalScore: (prev[genderKey]?.totalScore || 0) + (selectedStars * voteWeight)
             };
           }
 

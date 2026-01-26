@@ -263,6 +263,7 @@ const Competition = memo(
         // Points: 1st=10, 2nd=6, 3rd=3, 4th=0
         const RANK_POINTS = [10, 6, 3, 0];
         const genderKey = getVoteGenderKey();
+        const voteWeight = voteCount >= 10 ? 2 : 1;
 
         setLocalVotes((prev: any) => {
           // Initialize default structure if prev is undefined or empty
@@ -280,7 +281,7 @@ const Competition = memo(
           const newState = { ...safeVotes };
 
           // Increment vote count
-          newState.count = (safeVotes.count || 0) + 1;
+          newState.count = (safeVotes.count || 0) + voteWeight;
 
           // Initialize countByGender if it doesn't exist
           if (!newState.countByGender) {
@@ -288,8 +289,8 @@ const Competition = memo(
           }
 
           // Increment gender-specific vote count
-          newState.countByGender.all = (safeVotes.countByGender?.all || 0) + 1;
-          newState.countByGender[genderKey] = (safeVotes.countByGender?.[genderKey] || 0) + 1;
+          newState.countByGender.all = (safeVotes.countByGender?.all || 0) + voteWeight;
+          newState.countByGender[genderKey] = (safeVotes.countByGender?.[genderKey] || 0) + voteWeight;
 
           // Add points to each choice based on user's ranking
           rateMedias.forEach((media: any, rankIndex: number) => {
@@ -301,7 +302,7 @@ const Competition = memo(
 
               if (mediaIndex >= 0 && mediaIndex <= 3) {
                 const choiceKey = `choice${mediaIndex}` as keyof typeof newState;
-                const points = RANK_POINTS[rankIndex];
+                const points = RANK_POINTS[rankIndex] * voteWeight;
                 const prevChoice = safeVotes[choiceKey] || { ...defaultChoice };
 
                 newState[choiceKey] = {

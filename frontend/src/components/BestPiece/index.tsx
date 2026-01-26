@@ -241,12 +241,13 @@ const BestPiece = memo(
 
           // Optimistic update
           const genderKey = getVoteGenderKey();
+          const voteWeight = voteCount >= 10 ? 2 : 1;
           const choiceKey = `choice${index}` as keyof typeof localVotes;
           setLocalVotes(prev => ({
             ...prev,
             [choiceKey]: {
               ...prev[choiceKey],
-              [genderKey]: (prev[choiceKey][genderKey] ?? 0) + 1
+              [genderKey]: (prev[choiceKey][genderKey] ?? 0) + voteWeight
             }
           }));
 

@@ -200,6 +200,9 @@ model Vote {
   source      String?   // "home_feed" for stylist points eligibility
   pointsEarned Int      @default(0)
   
+  // Vote Weight (for super voters)
+  weight      Int       @default(1)
+
   createdAt DateTime  @default(now())
   
   @@unique([pollId, voterId]) // Prevent double voting

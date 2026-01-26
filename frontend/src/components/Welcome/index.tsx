@@ -17,7 +17,7 @@ import auth from "@react-native-firebase/auth";
 export default function WelcomeComponent() {
   const { t } = useTranslation();
   const navigation = useNavigation();
-  const { user, reloadUser, resendVerificationEmail, updateUserStatus, deleteAccount, logout } = useAuthContext();
+  const { reloadUser, resendVerificationEmail, updateUserStatus, deleteAccount, logout } = useAuthContext();
   const { showToast } = useToast();
   const [loading, setLoading] = useState(false);
   const [resendTimer, setResendTimer] = useState(0);
