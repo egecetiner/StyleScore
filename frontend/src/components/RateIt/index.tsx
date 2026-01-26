@@ -48,6 +48,7 @@ const RateIt = memo(
     isVoteRequired,
     rank,
     colors,
+    isHomeFeed,
   }: RateItProps) => {
     const { text } = colors;
     const [selectedStars, setSelectedStars] = useState(0);
@@ -70,12 +71,22 @@ const RateIt = memo(
     useEffect(() => {
       // Reset all vote-related state when component is recycled for a different item
       const hasValidVote = item.hasVoted && typeof item.votedChoice === 'number' && item.votedChoice > 0;
-      setIsVoted(hasValidVote);
+      setIsVoted(hasValidVote ?? false);
       setSelectedStars(hasValidVote ? item.votedChoice : 0);
       setShowPointsAnimation(false);
       setPointsEarned(0);
       setScore(0);
     }, [item.id]);
+
+
+
+    const getVoteGenderKey = useCallback((): Genders => {
+      const gender = userData?.gender?.toLowerCase();
+      if (gender === 'men') return Genders.Men;
+      if (gender === 'women') return Genders.Women;
+      if (gender === 'nonbinary') return Genders.Nonbinary;
+      return Genders.Others;
+    }, [userData?.gender]);
 
     // Sync selectedStars from item when component remounts with cached data
     useEffect(() => {
@@ -158,24 +169,43 @@ const RateIt = memo(
     }, [isVoted, selectedStars, overlayOpacity]);
 
     const checkMajorityAndShowAnimation = useCallback((userRating: number) => {
-      // Calculate current average score
-      const totalVotes = resultGender.length === 4
+      // Simulate state after vote
+      const voteWeight = voteCount >= 10 ? 2 : 1;
+      const genderKey = getVoteGenderKey();
+
+      // Calculate stats based on resultGender (simulating backend 'all' if all selected, else filtered)
+      // Note: Backend uses 'all'. Frontend arguably should show success based on what user sees?
+      // But for Points, it should match Backend. Backend uses 'all'.
+      // However, typical behavior is "Did I guess right for this crowd?".
+      // Let's assume user tracks "All" for points. 
+      // Existing logic used resultGender. Let's keep using it but simulate addition.
+
+      const currentTotalVotes = resultGender.length === 4
         ? localVotes.all.totalVotes
         : resultGender.reduce((acc, g) => acc + (localVotes[g]?.totalVotes ?? 0), 0);
 
-      const totalScore = resultGender.length === 4
+      const currentTotalScore = resultGender.length === 4
         ? localVotes.all.totalScore
         : resultGender.reduce((acc, g) => acc + (localVotes[g]?.totalScore ?? 0), 0);
 
-      const avgScore = totalVotes > 0 ? totalScore / totalVotes : 2.5;
+      // Add our vote (if we are part of the view)
+      let finalTotalVotes = currentTotalVotes;
+      let finalTotalScore = currentTotalScore;
+
+      if (resultGender.includes(genderKey) || resultGender.length === 4) {
+        finalTotalVotes += voteWeight;
+        finalTotalScore += (userRating * voteWeight);
+      }
+
+      const avgScore = finalTotalVotes > 0 ? finalTotalScore / finalTotalVotes : 2.5; // fallback?
+      // If first vote: finalTotalScore = rating * weight. finalTotalVotes = weight. avg = rating. Correct.
+
       const lowerBound = Math.floor(avgScore);
       const upperBound = Math.ceil(avgScore);
 
-      // Show animation if user score is within the range [floor(avg), ceil(avg)]
+      // Show animation if user score is within the range [floor(avg), ceil(avg)] AND we are in Home Feed AND total votes >= 10
       // e.g. if avg is 5.6, 5 and 6 are accepted
-      // Show animation if user score is within the range [floor(avg), ceil(avg)]
-      // e.g. if avg is 5.6, 5 and 6 are accepted
-      if (userRating === lowerBound || userRating === upperBound) {
+      if ((userRating === lowerBound || userRating === upperBound) && isHomeFeed && finalTotalVotes >= 10) {
         let points = 5;
         // Double points if user is on their 10th vote
         if (voteCount === 10) {
@@ -184,15 +214,9 @@ const RateIt = memo(
         setPointsEarned(points);
         setShowPointsAnimation(true);
       }
-    }, [localVotes, resultGender, voteCount]);
+    }, [localVotes, resultGender, voteCount, isHomeFeed]);
 
-    const getVoteGenderKey = useCallback((): Genders => {
-      const gender = userData?.gender?.toLowerCase();
-      if (gender === 'men') return Genders.Men;
-      if (gender === 'women') return Genders.Women;
-      if (gender === 'nonbinary') return Genders.Nonbinary;
-      return Genders.Others;
-    }, [userData?.gender]);
+
 
     const handleVote = useCallback(async () => {
       if (Platform.OS === "ios" && !isVoted) {
@@ -235,13 +259,14 @@ const RateIt = memo(
         });
 
         // Update query cache for persistence across remounts
-        updateVoteCache(item.id, selectedStars);
+        updateVoteCache(item.id.toString(), selectedStars);
 
         // Send vote to backend
         try {
           await castVote({
-            pollId: item.id,
+            pollId: item.id.toString(),
             choice: { rating: selectedStars },
+            source: isHomeFeed ? 'home_feed' : undefined,
           });
         } catch (error) {
           console.error('Failed to submit RateIt vote:', error);

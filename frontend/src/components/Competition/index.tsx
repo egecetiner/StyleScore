@@ -36,6 +36,7 @@ const Competition = memo(
     resultGender,
     isVoteRequired,
     colors,
+    isHomeFeed,
   }: CompetitionProps) => {
     const { borderColor, text } = colors;
     const { t } = useTranslation();
@@ -56,7 +57,7 @@ const Competition = memo(
     useEffect(() => {
       // Reset all vote-related state when component is recycled for a different item
       const hasValidVote = item.hasVoted && Array.isArray(item.votedChoice) && item.votedChoice.some((v: any) => v !== 0 && v !== null && v !== undefined);
-      setIsVoted(hasValidVote);
+      setIsVoted(hasValidVote ?? false);
       if (hasValidVote && item.votedChoice) {
         setRateMedias(item.votedChoice);
         const firstZeroIndex = item.votedChoice.indexOf(0);
@@ -68,6 +69,16 @@ const Competition = memo(
       setShowPointsAnimation(false);
       setPointsEarned(0);
     }, [item.id]);
+
+
+
+    const getVoteGenderKey = useCallback((): Genders => {
+      const gender = userData?.gender?.toLowerCase();
+      if (gender === 'men') return Genders.Men;
+      if (gender === 'women') return Genders.Women;
+      if (gender === 'nonbinary') return Genders.Nonbinary;
+      return Genders.Others;
+    }, [userData?.gender]);
 
     // Sync rateMedias from item when component remounts with cached data
     useEffect(() => {
@@ -183,12 +194,36 @@ const Competition = memo(
     const [pointsEarned, setPointsEarned] = useState(0);
 
     const checkMajorityAndShowAnimation = useCallback((userRateMedias: any[]) => {
+      const voteWeight = voteCount >= 10 ? 2 : 1;
+      const genderKey = getVoteGenderKey();
+
       // Calculate current community standing for each media
       // localVotes has choice0, choice1, etc. with { all: totalPoints }
+      // We need to simulate adding our points (10, 6, 3, 0) to the totals
+
+      // Map user choices to indices to know where to add points
+      // userRateMedias = [MediaA, MediaB, MediaC, MediaD] (User's 1st, 2nd, 3rd, 4th)
+      const userRankingsPoints = [10, 6, 3, 0];
+      const pointsToAddPerIndex = new Map<number, number>();
+
+      userRateMedias.forEach((media, rankPosition) => {
+        if (!media || media === 0) return;
+        const mediaIndex = item.medias.findIndex((m: any) =>
+          m.uri === media.uri || (m.userId && media.userId && m.userId === media.userId)
+        );
+        if (mediaIndex !== -1) {
+          pointsToAddPerIndex.set(mediaIndex, (userRankingsPoints[rankPosition] || 0) * voteWeight);
+        }
+      });
+
       const mediaScores = item.medias.map((_, index) => {
         const choiceKey = `choice${index}` as keyof typeof localVotes;
         // @ts-ignore - localVotes structure is dynamic based on poll type
-        const score = localVotes[choiceKey]?.all || 0;
+        let score = localVotes[choiceKey]?.all || 0;
+
+        // Add our simulated points
+        score += (pointsToAddPerIndex.get(index) || 0);
+
         return { index, score };
       });
 
@@ -219,20 +254,16 @@ const Competition = memo(
         points *= 2;
       }
 
-      // Show animation if user earned any points
-      if (points > 0) {
+      const totalVotes = (localVotes.count || 0) + voteWeight;
+
+      // Show animation if user earned any points AND we are in Home Feed AND total votes >= 10
+      if (points > 0 && isHomeFeed && totalVotes >= 10) {
         setPointsEarned(points);
         setShowPointsAnimation(true);
       }
-    }, [localVotes, item.medias, voteCount]);
+    }, [localVotes, item.medias, voteCount, isHomeFeed, getVoteGenderKey]);
 
-    const getVoteGenderKey = useCallback((): Genders => {
-      const gender = userData?.gender?.toLowerCase();
-      if (gender === 'men') return Genders.Men;
-      if (gender === 'women') return Genders.Women;
-      if (gender === 'nonbinary') return Genders.Nonbinary;
-      return Genders.Others;
-    }, [userData?.gender]);
+
 
     const handleVote = useCallback(async () => {
       if (Platform.OS === "ios" && !isVoted) {
@@ -318,13 +349,14 @@ const Competition = memo(
         });
 
         // Update query cache for persistence across remounts
-        updateVoteCache(item.id, rateMedias);
+        updateVoteCache(item.id.toString(), rateMedias);
 
         // Send vote to backend
         try {
           await castVote({
-            pollId: item.id,
+            pollId: item.id.toString(),
             choice: { rankings },
+            source: isHomeFeed ? 'home_feed' : undefined,
           });
         } catch (error) {
           console.error('Failed to submit Competition vote:', error);

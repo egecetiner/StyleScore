@@ -561,6 +561,7 @@ export interface VoteParams {
     pollId: string;
     choice: any;  // HotOrNotChoice | BestPieceChoice | RateItChoice | CompetitionChoice
     score?: number; // For RATE_IT polls
+    source?: string; // "home_feed" to track stylist points eligibility
 }
 
 /**
@@ -571,7 +572,7 @@ export const castVote = async (data: VoteParams): Promise<void> => {
     const response = await fetch(`${API_URL}/polls/${data.pollId}/vote`, {
         method: 'POST',
         headers,
-        body: JSON.stringify({ choice: data.choice, score: data.score }),
+        body: JSON.stringify({ choice: data.choice, score: data.score, source: data.source }),
     });
 
     if (!response.ok) {

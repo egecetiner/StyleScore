@@ -242,6 +242,7 @@ export interface BestPieceProps {
   openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
   resultGender: Genders[]
   colors?: any
+  isHomeFeed?: boolean
 }
 
 export interface HotOrNotProps {
@@ -251,6 +252,7 @@ export interface HotOrNotProps {
   openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
   resultGender: Genders[];
   colors?: any
+  isHomeFeed?: boolean
 }
 
 export interface CompetitionProps {
@@ -260,6 +262,7 @@ export interface CompetitionProps {
   resultGender: Genders[]
   isVoteRequired?: boolean
   colors?: any
+  isHomeFeed?: boolean
 }
 
 export type StarsTypes = {
@@ -317,6 +320,7 @@ export interface RateItProps {
   isVoteRequired?: boolean;
   rank?: number
   colors?: any
+  isHomeFeed?: boolean
 }
 
 export type TabIconTypes = {
@@ -355,6 +359,7 @@ export interface PollItemProps {
   rank?: number;
   isTabActive?: boolean;
   colors?: any;
+  isHomeFeed?: boolean;
 }
 export interface SelectableListProps<T> {
   items: any[];

@@ -136,6 +136,7 @@ export default function ProfileFeedList({
                     openBottomSheet={openBottomSheet}
                     resultGender={genderTypes}
                     colors={colors}
+                    isHomeFeed={false}
                 />
             );
         },

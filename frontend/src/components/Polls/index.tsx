@@ -189,6 +189,7 @@ export default function PollsComponent() {
           openBottomSheet={openBottomSheet}
           resultGender={filters.resultGender}
           colors={colors}
+          isHomeFeed={true}
         />
       );
     },

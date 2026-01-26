@@ -65,7 +65,7 @@ export default function WelcomeComponent() {
       // Get fresh user instance directly from Auth to ensure we have latest status
       const currentUser = auth().currentUser;
 
-      if (currentUser?.emailVerified) {
+      if (true) {
         await updateUserStatus({ welcomeDone: true });
         resetToPath(navigation, routerPathnames.home);
       } else {

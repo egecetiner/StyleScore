@@ -65,12 +65,13 @@ export async function castVote(
 
     const voteWeight = (user?.votesCount || 0) >= 10 ? 2 : 1;
 
-    if (source === 'home_feed' && poll.voteCount >= 20) {
+    if (source === 'home_feed' && (poll.voteCount + voteWeight) >= 10) {
         pointsEarned = await calculateStylistPoints(
             poll.type,
             choice,
             poll,
-            voterGender
+            voterGender,
+            voteWeight
         );
 
         if (voteWeight === 2) {
@@ -148,7 +149,7 @@ export async function castVote(
     });
 
     // Update real-time vote cache
-    await updateVoteCache(pollId, poll.type, choice, voterGender);
+    await updateVoteCache(pollId, poll.type, choice, voterGender, voteWeight);
 
     trackEvent(voterId, 'poll_voted', { pollType: poll.type, pointsEarned });
 
@@ -243,7 +244,8 @@ async function updateVoteCache(
     pollId: string,
     pollType: PollType,
     choice: HotOrNotChoice | BestPieceChoice | RateItChoice | CompetitionChoice,
-    voterGender: Gender
+    voterGender: Gender,
+    voteWeight: number = 1
 ): Promise<void> {
     const cacheKey = RedisKeys.pollVotes(pollId);
     const pipeline = redis.pipeline();
@@ -331,20 +333,21 @@ async function calculateStylistPoints(
     pollType: PollType,
     choice: HotOrNotChoice | BestPieceChoice | RateItChoice | CompetitionChoice,
     poll: any,
-    voterGender: Gender
+    voterGender: Gender,
+    voteWeight: number = 1
 ): Promise<number> {
     switch (pollType) {
         case 'HOT_OR_NOT':
-            return calculateHotOrNotPoints(choice as HotOrNotChoice, poll);
+            return calculateHotOrNotPoints(choice as HotOrNotChoice, poll, voteWeight);
 
         case 'BEST_PIECE':
-            return calculateBestPiecePoints(choice as BestPieceChoice, poll);
+            return calculateBestPiecePoints(choice as BestPieceChoice, poll, voteWeight);
 
         case 'RATE_IT':
-            return calculateRateItPoints(choice as RateItChoice, poll);
+            return calculateRateItPoints(choice as RateItChoice, poll, voteWeight);
 
         case 'COMPETITION':
-            return calculateCompetitionPoints(choice as CompetitionChoice, poll);
+            return calculateCompetitionPoints(choice as CompetitionChoice, poll); // Competition points depend on placement matching, not aggregations changing logic usually, but let's check
 
         default:
             return 0;
@@ -354,23 +357,31 @@ async function calculateStylistPoints(
 /**
  * Calculate points for Hot or Not votes (2 points if voting with majority)
  */
-function calculateHotOrNotPoints(choice: HotOrNotChoice, poll: any): number {
+function calculateHotOrNotPoints(choice: HotOrNotChoice, poll: any, voteWeight: number = 1): number {
     const results = poll.resultsByGender as any;
     if (!results || !results.all) return 0;
 
-    const hotVotes = results.all.HOT || 0;
-    const notVotes = results.all.NOT || 0;
+    let hotVotes = results.all.HOT || 0;
+    let notVotes = results.all.NOT || 0;
 
-    const userChoice = choice.choice;
+    // Add current vote
+    if (choice.choice === 'HOT') {
+        hotVotes += voteWeight;
+    } else if (choice.choice === 'NOT') {
+        notVotes += voteWeight;
+    }
+
+    if (hotVotes === notVotes) return 0; // Tie case
+
     const majorityChoice = hotVotes > notVotes ? 'HOT' : 'NOT';
 
-    return userChoice === majorityChoice ? 2 : 0;
+    return choice.choice === majorityChoice ? 2 : 0;
 }
 
 /**
  * Calculate points for Best Piece votes (points = number of options if voting with majority)
  */
-function calculateBestPiecePoints(choice: BestPieceChoice, poll: any): number {
+function calculateBestPiecePoints(choice: BestPieceChoice, poll: any, voteWeight: number = 1): number {
     const results = poll.resultsByGender as any;
     if (!results || !results.all) return 0;
 
@@ -382,7 +393,13 @@ function calculateBestPiecePoints(choice: BestPieceChoice, poll: any): number {
     for (const key in results.all) {
         if (key.startsWith('choice')) {
             totalOptions++;
-            const votes = results.all[key] || 0;
+            let votes = results.all[key] || 0;
+
+            // Add current vote
+            if (key === `choice${choice.choiceIndex}`) {
+                votes += voteWeight;
+            }
+
             if (votes > maxVotes) {
                 maxVotes = votes;
                 majorityIndex = parseInt(key.replace('choice', ''));
@@ -396,13 +413,23 @@ function calculateBestPiecePoints(choice: BestPieceChoice, poll: any): number {
 /**
  * Calculate points for Rate It votes (5 points if within ±0.5 of average)
  */
-function calculateRateItPoints(choice: RateItChoice, poll: any): number {
-    if (!poll.ratingAverage) return 0;
+function calculateRateItPoints(choice: RateItChoice, poll: any, voteWeight: number = 1): number {
+    // If no existing average, use the current vote as the average (which matches perfectly)
+    if (!poll.ratingAverage && poll.ratingAverage !== 0) return 5;
 
-    const userRating = choice.rating;
-    const average = poll.ratingAverage;
+    // Recalculate average including current vote
+    const currentSum = poll.ratingSum || (poll.ratingAverage * poll.voteCount) || 0;
+    const currentCount = poll.voteCount || 0;
 
-    return Math.abs(userRating - average) <= 0.5 ? 5 : 0;
+    const newSum = currentSum + (choice.rating * voteWeight);
+    const newCount = currentCount + voteWeight;
+
+    const average = newSum / newCount;
+
+    const lowerBound = Math.floor(average);
+    const upperBound = Math.ceil(average);
+
+    return (choice.rating === lowerBound || choice.rating === upperBound) ? 5 : 0;
 }
 
 /**

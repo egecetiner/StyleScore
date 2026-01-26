@@ -53,6 +53,7 @@ const HotOrNot = memo(
     openBottomSheet,
     resultGender,
     colors,
+    isHomeFeed,
   }: HotOrNotProps) => {
     const { borderColor, text } = colors;
     const componentWidth = useMemo(() => width - 32, []);
@@ -97,6 +98,16 @@ const HotOrNot = memo(
         setIsVoted(true);
       }
     }, [item.hasVoted, item.votedChoice, item.id]);
+
+
+
+    const getVoteGenderKey = useCallback((): Genders => {
+      const gender = userData?.gender?.toLowerCase();
+      if (gender === 'men') return Genders.Men;
+      if (gender === 'women') return Genders.Women;
+      if (gender === 'nonbinary') return Genders.Nonbinary;
+      return Genders.Others;
+    }, [userData?.gender]);
 
     const posthog = usePostHog();
     const updateVoteCache = useUpdateVoteCache();
@@ -183,33 +194,41 @@ const HotOrNot = memo(
     );
 
     const checkMajorityAndShowAnimation = useCallback((votedType: HotOrNotEnums) => {
-      // Calculate current percentages to determine majority
-      const totalGenderVotes = resultGender.reduce(
-        (sum, genderItem) =>
-          sum +
-          (localVotes.hot[genderItem] ?? 0) +
-          (localVotes.not[genderItem] ?? 0),
-        0
-      );
+      // We need to simulate the state AFTER our vote is added
+      const voteWeight = voteCount >= 10 ? 2 : 1;
+      const genderKey = getVoteGenderKey();
+
+      // Helper to sum votes for selected genders, adding current vote if applicable
+      const getSimulatedVotes = (type: 'hot' | 'not') => {
+        let baseCount = resultGender.reduce(
+          (sum, genderItem) => sum + (localVotes[type][genderItem] ?? 0),
+          0
+        );
+
+        if ((votedType === HotOrNotEnums.HOT && type === 'hot') ||
+          (votedType === HotOrNotEnums.NOT && type === 'not')) {
+          // Add our vote if we are viewing a filter that includes us
+          // Using naive check: if filter includes our gender
+          if (resultGender.includes(genderKey) || resultGender.length === 4) {
+            return baseCount + voteWeight;
+          }
+        }
+        return baseCount;
+      };
+
+      const hotVotes = getSimulatedVotes('hot');
+      const notVotes = getSimulatedVotes('not');
+      const totalGenderVotes = hotVotes + notVotes;
 
       if (totalGenderVotes === 0) return;
-
-      const hotVotes = resultGender.reduce(
-        (sum, genderItem) => sum + (localVotes.hot[genderItem] ?? 0),
-        0
-      );
-      const notVotes = resultGender.reduce(
-        (sum, genderItem) => sum + (localVotes.not[genderItem] ?? 0),
-        0
-      );
 
       const isMajorityHot = hotVotes > notVotes;
       const isMajorityNot = notVotes > hotVotes;
 
-      // Show animation if user voted on the majority choice
+      // Show animation if user voted on the majority choice AND is Home Feed AND total votes >= 10
       if (
-        (votedType === HotOrNotEnums.HOT && isMajorityHot) ||
-        (votedType === HotOrNotEnums.NOT && isMajorityNot)
+        ((votedType === HotOrNotEnums.HOT && isMajorityHot) ||
+          (votedType === HotOrNotEnums.NOT && isMajorityNot)) && isHomeFeed && totalGenderVotes >= 10
       ) {
         let points = 2;
         // Double points if user is on their 10th vote
@@ -219,15 +238,9 @@ const HotOrNot = memo(
         setPointsEarned(points);
         setShowPointsAnimation(true);
       }
-    }, [localVotes, resultGender, voteCount]);
+    }, [localVotes, resultGender, voteCount, isHomeFeed, getVoteGenderKey]);
 
-    const getVoteGenderKey = useCallback((): Genders => {
-      const gender = userData?.gender?.toLowerCase();
-      if (gender === 'men') return Genders.Men;
-      if (gender === 'women') return Genders.Women;
-      if (gender === 'nonbinary') return Genders.Nonbinary;
-      return Genders.Others;
-    }, [userData?.gender]);
+
 
     const handleVoteHot = useCallback(async () => {
       // Store voted choice in local state
@@ -261,6 +274,7 @@ const HotOrNot = memo(
         await castVote({
           pollId: item.id,
           choice: { choice: 'HOT' },
+          source: isHomeFeed ? 'home_feed' : undefined,
         });
       } catch (error) {
         console.error('Failed to submit HOT vote:', error);
@@ -285,20 +299,21 @@ const HotOrNot = memo(
 
       checkMajorityAndShowAnimation(HotOrNotEnums.NOT);
       posthog?.capture("vote_casted", {
-        poll_id: item.id,
+        poll_id: item.id.toString(),
         poll_type: PollType.HotOrNot,
         value: HotOrNotEnums.NOT,
       });
       handleCommonEvents();
 
       // Update query cache for persistence across remounts
-      updateVoteCache(item.id, HotOrNotEnums.NOT);
+      updateVoteCache(item.id.toString(), HotOrNotEnums.NOT);
 
       // Send vote to backend
       try {
         await castVote({
-          pollId: item.id,
+          pollId: item.id.toString(),
           choice: { choice: 'NOT' },
+          source: isHomeFeed ? 'home_feed' : undefined,
         });
       } catch (error) {
         console.error('Failed to submit NOT vote:', error);
