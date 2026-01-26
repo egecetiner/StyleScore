@@ -296,6 +296,7 @@ function mapToUserProfile(user: {
     lastStepDone: boolean;
     welcomeDone: boolean;
     badges?: Badge[];
+    votesCount: number;
 }): UserProfile {
     return {
         id: user.id,
@@ -311,5 +312,6 @@ function mapToUserProfile(user: {
         lastStepDone: user.lastStepDone,
         welcomeDone: user.welcomeDone,
         badges: user.badges || [],
+        votesCount: user.votesCount,
     };
 }

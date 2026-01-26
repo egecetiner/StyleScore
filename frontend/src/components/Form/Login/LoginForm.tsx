@@ -30,7 +30,7 @@ interface EmailLoginFormProps {
 }
 
 export default function EmailLoginForm({ styles, setIsEmailLogin }: EmailLoginFormProps) {
-    const { login } = useAuthContext();
+    const { login, logout } = useAuthContext();
     const navigation = useNavigation();
     const router = useRouter();
     const { t } = useTranslation();
@@ -115,7 +115,6 @@ export default function EmailLoginForm({ styles, setIsEmailLogin }: EmailLoginFo
             const currentUser = firebaseAuth().currentUser;
 
             if (currentUser && !currentUser.emailVerified) {
-                const { logout } = useAuthContext();
                 await logout();
 
                 posthog?.capture("login_failed", {

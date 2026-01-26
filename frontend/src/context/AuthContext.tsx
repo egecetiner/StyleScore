@@ -39,6 +39,7 @@ interface UserProfile {
   lastStepDone: boolean;
   welcomeDone: boolean;
   badges: any[];
+  votesCount: number;
 }
 
 interface AuthContextType {
@@ -146,9 +147,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signup = async (email: string, password: string) => {
     // 1. Check backend connectivity first
-    const isBackendAlive = await import("../api/client").then(m => m.checkBackendHealth());
+    const client = await import("../api/client");
+    const isBackendAlive = await client.checkBackendHealth();
     if (!isBackendAlive) {
-      throw new Error("Backend is not reachable. Please check your connection.");
+      throw new Error(`Backend is not reachable at ${client.API_URL}. Please check your connection.`);
     }
 
     const auth = getAuth();

@@ -58,6 +58,11 @@ export async function castVote(
     let pointsEarned = 0;
     let multiplierApplied = false;
 
+    const user = await prisma.user.findUnique({
+        where: { id: voterId },
+        select: { votesCount: true },
+    });
+
     if (source === 'home_feed' && poll.voteCount >= 20) {
         pointsEarned = await calculateStylistPoints(
             poll.type,
@@ -65,12 +70,6 @@ export async function castVote(
             poll,
             voterGender
         );
-
-        // Get user's vote count for multiplier check
-        const user = await prisma.user.findUnique({
-            where: { id: voterId },
-            select: { votesCount: true },
-        });
 
         if (user && user.votesCount >= 10) {
             pointsEarned *= 2;
@@ -101,13 +100,16 @@ export async function castVote(
         });
 
         // Update user stats and votedPolls
+        const currentVotesCount = user?.votesCount || 0;
+        const nextVotesCount = currentVotesCount >= 10 ? 1 : currentVotesCount + 1;
+
         const userUpdateData: any = {
-            votedPolls: { push: pollId }
+            votedPolls: { push: pollId },
+            votesCount: nextVotesCount
         };
 
         if (pointsEarned > 0) {
             userUpdateData.stylistPoints = { increment: pointsEarned };
-            userUpdateData.votesCount = { increment: 1 };
         }
 
         await tx.user.update({

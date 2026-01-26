@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, ReactNode, useRef, RefObject } from "react";
+import { createContext, useContext, useState, ReactNode, useRef, RefObject, useEffect } from "react";
 
 interface AppContextType {
   flatListRef: RefObject<any | null>;
@@ -9,17 +9,24 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
+import { useAuthContext } from "./AuthContext";
+
 export const AppProvider = ({ children }: { children: ReactNode }) => {
   const flatListRef = useRef<any | null>(null);
   const [voteCount, setVoteCount] = useState(0);
+  const { userData } = useAuthContext();
+
+  // Sync with backend user data when it loads
+  useEffect(() => {
+    if (userData) {
+      setVoteCount(userData.votesCount || 0);
+    }
+  }, [userData]);
 
   const incrementVoteCount = () => {
     setVoteCount(prev => {
-      if (prev >= 10) {
-        return 0;
-      }
-      const newCount = prev + 1;
-      return newCount;
+      const next = prev >= 10 ? 1 : prev + 1;
+      return next;
     });
   };
 

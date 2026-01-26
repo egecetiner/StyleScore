@@ -33,7 +33,7 @@ const getApiUrl = () => {
     return `http://${ip}:3000/api/v1`;
 };
 
-const API_URL = getApiUrl();
+export const API_URL = getApiUrl();
 console.log('API URL set to:', API_URL);
 
 /**
@@ -66,6 +66,7 @@ export interface UserProfile {
     lastStepDone: boolean;
     welcomeDone: boolean;
     badges: any[];
+    votesCount: number;
     isFollowing?: boolean;
 }
 

@@ -1,5 +1,5 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import type { Gender, PollType, PollStatus } from '@prisma/client';
+import type { Gender, PollType, PollStatus, Badge } from '@prisma/client';
 
 // ============ API Request Types ============
 
@@ -58,6 +58,7 @@ export interface UserProfile {
     lastStepDone: boolean;
     welcomeDone: boolean;
     badges: Badge[];
+    votesCount: number;
 }
 
 // ============ Poll Types ============
