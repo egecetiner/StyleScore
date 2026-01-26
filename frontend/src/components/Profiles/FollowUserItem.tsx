@@ -2,7 +2,7 @@ import React, { memo, useState, useEffect } from "react";
 import { View, Text, StyleSheet, Pressable, ActivityIndicator } from "react-native";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import RandomGirl from "@/assets/images/randomGirl.png";
+import BlankProfile from "@/assets/images/blank-profile.png";
 import { truncateName } from "@/utils/scripts/basicScripts";
 import { useTranslation } from "react-i18next";
 import { useFollowUser, useUnfollowUser } from "@/api/queries/useFollowQueries";
@@ -53,11 +53,10 @@ function FollowUserItem({
     const isSelf = currentUser?.uid === user.id;
     const shouldShowFollowButton = showFollowButton && !isSelf;
 
-    const avatarSource = isSelf && userData?.avatarUrl
-        ? { uri: userData.avatarUrl }
-        : user.avatarUrl
-            ? { uri: user.avatarUrl }
-            : RandomGirl;
+    const effectiveAvatarUrl = isSelf ? userData?.avatarUrl : user.avatarUrl;
+    const avatarSource = effectiveAvatarUrl
+        ? { uri: effectiveAvatarUrl }
+        : BlankProfile;
 
     const handlePress = () => {
         router.navigate({

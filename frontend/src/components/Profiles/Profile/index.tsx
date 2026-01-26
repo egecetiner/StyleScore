@@ -14,7 +14,6 @@ import ResponsesFillIcon from "@/assets/icons/responses-fill.svg";
 
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { routerPathnames } from "@/utils/constants/routes";
-import { userData as mockUserData } from "@/utils/mockData";
 import { Poll } from "@/utils/types";
 
 import GridPoll from "@/components/Polls/GridPoll";

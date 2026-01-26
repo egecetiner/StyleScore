@@ -56,7 +56,7 @@ interface AuthContextType {
     gender?: string;
     bio?: string;
     username?: string;
-    avatarUrl?: string;
+    avatarUrl?: string | null;
   }) => Promise<void>;
   deleteAccount: (password?: string) => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
@@ -254,7 +254,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     gender?: string;
     bio?: string;
     username?: string;
-    avatarUrl?: string;
+    avatarUrl?: string | null;
   }) => {
     try {
       if (!userData) return;

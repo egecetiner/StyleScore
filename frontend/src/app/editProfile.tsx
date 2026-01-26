@@ -18,12 +18,12 @@ export default function EditProfile() {
     const { t } = useTranslation();
     const { showToast } = useToast();
     const { userData, updateUserStatus } = useAuthContext();
-    
+
     const [bio, setBio] = useState(userData?.bio || "");
     const [avatar, setAvatar] = useState<string | null>(userData?.avatarUrl || null);
     const [newAvatarUri, setNewAvatarUri] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
-    
+
     const bgColor = useThemeColor("background");
     const textColor = useThemeColor("text");
     const borderColor = useThemeColor("borderColor");
@@ -48,7 +48,7 @@ export default function EditProfile() {
 
     const handleSave = async () => {
         if (isLoading) return;
-        
+
         setIsLoading(true);
         try {
             let avatarUrl = userData?.avatarUrl;
@@ -59,14 +59,14 @@ export default function EditProfile() {
                 const base64 = await FileSystem.readAsStringAsync(newAvatarUri, {
                     encoding: FileSystem.EncodingType.Base64,
                 });
-                
+
                 // Get mime type from uri
                 const extension = newAvatarUri.split('.').pop()?.toLowerCase() || 'jpeg';
                 const mimeType = extension === 'png' ? 'image/png' : 'image/jpeg';
                 const base64Image = `data:${mimeType};base64,${base64}`;
-                
+
                 console.log('Uploading avatar, base64 length:', base64Image.length);
-                
+
                 // Upload to server
                 const uploadResult = await uploadAvatar(base64Image);
                 avatarUrl = uploadResult.url;
@@ -76,7 +76,7 @@ export default function EditProfile() {
             // Update user profile
             await updateUserStatus({
                 bio: bio.trim() || undefined,
-                avatarUrl: avatarUrl || undefined,
+                avatarUrl: avatar === null ? null : (avatarUrl || undefined),
             });
 
             showToast(t("profileUpdated") || "Profile updated successfully", { variant: "success" });
@@ -115,9 +115,22 @@ export default function EditProfile() {
                             </View>
                         </View>
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={pickImage} disabled={isLoading}>
-                        <Text style={[styles.changePhotoText, { color: textColor }]}>{t("changePhoto")}</Text>
-                    </TouchableOpacity>
+                    <View style={styles.photoButtons}>
+                        <TouchableOpacity onPress={pickImage} disabled={isLoading}>
+                            <Text style={[styles.changePhotoText, { color: textColor }]}>{t("changePhoto")}</Text>
+                        </TouchableOpacity>
+                        {avatar && (
+                            <>
+                                <Text style={[styles.photoButtonSeparator, { color: textColor }]}>|</Text>
+                                <TouchableOpacity onPress={() => {
+                                    setAvatar(null);
+                                    setNewAvatarUri(null);
+                                }} disabled={isLoading}>
+                                    <Text style={[styles.removePhotoText, { color: "#de7979ff" }]}>{t("removePhoto")}</Text>
+                                </TouchableOpacity>
+                            </>
+                        )}
+                    </View>
                 </View>
 
                 {/* Bio Section */}
@@ -219,6 +232,19 @@ const styles = StyleSheet.create({
         fontSize: 15,
         fontFamily: "ibmplexsans-semibold",
         opacity: 0.8,
+    },
+    photoButtonSeparator: {
+        fontSize: 15,
+        marginHorizontal: 10,
+        opacity: 0.5,
+    },
+    removePhotoText: {
+        fontSize: 15,
+        fontFamily: "ibmplexsans-semibold",
+    },
+    photoButtons: {
+        flexDirection: "row",
+        alignItems: "center",
     },
     inputContainer: {
         width: '100%',

@@ -4,7 +4,7 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 
-import RandomGirl from "@/assets/images/randomGirl.png";
+import BlankProfile from "@/assets/images/blank-profile.png";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { BottomSheetType } from "@/utils/types";
 import ProfileStats from "../ProfileStats";
@@ -59,7 +59,7 @@ export default function OtherProfileRow({ openSheet, userId, user }: Props) {
   return (
     <View style={styles.profileRow}>
       <Image
-        source={user?.avatarUrl ? { uri: user.avatarUrl } : RandomGirl}
+        source={user?.avatarUrl ? { uri: user.avatarUrl } : BlankProfile}
         contentFit="cover"
         style={styles.avatar}
       />

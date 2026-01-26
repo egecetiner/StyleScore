@@ -11,7 +11,7 @@ export const createUserSchema = z.object({
         .max(30)
         .regex(/^[a-zA-Z0-9_]+$/, 'Username can only contain letters, numbers, and underscores'),
     gender: z.nativeEnum(Gender).optional(),
-    avatarUrl: z.string().url().optional(),
+    avatarUrl: z.string().url().nullable().optional(),
     firebaseCreatedAt: z.string().datetime().optional(),  // ISO date string
 });
 
@@ -23,7 +23,7 @@ export const updateUserSchema = z.object({
         .regex(/^[a-zA-Z0-9_]+$/)
         .optional(),
     bio: z.string().max(500).optional(),
-    avatarUrl: z.string().url().optional(),
+    avatarUrl: z.string().url().nullable().optional(),
     gender: z.nativeEnum(Gender).optional(),
     lastStepDone: z.boolean().optional(),
     welcomeDone: z.boolean().optional(),

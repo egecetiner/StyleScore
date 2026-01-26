@@ -72,7 +72,7 @@ export interface UserProfile {
 interface UpdateUserParams {
     username?: string;
     bio?: string;
-    avatarUrl?: string;
+    avatarUrl?: string | null;
     gender?: string;
     lastStepDone?: boolean;
     welcomeDone?: boolean;
