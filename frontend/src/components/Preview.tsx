@@ -12,6 +12,8 @@ import { CreatePollParams } from "@/api/client";
 import { useToast } from "@/context/ToastContext";
 import { useCreatePoll, useUploadMedia } from "@/api/queries/usePollQueries";
 import { useAuthContext } from "@/context/AuthContext";
+import { Text } from "react-native";
+import { useThemeColor } from "@/hooks/useThemeColor";
 
 // Map frontend PollType to backend PollType
 const pollTypeToBackend = (type: PollType): CreatePollParams['type'] => {
@@ -48,6 +50,7 @@ const uriToBase64 = async (uri: string, mimeType: string): Promise<string> => {
 
 export default function PreviewComponent({ params }: any) {
   const { t } = useTranslation();
+  const text = useThemeColor("text");
   const navigation = useNavigation();
   const { showToast } = useToast();
   const { reloadUser } = useAuthContext();
@@ -70,8 +73,20 @@ export default function PreviewComponent({ params }: any) {
     };
   });
 
+  const [uploadProgress, setUploadProgress] = useState(0);
+
   const handlePress = async () => {
     try {
+      setUploadProgress(0); // Reset progress
+
+      // Track progress for each file
+      const fileProgressRef = new Array(localMedia.length).fill(0);
+      const updateAggregateProgress = () => {
+        const total = fileProgressRef.reduce((a, b) => a + b, 0);
+        const aggregate = Math.round(total / localMedia.length);
+        setUploadProgress(aggregate);
+      };
+
       // Upload all media files first
       const uploadedMedia = await Promise.all(
         localMedia.map(async (mediaItem: any, index: number) => {
@@ -82,7 +97,13 @@ export default function PreviewComponent({ params }: any) {
           const base64WithPrefix = await uriToBase64(mediaItem.uri, mimeType);
 
           // Upload to server using mutation
-          const uploadResult = await uploadMediaMutation.mutateAsync(base64WithPrefix);
+          const uploadResult = await uploadMediaMutation.mutateAsync({
+            base64Image: base64WithPrefix,
+            onProgress: (progress) => {
+              fileProgressRef[index] = progress;
+              updateAggregateProgress();
+            }
+          });
 
           return {
             url: uploadResult.url,
@@ -112,6 +133,7 @@ export default function PreviewComponent({ params }: any) {
       resetToPath(navigation, routerPathnames.profile);
     } catch (error) {
       setIsSuccess(false);
+      setUploadProgress(0);
       console.error("Error creating poll:", error);
 
       // Handle upload errors specific to Preview
@@ -146,8 +168,21 @@ export default function PreviewComponent({ params }: any) {
       <GenericButton
         handlePress={handlePress}
         disabled={isLoading}
-        text={isLoading ? t("creating") : t("createThePoll")}
+        text={
+          isLoading
+            ? uploadProgress > 0 && uploadProgress < 100
+              ? `${t("uploading")} ${uploadProgress}%`
+              : uploadProgress === 100
+                ? t("processing")
+                : t("creating")
+            : t("createThePoll")
+        }
       />
+      {isLoading && (
+        <Text style={{ textAlign: 'center', marginTop: 10, color: text, paddingHorizontal: 20 }}>
+          {t("doNotCloseScreen")}
+        </Text>
+      )}
     </View>
   );
 }

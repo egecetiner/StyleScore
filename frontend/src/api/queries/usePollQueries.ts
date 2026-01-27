@@ -151,7 +151,8 @@ export function useDeletePoll() {
  */
 export function useUploadMedia() {
     return useMutation({
-        mutationFn: (base64Image: string) => uploadMedia(base64Image),
+        mutationFn: ({ base64Image, onProgress }: { base64Image: string; onProgress?: (progress: number) => void }) =>
+            uploadMedia(base64Image, onProgress),
     });
 }
 

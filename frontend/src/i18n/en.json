@@ -306,5 +306,8 @@
   "pollCreatedSuccess": "Poll created successfully!",
   "pollCreatedError": "Failed to create poll. Please try again.",
   "creating": "Creating...",
-  "checking": "Checking..."
+  "checking": "Checking...",
+  "uploading": "Uploading...",
+  "processing": "Processing...",
+  "doNotCloseScreen": "Please do not close the screen while uploading."
 }

@@ -297,24 +297,69 @@ export const validateMedia = async (base64Image: string): Promise<{ success: boo
  * Upload poll media to server
  * @param base64Image - Base64 encoded image string
  */
-export const uploadMedia = async (base64Image: string): Promise<UploadAvatarResult> => {
-    const headers = await getHeaders();
-    const response = await fetch(`${API_URL}/upload/media`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ image: base64Image }),
-    });
+/**
+ * Upload poll media to server with progress tracking
+ * @param base64Image - Base64 encoded image string
+ * @param onProgress - Callback for upload progress (0-100)
+ */
+export const uploadMedia = (
+    base64Image: string,
+    onProgress?: (progress: number) => void
+): Promise<UploadAvatarResult> => {
+    return new Promise(async (resolve, reject) => {
+        try {
+            const headers = await getHeaders();
+            const xhr = new XMLHttpRequest();
 
-    if (!response.ok) {
-        if (response.status === 413) {
-            throw new UploadError('Request body is too large', 'VIDEO_TOO_LARGE');
+            xhr.open('POST', `${API_URL}/upload/media`);
+
+            // Set headers
+            Object.keys(headers).forEach(key => {
+                xhr.setRequestHeader(key, (headers as any)[key]);
+            });
+
+            // Upload progress listener
+            if (xhr.upload && onProgress) {
+                xhr.upload.onprogress = (event) => {
+                    if (event.lengthComputable) {
+                        const percentComplete = Math.round((event.loaded / event.total) * 100);
+                        onProgress(percentComplete);
+                    }
+                };
+            }
+
+            // Response handler
+            xhr.onload = () => {
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    try {
+                        const json = JSON.parse(xhr.responseText);
+                        resolve(json.data);
+                    } catch (e) {
+                        reject(new Error('Failed to parse response'));
+                    }
+                } else if (xhr.status === 413) {
+                    reject(new UploadError('Request body is too large', 'VIDEO_TOO_LARGE'));
+                } else {
+                    try {
+                        const error = JSON.parse(xhr.responseText);
+                        reject(new UploadError(error.error || 'Failed to upload media', error.errorCode || error.code));
+                    } catch (e) {
+                        reject(new Error(`Upload failed with status ${xhr.status}`));
+                    }
+                }
+            };
+
+            // Error handler
+            xhr.onerror = () => {
+                reject(new Error('Network error during upload'));
+            };
+
+            xhr.send(JSON.stringify({ image: base64Image }));
+
+        } catch (error) {
+            reject(error);
         }
-        const error = await response.json();
-        throw new UploadError(error.error || 'Failed to upload media', error.errorCode || error.code);
-    }
-
-    const json = await response.json();
-    return json.data;
+    });
 };
 
 // ============ POLL API ============

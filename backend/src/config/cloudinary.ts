@@ -100,10 +100,7 @@ export async function uploadMedia(
 
     if (isVideo) {
         // Video-specific transformations
-        uploadOptions.transformation = [
-            { quality: 'auto:good' },
-            { fetch_format: 'mp4' },
-        ];
+        // We only use eager transformations (async) to avoid timeouts with large files
         uploadOptions.eager = [
             { format: 'mp4', transformation: [{ quality: 'auto:good' }] },
         ];

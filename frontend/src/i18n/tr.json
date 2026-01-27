@@ -306,5 +306,8 @@
   "pollCreatedSuccess": "Anket başarıyla oluşturuldu!",
   "pollCreatedError": "Anket oluşturulamadı. Lütfen tekrar deneyin.",
   "creating": "Oluşturuluyor...",
-  "checking": "Kontrol ediliyor..."
+  "checking": "Kontrol ediliyor...",
+  "uploading": "Yükleniyor...",
+  "processing": "İşleniyor...",
+  "doNotCloseScreen": "Lütfen yükleme sırasında ekranı kapatmayınız."
 }
