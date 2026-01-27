@@ -15,6 +15,7 @@ import { FlashList } from "@shopify/flash-list";
 import { useAuthContext } from "@/context/AuthContext";
 import { useTranslation } from "react-i18next";
 import { useUserPolls, getAllPollsFromInfiniteData } from "../../api/queries/usePollQueries";
+import PollsGridSkeleton from "./PollsGridSkeleton";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
@@ -58,6 +59,7 @@ export default function GridPoll({ onItemPress, onPollsLoaded, refreshTrigger, u
         hasNextPage,
         fetchNextPage,
         refetch,
+        isRefetching,
     } = useUserPolls(queryUserId, PAGE_SIZE);
 
     // Transform data to Poll array
@@ -107,11 +109,11 @@ export default function GridPoll({ onItemPress, onPollsLoaded, refreshTrigger, u
         );
     }, [isFetchingNextPage, textColor]);
 
-    if (isLoading && fetchedPollData.length === 0) {
+    // Show skeleton on initial load AND any subsequent refetch (except pagination)
+    // This allows the skeleton to show "every time it opens" or updates, masking stale data.
+    if (isLoading || (isRefetching && !isFetchingNextPage)) {
         return (
-            <View style={[styles.container, styles.gridContainer, { backgroundColor, borderColor, justifyContent: 'center', alignItems: 'center' }]}>
-                <ActivityIndicator size="large" color={textColor} />
-            </View>
+            <PollsGridSkeleton />
         );
     }
 

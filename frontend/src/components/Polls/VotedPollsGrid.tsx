@@ -15,6 +15,7 @@ import { FlashList } from "@shopify/flash-list";
 import { useAuthContext } from "@/context/AuthContext";
 import { useTranslation } from "react-i18next";
 import { useVotedPolls, getAllVotedPollsFromInfiniteData } from "../../api/queries/usePollQueries";
+import PollsGridSkeleton from "./PollsGridSkeleton";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
@@ -58,6 +59,7 @@ export default function VotedPollsGrid({ onItemPress, onPollsLoaded, userId, isA
         hasNextPage,
         fetchNextPage,
         refetch,
+        isRefetching,
     } = useVotedPolls(queryUserId, PAGE_SIZE);
 
     // Refetch when tab becomes active - best practice for TabView
@@ -107,11 +109,10 @@ export default function VotedPollsGrid({ onItemPress, onPollsLoaded, userId, isA
         );
     }, [isFetchingNextPage, textColor]);
 
-    if (isLoading && fetchedPollData.length === 0) {
+    // Show skeleton on initial load AND any subsequent refetch (except pagination)
+    if (isLoading || (isRefetching && !isFetchingNextPage)) {
         return (
-            <View style={[styles.container, styles.gridContainer, { backgroundColor, borderColor, justifyContent: 'center', alignItems: 'center' }]}>
-                <ActivityIndicator size="large" color={textColor} />
-            </View>
+            <PollsGridSkeleton />
         );
     }
 
