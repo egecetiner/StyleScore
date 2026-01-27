@@ -55,6 +55,7 @@ export const transformPollResponse = (poll: PollResponse): Poll => {
         commentsAllowed: poll.commentsAllowed,
         goProfileAllowed: poll.goProfileAllowed,
         comments: [],
+        commentCount: poll.commentCount,
         creatorId: poll.creatorId as any,
         hasVoted: pollWithVoteInfo.hasVoted,
         votedChoice: normalizeVotedChoice(pollWithVoteInfo.votedChoice, poll.type),

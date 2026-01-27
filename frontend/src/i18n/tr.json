@@ -309,5 +309,11 @@
   "checking": "Kontrol ediliyor...",
   "uploading": "Yükleniyor...",
   "processing": "İşleniyor...",
-  "doNotCloseScreen": "Lütfen yükleme sırasında ekranı kapatmayınız."
+  "doNotCloseScreen": "Lütfen yükleme sırasında ekranı kapatmayınız.",
+  "comments": "Yorumlar",
+  "noCommentsYet": "Henüz yorum yok",
+  "startConversation": "Konuşmayı başlat.",
+  "addComment": "Bir yorum yap...",
+  "toSeeComments": "Yorumları görmek için lütfen oy verin.",
+  "failedToPostComment": "Yorum yapılamadı. Lütfen tekrar deneyin."
 }

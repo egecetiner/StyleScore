@@ -23,18 +23,25 @@ enum SettingsStep {
   Copied,
 }
 
+import { useAuthContext } from "@/context/AuthContext";
+
+// ...
+
 const SettingsContent = ({
   handleDismiss,
   type,
   commentItem,
-  messageItem
+  messageItem,
+  onDelete
 }: {
   handleDismiss?: any;
   commentItem?: any
   messageItem?: any
   type: BottomSheetSettingsType
+  onDelete?: (id: string) => void
 }) => {
   const { t } = useTranslation();
+  const { userData } = useAuthContext();
   const reportItems = useReportItems();
   const [step, setStep] = useState(SettingsStep.Main);
   const [selectedReasons, setSelectedReasons] = useState([]);
@@ -108,11 +115,16 @@ const SettingsContent = ({
     },
   ];
 
-  if (type === BottomSheetSettingsType.Comment && commentItem?.commentorId === "kendiId") {
-    commentSettingsItems.unshift({
+  if (type === BottomSheetSettingsType.Comment && commentItem?.commentorId === userData?.id) {
+    commentSettingsItems.splice(0, commentSettingsItems.length); // Clear report/block options
+    commentSettingsItems.push({
       label: t("deleteComment"),
       icon: DeletePollIcon,
-      onPress: () => console.log("1"),
+      onPress: () => {
+        if (onDelete && commentItem?.id) {
+          onDelete(commentItem.id);
+        }
+      },
     });
   }
 

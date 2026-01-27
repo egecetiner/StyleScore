@@ -399,7 +399,7 @@ const HotOrNot = memo(
           >
             <CommentIcon width={20} height={20} color={text} />
             <Text style={[styles.voteNumber, { color: text }]}>
-              {item.comments?.length ?? 0}
+              {item.commentCount ?? 0}
             </Text>
           </TouchableOpacity>}
 

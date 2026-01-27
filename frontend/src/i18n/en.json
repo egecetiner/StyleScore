@@ -309,5 +309,11 @@
   "checking": "Checking...",
   "uploading": "Uploading...",
   "processing": "Processing...",
-  "doNotCloseScreen": "Please do not close the screen while uploading."
+  "doNotCloseScreen": "Please do not close the screen while uploading.",
+  "comments": "Comments",
+  "noCommentsYet": "No comments yet",
+  "startConversation": "Start the conversation.",
+  "addComment": "Add a comment...",
+  "toSeeComments": "To see the comments, please cast your vote.",
+  "failedToPostComment": "Failed to post comment. Please try again."
 }

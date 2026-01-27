@@ -1,4 +1,5 @@
 import { FastifyInstance } from 'fastify';
+import { z } from 'zod';
 import { authMiddleware, optionalAuthMiddleware } from '../middleware/auth.js';
 import * as pollService from '../services/poll.service.js';
 import * as voteService from '../services/vote.service.js';
@@ -157,6 +158,112 @@ export async function pollRoutes(fastify: FastifyInstance): Promise<void> {
             await pollService.deletePoll(id, request.user!.uid);
 
             return reply.send({ success: true, message: 'Poll deleted' });
+        }
+    );
+
+    // Get comments for a poll
+    fastify.get(
+        '/:id/comments',
+        { preHandler: [optionalAuthMiddleware, validateParams(idParamSchema), validateQuery(feedQuerySchema as any)] },
+        async (request, reply) => {
+            const { id } = request.params as { id: string };
+            const { cursor, limit } = request.query as { cursor?: string; limit?: number };
+            const userId = request.user?.uid;
+
+            const result = await import('../services/comment.service.js').then(m =>
+                m.getPollComments(id, userId, cursor, limit)
+            );
+
+            return reply.send({
+                success: true,
+                data: result.comments,
+                nextCursor: result.nextCursor,
+                hasMore: result.nextCursor !== null,
+            });
+        }
+    );
+
+    // Create a comment
+    fastify.post(
+        '/:id/comments',
+        {
+            preHandler: [
+                authMiddleware,
+                validateParams(idParamSchema),
+                // Simple validation inline for now, or import schema
+                validateBody(z.object({ content: z.string().min(1).max(1000) }))
+            ],
+            ...RateLimits.createPoll, // Reuse rate limit or create new one
+        },
+        async (request, reply) => {
+            const { id } = request.params as { id: string };
+            const { content } = request.body as { content: string };
+
+            const comment = await import('../services/comment.service.js').then(m =>
+                m.createComment(request.user!.uid, { pollId: id, content })
+            );
+
+            return reply.status(201).send({ success: true, data: comment });
+        }
+    );
+
+    // Delete a comment
+    fastify.delete(
+        '/:id/comments/:commentId',
+        {
+            preHandler: [
+                authMiddleware,
+                validateParams(z.object({ id: z.string(), commentId: z.string() }))
+            ]
+        },
+        async (request, reply) => {
+            const { commentId } = request.params as { id: string; commentId: string };
+
+            await import('../services/comment.service.js').then(m =>
+                m.deleteComment(commentId, request.user!.uid)
+            );
+
+            return reply.send({ success: true, message: 'Comment deleted' });
+        }
+    );
+
+    // Like a comment
+    fastify.post(
+        '/:id/comments/:commentId/like',
+        {
+            preHandler: [
+                authMiddleware,
+                validateParams(z.object({ id: z.string(), commentId: z.string() }))
+            ]
+        },
+        async (request, reply) => {
+            const { commentId } = request.params as { id: string; commentId: string };
+
+            await import('../services/comment.service.js').then(m =>
+                m.likeComment(commentId, request.user!.uid)
+            );
+
+            return reply.send({ success: true, message: 'Comment liked' });
+        }
+    );
+
+    // Unlike a comment
+    fastify.delete(
+        '/:id/comments/:commentId/like',
+        {
+            preHandler: [
+                authMiddleware,
+                validateParams(z.object({ id: z.string(), commentId: z.string() }))
+            ]
+        },
+        async (request, reply) => {
+            const { commentId } = request.params as { id: string; commentId: string };
+
+            await import('../services/comment.service.js').then(m =>
+                m.unlikeComment(commentId, request.user!.uid)
+            );
+
+            return reply.send({ success: true, message: 'Comment unliked' });
         }
     );
 }

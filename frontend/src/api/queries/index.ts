@@ -46,6 +46,7 @@ export {
     useInvalidateFollows,
 } from './useFollowQueries';
 export type { FollowUser } from './useFollowQueries';
+export * from './useCommentQueries';
 
 // Re-export vote query hooks
 export {

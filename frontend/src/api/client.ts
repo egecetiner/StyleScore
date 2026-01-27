@@ -492,6 +492,9 @@ export const getPollById = async (pollId: string): Promise<PollResponse & { hasV
  */
 export const deletePoll = async (pollId: string): Promise<void> => {
     const headers = await getHeaders();
+    // Fastify throws error if Content-Type is application/json but body is empty
+    delete (headers as any)['Content-Type'];
+
     const response = await fetch(`${API_URL}/polls/${pollId}`, {
         method: 'DELETE',
         headers,
@@ -631,6 +634,129 @@ export const castVote = async (data: VoteParams): Promise<void> => {
     if (!response.ok) {
         const error = await response.json();
         throw new Error(error.error || 'Failed to cast vote');
+    }
+};
+
+// ============ COMMENT API ============
+
+export interface CommentResponse {
+    id: string;
+    pollId: string;
+    content: string;
+    likeCount: number;
+    createdAt: string;
+    commentor: {
+        id: string;
+        username: string;
+        avatarUrl: string | null;
+        gender: string;
+    };
+    isLiked?: boolean;
+}
+
+/**
+ * Get comments for a poll
+ */
+export const getPollComments = async (pollId: string, cursor?: string, limit = 20): Promise<{
+    data: CommentResponse[];
+    nextCursor: string | null;
+    hasMore: boolean;
+}> => {
+    const headers = await getHeaders();
+    const params = new URLSearchParams();
+    if (cursor) params.append('cursor', cursor);
+    if (limit) params.append('limit', limit.toString());
+
+    const response = await fetch(`${API_URL}/polls/${pollId}/comments?${params.toString()}`, {
+        method: 'GET',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to fetch comments');
+    }
+
+    const json = await response.json();
+    return {
+        data: json.data,
+        nextCursor: json.nextCursor,
+        hasMore: json.hasMore,
+    };
+};
+
+/**
+ * Create a comment
+ */
+export const createComment = async (pollId: string, content: string): Promise<CommentResponse> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/polls/${pollId}/comments`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ content }),
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to create comment');
+    }
+
+    const json = await response.json();
+    return json.data;
+};
+
+/**
+ * Delete a comment
+ */
+export const deleteComment = async (pollId: string, commentId: string): Promise<void> => {
+    const headers = await getHeaders();
+    // Fastify throws error if Content-Type is application/json but body is empty
+    delete (headers as any)['Content-Type'];
+
+    const response = await fetch(`${API_URL}/polls/${pollId}/comments/${commentId}`, {
+        method: 'DELETE',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to delete comment');
+    }
+};
+
+/**
+ * Like a comment
+ */
+export const likeComment = async (pollId: string, commentId: string): Promise<void> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/polls/${pollId}/comments/${commentId}/like`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({}),
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to like comment');
+    }
+};
+
+/**
+ * Unlike a comment
+ */
+export const unlikeComment = async (pollId: string, commentId: string): Promise<void> => {
+    const headers = await getHeaders();
+    // Fastify throws error if Content-Type is application/json but body is empty
+    delete (headers as any)['Content-Type'];
+
+    const response = await fetch(`${API_URL}/polls/${pollId}/comments/${commentId}/like`, {
+        method: 'DELETE',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to unlike comment');
     }
 };
 

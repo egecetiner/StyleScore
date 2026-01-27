@@ -69,6 +69,7 @@ export interface PollBase {
   id: number | string;
   createdAt: string;
   comments: CommentItem[];
+  commentCount: number;
   creatorId?: number | string;
   votedChoice?: any;
   hasVoted?: boolean;
@@ -80,7 +81,7 @@ export interface PollBase {
 }
 
 export interface CommentItem {
-  id: number;
+  id: number | string;
   likeCount: number;
   commentorId: string;
   commentorUsername: string;
@@ -88,6 +89,7 @@ export interface CommentItem {
   commentorAvatar?: any; // ImageSourcePropType
   commentorGender: string;
   comment: string;
+  isLiked?: boolean;
 }
 
 export interface MediaItemType {

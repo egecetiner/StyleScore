@@ -14,6 +14,7 @@ interface Props {
   bottomSheetPollItem?: Poll;
   bottomSheetPollItemIsVoted: boolean;
   handleDismiss: () => void;
+  forceResize?: () => void;
   pathname?: string;
   setFilters?: (filters: any) => void;
   filters?: any

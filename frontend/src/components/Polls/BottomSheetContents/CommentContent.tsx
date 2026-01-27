@@ -18,7 +18,6 @@ import {
   BottomSheetTextInput,
   BottomSheetView,
 } from "@gorhom/bottom-sheet";
-import { FlashList } from "@shopify/flash-list";
 import { AntDesign, Entypo } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import SettingsContent from "./SettingsContent";
@@ -26,6 +25,11 @@ import { formatRank } from "@/utils/scripts/basicScripts";
 import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { usePollComments, useCreateComment, transformCommentResponse, useDeleteComment, useToggleCommentLike } from "@/api/queries";
+import { ActivityIndicator, FlatList } from "react-native";
+import { useAuthContext } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 
 const CommentContent = ({
   bottomSheetPollItem,
@@ -38,7 +42,6 @@ const CommentContent = ({
 }) => {
   const { t } = useTranslation();
   const [comment, setComment] = useState<string>("");
-  const [likedComments, setLikedComments] = useState([8, 7, 6]);
   const [commentSettings, setCommentSettings] = useState<CommentItem | undefined>(undefined);
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
   const textColor = useThemeColor("text");
@@ -49,7 +52,49 @@ const CommentContent = ({
   const lightText = useThemeColor("buttonDisabledText");
   const bottomSheetBackground = useThemeColor("bottomSheetBackground");
   const commentRef = useRef<BottomSheetModal>(null);
+  const listRef = useRef<any>(null);
   const insets = useSafeAreaInsets();
+  const { userData } = useAuthContext();
+  const { showToast } = useToast();
+
+  // Fetch comments
+  const {
+    data,
+    isLoading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage
+  } = usePollComments(bottomSheetPollItem?.id?.toString());
+
+  // Flatten comments from pages
+  const comments = data?.pages.flatMap(page => page.data.map(transformCommentResponse)) || [];
+
+  // Create comment mutation
+  const createCommentMutation = useCreateComment(bottomSheetPollItem?.id?.toString() || "");
+
+  const handleSendComment = async () => {
+    if (!comment.trim() || !bottomSheetPollItem?.id) return;
+
+    try {
+      if (Platform.OS === "ios") {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      }
+
+      await createCommentMutation.mutateAsync(comment.trim());
+      setComment(""); // Clear input on success
+      Keyboard.dismiss();
+
+      // Scroll to top to show the new comment
+      setTimeout(() => {
+        listRef.current?.scrollToOffset({ offset: 0 });
+      }, 100);
+
+    } catch (error) {
+      console.error("Failed to post comment:", error);
+      showToast(t('failedToPostComment'));
+    }
+  };
+
   useEffect(() => {
     const keyboardWillShow = Keyboard.addListener(
       Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow",
@@ -65,13 +110,18 @@ const CommentContent = ({
       keyboardWillHide.remove();
     };
   }, []);
-  const toggleComment = (id: number) => {
+  // Like comment mutation
+  const toggleLikeMutation = useToggleCommentLike(bottomSheetPollItem?.id?.toString() || "");
+
+  const toggleComment = async (id: number | string, isLiked: boolean) => {
     if (Platform.OS === "ios") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
-    setLikedComments((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+    try {
+      await toggleLikeMutation.mutateAsync({ commentId: id.toString(), isLiked });
+    } catch (error) {
+      console.error("Failed to toggle like:", error);
+    }
   };
   const renderBackdrop = useCallback(
     (props: any) => (
@@ -93,10 +143,13 @@ const CommentContent = ({
   const commentsRenderItem = ({ item }: { item: CommentItem }) => {
     // Get initials from username for fallback avatar
     const getInitials = (username: string) => {
-      return username.charAt(0).toUpperCase();
+      return username ? username.charAt(0).toUpperCase() : "?";
     };
 
     const goToProfile = async () => {
+      // Prevent navigation if clicking on own profile
+      if (item.commentorId === userData?.id) return;
+
       router.navigate({
         pathname: routerPathnames.otherProfile,
         params: { id: item.commentorId },
@@ -119,16 +172,10 @@ const CommentContent = ({
         {/* Profile Photo */}
         <TouchableOpacity onPress={goToProfile}>
           <View style={[styles.avatarContainer, { borderColor }]}>
-            {item.commentorAvatar ? (
-              <Image
-                source={item.commentorAvatar}
-                style={{ width: "100%", height: "100%", borderRadius: 16 }}
-              />
-            ) : (
-              <Text style={[styles.avatarText, { color: textColor }]}>
-                {getInitials(item.commentorUsername)}
-              </Text>
-            )}
+            <Image
+              source={item.commentorAvatar ?? require("@/assets/images/blank-profile.png")}
+              style={{ width: "100%", height: "100%", borderRadius: 16 }}
+            />
           </View>
         </TouchableOpacity>
 
@@ -148,67 +195,97 @@ const CommentContent = ({
         </View>
 
         {/* Like Button */}
+        {/* Like Button */}
         <TouchableOpacity
           activeOpacity={1}
-          onPress={() => toggleComment(item.id)}
+          onPress={() => toggleComment(item.id, !!item.isLiked)}
           style={styles.likeButton}
         >
-          {likedComments.includes(item.id) ? (
+          {item.isLiked ? (
             <Entypo name="star" size={16} color={starSelected} />
           ) : (
             <Entypo name="star-outlined" size={16} color={textColor} />
           )}
-          <Text style={[styles.lightText, { color: lightText }]}>
-            {likedComments.includes(item.id)
-              ? formatRank(item.likeCount + 1)
-              : formatRank(item.likeCount)}
-          </Text>
+          {item.likeCount > 0 && (
+            <Text style={[styles.lightText, { color: lightText }]}>
+              {formatRank(item.likeCount)}
+            </Text>
+          )}
         </TouchableOpacity>
       </TouchableOpacity>
     );
   };
 
+  // Delete comment mutation
+  const deleteCommentMutation = useDeleteComment(bottomSheetPollItem?.id?.toString() || "");
+
+  const handleDeleteComment = async (commentId: string) => {
+    try {
+      await deleteCommentMutation.mutateAsync(commentId);
+      handleDismissReport(); // Close the settings sheet
+      // Toast or feedback could go here
+    } catch (error) {
+      console.error("Failed to delete comment:", error);
+    }
+  };
+
   return (
     <BottomSheetView>
       <View style={[styles.headerContainer, { borderColor }]}>
-        <Text style={[styles.headerText, { color: textColor }]}>Yorumlar</Text>
+        <Text style={[styles.headerText, { color: textColor }]}>{t("comments")}</Text>
       </View>
       {isVoted ? (
         <View>
-          <FlashList
-            data={bottomSheetPollItem?.comments}
-            renderItem={commentsRenderItem}
-            keyExtractor={(item) => item.id.toString()}
-            disableScrollViewPanResponder={true} // Check compatibility
-            style={{ height: 300, minHeight: 300 }}
-            // @ts-ignore
-            estimatedItemSize={100}
-            ListEmptyComponent={
-              <View style={{ height: 300, justifyContent: "center" }}>
-                <Text
-                  style={{
-                    textAlign: "center",
-                    fontFamily: "sen-bold",
-                    fontSize: 20,
-                    color: textColor,
-                  }}
-                >
-                  Henüz yorum yok
-                </Text>
-                <Text
-                  style={{
-                    textAlign: "center",
-                    fontFamily: "sen-regular",
-                    fontSize: 14,
-                    color: textColor,
-                    marginTop: 10,
-                  }}
-                >
-                  Konuşmayı başlat.
-                </Text>
-              </View>
-            }
-          />
+          {isLoading && comments.length === 0 ? (
+            <View style={{ height: 300, justifyContent: "center", alignItems: "center" }}>
+              <ActivityIndicator size="small" color={textColor} />
+            </View>
+          ) : (
+            <View style={{ height: 300 }}>
+              <FlatList
+                ref={listRef}
+                data={comments}
+                renderItem={commentsRenderItem}
+                keyExtractor={(item: CommentItem) => item.id.toString()}
+                onEndReached={() => {
+                  if (hasNextPage) fetchNextPage();
+                }}
+                onEndReachedThreshold={0.5}
+                ListFooterComponent={
+                  isFetchingNextPage ? (
+                    <View style={{ padding: 10 }}>
+                      <ActivityIndicator size="small" color={textColor} />
+                    </View>
+                  ) : null
+                }
+                ListEmptyComponent={
+                  <View style={{ height: 300, justifyContent: "center" }}>
+                    <Text
+                      style={{
+                        textAlign: "center",
+                        fontFamily: "sen-bold",
+                        fontSize: 20,
+                        color: textColor,
+                      }}
+                    >
+                      {t("noCommentsYet")}
+                    </Text>
+                    <Text
+                      style={{
+                        textAlign: "center",
+                        fontFamily: "sen-regular",
+                        fontSize: 14,
+                        color: textColor,
+                        marginTop: 10,
+                      }}
+                    >
+                      {t("startConversation")}
+                    </Text>
+                  </View>
+                }
+              />
+            </View>
+          )}
 
           <View
             style={[
@@ -217,12 +294,20 @@ const CommentContent = ({
                 backgroundColor: inputBackground,
                 borderColor: borderColor,
                 marginBottom: isKeyboardVisible ? 10 : Platform.OS === 'android' && insets.bottom >= 30 ? 10 : 30,
+                alignItems: "center",
               },
             ]}
           >
+            {/* User Avatar */}
+            <View style={styles.inputAvatar}>
+              <Image
+                source={userData?.avatarUrl ? { uri: userData.avatarUrl } : require("@/assets/images/blank-profile.png")}
+                style={{ width: "100%", height: "100%", borderRadius: 16 }}
+              />
+            </View>
             <BottomSheetTextInput
               multiline
-              placeholder={"Bir yorum yap"}
+              placeholder={t("addComment")}
               onChangeText={setComment}
               value={comment}
               style={[
@@ -236,7 +321,9 @@ const CommentContent = ({
             />
 
             {comment.trim() !== "" && (
-              <View
+              <TouchableOpacity
+                onPress={handleSendComment}
+                disabled={createCommentMutation.isPending}
                 style={{
                   display: "flex",
                   justifyContent: "center",
@@ -246,10 +333,15 @@ const CommentContent = ({
                   paddingLeft: 8,
                   paddingRight: 8,
                   height: 30,
+                  opacity: createCommentMutation.isPending ? 0.7 : 1
                 }}
               >
-                <AntDesign name="arrow-up" size={18} color={textColor} />
-              </View>
+                {createCommentMutation.isPending ? (
+                  <ActivityIndicator size="small" color={textColor} />
+                ) : (
+                  <AntDesign name="arrow-up" size={18} color={textColor} />
+                )}
+              </TouchableOpacity>
             )}
           </View>
         </View>
@@ -283,6 +375,7 @@ const CommentContent = ({
               handleDismiss={handleDismissReport}
               commentItem={commentSettings}
               type={BottomSheetSettingsType.Comment}
+              onDelete={handleDeleteComment}
             />
           }
         </BottomSheetView>
@@ -392,6 +485,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: 20,
     marginBottom: 20,
+  },
+  inputAvatar: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    marginRight: 10,
   },
   lightText: {
     fontFamily: "ibmplexsans-bold",

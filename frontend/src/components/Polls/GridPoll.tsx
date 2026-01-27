@@ -6,7 +6,7 @@ import {
     Text,
     StyleSheet,
 } from "react-native";
-import { useRef, useCallback, useEffect } from "react";
+import { useRef, useCallback, useEffect, useMemo } from "react";
 import { Poll } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { styles } from "./Polls.styles";
@@ -61,16 +61,13 @@ export default function GridPoll({ onItemPress, onPollsLoaded, refreshTrigger, u
     } = useUserPolls(queryUserId, PAGE_SIZE);
 
     // Transform data to Poll array
-    const fetchedPollData = getAllPollsFromInfiniteData(data);
+    const fetchedPollData = useMemo(() => getAllPollsFromInfiniteData(data), [data]);
 
     // Notify parent when polls data changes (including vote updates)
     // Use `data` as dependency since it has a stable reference from React Query
     useEffect(() => {
-        const polls = getAllPollsFromInfiniteData(data);
-        if (polls.length > 0) {
-            onPollsLoaded?.(polls);
-        }
-    }, [data, onPollsLoaded]);
+        onPollsLoaded?.(fetchedPollData);
+    }, [fetchedPollData, onPollsLoaded]);
 
     // Handle refresh trigger from parent
     const lastRefreshTrigger = useRef(refreshTrigger);

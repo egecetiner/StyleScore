@@ -27,6 +27,7 @@ export const transformFeedItemToPoll = (item: FeedItem): Poll => {
         hasVoted: item.hasVoted,
         votedChoice: item.votedChoice, // Preserve vote choice for state restoration
         creator: item.creator,
+        commentCount: item.commentCount,
     };
 
     // Use votes from backend directly - backend now returns frontend-compatible format
@@ -115,8 +116,7 @@ export function useFeedItems(data: ReturnType<typeof useDiscoverFeed>['data']): 
     return useMemo(() => {
         if (!data?.pages) return [];
         return data.pages.flatMap(page => page.data.map(transformFeedItemToPoll));
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [pageCount, lastPageItemCount]);
+    }, [data]);
 }
 
 /**

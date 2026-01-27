@@ -6,7 +6,7 @@ import {
     Text,
     StyleSheet,
 } from "react-native";
-import { useRef, useCallback, useEffect } from "react";
+import { useRef, useCallback, useEffect, useMemo } from "react";
 import { Poll } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { styles } from "./Polls.styles";
@@ -71,15 +71,11 @@ export default function VotedPollsGrid({ onItemPress, onPollsLoaded, userId, isA
     }, [isActive, refetch]);
 
     // Transform data to Poll array
-    const fetchedPollData = getAllVotedPollsFromInfiniteData(data);
+    const fetchedPollData = useMemo(() => getAllVotedPollsFromInfiniteData(data), [data]);
 
     // Notify parent when polls are loaded
-    const lastPollsLengthRef = useRef(0);
     useEffect(() => {
-        if (fetchedPollData.length !== lastPollsLengthRef.current) {
-            lastPollsLengthRef.current = fetchedPollData.length;
-            onPollsLoaded?.(fetchedPollData);
-        }
+        onPollsLoaded?.(fetchedPollData);
     }, [fetchedPollData, onPollsLoaded]);
 
     const loadMore = useCallback(() => {
