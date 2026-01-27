@@ -95,19 +95,19 @@ export function useUpdateVoteCache() {
     const queryClient = useQueryClient();
 
     return useCallback((pollId: string, votedChoice: any) => {
-        // Update discover feed cache
-        queryClient.setQueryData<InfiniteData<FeedResult>>(
-            [...queryKeys.polls.feed(), 'discover', undefined],
+        // Update discover feed cache - match all variations (with/without filters)
+        queryClient.setQueriesData<InfiniteData<FeedResult>>(
+            { queryKey: [...queryKeys.polls.feed(), 'discover'] },
             (old) => {
                 if (!old) {
                     return old;
                 }
                 return {
                     ...old,
-                    pages: old.pages.map((page, pageIndex) => ({
+                    pages: old.pages.map((page) => ({
                         ...page,
-                        data: page.data.map((item, itemIndex) => {
-                            if (item.id === pollId) {
+                        data: page.data.map((item) => {
+                            if (String(item.id) === String(pollId)) {
                                 return { ...item, hasVoted: true, votedChoice };
                             }
                             return item;
@@ -117,4 +117,5 @@ export function useUpdateVoteCache() {
             }
         );
     }, [queryClient]);
+
 }
