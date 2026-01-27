@@ -55,6 +55,7 @@ export default function TabLayout() {
     tabBarShowLabel: false,
     lazy: true,          // ekran açılana kadar yükleme
     unmountOnBlur: true, // eski ekranı unmount et
+    freezeOnBlur: true,
   };
 
   return (
@@ -84,7 +85,6 @@ export default function TabLayout() {
       <Tabs.Screen
         name="(home)"
         options={{
-          freezeOnBlur: true,
           headerShown: false,
           tabBarIcon: ({ color }) => (
             <TabIcon
@@ -115,7 +115,6 @@ export default function TabLayout() {
       <Tabs.Screen
         name="(favorites)"
         options={{
-          freezeOnBlur: true,
           headerShown: false,
           tabBarIcon: ({ color }) => (
             <TabIcon
@@ -133,7 +132,6 @@ export default function TabLayout() {
         name="(createPoll)"
 
         options={{
-          freezeOnBlur: true,
           headerShown: false,
           tabBarIcon: ({ color }) => (
             <TabIcon
@@ -150,7 +148,6 @@ export default function TabLayout() {
       <Tabs.Screen
         name="(profile)"
         options={{
-          freezeOnBlur: true,
           headerShown: false,
           tabBarIcon: ({ color }) => (
             <TabIcon
