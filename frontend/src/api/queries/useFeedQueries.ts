@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from './queryKeys';
+import { useCallback } from 'react';
 import {
     getDiscoverFeed,
     FeedItem,
@@ -89,8 +90,6 @@ export function useDiscoverFeed(
         getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.nextCursor : undefined,
         staleTime: 30 * 1000, // 30 seconds
         gcTime: 60 * 1000, // 1 minute - aggressively clean up
-        // Only keep 2 pages in memory
-        maxPages: 2,
     });
 }
 
@@ -134,4 +133,19 @@ export function useInvalidateFeed() {
             queryClient.invalidateQueries({ queryKey: queryKeys.polls.feed() });
         },
     };
+}
+
+/**
+ * Hook to properly reset discover feed (full refresh from first page)
+ * This clears all cached pages and refetches from the beginning
+ */
+export function useRefreshFeed() {
+    const queryClient = useQueryClient();
+
+    return useCallback(async () => {
+        // Reset the query to clear all pages and refetch from the beginning
+        await queryClient.resetQueries({
+            queryKey: [...queryKeys.polls.feed(), 'discover'],
+        });
+    }, [queryClient]);
 }

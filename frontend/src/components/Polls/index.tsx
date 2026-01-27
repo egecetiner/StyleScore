@@ -24,7 +24,7 @@ import { usePathname } from "expo-router";
 import { PollsBottomSheetContent } from "./BottomSheetContents";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import StickyProgressLine from "@/components/ProgressBar/StickyProgressLine";
-import { useDiscoverFeed, getAllFeedItemsFromInfiniteData } from "@/api/queries/useFeedQueries";
+import { useDiscoverFeed, getAllFeedItemsFromInfiniteData, useRefreshFeed } from "@/api/queries/useFeedQueries";
 
 const HEADER_HEIGHT = 45;
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
@@ -64,6 +64,16 @@ export default function PollsComponent() {
 
   // Transform backend data to Poll[] format
   const feedData = useMemo(() => getAllFeedItemsFromInfiniteData(data), [data]);
+
+  // Proper refresh hook that resets to first page
+  const resetFeed = useRefreshFeed();
+  const [isManualRefreshing, setIsManualRefreshing] = useState(false);
+
+  const handleRefresh = useCallback(async () => {
+    setIsManualRefreshing(true);
+    await resetFeed();
+    setIsManualRefreshing(false);
+  }, [resetFeed]);
 
   // Track filter loading state to show loading indicator during filter fetch
   const [isFilterLoading, setIsFilterLoading] = useState(false);
@@ -313,8 +323,8 @@ export default function PollsComponent() {
           onEndReachedThreshold={0.5}
           refreshControl={
             <RefreshControl
-              refreshing={isRefetching}
-              onRefresh={() => refetch()}
+              refreshing={isManualRefreshing || isRefetching}
+              onRefresh={handleRefresh}
               progressViewOffset={totalHeaderHeight + 10}
               colors={[text]}
               tintColor={text}
