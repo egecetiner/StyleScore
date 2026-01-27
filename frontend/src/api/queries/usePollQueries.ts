@@ -123,8 +123,8 @@ export function useUserPolls(userId: string | undefined, pageSize = 12) {
         initialPageParam: undefined as string | undefined,
         getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.nextCursor : undefined,
         enabled: !!userId,
-        staleTime: 2 * 60 * 1000, // 2 minutes
-        gcTime: 10 * 60 * 1000, // 10 minutes
+        staleTime: 0, // Always refetch - ensures vote status and statistics are fresh
+        gcTime: 10 * 60 * 1000, // 10 minutes - keep cache for instant display while refetching
     });
 }
 

@@ -196,7 +196,8 @@ const HotOrNot = memo(
 
     const checkMajorityAndShowAnimation = useCallback((votedType: HotOrNotEnums) => {
       // We need to simulate the state AFTER our vote is added
-      const voteWeight = voteCount >= 10 ? 2 : 1;
+      // Weight is 0 for other_profile votes (they don't count)
+      const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
       const genderKey = getVoteGenderKey();
 
       // Helper to sum votes for selected genders, adding current vote if applicable
@@ -239,7 +240,7 @@ const HotOrNot = memo(
         setPointsEarned(points);
         setShowPointsAnimation(true);
       }
-    }, [localVotes, resultGender, voteCount, isHomeFeed, getVoteGenderKey]);
+    }, [localVotes, resultGender, voteCount, isHomeFeed, isOtherProfile, getVoteGenderKey]);
 
 
 

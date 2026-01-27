@@ -63,14 +63,14 @@ export default function GridPoll({ onItemPress, onPollsLoaded, refreshTrigger, u
     // Transform data to Poll array
     const fetchedPollData = getAllPollsFromInfiniteData(data);
 
-    // Notify parent when polls are loaded
-    const lastPollsLengthRef = useRef(0);
+    // Notify parent when polls data changes (including vote updates)
+    // Use `data` as dependency since it has a stable reference from React Query
     useEffect(() => {
-        if (fetchedPollData.length !== lastPollsLengthRef.current) {
-            lastPollsLengthRef.current = fetchedPollData.length;
-            onPollsLoaded?.(fetchedPollData);
+        const polls = getAllPollsFromInfiniteData(data);
+        if (polls.length > 0) {
+            onPollsLoaded?.(polls);
         }
-    }, [fetchedPollData, onPollsLoaded]);
+    }, [data, onPollsLoaded]);
 
     // Handle refresh trigger from parent
     const lastRefreshTrigger = useRef(refreshTrigger);

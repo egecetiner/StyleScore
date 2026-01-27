@@ -196,7 +196,8 @@ const BestPiece = memo(
       const relevantChoices = choiceKeys.slice(0, pollChoiceCount);
 
       // We need to simulate the state AFTER our vote is added
-      const voteWeight = voteCount >= 10 ? 2 : 1;
+      // Weight is 0 for other_profile votes (they don't count)
+      const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
       const genderKey = getVoteGenderKey();
 
 
@@ -233,7 +234,7 @@ const BestPiece = memo(
         setPointsEarned(points);
         setShowPointsAnimation(true);
       }
-    }, [localVotes, item.medias.length, resultGender, voteCount, isHomeFeed, getVoteGenderKey]);
+    }, [localVotes, item.medias.length, resultGender, voteCount, isHomeFeed, isOtherProfile, getVoteGenderKey]);
 
 
 

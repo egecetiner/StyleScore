@@ -135,7 +135,7 @@ async function getRecentVotedPollIds(userId: string, limit: number): Promise<Set
  */
 export function calculateVotes(
     pollType: PollType,
-    votes: Array<{ choice: unknown; voterGender: Gender }>
+    votes: Array<{ choice: unknown; voterGender: Gender; weight?: number }>
 ): HotOrNotVotes | BestPieceVotes | RateItVotes | CompetitionVotes {
 
     // Helper to convert backend gender to frontend key
@@ -179,20 +179,23 @@ export function calculateVotes(
             const not = initGenderMap();
 
             for (const vote of votes) {
+                const weight = vote.weight ?? 1;
+                if (weight === 0) continue; // Skip weight 0 votes
+
                 const choice = vote.choice as { choice: 'HOT' | 'NOT' };
                 const gKey = genderKey(vote.voterGender);
 
                 if (choice.choice === 'HOT') {
-                    hot.all++;
-                    hot[gKey]++;
+                    hot.all += weight;
+                    hot[gKey] += weight;
                 } else {
-                    not.all++;
-                    not[gKey]++;
+                    not.all += weight;
+                    not[gKey] += weight;
                 }
             }
 
             return {
-                all: votes.length,
+                all: hot.all + not.all,
                 hot,
                 not,
             };
@@ -207,6 +210,9 @@ export function calculateVotes(
             const choice3 = initGenderMap();
 
             for (const vote of votes) {
+                const weight = vote.weight ?? 1;
+                if (weight === 0) continue; // Skip weight 0 votes
+
                 const choice = vote.choice as { choiceIndex: number };
                 const gKey = genderKey(vote.voterGender);
                 const choiceIdx = choice.choiceIndex;
@@ -214,8 +220,8 @@ export function calculateVotes(
                 // Increment the appropriate choice counter
                 const choices = [choice0, choice1, choice2, choice3];
                 if (choiceIdx >= 0 && choiceIdx <= 3) {
-                    choices[choiceIdx].all++;
-                    choices[choiceIdx][gKey]++;
+                    choices[choiceIdx].all += weight;
+                    choices[choiceIdx][gKey] += weight;
                 }
             }
 
@@ -230,6 +236,9 @@ export function calculateVotes(
             const others = initRateItData();
 
             for (const vote of votes) {
+                const weight = vote.weight ?? 1;
+                if (weight === 0) continue; // Skip weight 0 votes
+
                 const choice = vote.choice as { rating?: number; ratings?: Array<{ mediaIndex: number; score: number }> };
                 const gKey = genderKey(vote.voterGender);
 
@@ -245,13 +254,13 @@ export function calculateVotes(
                     }
                 }
 
-                all.totalVotes++;
-                all.totalScore += voteScore;
+                all.totalVotes += weight;
+                all.totalScore += voteScore * weight;
 
                 // Add to gender-specific data
                 const genderData = { men, women, nonbinary, others }[gKey];
-                genderData.totalVotes++;
-                genderData.totalScore += voteScore;
+                genderData.totalVotes += weight;
+                genderData.totalScore += voteScore * weight;
             }
 
             return { all, men, women, nonbinary, others };
@@ -281,20 +290,23 @@ export function calculateVotes(
             const countByGender = initGenderMap();
 
             for (const vote of votes) {
+                const weight = vote.weight ?? 1;
+                if (weight === 0) continue; // Skip weight 0 votes
+
                 const choice = vote.choice as { rankings: number[] };
                 const gKey = genderKey(vote.voterGender);
-                totalVoteCount++;
+                totalVoteCount += weight;
 
                 // Increment gender-specific vote count
-                countByGender.all++;
-                countByGender[gKey]++;
+                countByGender.all += weight;
+                countByGender[gKey] += weight;
 
                 // rankings is an array where index is rank (0=1st place) and value is mediaIndex
                 // e.g. [2, 0, 1, 3] -> Media 2 is 1st (10pts), Media 0 is 2nd (6pts), etc.
                 if (choice.rankings && Array.isArray(choice.rankings)) {
                     choice.rankings.forEach((mediaIndex, rank) => {
                         if (mediaIndex >= 0 && mediaIndex <= 3 && rank < 4) {
-                            const points = RANK_POINTS[rank];
+                            const points = RANK_POINTS[rank] * weight;
                             // Add points to this media's total
                             choices[mediaIndex].all += points;
                             choices[mediaIndex][gKey] += points;
@@ -407,7 +419,7 @@ export async function getDiscoverFeed(
                 select: { id: true, username: true, avatarUrl: true, gender: true },
             },
             votes: {
-                select: { choice: true, voterGender: true },
+                select: { choice: true, voterGender: true, weight: true },
             },
         },
         orderBy: { createdAt: 'desc' }, // Newest first

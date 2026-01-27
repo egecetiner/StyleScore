@@ -465,7 +465,7 @@ export async function getPollsByUser(
                 select: { id: true, username: true, avatarUrl: true },
             },
             votes: {
-                select: { choice: true, voterGender: true },
+                select: { choice: true, voterGender: true, weight: true },
             },
         },
         orderBy: { createdAt: 'desc' },

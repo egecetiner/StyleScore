@@ -195,7 +195,8 @@ const Competition = memo(
     const [pointsEarned, setPointsEarned] = useState(0);
 
     const checkMajorityAndShowAnimation = useCallback((userRateMedias: any[]) => {
-      const voteWeight = voteCount >= 10 ? 2 : 1;
+      // Weight is 0 for other_profile votes (they don't count)
+      const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
       const genderKey = getVoteGenderKey();
 
       // Calculate current community standing for each media
@@ -262,7 +263,7 @@ const Competition = memo(
         setPointsEarned(points);
         setShowPointsAnimation(true);
       }
-    }, [localVotes, item.medias, voteCount, isHomeFeed, getVoteGenderKey]);
+    }, [localVotes, item.medias, voteCount, isHomeFeed, isOtherProfile, getVoteGenderKey]);
 
 
 

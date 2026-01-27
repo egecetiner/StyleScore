@@ -110,12 +110,17 @@ export async function castVote(
 
         // Update user stats and votedPolls
         const currentVotesCount = user?.votesCount || 0;
-        const nextVotesCount = currentVotesCount >= 10 ? 1 : currentVotesCount + 1;
 
+        // Only increment votesCount if this is a real vote (not from other_profile)
         const userUpdateData: any = {
             votedPolls: { push: pollId },
-            votesCount: nextVotesCount
         };
+
+        // Only update votesCount for real votes (weight > 0)
+        if (voteWeight > 0) {
+            const nextVotesCount = currentVotesCount >= 10 ? 1 : currentVotesCount + 1;
+            userUpdateData.votesCount = nextVotesCount;
+        }
 
         if (pointsEarned > 0) {
             userUpdateData.stylistPoints = { increment: pointsEarned };
@@ -319,7 +324,7 @@ function calculateVoteResults(
     };
 
     for (const vote of votes) {
-        const weight = vote.weight || 1;
+        const weight = vote.weight ?? 1;
         total += weight;
         byGender[vote.voterGender] += weight;
     }
@@ -656,7 +661,7 @@ export async function getVotedPollsByUser(
                         select: { id: true, username: true, avatarUrl: true },
                     },
                     votes: {
-                        select: { choice: true, voterGender: true },
+                        select: { choice: true, voterGender: true, weight: true },
                     },
                 },
             },

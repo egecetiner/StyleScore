@@ -116,6 +116,36 @@ export function useUpdateVoteCache() {
                 };
             }
         );
+
+        // First, optimistically update user polls cache with hasVoted status
+        // This ensures vote status is shown immediately
+        queryClient.setQueriesData<InfiniteData<{ data: any[]; nextCursor?: string; hasMore: boolean }>>(
+            { queryKey: [...queryKeys.polls.all, 'user'] },
+            (old) => {
+                if (!old) {
+                    return old;
+                }
+                return {
+                    ...old,
+                    pages: old.pages.map((page) => ({
+                        ...page,
+                        data: page.data.map((item: any) => {
+                            if (String(item.id) === String(pollId)) {
+                                return { ...item, hasVoted: true, votedChoice };
+                            }
+                            return item;
+                        }),
+                    })),
+                };
+            }
+        );
+
+        // Then invalidate to trigger a background refetch for fresh vote statistics
+        // This ensures correct weight-based vote counts when user views the profile
+        queryClient.invalidateQueries({
+            queryKey: [...queryKeys.polls.all, 'user'],
+            refetchType: 'active' // Refetch if actively being used (profile is open)
+        });
     }, [queryClient]);
 
 }

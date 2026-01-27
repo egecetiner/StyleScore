@@ -171,7 +171,8 @@ const RateIt = memo(
 
     const checkMajorityAndShowAnimation = useCallback((userRating: number) => {
       // Simulate state after vote
-      const voteWeight = voteCount >= 10 ? 2 : 1;
+      // Weight is 0 for other_profile votes (they don't count)
+      const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
       const genderKey = getVoteGenderKey();
 
       // Calculate stats based on resultGender (simulating backend 'all' if all selected, else filtered)
@@ -215,7 +216,7 @@ const RateIt = memo(
         setPointsEarned(points);
         setShowPointsAnimation(true);
       }
-    }, [localVotes, resultGender, voteCount, isHomeFeed]);
+    }, [localVotes, resultGender, voteCount, isHomeFeed, isOtherProfile, getVoteGenderKey]);
 
 
 
