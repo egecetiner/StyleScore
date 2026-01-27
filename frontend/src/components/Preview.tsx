@@ -117,9 +117,26 @@ export default function PreviewComponent({ params }: any) {
       );
 
       // Create the poll using mutation
+      let pollTitle = params.title;
+      if (!pollTitle && params.type !== PollType.Competition) {
+        // Assign default title based on type
+        switch (params.type) {
+          case PollType.HotOrNot:
+            pollTitle = t("hotOrNot");
+            break;
+          case PollType.BestPiece:
+            pollTitle = t("bestPiece");
+            break;
+          case PollType.RateIt:
+            pollTitle = t("rateIt");
+            break;
+          // Competition doesn't get a default title as per requirements
+        }
+      }
+
       const pollData: CreatePollParams = {
         type: pollTypeToBackend(params.type as PollType),
-        title: params.title || undefined,
+        title: pollTitle || undefined,
         commentsAllowed: true,
         goProfileAllowed: true,
         media: uploadedMedia,

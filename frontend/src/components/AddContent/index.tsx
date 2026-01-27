@@ -187,7 +187,6 @@ export default function AddContentComponent() {
 
   const buttonDisabledCondition =
     media.length === 0 ||
-    (params.type !== PollType.Competition && pollTitle === "") ||
     (params.type === PollType.BestPiece && media.length < 2);
 
   const handleToggleSelection = useCallback((item: any) => {
