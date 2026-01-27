@@ -59,8 +59,9 @@ export default function PreviewComponent({ params }: any) {
   const uploadMediaMutation = useUploadMedia();
   const createPollMutation = useCreatePoll();
   const [isSuccess, setIsSuccess] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const isLoading = uploadMediaMutation.isPending || createPollMutation.isPending || isSuccess;
+  const isLoading = isSubmitting || isSuccess;
 
   // Local media passed from AddContent
   const localMedia = JSON.parse(params.media as string);
@@ -77,6 +78,7 @@ export default function PreviewComponent({ params }: any) {
 
   const handlePress = async () => {
     try {
+      setIsSubmitting(true);
       setUploadProgress(0); // Reset progress
 
       // Track progress for each file
@@ -132,6 +134,7 @@ export default function PreviewComponent({ params }: any) {
       showToast(t("pollCreatedSuccess"), { variant: "success" });
       resetToPath(navigation, routerPathnames.profile);
     } catch (error) {
+      setIsSubmitting(false);
       setIsSuccess(false);
       setUploadProgress(0);
       console.error("Error creating poll:", error);
