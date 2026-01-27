@@ -252,13 +252,14 @@ const HotOrNot = memo(
       const genderKey = getVoteGenderKey();
       const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
 
-      setLocalVotes(prev => ({
-        ...prev,
+      const newVotes = {
+        ...localVotes,
         hot: {
-          ...prev.hot,
-          [genderKey]: (prev.hot[genderKey] ?? 0) + voteWeight
+          ...localVotes.hot,
+          [genderKey]: (localVotes.hot[genderKey] ?? 0) + voteWeight
         }
-      }));
+      };
+      setLocalVotes(newVotes);
 
       checkMajorityAndShowAnimation(HotOrNotEnums.HOT);
       posthog?.capture("vote_casted", {
@@ -269,7 +270,8 @@ const HotOrNot = memo(
       handleCommonEvents();
 
       // Update query cache for persistence across remounts
-      updateVoteCache(item.id, HotOrNotEnums.HOT);
+      // Pass updated votes and isOtherProfile to properly cache the optimistic update
+      updateVoteCache(item.id, HotOrNotEnums.HOT, newVotes, isOtherProfile);
 
       // Send vote to backend
       try {
@@ -291,13 +293,14 @@ const HotOrNot = memo(
       const genderKey = getVoteGenderKey();
       const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
 
-      setLocalVotes(prev => ({
-        ...prev,
+      const newVotes = {
+        ...localVotes,
         not: {
-          ...prev.not,
-          [genderKey]: (prev.not[genderKey] ?? 0) + voteWeight
+          ...localVotes.not,
+          [genderKey]: (localVotes.not[genderKey] ?? 0) + voteWeight
         }
-      }));
+      };
+      setLocalVotes(newVotes);
 
       checkMajorityAndShowAnimation(HotOrNotEnums.NOT);
       posthog?.capture("vote_casted", {
@@ -308,7 +311,8 @@ const HotOrNot = memo(
       handleCommonEvents();
 
       // Update query cache for persistence across remounts
-      updateVoteCache(item.id.toString(), HotOrNotEnums.NOT);
+      // Pass updated votes and isOtherProfile to properly cache the optimistic update
+      updateVoteCache(item.id.toString(), HotOrNotEnums.NOT, newVotes, isOtherProfile);
 
       // Send vote to backend
       try {

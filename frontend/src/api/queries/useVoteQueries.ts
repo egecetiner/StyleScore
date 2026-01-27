@@ -90,12 +90,18 @@ export function useHasVoted(pollId: string) {
 /**
  * Hook to update vote cache when a poll component casts a vote directly
  * This allows vote state to persist across list item remounts
+ * 
+ * @param pollId - The poll ID
+ * @param votedChoice - The choice that was voted for
+ * @param updatedVotes - The updated votes object (with optimistic update already applied)
+ * @param isOtherProfile - Whether the vote is from another user's profile (weight=0)
  */
 export function useUpdateVoteCache() {
     const queryClient = useQueryClient();
 
-    return useCallback((pollId: string, votedChoice: any) => {
+    return useCallback((pollId: string, votedChoice: any, updatedVotes?: any, isOtherProfile?: boolean) => {
         // Update discover feed cache - match all variations (with/without filters)
+        // Only update votes if we're on home feed (isOtherProfile=false) and votes are provided
         queryClient.setQueriesData<InfiniteData<FeedResult>>(
             { queryKey: [...queryKeys.polls.feed(), 'discover'] },
             (old) => {
@@ -108,7 +114,14 @@ export function useUpdateVoteCache() {
                         ...page,
                         data: page.data.map((item) => {
                             if (String(item.id) === String(pollId)) {
-                                return { ...item, hasVoted: true, votedChoice };
+                                // Always update hasVoted and votedChoice
+                                const updatedItem = { ...item, hasVoted: true, votedChoice };
+                                // Only update votes if provided AND not from other profile
+                                // (isOtherProfile votes have weight=0 so shouldn't affect counts)
+                                if (updatedVotes && !isOtherProfile) {
+                                    updatedItem.votes = updatedVotes;
+                                }
+                                return updatedItem;
                             }
                             return item;
                         }),
@@ -119,6 +132,7 @@ export function useUpdateVoteCache() {
 
         // First, optimistically update user polls cache with hasVoted status
         // This ensures vote status is shown immediately
+        // For user polls (profile), we don't update votes since weight=0 there
         queryClient.setQueriesData<InfiniteData<{ data: any[]; nextCursor?: string; hasMore: boolean }>>(
             { queryKey: [...queryKeys.polls.all, 'user'] },
             (old) => {
@@ -131,6 +145,8 @@ export function useUpdateVoteCache() {
                         ...page,
                         data: page.data.map((item: any) => {
                             if (String(item.id) === String(pollId)) {
+                                // Only update hasVoted and votedChoice for profile cache
+                                // votes stay unchanged since profile votes have weight=0
                                 return { ...item, hasVoted: true, votedChoice };
                             }
                             return item;

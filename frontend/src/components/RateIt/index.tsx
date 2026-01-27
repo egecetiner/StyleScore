@@ -242,28 +242,28 @@ const RateIt = memo(
         const genderKey = getVoteGenderKey();
         const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
 
-        setLocalVotes(prev => {
-          const newState = { ...prev };
+        // Create updated votes object for cache
+        const newVotes = { ...localVotes };
 
-          // Update All
-          newState.all = {
-            totalVotes: prev.all.totalVotes + voteWeight,
-            totalScore: prev.all.totalScore + (selectedStars * voteWeight)
+        // Update All
+        newVotes.all = {
+          totalVotes: localVotes.all.totalVotes + voteWeight,
+          totalScore: localVotes.all.totalScore + (selectedStars * voteWeight)
+        };
+
+        // Update specific gender
+        if (genderKey) {
+          newVotes[genderKey] = {
+            totalVotes: (localVotes[genderKey]?.totalVotes || 0) + voteWeight,
+            totalScore: (localVotes[genderKey]?.totalScore || 0) + (selectedStars * voteWeight)
           };
+        }
 
-          // Update specific gender
-          if (genderKey) {
-            newState[genderKey] = {
-              totalVotes: (prev[genderKey]?.totalVotes || 0) + voteWeight,
-              totalScore: (prev[genderKey]?.totalScore || 0) + (selectedStars * voteWeight)
-            };
-          }
-
-          return newState;
-        });
+        setLocalVotes(newVotes);
 
         // Update query cache for persistence across remounts
-        updateVoteCache(item.id.toString(), selectedStars);
+        // Pass updated votes and isOtherProfile to properly cache the optimistic update
+        updateVoteCache(item.id.toString(), selectedStars, newVotes, isOtherProfile);
 
         // Send vote to backend
         try {

@@ -262,19 +262,23 @@ const BestPiece = memo(
           const genderKey = getVoteGenderKey();
           const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
           const choiceKey = `choice${index}` as keyof typeof localVotes;
-          setLocalVotes(prev => ({
-            ...prev,
+
+          // Create updated votes object for cache
+          const newVotes = {
+            ...localVotes,
             [choiceKey]: {
-              ...prev[choiceKey],
-              [genderKey]: (prev[choiceKey][genderKey] ?? 0) + voteWeight
+              ...localVotes[choiceKey],
+              [genderKey]: (localVotes[choiceKey][genderKey] ?? 0) + voteWeight
             }
-          }));
+          };
+          setLocalVotes(newVotes);
 
           // Store voted index in local state
           setVotedIndex(index);
 
           // Update query cache for persistence across remounts
-          updateVoteCache(item.id, index);
+          // Pass updated votes and isOtherProfile to properly cache the optimistic update
+          updateVoteCache(item.id, index, newVotes, isOtherProfile);
 
           // Send vote to backend
           try {

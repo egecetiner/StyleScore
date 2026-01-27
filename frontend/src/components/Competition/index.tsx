@@ -300,60 +300,59 @@ const Competition = memo(
         const genderKey = getVoteGenderKey();
         const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
 
-        setLocalVotes((prev: any) => {
-          // Initialize default structure if prev is undefined or empty
-          const defaultChoice = { all: 0, men: 0, women: 0, nonbinary: 0, others: 0 };
-          const defaultVotes = {
-            choice0: { ...defaultChoice },
-            choice1: { ...defaultChoice },
-            choice2: { ...defaultChoice },
-            choice3: { ...defaultChoice },
-            count: 0,
-            countByGender: { ...defaultChoice },
-          };
+        // Create updated votes object for cache
+        const defaultChoice = { all: 0, men: 0, women: 0, nonbinary: 0, others: 0 };
+        const defaultVotes = {
+          choice0: { ...defaultChoice },
+          choice1: { ...defaultChoice },
+          choice2: { ...defaultChoice },
+          choice3: { ...defaultChoice },
+          count: 0,
+          countByGender: { ...defaultChoice },
+        };
 
-          const safeVotes = prev || defaultVotes;
-          const newState = { ...safeVotes };
+        const safeVotes = localVotes || defaultVotes;
+        const newVotes = { ...safeVotes };
 
-          // Increment vote count
-          newState.count = (safeVotes.count || 0) + voteWeight;
+        // Increment vote count
+        newVotes.count = (safeVotes.count || 0) + voteWeight;
 
-          // Initialize countByGender if it doesn't exist
-          if (!newState.countByGender) {
-            newState.countByGender = { ...defaultChoice };
-          }
+        // Initialize countByGender if it doesn't exist
+        if (!newVotes.countByGender) {
+          newVotes.countByGender = { ...defaultChoice };
+        }
 
-          // Increment gender-specific vote count
-          newState.countByGender.all = (safeVotes.countByGender?.all || 0) + voteWeight;
-          newState.countByGender[genderKey] = (safeVotes.countByGender?.[genderKey] || 0) + voteWeight;
+        // Increment gender-specific vote count
+        newVotes.countByGender.all = (safeVotes.countByGender?.all || 0) + voteWeight;
+        newVotes.countByGender[genderKey] = (safeVotes.countByGender?.[genderKey] || 0) + voteWeight;
 
-          // Add points to each choice based on user's ranking
-          rateMedias.forEach((media: any, rankIndex: number) => {
-            if (media && media !== 0 && rankIndex < 4) {
-              // Find which choice index this media corresponds to
-              const mediaIndex = item.medias.findIndex((m: any) =>
-                m.uri === media.uri || (m.userId && media.userId && m.userId === media.userId)
-              );
+        // Add points to each choice based on user's ranking
+        rateMedias.forEach((media: any, rankIndex: number) => {
+          if (media && media !== 0 && rankIndex < 4) {
+            // Find which choice index this media corresponds to
+            const mediaIndex = item.medias.findIndex((m: any) =>
+              m.uri === media.uri || (m.userId && media.userId && m.userId === media.userId)
+            );
 
-              if (mediaIndex >= 0 && mediaIndex <= 3) {
-                const choiceKey = `choice${mediaIndex}` as keyof typeof newState;
-                const points = RANK_POINTS[rankIndex] * voteWeight;
-                const prevChoice = safeVotes[choiceKey] || { ...defaultChoice };
+            if (mediaIndex >= 0 && mediaIndex <= 3) {
+              const choiceKey = `choice${mediaIndex}`;
+              const points = RANK_POINTS[rankIndex] * voteWeight;
+              const prevChoice = (safeVotes as any)[choiceKey] || { ...defaultChoice };
 
-                newState[choiceKey] = {
-                  ...prevChoice,
-                  all: (prevChoice.all || 0) + points,
-                  [genderKey]: (prevChoice[genderKey] || 0) + points,
-                };
-              }
+              (newVotes as any)[choiceKey] = {
+                ...prevChoice,
+                all: (prevChoice.all || 0) + points,
+                [genderKey]: (prevChoice[genderKey] || 0) + points,
+              };
             }
-          });
-
-          return newState;
+          }
         });
 
+        setLocalVotes(newVotes);
+
         // Update query cache for persistence across remounts
-        updateVoteCache(item.id.toString(), rateMedias);
+        // Pass updated votes and isOtherProfile to properly cache the optimistic update
+        updateVoteCache(item.id.toString(), rateMedias, newVotes, isOtherProfile);
 
         // Send vote to backend
         try {
