@@ -23,6 +23,7 @@ interface ProfileFeedListProps {
     initialScrollIndex: number;
     onBack: () => void;
     isOtherProfile?: boolean;
+    allowProfileNavigation?: boolean;
 }
 
 export default function ProfileFeedList({
@@ -30,6 +31,7 @@ export default function ProfileFeedList({
     initialScrollIndex,
     onBack,
     isOtherProfile,
+    allowProfileNavigation,
 }: ProfileFeedListProps) {
     const backgroundColor = useThemeColor("background");
     const borderColor = useThemeColor("borderColor");
@@ -133,7 +135,7 @@ export default function ProfileFeedList({
             return (
                 <PollItem
                     visibleItemIds={visibleItemIdsRef.current}
-                    item={{ ...item, goProfileAllowed: false }}
+                    item={{ ...item, goProfileAllowed: allowProfileNavigation ?? false }}
                     isVoteRequired={true}
                     openBottomSheet={openBottomSheet}
                     resultGender={genderTypes}
@@ -143,7 +145,7 @@ export default function ProfileFeedList({
                 />
             );
         },
-        [openBottomSheet, colors]
+        [openBottomSheet, colors, allowProfileNavigation]
     );
 
     // Handle scrollToIndex failure for items not yet rendered

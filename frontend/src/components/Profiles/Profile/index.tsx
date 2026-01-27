@@ -166,6 +166,7 @@ export default function ProfileComponent() {
             data={userPolls}
             initialScrollIndex={selectedIndex}
             onBack={handleBackToGrid}
+            allowProfileNavigation={index === 2}
           />
         </View>
       )}

@@ -242,6 +242,7 @@ export default function OtherProfileComponent({ userId }: Props) {
                         initialScrollIndex={selectedIndex}
                         onBack={handleBackToGrid}
                         isOtherProfile={true}
+                        allowProfileNavigation={false}
                     />
                 </View>
             )}

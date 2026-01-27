@@ -58,6 +58,7 @@ export const transformPollResponse = (poll: PollResponse): Poll => {
         creatorId: poll.creatorId as any,
         hasVoted: pollWithVoteInfo.hasVoted,
         votedChoice: normalizeVotedChoice(pollWithVoteInfo.votedChoice, poll.type),
+        creator: (poll as any).creator,
     };
 
     // Return appropriate poll type based on backend type
