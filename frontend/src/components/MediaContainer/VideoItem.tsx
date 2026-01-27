@@ -88,7 +88,7 @@ const ActiveVideoPlayer = memo(({
       // Hibrit yaklaşım: Small itemlarda textureView (z-ordering fix)
       // Büyük itemlarda surfaceView (daha performanslı, power efficient)
       {...(Platform.OS === 'android' && {
-        surfaceType: isSmall ? 'textureView' : 'surfaceView',
+        surfaceType: 'textureView',
         useExoShutter: false,
       })}
     />
@@ -131,31 +131,21 @@ function VideoItem({
     ? { width: size, height: size }
     : { width, height: "100%" as DimensionValue };
 
-  // INSTAGRAM-STYLE APPROACH: Keep video players mounted to preserve position
-  // Mount the player if it's the current carousel item (or small view)
-  // The player will be paused via shouldPlay when not visible, but stays mounted
-  // This preserves video position when scrolling back to a previously viewed item
-  // Note: This uses more memory but provides better UX for nearby items
-  const shouldRenderVideo = isSmall || (currentIndex === itemIndex);
-
   return (
     <View style={containerStyle}>
-      {shouldRenderVideo ? (
-        <ActiveVideoPlayer
-          uri={uri}
-          isSmall={isSmall}
-          shouldPlay={shouldPlay}
-          style={[styles.video, styleCondition]}
-        />
-      ) : (
-        <Image
-          source={typeof uri === 'string' ? { uri: uri.replace(/\.(mp4|mov|avi|mkv)$/i, ".jpg") } : uri}
-          style={[styles.video, styleCondition]}
-          contentFit="cover"
-          placeholder={{ blurhash }}
-          transition={200}
-        />
-      )}
+      <Image
+        source={typeof uri === 'string' ? { uri: uri.replace(/\.(mp4|mov|avi|mkv)$/i, ".jpg") } : uri}
+        style={[styles.video, styleCondition, { position: 'absolute' }]}
+        contentFit="cover"
+        placeholder={{ blurhash }}
+        transition={200}
+      />
+      <ActiveVideoPlayer
+        uri={uri}
+        isSmall={isSmall}
+        shouldPlay={shouldPlay}
+        style={[styles.video, styleCondition, { backgroundColor: 'transparent' }]}
+      />
       {(selectedStars as number) > 0 && (
         <Animated.View style={overlayStyle}>
           <Text style={styles.text}>{String(selectedStars)}</Text>

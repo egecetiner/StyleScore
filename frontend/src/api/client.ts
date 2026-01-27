@@ -313,6 +313,9 @@ export const uploadMedia = (
 
             xhr.open('POST', `${API_URL}/upload/media`);
 
+            // Set timeout to 3 minutes (180000ms)
+            xhr.timeout = 180000;
+
             // Set headers
             Object.keys(headers).forEach(key => {
                 xhr.setRequestHeader(key, (headers as any)[key]);
@@ -327,6 +330,11 @@ export const uploadMedia = (
                     }
                 };
             }
+
+            // Timeout handler
+            xhr.ontimeout = () => {
+                reject(new UploadError('Request timed out', 'TIMEOUT_ERROR'));
+            };
 
             // Response handler
             xhr.onload = () => {
