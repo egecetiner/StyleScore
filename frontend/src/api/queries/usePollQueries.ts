@@ -21,6 +21,33 @@ export const transformPollResponse = (poll: PollResponse): Poll => {
         userId: m.userId || undefined,
     }));
 
+    // Preserve hasVoted and votedChoice if present in response
+    const pollWithVoteInfo = poll as PollResponse & { hasVoted?: boolean; votedChoice?: any };
+
+    // Normalize votedChoice format from backend
+    // Backend stores: {choice: 'HOT'} for HotOrNot, {choiceIndex: 0} for BestPiece, {rating: 5} for RateIt, {rankings: [0,1,2,3]} for Competition
+    // Frontend expects: 'HOT' for HotOrNot, 0 for BestPiece, 5 for RateIt, [0,1,2,3] for Competition
+    const normalizeVotedChoice = (choice: any, pollType: string): any => {
+        if (!choice) return undefined;
+
+        switch (pollType) {
+            case 'HOT_OR_NOT':
+                const val = choice.choice || choice;
+                // Map backend uppercase to frontend PascalCase enum values
+                if (val === 'HOT') return 'Hot';
+                if (val === 'NOT') return 'Not';
+                return val;
+            case 'BEST_PIECE':
+                return choice.choiceIndex ?? choice; // {choiceIndex: 0} -> 0
+            case 'RATE_IT':
+                return choice.rating ?? choice; // {rating: 5} -> 5
+            case 'COMPETITION':
+                return choice.rankings || choice; // {rankings: [0,1,2,3]} -> [0,1,2,3]
+            default:
+                return choice;
+        }
+    };
+
     const basePoll = {
         id: poll.id as any,
         medias,
@@ -29,30 +56,35 @@ export const transformPollResponse = (poll: PollResponse): Poll => {
         goProfileAllowed: poll.goProfileAllowed,
         comments: [],
         creatorId: poll.creatorId as any,
+        hasVoted: pollWithVoteInfo.hasVoted,
+        votedChoice: normalizeVotedChoice(pollWithVoteInfo.votedChoice, poll.type),
     };
 
     // Return appropriate poll type based on backend type
+    // Use votes from backend if available (profile pages), otherwise use defaults (for cached/offline data)
+    const backendVotes = (poll as any).votes;
+
     switch (poll.type) {
         case 'HOT_OR_NOT':
             return {
                 ...basePoll,
                 pollType: PollType.HotOrNot,
                 title: poll.title || '',
-                votes: { hot: {}, not: {} },
+                votes: backendVotes || { hot: {}, not: {} },
             } as Poll;
         case 'BEST_PIECE':
             return {
                 ...basePoll,
                 pollType: PollType.BestPiece,
                 title: poll.title || '',
-                votes: { choice0: {}, choice1: {}, choice2: {}, choice3: {} },
+                votes: backendVotes || { choice0: {}, choice1: {}, choice2: {}, choice3: {} },
             } as Poll;
         case 'RATE_IT':
             return {
                 ...basePoll,
                 pollType: PollType.RateIt,
                 title: poll.title || '',
-                votes: { all: { totalVotes: poll.voteCount, totalScore: 0 } },
+                votes: backendVotes || { all: { totalVotes: poll.voteCount, totalScore: 0 } },
             } as Poll;
         case 'COMPETITION':
             return {
@@ -60,7 +92,7 @@ export const transformPollResponse = (poll: PollResponse): Poll => {
                 pollType: PollType.Competition,
                 isReady: poll.status === 'ACTIVE',
                 participants: poll.participants || [],
-                votes: {
+                votes: backendVotes || {
                     choice0: { all: { first: 0, second: 0, third: 0, fourth: 0, count: 0 } },
                     choice1: { all: { first: 0, second: 0, third: 0, fourth: 0, count: 0 } },
                     choice2: { all: { first: 0, second: 0, third: 0, fourth: 0, count: 0 } },
@@ -72,7 +104,7 @@ export const transformPollResponse = (poll: PollResponse): Poll => {
                 ...basePoll,
                 pollType: PollType.HotOrNot,
                 title: poll.title || '',
-                votes: { hot: {}, not: {} },
+                votes: backendVotes || { hot: {}, not: {} },
             } as Poll;
     }
 };

@@ -4,6 +4,7 @@ import { CreatePollInput } from '../types/index.js';
 import { NotFoundError } from '../middleware/errorHandler.js';
 import { trackEvent } from '../utils/analytics.js';
 import { chunkArray } from '../utils/helpers.js';
+import { calculateVotes } from './feed.service.js';
 import type { Poll, Media, PollType, PollStatus, Gender, Prisma } from '@prisma/client';
 
 type PollWithMedia = Poll & { media: Media[]; creator: { id: string; username: string; avatarUrl: string | null } };
@@ -463,6 +464,9 @@ export async function getPollsByUser(
             creator: {
                 select: { id: true, username: true, avatarUrl: true },
             },
+            votes: {
+                select: { choice: true, voterGender: true },
+            },
         },
         orderBy: { createdAt: 'desc' },
         take: limit + 1,
@@ -475,8 +479,18 @@ export async function getPollsByUser(
     const hasMore = polls.length > limit;
     const items = hasMore ? polls.slice(0, -1) : polls;
 
+    // Calculate vote statistics for each poll
+    const pollsWithStats = items.map(poll => {
+        const voteStats = calculateVotes(poll.type, poll.votes);
+        const { votes: _rawVotes, ...pollWithoutRawVotes } = poll;
+        return {
+            ...pollWithoutRawVotes,
+            votes: voteStats,
+        };
+    });
+
     return {
-        polls: items,
+        polls: pollsWithStats as any,
         nextCursor: hasMore ? items[items.length - 1].id : null,
     };
 }

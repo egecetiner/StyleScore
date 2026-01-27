@@ -133,7 +133,7 @@ async function getRecentVotedPollIds(userId: string, limit: number): Promise<Set
  * Calculate vote statistics for a poll
  * Returns data in the exact format expected by frontend
  */
-function calculateVotes(
+export function calculateVotes(
     pollType: PollType,
     votes: Array<{ choice: unknown; voterGender: Gender }>
 ): HotOrNotVotes | BestPieceVotes | RateItVotes | CompetitionVotes {

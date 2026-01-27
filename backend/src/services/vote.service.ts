@@ -3,6 +3,7 @@ import { redis, RedisKeys } from '../config/redis.js';
 import { VoteInput, HotOrNotChoice, BestPieceChoice, RateItChoice, CompetitionChoice } from '../types/index.js';
 import { BadRequestError, ConflictError, NotFoundError } from '../middleware/errorHandler.js';
 import { trackEvent } from '../utils/analytics.js';
+import { calculateVotes as calculateVotesForPoll } from './feed.service.js';
 import type { Vote, Gender, PollType } from '@prisma/client';
 
 /**
@@ -644,7 +645,7 @@ export async function getVotedPollsByUser(
     cursor?: string,
     limit = 20
 ): Promise<{ polls: any[]; nextCursor: string | null }> {
-    // Get votes with their associated polls
+    // Get votes with their associated polls and poll votes for calculating statistics
     const votes = await prisma.vote.findMany({
         where: { voterId: userId },
         include: {
@@ -653,6 +654,9 @@ export async function getVotedPollsByUser(
                     media: { orderBy: { order: 'asc' } },
                     creator: {
                         select: { id: true, username: true, avatarUrl: true },
+                    },
+                    votes: {
+                        select: { choice: true, voterGender: true },
                     },
                 },
             },
@@ -668,11 +672,43 @@ export async function getVotedPollsByUser(
     const hasMore = votes.length > limit;
     const items = hasMore ? votes.slice(0, -1) : votes;
 
-    // Extract polls from votes
-    const polls = items.map(vote => vote.poll);
+    // Extract polls from votes, adding hasVoted, votedChoice, and calculated vote statistics
+    const polls = items.map(vote => {
+        const pollVoteStats = calculateVotesForPoll(vote.poll.type, vote.poll.votes);
+        const { votes: _rawVotes, ...pollWithoutRawVotes } = vote.poll;
+        return {
+            ...pollWithoutRawVotes,
+            hasVoted: true,
+            votedChoice: vote.choice,
+            votes: pollVoteStats,
+        };
+    });
 
     return {
         polls,
         nextCursor: hasMore ? items[items.length - 1].id : null,
     };
+}
+
+/**
+ * Get user's votes for multiple poll IDs
+ * Returns a map of pollId -> Vote for efficient lookup
+ */
+export async function getUserVotesByPollIds(
+    pollIds: string[],
+    voterId: string
+): Promise<Record<string, Vote>> {
+    if (pollIds.length === 0) return {};
+
+    const votes = await prisma.vote.findMany({
+        where: {
+            pollId: { in: pollIds },
+            voterId,
+        },
+    });
+
+    return votes.reduce((acc, vote) => {
+        acc[vote.pollId] = vote;
+        return acc;
+    }, {} as Record<string, Vote>);
 }

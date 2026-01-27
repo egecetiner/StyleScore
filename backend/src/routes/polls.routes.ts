@@ -67,9 +67,21 @@ export async function pollRoutes(fastify: FastifyInstance): Promise<void> {
 
             const result = await pollService.getPollsByUser(id, cursor, limit);
 
+            // If authenticated, check which polls user has voted on
+            let pollsWithVoteStatus = result.polls as any[];
+            if (request.user) {
+                const pollIds = result.polls.map(p => p.id);
+                const userVotes = await voteService.getUserVotesByPollIds(pollIds, request.user.uid);
+                pollsWithVoteStatus = result.polls.map(poll => ({
+                    ...poll,
+                    hasVoted: !!userVotes[poll.id],
+                    votedChoice: userVotes[poll.id]?.choice,
+                }));
+            }
+
             return reply.send({
                 success: true,
-                data: result.polls,
+                data: pollsWithVoteStatus,
                 nextCursor: result.nextCursor,
                 hasMore: result.nextCursor !== null,
             });
