@@ -1,9 +1,11 @@
 import { FastifyInstance } from 'fastify';
 import { authMiddleware } from '../middleware/auth.js';
 import { prisma } from '../config/database.js';
+import { redis, RedisKeys } from '../config/redis.js';
 import { validateParams, validateQuery } from '../middleware/validate.js';
 import { z } from 'zod';
 import { decodeCursor, encodeCursor } from '../utils/helpers.js';
+import { logger } from '../utils/logger.js';
 
 const idParamSchema = z.object({
     id: z.string().min(1),
@@ -27,12 +29,13 @@ export async function chatRoutes(fastify: FastifyInstance): Promise<void> {
             const userId = request.user!.uid;
             const { cursor, limit } = request.query as { cursor?: string; limit: number };
 
-            const cursorDate = cursor ? decodeCursor(cursor) : null;
+            const cursorDate = cursor ? (decodeCursor(cursor) as Record<string, string>) : null;
+            const parsedCursorDate = cursorDate ? new Date(cursorDate.lastMessageAt) : undefined;
 
             const conversations = await prisma.conversation.findMany({
                 where: {
                     OR: [{ participantA: userId }, { participantB: userId }],
-                    ...(cursorDate && { lastMessageAt: { lt: cursorDate } }),
+                    ...(parsedCursorDate && { lastMessageAt: { lt: parsedCursorDate } }),
                 },
                 orderBy: { lastMessageAt: 'desc' },
                 take: limit + 1,
@@ -68,7 +71,7 @@ export async function chatRoutes(fastify: FastifyInstance): Promise<void> {
             );
 
             const nextCursor = hasMore && items.length > 0
-                ? encodeCursor(items[items.length - 1].lastMessageAt)
+                ? encodeCursor({ lastMessageAt: items[items.length - 1].lastMessageAt })
                 : null;
 
             return reply.send({
@@ -105,7 +108,8 @@ export async function chatRoutes(fastify: FastifyInstance): Promise<void> {
                 ? conversation.participantB
                 : conversation.participantA;
 
-            const cursorDate = cursor ? decodeCursor(cursor) : null;
+            const cursorDate = cursor ? (decodeCursor(cursor) as Record<string, string>) : null;
+            const parsedCursorDate = cursorDate ? new Date(cursorDate.createdAt) : undefined;
 
             const messages = await prisma.message.findMany({
                 where: {
@@ -113,7 +117,7 @@ export async function chatRoutes(fastify: FastifyInstance): Promise<void> {
                         { senderId: userId, receiverId: otherUserId },
                         { senderId: otherUserId, receiverId: userId },
                     ],
-                    ...(cursorDate && { createdAt: { lt: cursorDate } }),
+                    ...(parsedCursorDate && { createdAt: { lt: parsedCursorDate } }),
                 },
                 orderBy: { createdAt: 'desc' },
                 take: limit + 1,
@@ -138,7 +142,7 @@ export async function chatRoutes(fastify: FastifyInstance): Promise<void> {
             const items = hasMore ? messages.slice(0, -1) : messages;
 
             const nextCursor = hasMore && items.length > 0
-                ? encodeCursor(items[items.length - 1].createdAt)
+                ? encodeCursor({ createdAt: items[items.length - 1].createdAt })
                 : null;
 
             return reply.send({
@@ -267,6 +271,28 @@ export async function chatRoutes(fastify: FastifyInstance): Promise<void> {
                     content: message.content,
                     createdAt: message.createdAt,
                 });
+            }
+
+            // Create notification for offline/out-of-chat user
+            // Check if receiver is in the chat conversation logic
+            const receiverPresence = await redis.get(RedisKeys.chatPresence(receiverId));
+            const isReceiverInChat = receiverPresence === id; // id is conversationId
+
+            // Create notification ONLY if receiver is NOT in the chat
+            if (!isReceiverInChat) {
+                try {
+                    await prisma.notification.create({
+                        data: {
+                            userId: receiverId,
+                            type: 'NEW_MESSAGE',
+                            title: 'New Message',
+                            body: content.trim().substring(0, 50) + (content.trim().length > 50 ? '...' : ''),
+                            data: { senderId: userId, messageId: message.id },
+                        },
+                    });
+                } catch (error) {
+                    logger.error({ err: error, receiverId }, 'Failed to create message notification');
+                }
             }
 
             return reply.status(201).send({

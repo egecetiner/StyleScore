@@ -75,16 +75,23 @@ export function chatHandler(io: Server, socket: AuthenticatedSocket): void {
                 tempId,
             });
 
-            // Create notification for offline user handling
-            await prisma.notification.create({
-                data: {
-                    userId: receiverId,
-                    type: 'NEW_MESSAGE',
-                    title: 'New Message',
-                    body: content.substring(0, 50) + (content.length > 50 ? '...' : ''),
-                    data: { senderId: userId, messageId: message.id },
-                },
-            });
+            // Check if receiver is in the chat conversation
+            const conversationId = getConversationId(userId, receiverId);
+            const receiverPresence = await redis.get(RedisKeys.chatPresence(receiverId));
+            const isReceiverInChat = receiverPresence === conversationId;
+
+            // Create notification ONLY if receiver is NOT in the chat
+            if (!isReceiverInChat) {
+                await prisma.notification.create({
+                    data: {
+                        userId: receiverId,
+                        type: 'NEW_MESSAGE',
+                        title: 'New Message',
+                        body: content.substring(0, 50) + (content.length > 50 ? '...' : ''),
+                        data: { senderId: userId, messageId: message.id },
+                    },
+                });
+            }
 
             trackEvent(userId, 'message_sent', { receiverId });
 
@@ -213,4 +220,33 @@ export function chatHandler(io: Server, socket: AuthenticatedSocket): void {
             ack?.({ success: false, error: 'Failed to fetch history' });
         }
     });
+    // Enter chat room (mark as present)
+    socket.on('chat:enter', async (payload: { conversationId: string }) => {
+        try {
+            const { conversationId } = payload;
+            await redis.set(RedisKeys.chatPresence(userId), conversationId, 'EX', 300); // 5 min expiry, refreshed by heartbeat or re-enter
+        } catch (error) {
+            logger.error({ err: error }, 'Error entering chat');
+        }
+    });
+
+    // Leave chat room
+    socket.on('chat:leave', async () => {
+        try {
+            await redis.del(RedisKeys.chatPresence(userId));
+        } catch (error) {
+            logger.error({ err: error }, 'Error leaving chat');
+        }
+    });
+
+    // Handle disconnect to clear presence
+    socket.on('disconnect', async () => {
+        try {
+            await redis.del(RedisKeys.chatPresence(userId));
+        } catch (error) {
+            logger.error({ err: error }, 'Error clearing presence on disconnect');
+        }
+    });
+
 }
+

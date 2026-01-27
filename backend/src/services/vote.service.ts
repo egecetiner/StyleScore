@@ -148,13 +148,23 @@ export async function castVote(
         await updatePopularityScore(pollId, tx);
 
         // Create notification for poll creator (if not self-vote)
-        if (poll.creatorId !== voterId) {
+        // Check for notification milestones
+        const previousVoteCount = poll.voteCount;
+        const newVoteCount = poll.voteCount + voteWeight;
+        const milestones = [10, 50, 200, 500, 1000, 2000, 5000];
+
+        const shouldNotify = milestones.some(milestone =>
+            previousVoteCount < milestone && newVoteCount >= milestone
+        );
+
+        // Create notification for poll creator (if not self-vote and milestone reached)
+        if (poll.creatorId !== voterId && shouldNotify) {
             await tx.notification.create({
                 data: {
                     userId: poll.creatorId,
                     type: 'NEW_VOTE',
-                    title: 'New Vote',
-                    body: 'Someone voted on your poll!',
+                    title: 'Vote Milestone Reached!',
+                    body: `Your poll has reached ${newVoteCount} votes!`,
                     data: { pollId, voterId },
                 },
             });

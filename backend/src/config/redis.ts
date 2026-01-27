@@ -58,4 +58,7 @@ export const RedisKeys = {
 
     // Typing indicators
     typing: (conversationId: string) => `typing:${conversationId}`,
+
+    // Chat presence (active conversation)
+    chatPresence: (userId: string) => `chat:presence:${userId}`,
 } as const;

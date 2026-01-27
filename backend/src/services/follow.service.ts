@@ -46,21 +46,29 @@ export async function followUser(
         });
 
         // Increment followers count for following
-        await tx.user.update({
+        const updatedFollowingUser = await tx.user.update({
             where: { id: followingId },
             data: { followersCount: { increment: 1 } },
         });
 
+        // Check notification logic
+        const followerCount = updatedFollowingUser.followersCount;
+        const milestones = [100, 500, 1000, 2000, 5000, 10000];
+
+        const shouldNotify = followerCount <= 20 || milestones.includes(followerCount);
+
         // Create notification
-        await tx.notification.create({
-            data: {
-                userId: followingId,
-                type: 'NEW_FOLLOWER',
-                title: 'New Follower',
-                body: 'You have a new follower!',
-                data: { userId: followerId },
-            },
-        });
+        if (shouldNotify) {
+            await tx.notification.create({
+                data: {
+                    userId: followingId,
+                    type: 'NEW_FOLLOWER',
+                    title: 'New Follower',
+                    body: 'You have a new follower!',
+                    data: { userId: followerId },
+                },
+            });
+        }
     });
 
     // Add recent polls from following to follower's feed

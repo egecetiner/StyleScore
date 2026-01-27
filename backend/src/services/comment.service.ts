@@ -59,28 +59,36 @@ export async function createComment(
         });
 
         // Increment poll comment count
-        await tx.poll.update({
+        const updatedPoll = await tx.poll.update({
             where: { id: input.pollId },
             data: { commentCount: { increment: 1 } }
         });
 
         // Create notification for poll creator if it's not their own comment
-        /*
         if (poll.creatorId !== userId) {
-             await createNotification(tx, {
-                userId: poll.creatorId,
-                type: 'NEW_COMMENT',
-                title: 'New Comment',
-                 body: `${newComment.commentor.username} commented on your poll`,
-                data: { pollId: input.pollId, commentId: newComment.id }
-            });
+            const commentCount = updatedPoll.commentCount;
+            const milestones = [20, 50, 200, 500, 1000, 2000, 5000, 10000];
+
+            // Notify for first 5 comments, or at specific milestones
+            const shouldNotify = commentCount <= 5 || milestones.includes(commentCount);
+
+            if (shouldNotify) {
+                await tx.notification.create({
+                    data: {
+                        userId: poll.creatorId,
+                        type: 'NEW_COMMENT',
+                        title: 'New Comment',
+                        body: `${newComment.commentor.username} commented on your poll`,
+                        data: { pollId: input.pollId, commentId: newComment.id }
+                    }
+                });
+            }
         }
-        */
 
         return newComment;
     });
 
-    trackEvent(userId, 'comment_created', { pollId: input.pollId });
+    trackEvent(userId, 'comment_added', { pollId: input.pollId });
 
     return {
         ...comment,
