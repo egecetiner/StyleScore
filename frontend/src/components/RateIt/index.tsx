@@ -49,6 +49,7 @@ const RateIt = memo(
     rank,
     colors,
     isHomeFeed,
+    isOtherProfile,
   }: RateItProps) => {
     const { text } = colors;
     const [selectedStars, setSelectedStars] = useState(0);
@@ -223,7 +224,9 @@ const RateIt = memo(
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
       if (!isVoted) {
-        incrementVoteCount();
+        if (!isOtherProfile) {
+          incrementVoteCount();
+        }
         checkMajorityAndShowAnimation(selectedStars);
         // @ts-ignore
         item.votedChoice = selectedStars;
@@ -236,7 +239,7 @@ const RateIt = memo(
 
         // Optimistic update
         const genderKey = getVoteGenderKey();
-        const voteWeight = voteCount >= 10 ? 2 : 1;
+        const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
 
         setLocalVotes(prev => {
           const newState = { ...prev };
@@ -266,7 +269,7 @@ const RateIt = memo(
           await castVote({
             pollId: item.id.toString(),
             choice: { rating: selectedStars },
-            source: isHomeFeed ? 'home_feed' : undefined,
+            source: isOtherProfile ? 'other_profile' : (isHomeFeed ? 'home_feed' : undefined),
           });
         } catch (error) {
           console.error('Failed to submit RateIt vote:', error);

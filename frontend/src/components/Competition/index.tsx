@@ -37,6 +37,7 @@ const Competition = memo(
     isVoteRequired,
     colors,
     isHomeFeed,
+    isOtherProfile,
   }: CompetitionProps) => {
     const { borderColor, text } = colors;
     const { t } = useTranslation();
@@ -270,7 +271,9 @@ const Competition = memo(
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
       if (!isVoted) {
-        incrementVoteCount();
+        if (!isOtherProfile) {
+          incrementVoteCount();
+        }
         checkMajorityAndShowAnimation(rateMedias);
         // @ts-ignore
         item.votedChoice = rateMedias;
@@ -294,7 +297,7 @@ const Competition = memo(
         // Points: 1st=10, 2nd=6, 3rd=3, 4th=0
         const RANK_POINTS = [10, 6, 3, 0];
         const genderKey = getVoteGenderKey();
-        const voteWeight = voteCount >= 10 ? 2 : 1;
+        const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
 
         setLocalVotes((prev: any) => {
           // Initialize default structure if prev is undefined or empty
@@ -356,7 +359,7 @@ const Competition = memo(
           await castVote({
             pollId: item.id.toString(),
             choice: { rankings },
-            source: isHomeFeed ? 'home_feed' : undefined,
+            source: isOtherProfile ? 'other_profile' : (isHomeFeed ? 'home_feed' : undefined),
           });
         } catch (error) {
           console.error('Failed to submit Competition vote:', error);

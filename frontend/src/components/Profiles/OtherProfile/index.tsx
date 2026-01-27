@@ -241,6 +241,7 @@ export default function OtherProfileComponent({ userId }: Props) {
                         data={fetchedPolls}
                         initialScrollIndex={selectedIndex}
                         onBack={handleBackToGrid}
+                        isOtherProfile={true}
                     />
                 </View>
             )}

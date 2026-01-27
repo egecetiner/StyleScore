@@ -54,6 +54,7 @@ const HotOrNot = memo(
     resultGender,
     colors,
     isHomeFeed,
+    isOtherProfile,
   }: HotOrNotProps) => {
     const { borderColor, text } = colors;
     const componentWidth = useMemo(() => width - 32, []);
@@ -248,7 +249,7 @@ const HotOrNot = memo(
 
       // Optimistic update
       const genderKey = getVoteGenderKey();
-      const voteWeight = voteCount >= 10 ? 2 : 1;
+      const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
 
       setLocalVotes(prev => ({
         ...prev,
@@ -274,7 +275,7 @@ const HotOrNot = memo(
         await castVote({
           pollId: item.id,
           choice: { choice: 'HOT' },
-          source: isHomeFeed ? 'home_feed' : undefined,
+          source: isOtherProfile ? 'other_profile' : (isHomeFeed ? 'home_feed' : undefined),
         });
       } catch (error) {
         console.error('Failed to submit HOT vote:', error);
@@ -287,7 +288,7 @@ const HotOrNot = memo(
 
       // Optimistic update
       const genderKey = getVoteGenderKey();
-      const voteWeight = voteCount >= 10 ? 2 : 1;
+      const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
 
       setLocalVotes(prev => ({
         ...prev,
@@ -313,7 +314,7 @@ const HotOrNot = memo(
         await castVote({
           pollId: item.id.toString(),
           choice: { choice: 'NOT' },
-          source: isHomeFeed ? 'home_feed' : undefined,
+          source: isOtherProfile ? 'other_profile' : (isHomeFeed ? 'home_feed' : undefined),
         });
       } catch (error) {
         console.error('Failed to submit NOT vote:', error);
@@ -324,7 +325,7 @@ const HotOrNot = memo(
       if (Platform.OS === "ios" && !isVoted) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
-      if (!isVoted) {
+      if (!isVoted && !isOtherProfile) {
         incrementVoteCount();
       }
       setIsVoted(true);

@@ -22,12 +22,14 @@ interface ProfileFeedListProps {
     data: Poll[];
     initialScrollIndex: number;
     onBack: () => void;
+    isOtherProfile?: boolean;
 }
 
 export default function ProfileFeedList({
     data,
     initialScrollIndex,
     onBack,
+    isOtherProfile,
 }: ProfileFeedListProps) {
     const backgroundColor = useThemeColor("background");
     const borderColor = useThemeColor("borderColor");
@@ -137,6 +139,7 @@ export default function ProfileFeedList({
                     resultGender={genderTypes}
                     colors={colors}
                     isHomeFeed={false}
+                    isOtherProfile={isOtherProfile}
                 />
             );
         },

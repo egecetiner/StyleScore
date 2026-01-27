@@ -63,9 +63,13 @@ export async function castVote(
         select: { votesCount: true },
     });
 
-    const voteWeight = (user?.votesCount || 0) >= 10 ? 2 : 1;
+    let voteWeight = (user?.votesCount || 0) >= 10 ? 2 : 1;
 
-    if (source === 'home_feed' && (poll.voteCount + voteWeight) >= 10) {
+    if (source === 'other_profile') {
+        voteWeight = 0;
+    }
+
+    if (source === 'home_feed' && (poll.voteCount + voteWeight) >= 10 && voteWeight > 0) {
         pointsEarned = await calculateStylistPoints(
             poll.type,
             choice,

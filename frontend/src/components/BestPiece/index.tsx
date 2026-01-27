@@ -48,6 +48,7 @@ const BestPiece = memo(
     resultGender,
     colors,
     isHomeFeed,
+    isOtherProfile,
   }: BestPieceProps) => {
     const { borderColor, text } = colors;
     const { t } = useTranslation();
@@ -198,55 +199,11 @@ const BestPiece = memo(
       const voteWeight = voteCount >= 10 ? 2 : 1;
       const genderKey = getVoteGenderKey();
 
-      // Calculate total votes for selected genders in each choice
-      const voteTotals = relevantChoices.map((choiceKey, index) => {
-        let choiceVotes = localVotes[choiceKey] || {};
-        let count = resultGender.reduce(
-          (sum, gen) => sum + (choiceVotes[gen] ?? 0),
-          0
-        );
-
-        // If this choice is the one we just voted for, add our vote weight
-        if (index === votedIndex) {
-          // Check if our gender is currently selected in result filter
-          // If resultGender includes our gender (or logic implies we should count it regardless for 'truth')
-          // For animation consistency, we should count it if it contributes to the 'winning' bar shown
-          // BUT backend calculates based on TOTAL votes usually?
-          // Backend calculateBestPiecePoints uses results.all.
-          // So we should check if resultGender contains 'all' or if we are looking at 'all'?
-          // Actually, BestPiece backend uses `results.all`. Frontend uses `resultGender`.
-          // If frontend filter is NOT 'all', the user might see a different majority than backend.
-          // This is a known nuance: Stylist Points usually depend on the GLOBAL majority ('all').
-          // We should arguably check the GLOBAL majority for the points?
-          // However, the prompt implies "What I see".
-          // Let's assume we stick to the current frontend logic but 'simulated'.
-          // If the user's view is filtered, they expect points based on their view?
-          // Backend uses `results.all`. So proper fix is to use `results.all` irrespective of filter?
-          // User: "Backend points didn't go". Backend uses all.
-          // If I look at "Women" votes only, and vote, and win there, but lose in "All", I shouldn't get points.
-          // So we should verify against 'all' here too?
-          // Existing code uses `resultGender`. If `resultGender` is not default, it might mislead.
-          // Let's stick to `resultGender` but add the vote if appropriate.
-        }
-        return count;
-      });
 
       // Let's actually use the Backend Logic: Global Majority.
       // We should calculate majority based on 'all' to match backend 'calculateBestPiecePoints'
       const globalVoteTotals = relevantChoices.map((choiceKey, index) => {
         const choiceVotes = localVotes[choiceKey] || {};
-        let allCount = choiceVotes.all || 0; // Assuming 'all' key exists in aggregator
-        // Or sum all genders if 'all' is not direct? Backend schema structure has 'all'?
-        // Types say: choice0: { all: number... }? No.
-        // Types: choice0: Record<string, number>; 
-        // BestPiece structure: choice0: { men: 1, women: 2... }. No 'all' key by default in TS interface?
-        // Let's check Recrod<string, number>.
-
-        // Re-sum for global
-        let total = 0;
-        // We'll iterate all keys or just sum known genders?
-        // Safer to rely on what we have.
-        // However, let's fix the "Include Own Vote" part first using resultGender as requested.
 
         if (index === votedIndex) {
           // Add our vote
@@ -285,7 +242,9 @@ const BestPiece = memo(
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
       if (!isVoted) {
-        incrementVoteCount();
+        if (!isOtherProfile) {
+          incrementVoteCount();
+        }
         // Check majority before marking as voted
         // For BestPiece, we use the voted index to check for majority
         if (index !== undefined) {
@@ -300,7 +259,7 @@ const BestPiece = memo(
 
           // Optimistic update
           const genderKey = getVoteGenderKey();
-          const voteWeight = voteCount >= 10 ? 2 : 1;
+          const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
           const choiceKey = `choice${index}` as keyof typeof localVotes;
           setLocalVotes(prev => ({
             ...prev,
@@ -321,7 +280,7 @@ const BestPiece = memo(
             await castVote({
               pollId: item.id,
               choice: { choiceIndex: index },
-              source: isHomeFeed ? 'home_feed' : undefined,
+              source: isOtherProfile ? 'other_profile' : (isHomeFeed ? 'home_feed' : undefined),
             });
           } catch (error: any) {
             // If already voted (409 Conflict), this is fine - the vote exists on the backend

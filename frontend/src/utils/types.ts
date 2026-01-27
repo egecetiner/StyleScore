@@ -243,6 +243,7 @@ export interface BestPieceProps {
   resultGender: Genders[]
   colors?: any
   isHomeFeed?: boolean
+  isOtherProfile?: boolean
 }
 
 export interface HotOrNotProps {
@@ -253,6 +254,7 @@ export interface HotOrNotProps {
   resultGender: Genders[];
   colors?: any
   isHomeFeed?: boolean
+  isOtherProfile?: boolean
 }
 
 export interface CompetitionProps {
@@ -263,6 +265,7 @@ export interface CompetitionProps {
   isVoteRequired?: boolean
   colors?: any
   isHomeFeed?: boolean
+  isOtherProfile?: boolean
 }
 
 export type StarsTypes = {
@@ -321,6 +324,7 @@ export interface RateItProps {
   rank?: number
   colors?: any
   isHomeFeed?: boolean
+  isOtherProfile?: boolean
 }
 
 export type TabIconTypes = {
@@ -358,8 +362,9 @@ export interface PollItemProps {
   resultGender: Genders[];
   rank?: number;
   isTabActive?: boolean;
-  colors?: any;
+  colors?: any
   isHomeFeed?: boolean;
+  isOtherProfile?: boolean;
 }
 export interface SelectableListProps<T> {
   items: any[];

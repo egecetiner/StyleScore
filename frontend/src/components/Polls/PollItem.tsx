@@ -23,6 +23,7 @@ const PollItem: FC<PollItemProps> =
     isTabActive = true, // Default true for non-tab contexts (main Polls screen)
     colors,
     isHomeFeed,
+    isOtherProfile,
   }: PollItemProps) => {
     // Use useMemo to avoid recalculating isVisible on every render
     // isVisible requires BOTH:
@@ -44,6 +45,7 @@ const PollItem: FC<PollItemProps> =
             resultGender={resultGender}
             colors={colors}
             isHomeFeed={isHomeFeed}
+            isOtherProfile={isOtherProfile}
           />
         );
       case PollType.BestPiece:
@@ -56,6 +58,7 @@ const PollItem: FC<PollItemProps> =
             resultGender={resultGender}
             colors={colors}
             isHomeFeed={isHomeFeed}
+            isOtherProfile={isOtherProfile}
           />
         );
       case PollType.RateIt:
@@ -69,6 +72,7 @@ const PollItem: FC<PollItemProps> =
             rank={rank}
             colors={colors}
             isHomeFeed={isHomeFeed}
+            isOtherProfile={isOtherProfile}
           />
         );
       case PollType.Competition:
@@ -81,6 +85,7 @@ const PollItem: FC<PollItemProps> =
             isVoteRequired={isVoteRequired}
             colors={colors}
             isHomeFeed={isHomeFeed}
+            isOtherProfile={isOtherProfile}
           />
         );
       default:
@@ -104,6 +109,7 @@ function areEqual(prevProps: any, nextProps: any) {
     prevProps.rank === nextProps.rank &&
     prevProps.colors === nextProps.colors &&
     prevProps.isHomeFeed === nextProps.isHomeFeed &&
+    prevProps.isOtherProfile === nextProps.isOtherProfile &&
     sameResultGender
   );
 }

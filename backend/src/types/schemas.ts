@@ -71,7 +71,7 @@ export const voteSchema = z.object({
         rateItChoiceSchema,
         competitionChoiceSchema,
     ]),
-    source: z.enum(['home_feed']).optional(),
+    source: z.enum(['home_feed', 'other_profile']).optional(),
 });
 
 // ============ Comment Schemas ============
