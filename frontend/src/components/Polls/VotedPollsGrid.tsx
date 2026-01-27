@@ -19,7 +19,7 @@ import { useVotedPolls, getAllVotedPollsFromInfiniteData } from "../../api/queri
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 // Page size for infinite scroll
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 15;
 
 interface VotedPollsGridProps {
     onItemPress: (item: Poll, index: number) => void;
