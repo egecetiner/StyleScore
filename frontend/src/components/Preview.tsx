@@ -117,26 +117,15 @@ export default function PreviewComponent({ params }: any) {
       );
 
       // Create the poll using mutation
-      let pollTitle = params.title;
-      if (!pollTitle && params.type !== PollType.Competition) {
-        // Assign default title based on type
-        switch (params.type) {
-          case PollType.HotOrNot:
-            pollTitle = t("hotOrNot");
-            break;
-          case PollType.BestPiece:
-            pollTitle = t("bestPiece");
-            break;
-          case PollType.RateIt:
-            pollTitle = t("rateIt");
-            break;
-          // Competition doesn't get a default title as per requirements
-        }
-      }
+      // We use the computed displayTitle, unless it's a Competition which might allow empty title intentionally? 
+      // The original code said: "Competition doesn't get a default title as per requirements"
+      // So if params.title is empty and it IS competition, displayTitle is also empty/undefined (based on my previous edit's logic 
+      // 'if (!displayTitle && params.type !== PollType.Competition)'). 
+      // So displayTitle is safe to use.
 
       const pollData: CreatePollParams = {
         type: pollTypeToBackend(params.type as PollType),
-        title: pollTitle || undefined,
+        title: displayTitle || undefined,
         commentsAllowed: true,
         goProfileAllowed: true,
         media: uploadedMedia,
@@ -178,9 +167,25 @@ export default function PreviewComponent({ params }: any) {
     }
   };
 
+  // Calculate display title with fallback
+  let displayTitle = params.title;
+  if (!displayTitle && params.type !== PollType.Competition) {
+    switch (params.type) {
+      case PollType.HotOrNot:
+        displayTitle = t("hotOrNot");
+        break;
+      case PollType.BestPiece:
+        displayTitle = t("bestPiece");
+        break;
+      case PollType.RateIt:
+        displayTitle = t("rateIt");
+        break;
+    }
+  }
+
   return (
     <View>
-      <TitleContainer title={params.title as string} pollType={params.type as PollType} />
+      <TitleContainer title={displayTitle} pollType={params.type as PollType} />
       <MediaContainer
         medias={displayMedia}
         isVoted={true}
