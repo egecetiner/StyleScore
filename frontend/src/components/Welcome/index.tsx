@@ -12,8 +12,6 @@ import { useAuthContext } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import auth from "@react-native-firebase/auth";
 
-
-
 export default function WelcomeComponent() {
   const { t } = useTranslation();
   const navigation = useNavigation();
