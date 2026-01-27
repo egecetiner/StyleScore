@@ -290,14 +290,26 @@ export default function PollsComponent() {
         translateY={stickyProgressLineTranslateY}
         opacity={stickyProgressLineOpacity}
       />
-
+      {(isManualRefreshing || isRefetching) && (
+        <View
+          style={{
+            position: 'absolute',
+            top: totalHeaderHeight + 20,
+            left: 0,
+            right: 0,
+            alignItems: 'center',
+            zIndex: 9999
+          }}
+        >
+          <ActivityIndicator style={{ transform: [{ scale: 1.5 }] }} size="small" color={text} />
+        </View>
+      )}
       {/* Show loading indicator during filter fetch */}
       {isFilterLoading ? (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
           <ActivityIndicator size="large" color={text} />
         </View>
       ) : (
-
         <AnimatedFlashList
           ref={flatListRef}
           onScroll={onScroll}
@@ -325,9 +337,6 @@ export default function PollsComponent() {
             <RefreshControl
               refreshing={isManualRefreshing || isRefetching}
               onRefresh={handleRefresh}
-              progressViewOffset={totalHeaderHeight + 10}
-              colors={[text]}
-              tintColor={text}
             />
           }
         />
