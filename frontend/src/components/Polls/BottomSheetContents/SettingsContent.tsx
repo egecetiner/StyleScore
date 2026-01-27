@@ -32,11 +32,13 @@ const SettingsContent = ({
   type,
   commentItem,
   messageItem,
+  conversationId,
   onDelete
 }: {
   handleDismiss?: any;
   commentItem?: any
   messageItem?: any
+  conversationId?: string
   type: BottomSheetSettingsType
   onDelete?: (id: string) => void
 }) => {
@@ -79,7 +81,11 @@ const SettingsContent = ({
     {
       label: t("deleteConversation"),
       icon: DeletePollIcon,
-      onPress: () => console.log("3"),
+      onPress: () => {
+        if (onDelete && conversationId) {
+          onDelete(conversationId);
+        }
+      },
     },
     {
       label: t("blockUser"),

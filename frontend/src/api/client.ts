@@ -1089,3 +1089,22 @@ export const getUnreadChatCount = async (): Promise<number> => {
     const json = await response.json();
     return json.data.count;
 };
+
+/**
+ * Delete a conversation (soft delete for user)
+ */
+export const deleteConversation = async (conversationId: string): Promise<void> => {
+    const headers = await getHeaders();
+    // Fastify throws error if Content-Type is application/json but body is empty
+    delete (headers as any)['Content-Type'];
+
+    const response = await fetch(`${API_URL}/chat/conversations/${conversationId}`, {
+        method: 'DELETE',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to delete conversation');
+    }
+};

@@ -13,6 +13,7 @@ import { registerRoutes } from './routes/index.js';
 import { setupSocketIO } from './sockets/index.js';
 import { scheduleCleanupJobs, cleanupWorker } from './jobs/cleanup.job.js';
 import { scheduleLeaderboardJobs, cleanupLeaderboardWorker } from './jobs/leaderboard.job.js';
+import { startChatCleanupJob } from './jobs/chatCleanup.js';
 
 // Initialize Sentry first
 initSentry();
@@ -89,6 +90,9 @@ async function start() {
 
         // Schedule leaderboard calculation jobs
         await scheduleLeaderboardJobs();
+
+        // Schedule chat cleanup job
+        startChatCleanupJob();
 
         // Build and start server
         const app = await buildServer();

@@ -18,12 +18,12 @@ import {
   BottomSheetView,
 } from "@gorhom/bottom-sheet";
 import SettingsContent from "@/components/Polls/BottomSheetContents/SettingsContent";
-import { useCallback, useRef, useMemo } from "react";
+import { useCallback, useRef, useMemo, useState } from "react";
 import * as Haptics from "expo-haptics";
 import { routerPathnames } from "@/utils/constants/routes";
 import { BottomSheetSettingsType } from "@/utils/types";
-import { useConversations, getAllConversations } from "@/api/queries/useChatQueries";
-import { Conversation } from "@/api/client";
+import { useConversations, getAllConversations, useInvalidateChat } from "@/api/queries/useChatQueries";
+import { Conversation, deleteConversation } from "@/api/client";
 import BlankProfile from "@/assets/images/blank-profile.png";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
@@ -35,12 +35,25 @@ export default function Chat() {
   const textColor = useThemeColor("text");
   const bottomSheetBackground = useThemeColor("bottomSheetBackground");
   const chatRef = useRef<BottomSheetModal>(null);
+  const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
 
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useConversations();
   const conversations = useMemo(() => getAllConversations(data), [data]);
+  const { invalidateConversations } = useInvalidateChat();
 
   const handleDismissReport = () => {
     chatRef.current?.dismiss();
+    setSelectedConversationId(null);
+  };
+
+  const handleDeleteConversation = async (id: string) => {
+    try {
+      await deleteConversation(id);
+      invalidateConversations();
+      handleDismissReport();
+    } catch (error) {
+      console.error("Failed to delete conversation", error);
+    }
   };
 
   const renderBackdrop = useCallback(
@@ -88,6 +101,7 @@ export default function Chat() {
           if (Platform.OS === "ios") {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
           }
+          setSelectedConversationId(item.id);
           chatRef.current?.present();
         }}
         onPress={() => {
@@ -240,6 +254,8 @@ export default function Chat() {
             <SettingsContent
               handleDismiss={handleDismissReport}
               type={BottomSheetSettingsType.Chat}
+              conversationId={selectedConversationId || undefined}
+              onDelete={handleDeleteConversation}
             />
           }
         </BottomSheetView>

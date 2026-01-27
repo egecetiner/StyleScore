@@ -34,7 +34,22 @@ export async function chatRoutes(fastify: FastifyInstance): Promise<void> {
 
             const conversations = await prisma.conversation.findMany({
                 where: {
-                    OR: [{ participantA: userId }, { participantB: userId }],
+                    OR: [
+                        {
+                            participantA: userId,
+                            OR: [
+                                { deletedAtA: null },
+                                { lastMessageAt: { gt: prisma.conversation.fields.deletedAtA } }
+                            ]
+                        },
+                        {
+                            participantB: userId,
+                            OR: [
+                                { deletedAtB: null },
+                                { lastMessageAt: { gt: prisma.conversation.fields.deletedAtB } }
+                            ]
+                        }
+                    ],
                     ...(parsedCursorDate && { lastMessageAt: { lt: parsedCursorDate } }),
                 },
                 orderBy: { lastMessageAt: 'desc' },
@@ -111,6 +126,9 @@ export async function chatRoutes(fastify: FastifyInstance): Promise<void> {
             const cursorDate = cursor ? (decodeCursor(cursor) as Record<string, string>) : null;
             const parsedCursorDate = cursorDate ? new Date(cursorDate.createdAt) : undefined;
 
+            const isParticipantA = conversation.participantA === userId;
+            const deletedAt = isParticipantA ? conversation.deletedAtA : conversation.deletedAtB;
+
             const messages = await prisma.message.findMany({
                 where: {
                     OR: [
@@ -118,6 +136,7 @@ export async function chatRoutes(fastify: FastifyInstance): Promise<void> {
                         { senderId: otherUserId, receiverId: userId },
                     ],
                     ...(parsedCursorDate && { createdAt: { lt: parsedCursorDate } }),
+                    ...(deletedAt && { createdAt: { gt: deletedAt } }),
                 },
                 orderBy: { createdAt: 'desc' },
                 take: limit + 1,
@@ -321,6 +340,42 @@ export async function chatRoutes(fastify: FastifyInstance): Promise<void> {
             return reply.send({
                 success: true,
                 data: { count: unreadConversations.length },
+            });
+        }
+    );
+
+    // Delete a conversation (soft delete for user)
+    fastify.delete(
+        '/conversations/:id',
+        { preHandler: [authMiddleware, validateParams(idParamSchema)] },
+        async (request, reply) => {
+            const userId = request.user!.uid;
+            const { id } = request.params as { id: string };
+
+            // Verify conversation exists and user is part of it
+            const conversation = await prisma.conversation.findUnique({
+                where: { id },
+            });
+
+            if (!conversation || (conversation.participantA !== userId && conversation.participantB !== userId)) {
+                return reply.status(403).send({
+                    success: false,
+                    error: 'Not authorized to delete this conversation',
+                });
+            }
+
+            // Update deletedAt for the user
+            const isParticipantA = conversation.participantA === userId;
+            const updateData = isParticipantA ? { deletedAtA: new Date() } : { deletedAtB: new Date() };
+
+            await prisma.conversation.update({
+                where: { id },
+                data: updateData,
+            });
+
+            return reply.send({
+                success: true,
+                message: 'Conversation deleted',
             });
         }
     );

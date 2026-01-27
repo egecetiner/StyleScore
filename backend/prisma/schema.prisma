@@ -350,6 +350,10 @@ model Conversation {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   
+  // Soft deletion timestamps (clears history for that user)
+  deletedAtA    DateTime?
+  deletedAtB    DateTime?
+  
   @@unique([participantA, participantB])
   @@index([participantA])
   @@index([participantB])
