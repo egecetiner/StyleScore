@@ -1,7 +1,7 @@
 import { prisma } from '../config/database.js';
 import { redis, RedisKeys } from '../config/redis.js';
 import { VoteInput, HotOrNotChoice, BestPieceChoice, RateItChoice, CompetitionChoice } from '../types/index.js';
-import { BadRequestError, ConflictError, NotFoundError } from '../middleware/errorHandler.js';
+import { BadRequestError, ConflictError, NotFoundError, ForbiddenError } from '../middleware/errorHandler.js';
 import { trackEvent } from '../utils/analytics.js';
 import { calculateVotes as calculateVotesForPoll } from './feed.service.js';
 import type { Vote, Gender, PollType } from '@prisma/client';
@@ -36,6 +36,11 @@ export async function castVote(
 
     if (poll.status !== 'ACTIVE') {
         throw BadRequestError('Poll is not active');
+    }
+
+    // Check if user is voting on their own poll
+    if (poll.creatorId === voterId) {
+        throw ForbiddenError('You cannot vote on your own poll');
     }
 
     // Validate vote choice matches poll type
