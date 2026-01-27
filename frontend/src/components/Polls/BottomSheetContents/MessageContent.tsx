@@ -1,145 +1,133 @@
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
 import { useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import MessageSent from "@/assets/icons/message-sent.svg";
 import { useTranslation } from "react-i18next";
 import { BottomSheetTextInput, BottomSheetView } from "@gorhom/bottom-sheet";
 import GenericButton from "@/components/GenericButton";
+import { useCreateConversation, useSendMessage } from "@/api/queries/useChatQueries";
 
 enum MessageStep {
   Main,
   Done,
+  Error,
 }
 
-const MessageContent = ({
-  id,
-  handleDismiss,
-}: {
-  id: any;
-  handleDismiss: any;
-}) => {
+interface MessageContentProps {
+  userId: string;
+  handleDismiss: () => void;
+}
+
+const MessageContent = ({ userId, handleDismiss }: MessageContentProps) => {
   const { t } = useTranslation();
   const [step, setStep] = useState(MessageStep.Main);
-
   const [message, setMessage] = useState<string>("");
+  const [isSending, setIsSending] = useState(false);
+
   const textColor = useThemeColor("text");
   const inputBackground = useThemeColor("bottomSheetInputBackground");
   const borderColor = useThemeColor("borderColor");
+
+  const createConversation = useCreateConversation();
+  const sendMessage = useSendMessage();
+
+  const handleSendMessage = async () => {
+    if (!message.trim() || !userId) return;
+
+    setIsSending(true);
+    try {
+      // First create or get the conversation
+      const conversation = await createConversation.mutateAsync(userId);
+
+      // Then send the message
+      await sendMessage.mutateAsync({
+        conversationId: conversation.id,
+        content: message.trim(),
+      });
+
+      setStep(MessageStep.Done);
+    } catch (error) {
+      console.error("Failed to send message:", error);
+      setStep(MessageStep.Error);
+    } finally {
+      setIsSending(false);
+    }
+  };
+
   return (
     <BottomSheetView>
-      {step !== MessageStep.Done && (
-        <View style={[styles.headerContainer, { borderColor }]}>
-          <Text style={[styles.headerText, { color: textColor }]}>
-            {t("messageSheet.title")}
-          </Text>
-        </View>
+      {step === MessageStep.Main && (
+        <>
+          <View style={[styles.headerContainer, { borderColor }]}>
+            <Text style={[styles.headerText, { color: textColor }]}>
+              {t("messageSheet.title")}
+            </Text>
+          </View>
+
+          <BottomSheetTextInput
+            placeholder={t("messageSheet.placeholder")}
+            multiline
+            onChangeText={setMessage}
+            value={message}
+            editable={!isSending}
+            style={[
+              styles.textInput,
+              {
+                color: textColor,
+                backgroundColor: inputBackground,
+                borderColor: borderColor,
+                opacity: isSending ? 0.5 : 1,
+              },
+            ]}
+          />
+          <GenericButton
+            disabled={message.trim() === "" || isSending}
+            containerStyle={styles.buttonContainer}
+            handlePress={handleSendMessage}
+            text={isSending ? "" : t("messageSheet.send")}
+            icon={isSending ? <ActivityIndicator size="small" color={textColor} /> : undefined}
+          />
+        </>
       )}
 
-      <View>
-        {step === MessageStep.Main && (
-          <>
-            {/* <View
-                style={[
-                  {
-                    marginHorizontal: 12,
-                    marginVertical: 2,
-                    backgroundColor: progressBarBackground,
-                  },
-                  styles.container,
-                ]}
-              >
-                <View style={styles.openProgressBarContent}>
-                  <Text
-                    style={[styles.openProgressBarText, { color: textColor }]}
-                  >
-                    {t("messageConstraint")}
-                  </Text>
-                  <Text
-                    style={[styles.openProgressBarCount, { color: textColor }]}
-                  >
-                    4/10
-                  </Text>
-                  <View
-                    style={[
-                      styles.openProgressBarOutside,
-                      { backgroundColor: progressBar },
-                    ]}
-                  >
-                    <View
-                      style={[
-                        styles.openProgressBarInside,
-                        { width: `${60}%`, backgroundColor: textColor },
-                      ]}
-                    ></View>
-                  </View>
-                  <Text
-                    style={[styles.openProgressBarCount, { color: textColor, marginTop: 8 }]}
-                  >
-                    1/3
-                  </Text>
-                  <View
-                    style={[
-                      styles.openProgressBarOutside,
-                      { backgroundColor: progressBar },
-                    ]}
-                  >
-                    <View
-                      style={[
-                        styles.openProgressBarInside,
-                        { width: `${33}%`, backgroundColor: textColor },
-                      ]}
-                    ></View>
-                  </View>
-                </View>
-              </View> */}
+      {step === MessageStep.Done && (
+        <>
+          <Text
+            style={[styles.headerText, { color: textColor, marginTop: 10 }]}
+          >
+            {t("messageSheet.sentTitle")}
+          </Text>
+          <View style={styles.iconContainer}>
+            <MessageSent width={120} height={120} />
+          </View>
+          <Text style={[styles.infoText, { color: textColor }]}>
+            {t("messageSheet.sentDescription")}
+          </Text>
+          <GenericButton
+            containerStyle={styles.buttonContainer}
+            handlePress={handleDismiss}
+            text={t("okay")}
+          />
+        </>
+      )}
 
-            <BottomSheetTextInput
-              placeholder={t("messageSheet.placeholder")}
-              multiline
-              onChangeText={setMessage}
-              value={message}
-              style={[
-                styles.textInput,
-                {
-                  color: textColor,
-                  backgroundColor: inputBackground,
-                  borderColor: borderColor,
-                },
-              ]}
-            />
-            <GenericButton
-              disabled={message === ""}
-              containerStyle={styles.buttonContainer}
-              handlePress={() => {
-                setStep(MessageStep.Done);
-              }}
-              text={t("messageSheet.send")}
-            />
-          </>
-        )}
-
-        {step === MessageStep.Done && (
-          <>
-            <Text
-              style={[styles.headerText, { color: textColor, marginTop: 10 }]}
-            >
-              {t("messageSheet.sentTitle")}
-            </Text>
-            <View style={styles.iconContainer}>
-              <MessageSent width={120} height={120} />
-            </View>
-            <Text style={[styles.infoText, { color: textColor }]}>
-              {t("messageSheet.sentDescription")}
-            </Text>
-            <GenericButton
-              containerStyle={styles.buttonContainer}
-              handlePress={handleDismiss}
-              text={t("okay")}
-            />
-          </>
-        )}
-      </View>
-
+      {step === MessageStep.Error && (
+        <>
+          <Text
+            style={[styles.headerText, { color: textColor, marginTop: 10 }]}
+          >
+            {t("messageSheet.errorTitle") || "Error"}
+          </Text>
+          <Text style={[styles.infoText, { color: textColor }]}>
+            {t("messageSheet.errorDescription") || "Failed to send message. Please try again."}
+          </Text>
+          <GenericButton
+            containerStyle={styles.buttonContainer}
+            handlePress={() => setStep(MessageStep.Main)}
+            text={t("tryAgain") || "Try Again"}
+          />
+        </>
+      )}
     </BottomSheetView>
   );
 };
@@ -192,39 +180,6 @@ const styles = StyleSheet.create({
     fontFamily: "sen-regular",
     borderWidth: 1,
     marginHorizontal: 24,
-  },
-  container: {
-    marginHorizontal: 24,
-    marginVertical: 14,
-    borderRadius: 15,
-    overflow: "hidden",
-    height: "auto",
-  },
-  openProgressBarContent: {
-    paddingVertical: 15,
-    paddingHorizontal: 25,
-  },
-  openProgressBarOutside: {
-    width: "100%",
-    height: 5,
-    borderRadius: 10,
-  },
-  openProgressBarInside: {
-    height: 5,
-    borderRadius: 10,
-  },
-  openProgressBarCount: {
-    marginBottom: 2,
-    fontSize: 14,
-    fontFamily: "ibmplexsans-regular",
-    fontWeight: "medium",
-    textAlign: "right",
-  },
-  openProgressBarText: {
-    fontSize: 16,
-    fontFamily: "ibmplexsans-regular",
-    fontWeight: "medium",
-    marginBottom: 8,
   },
 });
 

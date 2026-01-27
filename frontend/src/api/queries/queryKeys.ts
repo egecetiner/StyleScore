@@ -24,6 +24,14 @@ export const queryKeys = {
         following: (userId: string) => [...queryKeys.follows.all, 'following', userId] as const,
     },
 
+    // Chat queries
+    chat: {
+        all: ['chat'] as const,
+        conversations: () => [...queryKeys.chat.all, 'conversations'] as const,
+        messages: (conversationId: string) => [...queryKeys.chat.all, 'messages', conversationId] as const,
+        unreadCount: () => [...queryKeys.chat.all, 'unread-count'] as const,
+    },
+
     // Notification queries
     notifications: {
         all: ['notifications'] as const,

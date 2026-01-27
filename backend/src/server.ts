@@ -40,10 +40,14 @@ fastify.decorate('prisma', prisma);
 declare module 'fastify' {
     interface FastifyInstance {
         prisma: typeof prisma;
+        io: ReturnType<typeof setupSocketIO> | null;
     }
 }
 
 async function buildServer() {
+    // Decorate with null initially, will be set after socket setup
+    fastify.decorate('io', null);
+
     // Register plugins
     await fastify.register(cors, {
         origin: config.CORS_ORIGINS.split(','),
@@ -89,8 +93,9 @@ async function start() {
         // Build and start server
         const app = await buildServer();
 
-        // Setup Socket.io
+        // Setup Socket.io and attach to fastify
         const io = setupSocketIO(app.server);
+        app.io = io;
 
         // Graceful shutdown handler
         const shutdown = async (signal: string) => {

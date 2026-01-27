@@ -327,12 +327,14 @@ model Message {
   receiver    User      @relation("receiver", fields: [receiverId], references: [id], onDelete: Cascade)
   
   content     String
+  isDelivered Boolean   @default(false)
   isRead      Boolean   @default(false)
   
   createdAt   DateTime  @default(now())
   
   @@index([senderId, receiverId])
   @@index([receiverId, isRead])
+  @@index([receiverId, isDelivered])
   @@index([createdAt(sort: Desc)])
 }
 

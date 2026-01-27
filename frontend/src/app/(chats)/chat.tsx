@@ -6,11 +6,11 @@ import {
   Text,
   TouchableOpacity,
   Platform,
-  Image,
   Dimensions,
+  ActivityIndicator,
 } from "react-native";
 import { FlashList } from "@shopify/flash-list";
-import { userData } from "@/utils/mockData";
+import { Image } from "expo-image";
 import { router } from "expo-router";
 import {
   BottomSheetBackdrop,
@@ -18,10 +18,13 @@ import {
   BottomSheetView,
 } from "@gorhom/bottom-sheet";
 import SettingsContent from "@/components/Polls/BottomSheetContents/SettingsContent";
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useMemo } from "react";
 import * as Haptics from "expo-haptics";
 import { routerPathnames } from "@/utils/constants/routes";
 import { BottomSheetSettingsType } from "@/utils/types";
+import { useConversations, getAllConversations } from "@/api/queries/useChatQueries";
+import { Conversation } from "@/api/client";
+import BlankProfile from "@/assets/images/blank-profile.png";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
@@ -32,9 +35,11 @@ export default function Chat() {
   const textColor = useThemeColor("text");
   const bottomSheetBackground = useThemeColor("bottomSheetBackground");
   const chatRef = useRef<BottomSheetModal>(null);
-  // const [chatSettings, setChatSettings] = useState(undefined);
+
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useConversations();
+  const conversations = useMemo(() => getAllConversations(data), [data]);
+
   const handleDismissReport = () => {
-    // setChatSettings(undefined);
     chatRef.current?.dismiss();
   };
 
@@ -49,7 +54,6 @@ export default function Chat() {
     ),
     []
   );
-
 
   const getTimeAgo = (timestamp: string) => {
     const now = new Date();
@@ -74,9 +78,9 @@ export default function Chat() {
     return name.substring(0, 2).toUpperCase();
   };
 
-  const renderItem = ({ item }: { item: any }) => {
-    const initials = getInitials(item.name || item.username);
-    const timestamp = item.timestamp || new Date().toISOString();
+  const renderItem = ({ item }: { item: Conversation }) => {
+    const initials = getInitials(item.otherUser.username);
+    const isRead = item.unreadCount === 0;
 
     return (
       <TouchableOpacity
@@ -84,33 +88,37 @@ export default function Chat() {
           if (Platform.OS === "ios") {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
           }
-          // setChatSettings(item);
           chatRef.current?.present();
         }}
         onPress={() => {
           router.navigate({
             pathname: routerPathnames.messages,
             params: {
-              id: 1123123,
-              username: "e.akbudak",
-              userId: 1231234,
-              gender: "men",
+              conversationId: item.id,
+              username: item.otherUser.username,
+              userId: item.otherUser.id,
             },
           });
         }}
         style={[
           styles.itemContainer,
-          !item.isRead && { backgroundColor: backgroundColor },
+          !isRead && { backgroundColor: backgroundColor },
         ]}
       >
         {/* Avatar on the left */}
         <View style={[styles.avatarContainer, { backgroundColor: borderColor }]}>
-          {item.avatar ? (
-            <Image source={item.avatar} style={styles.avatarImage} />
+          {item.otherUser.avatarUrl ? (
+            <Image
+              source={{ uri: item.otherUser.avatarUrl }}
+              style={styles.avatarImage}
+              contentFit="cover"
+            />
           ) : (
-            <Text style={[styles.avatarText, { color: textColor }]}>
-              {initials}
-            </Text>
+            <Image
+              source={BlankProfile}
+              style={styles.avatarImage}
+              contentFit="cover"
+            />
           )}
         </View>
 
@@ -123,12 +131,12 @@ export default function Chat() {
                 styles.username,
                 {
                   color: textColor,
-                  fontFamily: item.isRead ? "sen-regular" : "sen-bold"
+                  fontFamily: isRead ? "sen-regular" : "sen-bold"
                 },
               ]}
               numberOfLines={1}
             >
-              {item.username}
+              {item.otherUser.username}
             </Text>
             <Text
               style={[
@@ -136,11 +144,11 @@ export default function Chat() {
                 {
                   color: textColor,
                   opacity: 0.6,
-                  fontFamily: item.isRead ? "sen-regular" : "sen-bold"
+                  fontFamily: isRead ? "sen-regular" : "sen-bold"
                 },
               ]}
             >
-              {getTimeAgo(timestamp)}
+              {getTimeAgo(item.lastMessageAt)}
             </Text>
           </View>
 
@@ -151,16 +159,16 @@ export default function Chat() {
                 styles.lastMessage,
                 {
                   color: textColor,
-                  fontFamily: item.isRead ? "sen-regular" : "sen-bold",
-                  opacity: item.isRead ? 0.7 : 1
+                  fontFamily: isRead ? "sen-regular" : "sen-bold",
+                  opacity: isRead ? 0.7 : 1
                 },
               ]}
               numberOfLines={1}
               ellipsizeMode="tail"
             >
-              {item.lastMessage}
+              {item.lastMessage || t("chat.noMessages")}
             </Text>
-            {!item.isRead && (
+            {!isRead && (
               <View style={styles.unreadBadge}>
                 <View style={styles.unreadDot} />
               </View>
@@ -171,12 +179,19 @@ export default function Chat() {
     );
   };
 
-  // Sort chats by timestamp (most recent first)
-  const sortedChats = [...userData.chats].sort((a, b) => {
-    const timeA = new Date(a.timestamp || 0).getTime();
-    const timeB = new Date(b.timestamp || 0).getTime();
-    return timeB - timeA; // Descending order
-  });
+  const handleEndReached = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  if (isLoading) {
+    return (
+      <View style={[styles.container, styles.centered, { backgroundColor }]}>
+        <ActivityIndicator size="large" color={textColor} />
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.container, { backgroundColor }]}>
@@ -184,18 +199,29 @@ export default function Chat() {
         ItemSeparatorComponent={() => (
           <View style={[styles.divider, { backgroundColor: borderColor }]} />
         )}
-        data={sortedChats}
+        data={conversations}
         renderItem={renderItem}
-        // @ts-ignore
         estimatedItemSize={76}
         drawDistance={400}
         estimatedListSize={{
           height: SCREEN_HEIGHT,
           width: SCREEN_WIDTH
         }}
-        keyExtractor={(item) => item.id.toString()}
+        keyExtractor={(item) => item.id}
+        onEndReached={handleEndReached}
+        onEndReachedThreshold={0.5}
         ListFooterComponent={() => (
-          <View style={[styles.footer, { backgroundColor: borderColor }]} />
+          conversations.length > 0 ?
+            <View style={[styles.footer, { backgroundColor: borderColor }]}>
+              {isFetchingNextPage && <ActivityIndicator size="small" color={textColor} />}
+            </View> : null
+        )}
+        ListEmptyComponent={() => (
+          <View style={styles.emptyContainer}>
+            <Text style={[styles.emptyText, { color: textColor }]}>
+              {t("chat.noConversations")}
+            </Text>
+          </View>
         )}
       />
       <BottomSheetModal
@@ -206,7 +232,7 @@ export default function Chat() {
         backgroundStyle={{ backgroundColor: bottomSheetBackground }}
         enableContentPanningGesture={false}
         enablePanDownToClose={true}
-        enableOverDrag={true} // Üst üste açılmayı sağlar
+        enableOverDrag={true}
         stackBehavior="push"
       >
         <BottomSheetView style={{ flex: 1 }}>
@@ -225,6 +251,10 @@ export default function Chat() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  centered: {
+    justifyContent: "center",
+    alignItems: "center",
   },
   divider: {
     height: 1,
@@ -249,6 +279,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginRight: 12,
     position: "relative",
+    overflow: "hidden",
   },
   avatarText: {
     fontSize: 16,
@@ -297,8 +328,15 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: "#E4B362", // Golden color matching app theme
   },
-  itemContent: {
-    flexDirection: "row",
+  emptyContainer: {
+    flex: 1,
+    justifyContent: "center",
     alignItems: "center",
+    paddingTop: 100,
+  },
+  emptyText: {
+    fontSize: 16,
+    fontFamily: "sen-regular",
+    opacity: 0.6,
   },
 });

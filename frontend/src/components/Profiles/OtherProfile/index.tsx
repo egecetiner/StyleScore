@@ -116,7 +116,7 @@ export default function OtherProfileComponent({ userId }: Props) {
             case BottomSheetType.Message:
                 return (
                     <MessageContent
-                        id="123123"
+                        userId={userId || ""}
                         handleDismiss={handleDismiss}
                     />
                 );

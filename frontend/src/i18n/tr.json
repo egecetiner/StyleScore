@@ -265,15 +265,20 @@
       "Ekim",
       "Kasım",
       "Aralık"
-    ]
+    ],
+    "noMessages": "Henüz mesaj yok",
+    "noConversations": "Henüz sohbet yok"
   },
   "messageSheet": {
     "title": "Mesaj Gönder",
     "placeholder": "Ne söylemek istersin?",
     "send": "Gönder",
     "sentTitle": "Mesaj Gönderildi!",
-    "sentDescription": "Mesajınız başarıyla gönderildi."
+    "sentDescription": "Mesajınız başarıyla gönderildi.",
+    "errorTitle": "Hata",
+    "errorDescription": "Mesaj gönderilemedi. Lütfen tekrar deneyin."
   },
+  "tryAgain": "Tekrar Dene",
   "profilePage": {
     "bioPlaceholder": "Bekleyiniz",
     "stats": {

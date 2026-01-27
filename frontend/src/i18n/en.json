@@ -265,15 +265,20 @@
       "October",
       "November",
       "December"
-    ]
+    ],
+    "noMessages": "No messages yet",
+    "noConversations": "No conversations yet"
   },
   "messageSheet": {
     "title": "Send Message",
     "placeholder": "What would you like to say?",
     "send": "Send",
     "sentTitle": "Message Sent!",
-    "sentDescription": "Your message has been successfully sent."
+    "sentDescription": "Your message has been successfully sent.",
+    "errorTitle": "Error",
+    "errorDescription": "Failed to send message. Please try again."
   },
+  "tryAgain": "Try Again",
   "profilePage": {
     "bioPlaceholder": "Wait for it",
     "stats": {

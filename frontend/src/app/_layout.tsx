@@ -20,6 +20,7 @@ import { AppProvider } from "@/context/AppContext";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import DetailsHeader from "@/components/Headers/DetailsHeader";
 import { AuthProvider } from "@/context/AuthContext";
+import { SocketProvider } from "@/context/SocketContext";
 import { useCheckNetwork } from "@/utils/hooks/useCheckNetwork";
 import { PostHogProvider, usePostHog } from "posthog-react-native";
 import * as Sentry from '@sentry/react-native';
@@ -96,71 +97,73 @@ function RootLayoutContent() {
           <ToastProvider>
             <NetworkChecker />
             <AuthProvider>
-              <AppProvider>
-                <BottomSheetModalProvider>
-                  <NavigationThemeProvider
-                    value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
-                  >
-                    <Stack>
-                      <Stack.Screen name="index" options={{ headerShown: false }} />
-                      <Stack.Screen
-                        name="(auth)"
-                        options={{ headerShown: false }}
-                      />
-                      <Stack.Screen
-                        name="(tabs)"
-                        options={{ headerShown: false }}
-                      />
-                      <Stack.Screen
-                        name="(chats)"
-                        options={{
-                          headerShown: false
-                        }}
+              <SocketProvider>
+                <AppProvider>
+                  <BottomSheetModalProvider>
+                    <NavigationThemeProvider
+                      value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
+                    >
+                      <Stack>
+                        <Stack.Screen name="index" options={{ headerShown: false }} />
+                        <Stack.Screen
+                          name="(auth)"
+                          options={{ headerShown: false }}
+                        />
+                        <Stack.Screen
+                          name="(tabs)"
+                          options={{ headerShown: false }}
+                        />
+                        <Stack.Screen
+                          name="(chats)"
+                          options={{
+                            headerShown: false
+                          }}
 
-                      />
-                      <Stack.Screen
-                        name="otherProfile"
-                        options={{
-                          headerShown: false
-                        }}
-                      />
-                      <Stack.Screen
-                        name="settings"
-                        options={{
-                          header: () => {
-                            return <DetailsHeader title={t("detailsSettings")} />;
-                          },
-                        }}
-                      />
-                      <Stack.Screen
-                        name="following"
-                        options={{
-                          header: () => {
-                            return <DetailsHeader title={t("detailsFollowing")} />;
-                          },
-                        }}
-                      />
-                      <Stack.Screen
-                        name="followers"
-                        options={{
-                          header: () => {
-                            return <DetailsHeader title={t("detailsFollowers")} />;
-                          },
-                        }}
-                      />
-                      <Stack.Screen
-                        name="editProfile"
-                        options={{
-                          header: () => {
-                            return <DetailsHeader title={t("detailsEditProfile")} />;
-                          },
-                        }}
-                      />
-                    </Stack>
-                    <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
-                  </NavigationThemeProvider>
-                </BottomSheetModalProvider>
-              </AppProvider>
+                        />
+                        <Stack.Screen
+                          name="otherProfile"
+                          options={{
+                            headerShown: false
+                          }}
+                        />
+                        <Stack.Screen
+                          name="settings"
+                          options={{
+                            header: () => {
+                              return <DetailsHeader title={t("detailsSettings")} />;
+                            },
+                          }}
+                        />
+                        <Stack.Screen
+                          name="following"
+                          options={{
+                            header: () => {
+                              return <DetailsHeader title={t("detailsFollowing")} />;
+                            },
+                          }}
+                        />
+                        <Stack.Screen
+                          name="followers"
+                          options={{
+                            header: () => {
+                              return <DetailsHeader title={t("detailsFollowers")} />;
+                            },
+                          }}
+                        />
+                        <Stack.Screen
+                          name="editProfile"
+                          options={{
+                            header: () => {
+                              return <DetailsHeader title={t("detailsEditProfile")} />;
+                            },
+                          }}
+                        />
+                      </Stack>
+                      <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
+                    </NavigationThemeProvider>
+                  </BottomSheetModalProvider>
+                </AppProvider>
+              </SocketProvider>
             </AuthProvider>
           </ToastProvider>
         </ThemeProvider>

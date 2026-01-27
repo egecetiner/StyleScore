@@ -1,7 +1,7 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useTranslation } from "react-i18next";
-import { AntDesign } from "@expo/vector-icons";
-import { useCallback, useRef, useState } from "react";
+import { AntDesign, Ionicons, Octicons } from "@expo/vector-icons";
+import { useCallback, useRef, useState, useMemo, useEffect } from "react";
 import {
   StyleSheet,
   TextInput,
@@ -11,21 +11,34 @@ import {
   KeyboardAvoidingView,
   Pressable,
   FlatList,
+  ActivityIndicator,
 } from "react-native";
-import { chatData } from "@/utils/mockData";
-
+import { useLocalSearchParams } from "expo-router";
 import {
   BottomSheetBackdrop,
   BottomSheetModal,
   BottomSheetView,
 } from "@gorhom/bottom-sheet";
 import SettingsContent from "@/components/Polls/BottomSheetContents/SettingsContent";
-import *as Haptics from "expo-haptics";
+import * as Haptics from "expo-haptics";
 import { BottomSheetSettingsType } from "@/utils/types";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useMessages, useSendMessage, getAllMessages } from "@/api/queries/useChatQueries";
+import { useAuthContext } from "@/context/AuthContext";
+import { Message } from "@/api/client";
+import { useSocket } from "@/context/SocketContext";
+
+// Extended message type for optimistic updates with status
+interface MessageWithStatus extends Message {
+  status?: 'sending' | 'sent' | 'failed';
+}
 
 export default function Messages() {
   const { t } = useTranslation();
+  const { conversationId, userId: otherUserId } = useLocalSearchParams<{ conversationId: string; userId: string }>();
+  const { userData } = useAuthContext();
+  const { markAsRead } = useSocket();
+
   const backgroundColor = useThemeColor("background");
   const buttonBackground = useThemeColor("buttonInsideInput");
   const inputBackground = useThemeColor("inputBackground");
@@ -34,15 +47,53 @@ export default function Messages() {
   const userChatMessages = useThemeColor("userChatMessages");
   const bottomSheetBackground = useThemeColor("bottomSheetBackground");
   const textColor = useThemeColor("text");
+
   const [message, setMessage] = useState<string>("");
-  const flatlistData = [...chatData[1].messages].reverse();
   const messageRef = useRef<BottomSheetModal>(null);
   const [messageSettings, setMessageSettings] = useState<any>(undefined);
+  const insets = useSafeAreaInsets();
+
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useMessages(conversationId);
+  const sendMessageMutation = useSendMessage();
+
+  const messages = useMemo(() => {
+    let allMessages = getAllMessages(data) as MessageWithStatus[];
+
+    // Filter duplicates just in case (e.g. multiple pessimistic updates)
+    const seen = new Set();
+    allMessages = allMessages.filter(msg => {
+      if (seen.has(msg.id)) return false;
+      seen.add(msg.id);
+      return true;
+    });
+
+    // Reverse for inverted FlatList (newest at bottom)
+    return [...allMessages].reverse();
+  }, [data]);
+
+  // Get the other user's ID from messages or params
+  const otherUserIdFromMessages = useMemo(() => {
+    if (otherUserId) return otherUserId;
+    // Find the first message from someone else (not us)
+    const otherMessage = messages.find(m => m.senderId !== userData?.id);
+    return otherMessage?.senderId || null;
+  }, [messages, userData?.id, otherUserId]);
+
+  // Mark messages as read when entering the conversation
+  useEffect(() => {
+    if (otherUserIdFromMessages && messages.length > 0) {
+      // Check if there are any unread messages from the other user
+      const hasUnread = messages.some(m => m.senderId === otherUserIdFromMessages && !m.isRead);
+      if (hasUnread) {
+        markAsRead(otherUserIdFromMessages);
+      }
+    }
+  }, [otherUserIdFromMessages, messages, markAsRead]);
+
   const handleDismissReport = () => {
     setMessageSettings(undefined);
     messageRef.current?.dismiss();
   };
-  const insets = useSafeAreaInsets();
 
   const renderBackdrop = useCallback(
     (props: any) => (
@@ -56,11 +107,18 @@ export default function Messages() {
     []
   );
 
+  // Convert UTC timestamp to local time and format
   const formatTime = (timestamp: string) => {
     const date = new Date(timestamp);
+    // getHours/getMinutes already return local time
     const hours = date.getHours().toString().padStart(2, '0');
     const minutes = date.getMinutes().toString().padStart(2, '0');
     return `${hours}:${minutes}`;
+  };
+
+  // Check if two dates are on the same day in local time
+  const isSameDay = (date1: Date, date2: Date) => {
+    return date1.toDateString() === date2.toDateString();
   };
 
   const formatDateHeader = (timestamp: string) => {
@@ -69,36 +127,27 @@ export default function Messages() {
     const yesterday = new Date(today);
     yesterday.setDate(yesterday.getDate() - 1);
 
-    // Reset time parts for comparison
-    const resetTime = (date: Date) => {
-      date.setHours(0, 0, 0, 0);
-      return date;
-    };
-
-    const messageDateReset = resetTime(new Date(messageDate));
-    const todayReset = resetTime(new Date(today));
-    const yesterdayReset = resetTime(new Date(yesterday));
-
     // Check if today
-    if (messageDateReset.getTime() === todayReset.getTime()) {
+    if (isSameDay(messageDate, today)) {
       return t("chat.today");
     }
 
     // Check if yesterday
-    if (messageDateReset.getTime() === yesterdayReset.getTime()) {
+    if (isSameDay(messageDate, yesterday)) {
       return t("chat.yesterday");
     }
 
     // Check if within last week
-    const diffTime = todayReset.getTime() - messageDateReset.getTime();
+    const diffTime = today.getTime() - messageDate.getTime();
     const diffDays = diffTime / (1000 * 60 * 60 * 24);
 
     if (diffDays < 7) {
       const dayNames = t("chat.days", { returnObjects: true }) as string[];
+      // getDay() is local
       return dayNames[messageDate.getDay()];
     }
 
-    // Show full date with Turkish month names for older messages
+    // Show full date with month names for older messages
     const day = messageDate.getDate();
     const monthNames = t("chat.months", { returnObjects: true }) as string[];
     const month = monthNames[messageDate.getMonth()];
@@ -106,20 +155,107 @@ export default function Messages() {
     return `${day} ${month} ${year}`;
   };
 
-  const shouldShowDateHeader = (currentItem: any, prevItem: any) => {
-    if (!prevItem) return true; // Always show for the first item (most recent)
+  const shouldShowDateHeader = (currentItem: Message, prevItem: Message | undefined) => {
+    if (!prevItem) return true; // Always show for the oldest item (which renders last in inverted list/top of screen)
 
     const currentDate = new Date(currentItem.createdAt);
     const prevDate = new Date(prevItem.createdAt);
 
-    // Reset time parts
-    currentDate.setHours(0, 0, 0, 0);
-    prevDate.setHours(0, 0, 0, 0);
-
-    // Show header if different days
-    return currentDate.getTime() !== prevDate.getTime();
+    return !isSameDay(currentDate, prevDate);
   };
+
+  // Render message status icon
+  const renderStatusIcon = (item: MessageWithStatus, isMyMessage: boolean) => {
+    if (!isMyMessage) return null; // Only show status for own messages
+
+    // Check for temporary/sending status
+    if (item.id.startsWith('temp-') || item.status === 'sending') {
+      return (
+        <Ionicons
+          name="checkmark-outline"
+          size={14}
+          color={textColor}
+          style={styles.statusIcon}
+        />
+      );
+    }
+
+    // Check for failed status
+    if (item.status === 'failed') {
+      return (
+        <Octicons
+          name="info"
+          size={12}
+          color="#FF6B6B"
+          style={styles.statusIcon}
+        />
+      );
+    }
+
+    // Message is read - blue double checkmark
+    if (item.isRead) {
+      return (
+        <Ionicons
+          name="checkmark-done-outline"
+          size={14}
+          color="#34B7F1"
+          style={styles.statusIcon}
+        />
+      );
+    }
+
+    // Message is delivered but not read - gray double checkmark
+    if (item.isDelivered) {
+      return (
+        <Ionicons
+          name="checkmark-done-outline"
+          size={14}
+          color={textColor}
+          style={[styles.statusIcon, { opacity: 0.6 }]}
+        />
+      );
+    }
+
+    // Message is sent but not delivered - single checkmark
+    return (
+      <Ionicons
+        name="checkmark-outline"
+        size={14}
+        color={textColor}
+        style={styles.statusIcon}
+      />
+    );
+  };
+
+  const handleSendMessage = useCallback(() => {
+    if (!message.trim() || !conversationId) return;
+
+    sendMessageMutation.mutate(
+      { conversationId, content: message.trim() },
+      {
+        onSuccess: () => {
+          setMessage("");
+        },
+      }
+    );
+  }, [message, conversationId, sendMessageMutation]);
+
+  const handleLoadMore = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
   const buttonContainerPadding = Platform.OS === 'android' && insets.bottom >= 30 ? insets.bottom - 20 : 0;
+
+  if (isLoading) {
+    return (
+      <View style={[styles.container, styles.centered, { backgroundColor }]}>
+        <ActivityIndicator size="large" color={textColor} />
+      </View>
+    );
+  }
+
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -129,16 +265,22 @@ export default function Messages() {
       <FlatList
         inverted={true}
         contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 12 }}
-        data={flatlistData}
-        keyExtractor={(item) => item.id.toString()}
+        data={messages}
+        keyExtractor={(item) => item.id}
+        onEndReached={handleLoadMore}
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={() => (
+          isFetchingNextPage ? <ActivityIndicator size="small" color={textColor} style={{ marginVertical: 10 }} /> : null
+        )}
         renderItem={({ item, index }) => {
-          const showDateHeader = shouldShowDateHeader(item, flatlistData[index - 1]);
+          // In inverted list [Newest, ..., Oldest], the item visually ABOVE (older) is at index + 1
+          const showDateHeader = shouldShowDateHeader(item, messages[index + 1]);
           const dateHeader = showDateHeader ? formatDateHeader(item.createdAt) : null;
-          const isSender = item.senderId === 11;
-          const isSameSenderAsPrevious = flatlistData[index + 1]?.senderId === item.senderId;
-          const isSameDayAsPrevious = flatlistData[index + 1] ?
-            new Date(item.createdAt).setHours(0, 0, 0, 0) === new Date(flatlistData[index + 1].createdAt).setHours(0, 0, 0, 0) :
-            false;
+          const isMyMessage = item.senderId === userData?.id;
+          const isSameSenderAsPrevious = messages[index + 1]?.senderId === item.senderId;
+          const isSameDayAsPrevious = messages[index + 1]
+            ? isSameDay(new Date(item.createdAt), new Date(messages[index + 1].createdAt))
+            : false;
 
           return (
             <View>
@@ -161,10 +303,9 @@ export default function Messages() {
                 style={[
                   styles.messageContainer,
                   {
-                    backgroundColor: isSender ? senderChatMessages : userChatMessages,
-                    alignSelf: isSender ? "flex-start" : "flex-end",
+                    backgroundColor: isMyMessage ? userChatMessages : senderChatMessages,
+                    alignSelf: isMyMessage ? "flex-end" : "flex-start",
                     marginTop: (isSameSenderAsPrevious && isSameDayAsPrevious) ? 1 : 6,
-                    // Eğer önceki mesaj farklı gönderenden ise, bu mesajın üst köşesi düz olacak
                     borderTopLeftRadius: 16,
                     borderTopRightRadius: 16,
                     borderBottomLeftRadius: 16,
@@ -173,11 +314,14 @@ export default function Messages() {
                 ]}
               >
                 <Text style={[styles.messageText, { color: textColor }]}>
-                  {item.text}
+                  {item.content}
                 </Text>
-                <Text style={[styles.timestampInBubble, { color: textColor }]}>
-                  {formatTime(item.createdAt)}
-                </Text>
+                <View style={styles.messageFooter}>
+                  <Text style={[styles.timestampInBubble, { color: textColor }]}>
+                    {formatTime(item.createdAt)}
+                  </Text>
+                  {renderStatusIcon(item as MessageWithStatus, isMyMessage)}
+                </View>
               </Pressable>
             </View>
           );
@@ -206,7 +350,9 @@ export default function Messages() {
         />
 
         {message.trim() !== "" && (
-          <View
+          <Pressable
+            onPress={handleSendMessage}
+            disabled={sendMessageMutation.isPending}
             style={{
               display: "flex",
               justifyContent: "center",
@@ -216,10 +362,15 @@ export default function Messages() {
               paddingLeft: 8,
               paddingRight: 8,
               height: 30,
+              opacity: sendMessageMutation.isPending ? 0.5 : 1,
             }}
           >
-            <AntDesign name="arrow-up" size={18} color={textColor} />
-          </View>
+            {sendMessageMutation.isPending ? (
+              <ActivityIndicator size="small" color={textColor} />
+            ) : (
+              <AntDesign name="arrow-up" size={18} color={textColor} />
+            )}
+          </Pressable>
         )}
       </View>
       <BottomSheetModal
@@ -230,7 +381,7 @@ export default function Messages() {
         backgroundStyle={{ backgroundColor: bottomSheetBackground }}
         enableContentPanningGesture={false}
         enablePanDownToClose={true}
-        enableOverDrag={true} // Üst üste açılmayı sağlar
+        enableOverDrag={true}
         stackBehavior="push"
       >
         <BottomSheetView style={{ flex: 1 }}>
@@ -251,26 +402,36 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  centered: {
+    justifyContent: "center",
+    alignItems: "center",
+  },
   messageContainer: {
     maxWidth: "80%",
     paddingVertical: 8,
     paddingHorizontal: 12,
-    paddingBottom: 18,
+    paddingBottom: 6,
     borderRadius: 16,
   },
   messageText: {
     fontFamily: "sen-regular",
     fontSize: 15,
     lineHeight: 20,
-    marginBottom: 2,
+    marginBottom: 4,
+  },
+  messageFooter: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-end",
+    gap: 4,
   },
   timestampInBubble: {
     fontSize: 10,
     opacity: 0.6,
     fontFamily: "sen-regular",
-    position: "absolute",
-    bottom: 4,
-    right: 8,
+  },
+  statusIcon: {
+    marginLeft: 2,
   },
   dateHeaderContainer: {
     alignItems: "center",

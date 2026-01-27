@@ -259,9 +259,42 @@ export async function chatRoutes(fastify: FastifyInstance): Promise<void> {
                 }),
             ]);
 
+            // Emit socket event to receiver for real-time delivery
+            if (fastify.io) {
+                fastify.io.to(`user:${receiverId}`).emit('chat:message', {
+                    id: message.id,
+                    senderId: userId,
+                    content: message.content,
+                    createdAt: message.createdAt,
+                });
+            }
+
             return reply.status(201).send({
                 success: true,
                 data: message,
+            });
+        }
+    );
+
+    // Get unread chat count
+    fastify.get(
+        '/unread-count',
+        { preHandler: [authMiddleware] },
+        async (request, reply) => {
+            const userId = request.user!.uid;
+
+            // Count unique senders with unread messages (count conversations, not messages)
+            const unreadConversations = await prisma.message.groupBy({
+                by: ['senderId'],
+                where: {
+                    receiverId: userId,
+                    isRead: false,
+                },
+            });
+
+            return reply.send({
+                success: true,
+                data: { count: unreadConversations.length },
             });
         }
     );

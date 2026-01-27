@@ -133,20 +133,48 @@ export function chatHandler(io: Server, socket: AuthenticatedSocket): void {
         try {
             const { senderId } = payload;
 
-            // Mark all unread messages from sender as read
+            // Mark all unread messages from sender as read (also mark as delivered if not already)
             await prisma.message.updateMany({
                 where: {
                     senderId,
                     receiverId: userId,
                     isRead: false,
                 },
-                data: { isRead: true },
+                data: { isRead: true, isDelivered: true },
             });
 
             // Notify sender that messages were read
             io.to(`user:${senderId}`).emit('chat:read', { readerId: userId });
         } catch (error) {
             logger.error({ err: error }, 'Error marking messages as read');
+        }
+    });
+
+    // Mark messages as delivered (when recipient receives them but hasn't read yet)
+    socket.on('chat:delivered', async (payload: { senderId: string; messageIds: string[] }) => {
+        try {
+            const { senderId, messageIds } = payload;
+
+            // Mark specified messages as delivered
+            await prisma.message.updateMany({
+                where: {
+                    id: { in: messageIds },
+                    senderId,
+                    receiverId: userId,
+                    isDelivered: false,
+                },
+                data: { isDelivered: true },
+            });
+
+            // Notify sender that messages were delivered
+            io.to(`user:${senderId}`).emit('chat:delivered', {
+                deliveredTo: userId,
+                messageIds,
+            });
+
+            logger.debug({ userId, senderId, messageIds }, 'Messages marked as delivered');
+        } catch (error) {
+            logger.error({ err: error }, 'Error marking messages as delivered');
         }
     });
 

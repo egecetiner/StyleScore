@@ -1,0 +1,183 @@
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { getAuth } from '@react-native-firebase/auth';
+import { queryKeys } from './queryKeys';
+import {
+    getConversations,
+    getMessages,
+    createOrGetConversation,
+    sendMessage,
+    getUnreadChatCount,
+    Conversation,
+    Message,
+} from '../client';
+
+/**
+ * Hook to fetch conversations list with infinite scrolling
+ */
+export function useConversations(pageSize = 20) {
+    return useInfiniteQuery({
+        queryKey: queryKeys.chat.conversations(),
+        queryFn: async ({ pageParam }) => {
+            return getConversations(pageParam, pageSize);
+        },
+        initialPageParam: undefined as string | undefined,
+        getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.nextCursor : undefined,
+        staleTime: 30 * 1000, // 30 seconds
+        gcTime: 5 * 60 * 1000, // 5 minutes
+    });
+}
+
+/**
+ * Hook to fetch messages for a conversation with infinite scrolling
+ */
+export function useMessages(conversationId: string | undefined, pageSize = 50) {
+    return useInfiniteQuery({
+        queryKey: queryKeys.chat.messages(conversationId || ''),
+        queryFn: async ({ pageParam }) => {
+            if (!conversationId) throw new Error('Conversation ID is required');
+            return getMessages(conversationId, pageParam, pageSize);
+        },
+        initialPageParam: undefined as string | undefined,
+        getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.nextCursor : undefined,
+        enabled: !!conversationId,
+        staleTime: 10 * 1000, // 10 seconds - messages should be fresh
+        gcTime: 5 * 60 * 1000, // 5 minutes
+    });
+}
+
+/**
+ * Hook to get unread chat count
+ */
+export function useUnreadChatCount() {
+    return useQuery({
+        queryKey: queryKeys.chat.unreadCount(),
+        queryFn: getUnreadChatCount,
+        staleTime: 30 * 1000, // 30 seconds
+        gcTime: 5 * 60 * 1000, // 5 minutes
+        refetchInterval: 60 * 1000, // Refetch every minute
+    });
+}
+
+/**
+ * Hook to create or get a conversation with another user
+ */
+export function useCreateConversation() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (userId: string) => createOrGetConversation(userId),
+        onSuccess: () => {
+            // Invalidate conversations list to include new conversation
+            queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
+        },
+    });
+}
+
+/**
+ * Hook to send a message in a conversation
+ */
+export function useSendMessage() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ({ conversationId, content }: { conversationId: string; content: string }) =>
+            sendMessage(conversationId, content),
+        onMutate: async ({ conversationId, content }) => {
+            // Cancel outgoing refetches
+            await queryClient.cancelQueries({ queryKey: queryKeys.chat.messages(conversationId) });
+
+            // Snapshot previous messages
+            const previousMessages = queryClient.getQueryData(queryKeys.chat.messages(conversationId));
+
+            // Optimistically add the new message
+            queryClient.setQueryData(queryKeys.chat.messages(conversationId), (old: any) => {
+                if (!old?.pages?.[0]) return old;
+
+                const auth = getAuth();
+                const currentUserId = auth.currentUser?.uid || '';
+                const tempId = `temp-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+
+                const tempMessage: Message & { status?: string } = {
+                    id: tempId,
+                    senderId: currentUserId,
+                    receiverId: '',
+                    content,
+                    isRead: false, // Not read by receiver yet
+                    isDelivered: false, // Not delivered yet
+                    createdAt: new Date().toISOString(),
+                    status: 'sending'
+                };
+
+                return {
+                    ...old,
+                    pages: [
+                        {
+                            ...old.pages[0],
+                            data: [...old.pages[0].data, tempMessage],
+                        },
+                        ...old.pages.slice(1),
+                    ],
+                };
+            });
+
+            return { previousMessages, conversationId };
+        },
+        onError: (err, { conversationId }, context) => {
+            // Rollback on error
+            if (context?.previousMessages) {
+                queryClient.setQueryData(
+                    queryKeys.chat.messages(conversationId),
+                    context.previousMessages
+                );
+            }
+        },
+        onSettled: (_, __, { conversationId }) => {
+            // Refetch messages to get correct data
+            queryClient.invalidateQueries({ queryKey: queryKeys.chat.messages(conversationId) });
+            // Also invalidate conversations to update lastMessage
+            queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
+        },
+    });
+}
+
+/**
+ * Helper to get all conversations from infinite query data
+ */
+export function getAllConversations(
+    data: ReturnType<typeof useConversations>['data']
+): Conversation[] {
+    if (!data?.pages) return [];
+    return data.pages.flatMap(page => page.data);
+}
+
+/**
+ * Helper to get all messages from infinite query data
+ */
+export function getAllMessages(
+    data: ReturnType<typeof useMessages>['data']
+): Message[] {
+    if (!data?.pages) return [];
+    return data.pages.flatMap(page => page.data);
+}
+
+/**
+ * Hook to invalidate chat caches
+ */
+export function useInvalidateChat() {
+    const queryClient = useQueryClient();
+
+    return {
+        invalidateConversations: () => {
+            queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
+        },
+        invalidateMessages: (conversationId: string) => {
+            queryClient.invalidateQueries({ queryKey: queryKeys.chat.messages(conversationId) });
+        },
+        invalidateUnreadCount: () => {
+            queryClient.invalidateQueries({ queryKey: queryKeys.chat.unreadCount() });
+        },
+        invalidateAll: () => {
+            queryClient.invalidateQueries({ queryKey: queryKeys.chat.all });
+        },
+    };
+}

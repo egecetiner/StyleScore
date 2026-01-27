@@ -12,11 +12,11 @@ import Chat from "@/assets/icons/chat.svg";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { AnimatedHeaderTypes } from "@/utils/types";
 import { router, useLocalSearchParams } from "expo-router";
-import { userData } from "@/utils/mockData";
 import { routerPathnames } from "@/utils/constants/routes";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useMemo } from "react";
 import { usePostHog } from "posthog-react-native";
+import { useUnreadChatCount } from "@/api/queries/useChatQueries";
 
 const HEADER_HEIGHT = 45;
 
@@ -31,6 +31,8 @@ const AnimatedHeader = ({
   const { title } = useLocalSearchParams();
   const insets = useSafeAreaInsets();
   const posthog = usePostHog();
+
+  const { data: unreadChatCount = 0 } = useUnreadChatCount();
 
   // When scrollY is 0 or negative (at top of list), header should be fully visible
   // We create a factor that interpolates from 1 (no override) to 0 (force visible) based on scrollY
@@ -118,16 +120,16 @@ const AnimatedHeader = ({
           <TouchableOpacity
             onPress={() => {
               posthog?.capture("header_chat_clicked", {
-                non_read_count: userData.nonReadChatCount
+                non_read_count: unreadChatCount
               });
               router.navigate(routerPathnames.chat);
             }}
             style={styles.chatIconContainer}
           >
-            {userData.nonReadChatCount > 0 && (
+            {unreadChatCount > 0 && (
               <View style={styles.badge}>
                 <Text style={styles.badgeText}>
-                  {userData.nonReadChatCount}
+                  {unreadChatCount}
                 </Text>
               </View>
             )}

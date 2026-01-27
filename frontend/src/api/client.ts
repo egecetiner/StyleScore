@@ -935,3 +935,157 @@ export const checkBlockStatus = async (userId: string): Promise<boolean> => {
     const json = await response.json();
     return json.data.isBlocked;
 };
+
+// ============ CHAT API ============
+
+export interface ConversationUser {
+    id: string;
+    username: string;
+    avatarUrl: string | null;
+}
+
+export interface Conversation {
+    id: string;
+    participantA: string;
+    participantB: string;
+    lastMessage: string | null;
+    lastMessageAt: string;
+    createdAt: string;
+    otherUser: ConversationUser;
+    unreadCount: number;
+}
+
+export interface Message {
+    id: string;
+    senderId: string;
+    receiverId: string;
+    content: string;
+    isDelivered: boolean;
+    isRead: boolean;
+    createdAt: string;
+    sender?: ConversationUser;
+}
+
+/**
+ * Get all conversations for the current user
+ */
+export const getConversations = async (cursor?: string, limit = 20): Promise<{
+    data: Conversation[];
+    nextCursor: string | null;
+    hasMore: boolean;
+}> => {
+    const headers = await getHeaders();
+    const params = new URLSearchParams();
+    if (cursor) params.append('cursor', cursor);
+    if (limit) params.append('limit', limit.toString());
+
+    const response = await fetch(`${API_URL}/chat/conversations?${params.toString()}`, {
+        method: 'GET',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to fetch conversations');
+    }
+
+    const json = await response.json();
+    return {
+        data: json.data,
+        nextCursor: json.nextCursor,
+        hasMore: json.hasMore,
+    };
+};
+
+/**
+ * Get messages for a conversation
+ */
+export const getMessages = async (conversationId: string, cursor?: string, limit = 20): Promise<{
+    data: Message[];
+    nextCursor: string | null;
+    hasMore: boolean;
+}> => {
+    const headers = await getHeaders();
+    const params = new URLSearchParams();
+    if (cursor) params.append('cursor', cursor);
+    if (limit) params.append('limit', limit.toString());
+
+    const response = await fetch(`${API_URL}/chat/conversations/${conversationId}/messages?${params.toString()}`, {
+        method: 'GET',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to fetch messages');
+    }
+
+    const json = await response.json();
+    return {
+        data: json.data,
+        nextCursor: json.nextCursor,
+        hasMore: json.hasMore,
+    };
+};
+
+/**
+ * Create or get an existing conversation with another user
+ */
+export const createOrGetConversation = async (userId: string): Promise<{
+    id: string;
+    otherUser: ConversationUser;
+}> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/chat/conversations/${userId}`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({}),
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to create conversation');
+    }
+
+    const json = await response.json();
+    return json.data;
+};
+
+/**
+ * Send a message in a conversation
+ */
+export const sendMessage = async (conversationId: string, content: string): Promise<Message> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/chat/conversations/${conversationId}/messages`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ content }),
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to send message');
+    }
+
+    const json = await response.json();
+    return json.data;
+};
+
+/**
+ * Get unread chat count for the current user
+ */
+export const getUnreadChatCount = async (): Promise<number> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/chat/unread-count`, {
+        method: 'GET',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to fetch unread count');
+    }
+
+    const json = await response.json();
+    return json.data.count;
+};
