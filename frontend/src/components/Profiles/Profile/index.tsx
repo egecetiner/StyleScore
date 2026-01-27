@@ -178,6 +178,7 @@ export default function ProfileComponent() {
             initialScrollIndex={selectedIndex}
             onBack={handleBackToGrid}
             allowProfileNavigation={index === 2}
+            headerTitle={index === 2 ? t("votedPolls") : t("myPolls")}
           />
         </View>
       )}

@@ -24,6 +24,7 @@ interface ProfileFeedListProps {
     onBack: () => void;
     isOtherProfile?: boolean;
     allowProfileNavigation?: boolean;
+    headerTitle?: string;
 }
 
 export default function ProfileFeedList({
@@ -32,6 +33,7 @@ export default function ProfileFeedList({
     onBack,
     isOtherProfile,
     allowProfileNavigation,
+    headerTitle,
 }: ProfileFeedListProps) {
     const backgroundColor = useThemeColor("background");
     const borderColor = useThemeColor("borderColor");
@@ -166,7 +168,7 @@ export default function ProfileFeedList({
 
     return (
         <View style={[styles.container, { backgroundColor }]}>
-            <DetailsHeader title={userData?.username || ""} onBackPress={onBack} />
+            <DetailsHeader title={headerTitle || userData?.username || ""} onBackPress={onBack} />
 
             <FlatList
                 ref={flatListRef}

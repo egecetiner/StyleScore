@@ -12,6 +12,7 @@
   "touchUpload": "Touch to Upload",
   "noPostsYet": "No posts yet",
   "noVotedPollsYet": "No voted polls yet",
+  "votedPolls": "Voted Polls",
   "videoTimeLimit": "- Video cannot be longer than 10 seconds.",
   "videoSizeLimit": "- Video size cannot exceed 30 MB.",
   "photoSizeLimit": "- Photo size cannot exceed 10 MB.",
