@@ -1,5 +1,5 @@
 import { FastifyInstance } from 'fastify';
-import { authMiddleware } from '../middleware/auth.js';
+import { authMiddleware, optionalAuthMiddleware } from '../middleware/auth.js';
 import * as pollService from '../services/poll.service.js';
 import * as voteService from '../services/vote.service.js';
 import { createPollSchema, voteSchema, idParamSchema, feedQuerySchema } from '../types/schemas.js';
@@ -60,7 +60,7 @@ export async function pollRoutes(fastify: FastifyInstance): Promise<void> {
     // Get polls by user
     fastify.get(
         '/user/:id',
-        { preHandler: [validateParams(idParamSchema), validateQuery(feedQuerySchema as any)] },
+        { preHandler: [optionalAuthMiddleware, validateParams(idParamSchema), validateQuery(feedQuerySchema as any)] },
         async (request, reply) => {
             const { id } = request.params as { id: string };
             const { cursor, limit } = request.query as { cursor?: string; limit?: number };
