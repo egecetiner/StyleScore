@@ -133,20 +133,19 @@ function VideoItem({
 
   return (
     <View style={containerStyle}>
-      {shouldPlay ? (
+      <Image
+        source={typeof uri === 'string' ? { uri: uri.replace(/\.(mp4|mov|avi|mkv)$/i, ".jpg") } : uri}
+        style={[styles.video, styleCondition, { position: 'absolute' }]}
+        contentFit="cover"
+        placeholder={{ blurhash }}
+        transition={200}
+      />
+      {shouldPlay && (
         <ActiveVideoPlayer
           uri={uri}
           isSmall={isSmall}
           shouldPlay={shouldPlay}
-          style={[styles.video, styleCondition]}
-        />
-      ) : (
-        <Image
-          source={typeof uri === 'string' ? { uri: uri.replace(/\.(mp4|mov|avi|mkv)$/i, ".jpg") } : uri}
-          style={[styles.video, styleCondition]}
-          contentFit="cover"
-          placeholder={{ blurhash }}
-          transition={200}
+          style={[styles.video, styleCondition, { backgroundColor: 'transparent' }]}
         />
       )}
       {(selectedStars as number) > 0 && (
