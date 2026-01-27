@@ -82,7 +82,7 @@ const HotOrNot = memo(
       const isHot = item.votedChoice === 'HOT' || item.votedChoice === HotOrNotEnums.HOT;
       const isNot = item.votedChoice === 'NOT' || item.votedChoice === HotOrNotEnums.NOT;
 
-      setIsVoted(item.hasVoted && (isHot || isNot));
+      setIsVoted(!!item.hasVoted && (isHot || isNot));
       setVotedChoiceState(item.votedChoice as HotOrNotEnums | undefined);
       setShowPointsAnimation(false);
       setPointsEarned(0);
@@ -146,6 +146,9 @@ const HotOrNot = memo(
         setVotedChoiceState(item.votedChoice as HotOrNotEnums);
         calculateVotes(resultGender);
       } else if (!isVoteRequired) {
+        if (!isOtherProfile) {
+          setIsVoted(true);
+        }
         // Oy zorunlu değilse - sadece sonuçları göster, isVoted değiştirme
         // isVoted true yaparsak oylanmış gibi görünür
         calculateVotes(resultGender);

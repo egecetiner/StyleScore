@@ -136,7 +136,7 @@ export default function ProfileFeedList({
                 <PollItem
                     visibleItemIds={visibleItemIdsRef.current}
                     item={{ ...item, goProfileAllowed: allowProfileNavigation ?? false }}
-                    isVoteRequired={true}
+                    isVoteRequired={!!isOtherProfile}
                     openBottomSheet={openBottomSheet}
                     resultGender={genderTypes}
                     colors={colors}

@@ -107,6 +107,8 @@ const RateIt = memo(
       // Set isVoted if user has already voted
       if (item.hasVoted && typeof item.votedChoice === 'number' && item.votedChoice > 0) {
         setIsVoted(true);
+      } else if (!isVoteRequired && !isOtherProfile) {
+        setIsVoted(true);
       }
 
       // Always calculate votes to show current score (regardless of vote status)

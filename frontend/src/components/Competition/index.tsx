@@ -175,6 +175,9 @@ const Competition = memo(
         }
       } else if (!isVoteRequired) {
         // Oy zorunlu değilse - sadece sonuçları göster, isVoted değiştirme
+        if (!isOtherProfile) {
+          setIsVoted(true);
+        }
         calculateVotes(resultGender);
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps

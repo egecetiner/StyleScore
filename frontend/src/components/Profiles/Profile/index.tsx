@@ -46,8 +46,9 @@ export default function ProfileComponent() {
   // View mode state for grid/feed toggle
   const [viewMode, setViewMode] = useState<"grid" | "feed">("grid");
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
-  // Store polls from GridPoll to use in feed view
-  const [userPolls, setUserPolls] = useState<Poll[]>([]);
+  // Separate states for different lists to avoid overwriting
+  const [outfitPolls, setOutfitPolls] = useState<Poll[]>([]);
+  const [votedPolls, setVotedPolls] = useState<Poll[]>([]);
 
   // Reset tab to outfits (index 0) when entering profile screen
   // Increment tabKey to force TabView remount without animation
@@ -61,8 +62,12 @@ export default function ProfileComponent() {
   );
 
   // Callback when GridPoll loads/updates polls
-  const handlePollsLoaded = useCallback((polls: Poll[]) => {
-    setUserPolls(polls);
+  const handleOutfitPollsLoaded = useCallback((polls: Poll[]) => {
+    setOutfitPolls(polls);
+  }, []);
+
+  const handleVotedPollsLoaded = useCallback((polls: Poll[]) => {
+    setVotedPolls(polls);
   }, []);
 
   const handleGridItemPress = useCallback((item: Poll, itemIndex: number) => {
@@ -103,15 +108,15 @@ export default function ProfileComponent() {
   const renderScene = useCallback(({ route }: any) => {
     switch (route.key) {
       case "outfits":
-        return <GridPoll onItemPress={handleGridItemPress} onPollsLoaded={handlePollsLoaded} />;
+        return <GridPoll onItemPress={handleGridItemPress} onPollsLoaded={handleOutfitPollsLoaded} />;
       case "badges":
         return <BadgesList badges={mappedBadges} />;
       case "votes":
-        return <VotedPollsGrid onItemPress={handleGridItemPress} onPollsLoaded={handlePollsLoaded} isActive={index === 2} />;
+        return <VotedPollsGrid onItemPress={handleGridItemPress} onPollsLoaded={handleVotedPollsLoaded} isActive={index === 2} />;
       default:
         return null;
     }
-  }, [handleGridItemPress, handlePollsLoaded, mappedBadges, index]);
+  }, [handleGridItemPress, handleOutfitPollsLoaded, handleVotedPollsLoaded, mappedBadges, index]);
 
   const handleIndexChange = useCallback((index: number) => {
     setIndex(index);
@@ -121,6 +126,12 @@ export default function ProfileComponent() {
       profile_type: "own",
     });
   }, [routes]);
+
+  // Determine which polls to show in feed based on active tab
+  const feedData = useMemo(() => {
+    if (index === 2) return votedPolls;
+    return outfitPolls;
+  }, [index, votedPolls, outfitPolls]);
 
   return (
     <View style={[styles.container, { backgroundColor: background }]}>
@@ -163,7 +174,7 @@ export default function ProfileComponent() {
       {viewMode === "feed" && (
         <View style={styles.feedLayer}>
           <ProfileFeedList
-            data={userPolls}
+            data={feedData}
             initialScrollIndex={selectedIndex}
             onBack={handleBackToGrid}
             allowProfileNavigation={index === 2}

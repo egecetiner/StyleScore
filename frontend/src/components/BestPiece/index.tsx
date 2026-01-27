@@ -75,7 +75,7 @@ const BestPiece = memo(
     useEffect(() => {
       // Reset all vote-related state when component is recycled for a different item
       const hasValidVote = item.hasVoted && typeof item.votedChoice === 'number';
-      setIsVoted(hasValidVote);
+      setIsVoted(hasValidVote ?? false);
       setVotedIndex(hasValidVote ? item.votedChoice : undefined);
       setShowPointsAnimation(false);
       setPointsEarned(0);
@@ -140,6 +140,9 @@ const BestPiece = memo(
         calculateVotes(resultGender);
       } else if (!isVoteRequired) {
         // Oy zorunlu değilse - sadece sonuçları göster, isVoted değiştirme
+        if (!isOtherProfile) {
+          setIsVoted(true);
+        }
         calculateVotes(resultGender);
       } else if (isVoted) {
         // Yeni oy verildi
