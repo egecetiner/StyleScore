@@ -23,7 +23,7 @@ import SettingsContent from "@/components/Polls/BottomSheetContents/SettingsCont
 import * as Haptics from "expo-haptics";
 import { BottomSheetSettingsType } from "@/utils/types";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useMessages, useSendMessage, getAllMessages } from "@/api/queries/useChatQueries";
+import { useMessages, useSendMessage, getAllMessages, useInvalidateChat } from "@/api/queries/useChatQueries";
 import { useAuthContext } from "@/context/AuthContext";
 import { Message } from "@/api/client";
 import { useSocket } from "@/context/SocketContext";
@@ -38,6 +38,7 @@ export default function Messages() {
   const { conversationId, userId: otherUserId } = useLocalSearchParams<{ conversationId: string; userId: string }>();
   const { userData } = useAuthContext();
   const { markAsRead } = useSocket();
+  const { invalidateConversations } = useInvalidateChat();
 
   const backgroundColor = useThemeColor("background");
   const buttonBackground = useThemeColor("buttonInsideInput");
@@ -86,6 +87,8 @@ export default function Messages() {
       const hasUnread = messages.some(m => m.senderId === otherUserIdFromMessages && !m.isRead);
       if (hasUnread) {
         markAsRead(otherUserIdFromMessages);
+        // Invalidate conversations cache to update unreadCount
+        invalidateConversations();
       }
     }
   }, [otherUserIdFromMessages, messages, markAsRead]);

@@ -117,18 +117,54 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                 });
 
                 // Handle delivery confirmation
-                newSocket.on('chat:delivered', (data: any) => {
-                    console.log('Messages delivered to:', data.deliveredTo);
-                    queryClient.invalidateQueries({ queryKey: queryKeys.chat.all });
+                newSocket.on('chat:delivered', (data: { deliveredTo: string; messageIds: string[] }) => {
+                    console.log('Messages delivered to:', data.deliveredTo, 'messageIds:', data.messageIds);
+                    // Optimistically update the message cache to set isDelivered: true
+                    queryClient.setQueriesData(
+                        { queryKey: queryKeys.chat.all },
+                        (old: any) => {
+                            if (!old?.pages) return old;
+                            return {
+                                ...old,
+                                pages: old.pages.map((page: any) => ({
+                                    ...page,
+                                    data: page.data?.map((msg: any) =>
+                                        data.messageIds.includes(msg.id)
+                                            ? { ...msg, isDelivered: true }
+                                            : msg
+                                    ),
+                                })),
+                            };
+                        }
+                    );
                 });
 
                 newSocket.on('chat:typing', (data: any) => {
                     console.log('Typing indicator:', data);
                 });
 
-                newSocket.on('chat:read', (data: any) => {
+                newSocket.on('chat:read', (data: { readerId: string }) => {
                     console.log('Messages read by:', data.readerId);
-                    queryClient.invalidateQueries({ queryKey: queryKeys.chat.all });
+                    // Optimistically update the message cache to set isRead: true
+                    queryClient.setQueriesData(
+                        { queryKey: queryKeys.chat.all },
+                        (old: any) => {
+                            if (!old?.pages) return old;
+                            return {
+                                ...old,
+                                pages: old.pages.map((page: any) => ({
+                                    ...page,
+                                    data: page.data?.map((msg: any) =>
+                                        msg.receiverId === data.readerId
+                                            ? { ...msg, isRead: true, isDelivered: true }
+                                            : msg
+                                    ),
+                                })),
+                            };
+                        }
+                    );
+                    // Also invalidate conversations to update unreadCount
+                    queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
                 });
 
             } catch (error) {

@@ -20,6 +20,49 @@ interface TypingPayload {
 export function chatHandler(io: Server, socket: AuthenticatedSocket): void {
     const userId = socket.userId;
 
+    // On socket connect, mark all undelivered messages to this user as delivered
+    (async () => {
+        try {
+            const undeliveredMessages = await prisma.message.findMany({
+                where: {
+                    receiverId: userId,
+                    isDelivered: false,
+                },
+                select: { id: true, senderId: true },
+            });
+
+            if (undeliveredMessages.length > 0) {
+                // Mark as delivered
+                await prisma.message.updateMany({
+                    where: {
+                        receiverId: userId,
+                        isDelivered: false,
+                    },
+                    data: { isDelivered: true },
+                });
+
+                // Group by sender and notify each
+                const bySender = undeliveredMessages.reduce((acc, msg) => {
+                    if (!acc[msg.senderId]) acc[msg.senderId] = [];
+                    acc[msg.senderId].push(msg.id);
+                    return acc;
+                }, {} as Record<string, string[]>);
+
+                // Notify each sender via socket
+                for (const [senderId, messageIds] of Object.entries(bySender)) {
+                    io.to(`user:${senderId}`).emit('chat:delivered', {
+                        deliveredTo: userId,
+                        messageIds,
+                    });
+                }
+
+                logger.debug({ userId, count: undeliveredMessages.length }, 'Marked messages as delivered on socket connect');
+            }
+        } catch (error) {
+            logger.error({ err: error }, 'Error marking messages as delivered on connect');
+        }
+    })();
+
     // Send message
     socket.on('chat:send', async (payload: SendMessagePayload, ack) => {
         try {

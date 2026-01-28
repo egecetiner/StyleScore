@@ -86,7 +86,7 @@ export default function WelcomeComponent() {
   const handleResendEmail = async () => {
     try {
       await resendVerificationEmail();
-      setResendTimer(60); // Start 60 second cooldown
+      setResendTimer(180); // Start 180 second cooldown
       showToast(t("verificationSent"), {
         title: t("toast.success"),
         variant: "success",
