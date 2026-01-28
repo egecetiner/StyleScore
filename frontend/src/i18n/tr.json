@@ -11,6 +11,7 @@
   "select": "Seç",
   "touchUpload": "Yüklemek için dokunun",
   "noPostsYet": "Henüz gönderi yok",
+  "noPollsFound": "Anket bulunamadı",
   "noVotedPollsYet": "Henüz oy verilen anket yok",
   "votedPolls": "Oyladığım Anketler",
   "videoTimeLimit": "- Video 30 saniyeden uzun olamaz.",

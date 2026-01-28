@@ -11,6 +11,7 @@
   "select": "Select",
   "touchUpload": "Touch to Upload",
   "noPostsYet": "No posts yet",
+  "noPollsFound": "No polls found",
   "noVotedPollsYet": "No voted polls yet",
   "votedPolls": "Voted Polls",
   "videoTimeLimit": "- Video cannot be longer than 10 seconds.",

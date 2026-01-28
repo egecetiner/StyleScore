@@ -71,6 +71,7 @@ export const styles = StyleSheet.create({
   },
   listStyle: {
     paddingTop: 45,
+    flexGrow: 1,
   },
   gridItemContainer: {
     marginBottom: 1,
@@ -90,5 +91,15 @@ export const styles = StyleSheet.create({
     left: 0,
     right: 0,
     zIndex: 2,
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  emptyText: {
+    fontFamily: 'ibmplexsans-regular',
+    fontSize: 16,
+    opacity: 0.6
   },
 });

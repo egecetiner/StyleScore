@@ -199,7 +199,7 @@ export default function Messages() {
           name="checkmark-done-outline"
           size={14}
           color="#34B7F1"
-          style={styles.statusIcon}
+          style={[styles.statusIcon, { opacity: 0.7 }]}
         />
       );
     }

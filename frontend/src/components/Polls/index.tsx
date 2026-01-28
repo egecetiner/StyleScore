@@ -7,6 +7,7 @@ import {
   Platform,
   Dimensions,
   ActivityIndicator,
+  Text,
 } from "react-native";
 import { AnimatedFlashList } from "@shopify/flash-list";
 import ProgressBar from "@/components/ProgressBar";
@@ -25,11 +26,13 @@ import { PollsBottomSheetContent } from "./BottomSheetContents";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import StickyProgressLine from "@/components/ProgressBar/StickyProgressLine";
 import { useDiscoverFeed, getAllFeedItemsFromInfiniteData, useRefreshFeed } from "@/api/queries/useFeedQueries";
+import { useTranslation } from "react-i18next";
 
 const HEADER_HEIGHT = 45;
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 export default function PollsComponent() {
+  const { t } = useTranslation();
   const pathname = usePathname();
   const { flatListRef } = useAppContext();
   const backgroundColor = useThemeColor("background");
@@ -333,6 +336,13 @@ export default function PollsComponent() {
           }}
           onEndReached={onEndReached}
           onEndReachedThreshold={0.5}
+          ListEmptyComponent={
+            !isLoading ? (
+              <View style={styles.emptyContainer}>
+                <Text style={[styles.emptyText, { color: text }]}>{t("noPollsFound")}</Text>
+              </View>
+            ) : null
+          }
           refreshControl={
             <RefreshControl
               refreshing={isManualRefreshing || isRefetching}
