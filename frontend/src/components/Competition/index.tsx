@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useState, useMemo } from "react";
 import { View, Platform, Text, TouchableOpacity } from "react-native";
 import TitleContainer from "../TitleContainer";
 import { styles } from "./Competition.styles";
@@ -9,6 +9,7 @@ import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 
 import { useAppContext } from "@/context/AppContext";
 import { useAuthContext } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 import { Genders } from "@/utils/types";
 import { castVote } from "@/api/client";
 import { useUpdateVoteCache } from "@/api/queries";
@@ -28,6 +29,32 @@ import {
 } from "@/utils/scripts/openBottomSheet";
 import { usePostHog } from "posthog-react-native";
 
+/**
+ * Convert votedChoice from backend (indices array) to media objects array
+ * Backend returns: [0, 2, 1, 3] (indices in item.medias order)
+ * Frontend expects: [mediaObj0, mediaObj2, mediaObj1, mediaObj3] (actual media objects in ranked order)
+ */
+const convertVotedChoiceToMedias = (votedChoice: any, medias: MediaItemType[]): any[] => {
+  if (!votedChoice || !Array.isArray(votedChoice)) return Array(4).fill(0);
+
+  // Check if votedChoice already contains media objects (from local state) vs indices (from backend)
+  const firstItem = votedChoice[0];
+  if (firstItem && typeof firstItem === 'object' && firstItem.uri) {
+    // Already media objects, return as-is
+    return votedChoice;
+  }
+
+  // Convert indices to media objects
+  // votedChoice = [0, 2, 1, 3] means: 1st place = media[0], 2nd place = media[2], etc.
+  return votedChoice.map((index: number) => {
+    if (index === -1 || index === null || index === undefined) return 0;
+    if (typeof index === 'number' && medias[index]) {
+      return medias[index];
+    }
+    return 0;
+  });
+};
+
 const Competition = memo(
   ({
     item,
@@ -41,7 +68,7 @@ const Competition = memo(
   }: CompetitionProps) => {
     const { borderColor, text } = colors;
     const { t } = useTranslation();
-    const { incrementVoteCount, voteCount } = useAppContext();
+    const { incrementVoteCount, decrementVoteCount, voteCount } = useAppContext();
     const [isVoted, setIsVoted] = useState(false);
     const [showPointsAnimation, setShowPointsAnimation] = useState(false);
     const [voteData, setVoteData] = useState(Array(4).fill("0"));
@@ -49,6 +76,7 @@ const Competition = memo(
     const [orderIndex, setOrderIndex] = useState(0);
     const [localVotes, setLocalVotes] = useState(item.votes);
     const { userData } = useAuthContext();
+    const { showToast } = useToast();
 
     useEffect(() => {
       setLocalVotes(item.votes);
@@ -58,18 +86,23 @@ const Competition = memo(
     useEffect(() => {
       // Reset all vote-related state when component is recycled for a different item
       const hasValidVote = item.hasVoted && Array.isArray(item.votedChoice) && item.votedChoice.some((v: any) => v !== 0 && v !== null && v !== undefined);
-      setIsVoted(hasValidVote ?? false);
+      // Check if current user is a participant by checking if their userId is in any media
+      const isParticipant = userData?.id && item.medias?.some((m: MediaItemType) => m.userId?.toString() === userData.id?.toString());
+
+      // Set isVoted if user has voted OR if user is a participant
+      setIsVoted((hasValidVote ?? false) || !!isParticipant);
       if (hasValidVote && item.votedChoice) {
-        setRateMedias(item.votedChoice);
-        const firstZeroIndex = item.votedChoice.indexOf(0);
-        setOrderIndex(firstZeroIndex !== -1 ? firstZeroIndex : item.votedChoice.length);
+        const convertedMedias = convertVotedChoiceToMedias(item.votedChoice, item.medias);
+        setRateMedias(convertedMedias);
+        const firstZeroIndex = convertedMedias.findIndex((m: any) => m === 0 || !m);
+        setOrderIndex(firstZeroIndex !== -1 ? firstZeroIndex : convertedMedias.length);
       } else {
         setRateMedias(Array(4).fill(0));
         setOrderIndex(0);
       }
       setShowPointsAnimation(false);
       setPointsEarned(0);
-    }, [item.id]);
+    }, [item.id, item.medias, userData?.id]);
 
 
 
@@ -87,9 +120,10 @@ const Competition = memo(
       if (item.hasVoted && item.votedChoice && Array.isArray(item.votedChoice) && item.votedChoice.length > 0) {
         const hasVotes = item.votedChoice.some((v: any) => v !== 0 && v !== null && v !== undefined);
         if (hasVotes && !isVoted) {
-          setRateMedias(item.votedChoice);
-          const firstZeroIndex = item.votedChoice.indexOf(0);
-          setOrderIndex(firstZeroIndex !== -1 ? firstZeroIndex : item.votedChoice.length);
+          const convertedMedias = convertVotedChoiceToMedias(item.votedChoice, item.medias);
+          setRateMedias(convertedMedias);
+          const firstZeroIndex = convertedMedias.findIndex((m: any) => m === 0 || !m);
+          setOrderIndex(firstZeroIndex !== -1 ? firstZeroIndex : convertedMedias.length);
           setIsVoted(true);
         }
       }
@@ -162,26 +196,30 @@ const Competition = memo(
     );
 
     useEffect(() => {
+      // Check if current user is a participant by checking if their userId is in any media
+      const isParticipant = userData?.id && item.medias?.some((m: MediaItemType) => m.userId?.toString() === userData.id?.toString());
+
       // Only set isVoted if hasVoted is true AND votedChoice is a valid array with actual media selections
       if (item.hasVoted && Array.isArray(item.votedChoice) && item.votedChoice.length > 0) {
         const hasValidVotes = item.votedChoice.some((v: any) => v !== 0 && v !== null && v !== undefined);
         if (hasValidVotes) {
-          // Daha önce oy verilmişse
-          setRateMedias(item.votedChoice);
-          const firstZeroIndex = item.votedChoice.indexOf(0);
-          setOrderIndex(firstZeroIndex !== -1 ? firstZeroIndex : item.votedChoice.length);
+          // Daha önce oy verilmişse - convert indices to media objects
+          const convertedMedias = convertVotedChoiceToMedias(item.votedChoice, item.medias);
+          setRateMedias(convertedMedias);
+          const firstZeroIndex = convertedMedias.findIndex((m: any) => m === 0 || !m);
+          setOrderIndex(firstZeroIndex !== -1 ? firstZeroIndex : convertedMedias.length);
           setIsVoted(true);
-          calculateVotes(resultGender, item.votedChoice);
+          calculateVotes(resultGender, convertedMedias);
         }
-      } else if (!isVoteRequired) {
-        // Oy zorunlu değilse - sadece sonuçları göster, isVoted değiştirme
-        if (!isOtherProfile) {
+      } else if (!isVoteRequired || isParticipant) {
+        // Oy zorunlu değilse veya kullanıcı katılımcıysa - sadece sonuçları göster
+        if (!isOtherProfile || isParticipant) {
           setIsVoted(true);
         }
         calculateVotes(resultGender);
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [item.hasVoted, item.votedChoice, isVoteRequired, resultGender]);
+    }, [item.hasVoted, item.votedChoice, isVoteRequired, resultGender, item.medias, userData?.id]);
 
     // Recalculate votes when localVotes changes (e.g., after optimistic update)
     useEffect(() => {
@@ -365,6 +403,15 @@ const Competition = memo(
             source: isOtherProfile ? 'other_profile' : (isHomeFeed ? 'home_feed' : undefined),
           });
         } catch (error) {
+          const errorMessage = (error instanceof Error ? error.message : String(error)).toLowerCase();
+          console.log('Vote error:', errorMessage);
+          if (errorMessage.includes('not found') || errorMessage.includes('not active')) {
+            showToast(t('pollRemoved'), { variant: 'error' });
+            // Rollback voteCount since vote failed
+            if (!isOtherProfile) {
+              decrementVoteCount();
+            }
+          }
           console.error('Failed to submit Competition vote:', error);
         }
       }
@@ -450,6 +497,23 @@ const Competition = memo(
       setOrderIndex(newIndex);
     }, [orderIndex]);
 
+    const displayMedias = useMemo(() => {
+      // If it's a competition and not ready (accumulating), show placeholders
+      if (item.pollType === PollType.Competition && !item.isReady) {
+        const padded = [...item.medias];
+        // Ensure we have 4 slots
+        while (padded.length < 4) {
+          padded.push({
+            uri: `waiting-${padded.length}-${item.id}`,
+            type: "image",
+            isWaiting: true,
+          } as MediaItemType);
+        }
+        return padded;
+      }
+      return item.medias;
+    }, [item.medias, item.pollType, item.isReady, item.id]);
+
     return (
       <View style={[styles.container, { borderColor, marginBottom: isVoted ? 0 : 16 }]}>
         <TitleContainer
@@ -460,7 +524,7 @@ const Competition = memo(
         <MediaContainer
           isVoted={isVoted}
           isVisible={isVisible}
-          medias={item.medias}
+          medias={displayMedias}
           selectMedia={handleSelectMedia}
           orderIndex={orderIndex}
           rateMedias={rateMedias}
@@ -488,9 +552,9 @@ const Competition = memo(
               isVisible={isVisible}
               rateMedias={
                 isVoted && rateMedias.every((val) => val === 0 || !val)
-                  ? item.medias
+                  ? displayMedias
                   : isVoted
-                    ? rateMedias.map((val, i) => (val && val !== 0) ? val : item.medias[i])
+                    ? rateMedias.map((val, i) => (val && val !== 0) ? val : displayMedias[i])
                     : rateMedias
               }
               removeMedia={removeMedia}
@@ -526,7 +590,7 @@ const Competition = memo(
               </TouchableOpacity>
             )}
 
-            {item.goProfileAllowed && (
+            {item.goProfileAllowed && item.medias.some((m: MediaItemType) => !m.hasLeft && m.userId !== userData?.id && (m.goProfileAllowed ?? true)) && (
               <TouchableOpacity
                 activeOpacity={1}
                 style={styles.iconButtonWithMargin}

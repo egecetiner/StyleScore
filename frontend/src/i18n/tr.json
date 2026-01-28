@@ -63,6 +63,7 @@
   "rateIt": "Puanla!",
   "competition": "Yarışma",
   "contestantLeft": "Yarışmacı yarışmadan ayrıldı",
+  "competitionWaiting": "Bekleniyor",
   "left": "Ayrıldı",
   "hot": "Sıcak",
   "not": "Soğuk",
@@ -169,6 +170,12 @@
   "reportComment": "Yorumu Bildir",
   "deleteComment": "Yorumu Sil",
   "reportPoll": "Anketi Bildir",
+  "deletePoll": "Anketi Sil",
+  "leaveCompetition": "Anketten Ayrıl",
+  "closeComments": "Yorumları Kapat",
+  "openComments": "Yorumları Aç",
+  "closeProfile": "Profile Gitmeyi Kapat",
+  "openProfile": "Profile Gitmeyi Aç",
   "reportReason": "Bildirme Nedeni",
   "thanksTitle": "Yardımın için teşekkürler!",
   "thanksMessage": "Raporun moderasyon ekibimize iletildi.",
@@ -322,5 +329,6 @@
   "startConversation": "Konuşmayı başlat.",
   "addComment": "Bir yorum yap...",
   "toSeeComments": "Yorumları görmek için lütfen oy verin.",
-  "failedToPostComment": "Yorum yapılamadı. Lütfen tekrar deneyin."
+  "failedToPostComment": "Yorum yapılamadı. Lütfen tekrar deneyin.",
+  "pollRemoved": "Bu anket kaldırılmıştır."
 }

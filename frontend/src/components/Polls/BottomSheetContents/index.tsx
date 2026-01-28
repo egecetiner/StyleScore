@@ -17,7 +17,8 @@ interface Props {
   forceResize?: () => void;
   pathname?: string;
   setFilters?: (filters: any) => void;
-  filters?: any
+  filters?: any;
+  onPollUpdate?: (updatedPoll: Poll) => void;
 }
 
 export const PollsBottomSheetContent = ({
@@ -28,6 +29,7 @@ export const PollsBottomSheetContent = ({
   pathname,
   setFilters,
   filters,
+  onPollUpdate,
 }: Props) => {
 
 
@@ -48,6 +50,8 @@ export const PollsBottomSheetContent = ({
           <SettingsContent
             type={BottomSheetSettingsType.Poll}
             handleDismiss={handleDismiss}
+            pollItem={bottomSheetPollItem}
+            onPollUpdate={onPollUpdate}
           />
         );
       case BottomSheetType.Comment:
@@ -115,7 +119,7 @@ export const PollsBottomSheetContent = ({
     bottomSheetPollItemIsVoted,
     filters,
     handleDismiss,
-
+    onPollUpdate,
     setFilters,
   ]);
 };

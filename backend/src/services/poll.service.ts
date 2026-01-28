@@ -119,32 +119,41 @@ async function findMatchingCompetition(
     userId: string,
     userGender: Gender
 ): Promise<Poll | null> {
-    // Get waiting competitions
+    // Get waiting competitions where user is not already a participant
     const waitingCompetitions = await prisma.poll.findMany({
         where: {
             type: 'COMPETITION',
             status: 'ACCUMULATING',
-            // User not already a participant
+            // User not already a participant via CompetitionEntry
             NOT: {
-                participants: {
-                    has: userId,
+                competitionEntries: {
+                    some: {
+                        userId: userId,
+                        hasLeft: false,
+                    },
                 },
             },
         },
         include: {
             media: true,
+            competitionEntries: {
+                where: { hasLeft: false },
+                select: { userId: true },
+            },
         },
     });
 
     // Filter by gender compatibility
     // Rule: MEN and WOMEN cannot be in the same competition
     for (const competition of waitingCompetitions) {
-        if (competition.participants.length >= COMPETITION_REQUIRED_PARTICIPANTS) {
+        const participantIds = competition.competitionEntries.map(e => e.userId).filter((id): id is string => id !== null);
+
+        if (participantIds.length >= COMPETITION_REQUIRED_PARTICIPANTS) {
             continue;
         }
 
         // Check if user can join this competition based on ALL participants' genders
-        const canJoin = await canUserJoinCompetition(userId, userGender, competition.participants);
+        const canJoin = await canUserJoinCompetition(userId, userGender, participantIds);
 
         if (canJoin) {
             return competition;
@@ -208,23 +217,31 @@ async function joinCompetition(
     input: CreatePollInput
 ): Promise<PollWithMedia> {
     const result = await prisma.$transaction(async (tx) => {
-        // Get current competition
+        // Get current competition with entries
         const competition = await tx.poll.findUnique({
             where: { id: competitionId },
-            include: { media: true },
+            include: {
+                media: true,
+                competitionEntries: {
+                    where: { hasLeft: false },
+                },
+            },
         });
 
         if (!competition) {
             throw new Error('Competition not found');
         }
 
+        const currentParticipantCount = competition.competitionEntries.length;
+
         // Check if already full
-        if (competition.participants.length >= COMPETITION_REQUIRED_PARTICIPANTS) {
+        if (currentParticipantCount >= COMPETITION_REQUIRED_PARTICIPANTS) {
             throw new Error('Competition is already full');
         }
 
         // Check if user already in competition
-        if (competition.participants.includes(userId)) {
+        const existingEntry = competition.competitionEntries.find(e => e.userId === userId);
+        if (existingEntry) {
             throw new Error('User already in this competition');
         }
 
@@ -237,18 +254,32 @@ async function joinCompetition(
                 type: input.media[0].type,
                 order: newMediaOrder,
                 userId: userId,
+                goProfileAllowed: input.media[0].goProfileAllowed ?? input.goProfileAllowed ?? true,
             },
         });
 
-        // Add user to participants
-        const newParticipants = [...competition.participants, userId];
-        const isNowFull = newParticipants.length >= COMPETITION_REQUIRED_PARTICIPANTS;
+        // Create competition entry for user
+        await tx.competitionEntry.create({
+            data: {
+                pollId: competitionId,
+                userId: userId,
+                mediaUrl: input.media[0].url,
+            },
+        });
 
-        // Update competition
+        // Increment user's poll count (competition counts as a poll for the participant)
+        await tx.user.update({
+            where: { id: userId },
+            data: { pollsCount: { increment: 1 } },
+        });
+
+        const newParticipantCount = currentParticipantCount + 1;
+        const isNowFull = newParticipantCount >= COMPETITION_REQUIRED_PARTICIPANTS;
+
+        // Update competition status if full
         const updatedCompetition = await tx.poll.update({
             where: { id: competitionId },
             data: {
-                participants: newParticipants,
                 // If we have 4 participants, activate the competition
                 status: isNowFull ? 'ACTIVE' : 'ACCUMULATING',
             },
@@ -297,7 +328,6 @@ async function createNewCompetition(
                 commentsAllowed: input.commentsAllowed ?? true,
                 goProfileAllowed: input.goProfileAllowed ?? true,
                 status: 'ACCUMULATING', // Waiting for more participants
-                participants: [creatorId], // Creator is first participant
                 expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
                 media: {
                     create: [{
@@ -305,6 +335,7 @@ async function createNewCompetition(
                         type: input.media[0].type,
                         order: 0,
                         userId: creatorId,
+                        goProfileAllowed: input.media[0].goProfileAllowed ?? input.goProfileAllowed ?? true,
                     }],
                 },
             },
@@ -313,6 +344,15 @@ async function createNewCompetition(
                 creator: {
                     select: { id: true, username: true, avatarUrl: true },
                 },
+            },
+        });
+
+        // Create competition entry for creator
+        await tx.competitionEntry.create({
+            data: {
+                pollId: newPoll.id,
+                userId: creatorId,
+                mediaUrl: input.media[0].url,
             },
         });
 
@@ -341,8 +381,11 @@ export async function getUserCompetitions(
     return prisma.poll.findMany({
         where: {
             type: 'COMPETITION',
-            participants: {
-                has: userId,
+            competitionEntries: {
+                some: {
+                    userId: userId,
+                    hasLeft: false,
+                },
             },
         },
         include: {
@@ -356,7 +399,9 @@ export async function getUserCompetitions(
 }
 
 /**
- * Leave a competition (only if still ACCUMULATING)
+ * Leave a competition (works for both ACCUMULATING and ACTIVE status)
+ * For ACCUMULATING: Removes user's media and entry, deletes poll if no participants left
+ * For ACTIVE: Removes user's media and marks entry as left, poll continues for remaining participants
  */
 export async function leaveCompetition(
     userId: string,
@@ -364,7 +409,12 @@ export async function leaveCompetition(
 ): Promise<void> {
     const competition = await prisma.poll.findUnique({
         where: { id: competitionId },
-        include: { media: true },
+        include: {
+            media: true,
+            competitionEntries: {
+                where: { hasLeft: false },
+            },
+        },
     });
 
     if (!competition) {
@@ -375,47 +425,78 @@ export async function leaveCompetition(
         throw new Error('Not a competition poll');
     }
 
-    if (competition.status !== 'ACCUMULATING') {
-        throw new Error('Cannot leave an active competition');
-    }
-
-    if (!competition.participants.includes(userId)) {
+    // Check if user is in this competition
+    const userEntry = competition.competitionEntries.find(e => e.userId === userId);
+    if (!userEntry) {
         throw new Error('User not in this competition');
     }
 
+    const remainingParticipants = competition.competitionEntries.filter(e => e.userId !== userId);
+    const isActiveCompetition = competition.status === 'ACTIVE';
+
     await prisma.$transaction(async (tx) => {
-        // Remove user's media
-        await tx.media.deleteMany({
-            where: {
-                pollId: competitionId,
-                userId: userId,
-            },
+        if (isActiveCompetition) {
+            // ACTIVE competition: Mark media as left (keep for placeholder display)
+            await tx.media.updateMany({
+                where: {
+                    pollId: competitionId,
+                    userId: userId,
+                },
+                data: {
+                    hasLeft: true,
+                },
+            });
+        } else {
+            // ACCUMULATING competition: Delete media (slot becomes available for new participant)
+            await tx.media.deleteMany({
+                where: {
+                    pollId: competitionId,
+                    userId: userId,
+                },
+            });
+        }
+
+        if (isActiveCompetition) {
+            // ACTIVE competition: Mark entry as left
+            await tx.competitionEntry.update({
+                where: { id: userEntry.id },
+                data: { hasLeft: true },
+            });
+        } else {
+            // ACCUMULATING competition: Delete entry entirely (slot becomes available)
+            await tx.competitionEntry.delete({
+                where: { id: userEntry.id },
+            });
+        }
+
+        // Decrement user's poll count
+        await tx.user.update({
+            where: { id: userId },
+            data: { pollsCount: { decrement: 1 } },
         });
 
-        // Remove user from participants
-        const newParticipants = competition.participants.filter(p => p !== userId);
-
-        if (newParticipants.length === 0) {
-            // If no participants left, delete the competition
+        // For ACCUMULATING competitions: delete poll if no participants left
+        // For ACTIVE competitions: keep poll alive (voting already started)
+        if (!isActiveCompetition && remainingParticipants.length === 0) {
+            // If no participants left and still accumulating, delete the competition
             await tx.poll.delete({ where: { id: competitionId } });
-        } else {
-            // Update participants list
-            await tx.poll.update({
-                where: { id: competitionId },
-                data: { participants: newParticipants },
-            });
-
+        } else if (remainingParticipants.length > 0) {
             // If leaving user was the creator, transfer ownership to next participant
-            if (competition.creatorId === userId) {
+            if (competition.creatorId === userId && remainingParticipants[0].userId) {
                 await tx.poll.update({
                     where: { id: competitionId },
-                    data: { creatorId: newParticipants[0] },
+                    data: { creatorId: remainingParticipants[0].userId },
                 });
             }
         }
     });
 
-    trackEvent(userId, 'competition_left', { pollId: competitionId });
+    // If active competition, remove from discover feed since it's now incomplete
+    if (isActiveCompetition) {
+        await redis.zrem(RedisKeys.discoverFeed(), competitionId);
+    }
+
+    trackEvent(userId, 'competition_left', { pollId: competitionId, wasActive: isActiveCompetition });
 }
 
 /**
@@ -514,7 +595,14 @@ export async function updatePollStatus(
 export async function deletePoll(pollId: string, userId: string): Promise<void> {
     const poll = await prisma.poll.findUnique({
         where: { id: pollId },
-        select: { creatorId: true, type: true, participants: true },
+        select: {
+            creatorId: true,
+            type: true,
+            competitionEntries: {
+                where: { hasLeft: false },
+                select: { userId: true },
+            },
+        },
     });
 
     if (!poll) {
@@ -523,7 +611,8 @@ export async function deletePoll(pollId: string, userId: string): Promise<void> 
 
     // For competitions, any participant can leave but not delete
     if (poll.type === 'COMPETITION') {
-        if (poll.participants.includes(userId)) {
+        const isParticipant = poll.competitionEntries.some(e => e.userId === userId);
+        if (isParticipant) {
             return leaveCompetition(userId, pollId);
         }
         throw new Error('Not authorized to delete this poll');
@@ -596,6 +685,77 @@ export async function getWaitingCompetitionsCount(): Promise<number> {
         where: {
             type: 'COMPETITION',
             status: 'ACCUMULATING',
+        },
+    });
+}
+
+/**
+ * Update poll settings (commentsAllowed, goProfileAllowed)
+ * For non-competition polls: Only the poll creator can update
+ * For competition polls: Any participant can update goProfileAllowed
+ */
+export async function updatePoll(
+    pollId: string,
+    userId: string,
+    updates: { commentsAllowed?: boolean; goProfileAllowed?: boolean }
+): Promise<Poll> {
+    const poll = await prisma.poll.findUnique({
+        where: { id: pollId },
+        select: {
+            creatorId: true,
+            type: true,
+            competitionEntries: {
+                where: { hasLeft: false },
+                select: { userId: true },
+            },
+        },
+    });
+
+    if (!poll) {
+        throw NotFoundError('Poll');
+    }
+
+    // For competition polls, participant updates their own media's goProfileAllowed
+    if (poll.type === 'COMPETITION') {
+        const isParticipant = poll.competitionEntries.some(e => e.userId === userId);
+        if (!isParticipant) {
+            throw new Error('Not authorized to update this poll');
+        }
+
+        // Only goProfileAllowed can be updated for competitions (on media level)
+        if (updates.commentsAllowed !== undefined) {
+            throw new Error('Cannot update commentsAllowed for competition polls');
+        }
+
+        if (updates.goProfileAllowed !== undefined) {
+            // Update the participant's own media goProfileAllowed, not the poll level
+            await prisma.media.updateMany({
+                where: {
+                    pollId: pollId,
+                    userId: userId,
+                },
+                data: {
+                    goProfileAllowed: updates.goProfileAllowed,
+                },
+            });
+        }
+
+        // Return the poll (unchanged at poll level for competitions)
+        return prisma.poll.findUnique({
+            where: { id: pollId },
+        }) as Promise<Poll>;
+    }
+
+    // For non-competition polls, only creator can update
+    if (poll.creatorId !== userId) {
+        throw new Error('Not authorized to update this poll');
+    }
+
+    return prisma.poll.update({
+        where: { id: pollId },
+        data: {
+            ...(updates.commentsAllowed !== undefined && { commentsAllowed: updates.commentsAllowed }),
+            ...(updates.goProfileAllowed !== undefined && { goProfileAllowed: updates.goProfileAllowed }),
         },
     });
 }

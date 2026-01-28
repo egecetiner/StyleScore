@@ -17,6 +17,26 @@ function SmallMediaItem({ media, size }: MediaItemProps) {
     return null;
   }
 
+  // If slot is waiting for participant
+  if (media.isWaiting) {
+    return (
+      <View
+        style={[
+          localStyles.leftContainer,
+          {
+            width: size,
+            height: size,
+            backgroundColor: competitionLayoutColor,
+          },
+        ]}
+      >
+        <Text style={[localStyles.leftText, { color: textColor, opacity: 0.4 }]}>
+          {t("competitionWaiting")}
+        </Text>
+      </View>
+    );
+  }
+
   // If contestant has left the competition, show placeholder
   if (media.hasLeft) {
     return (

@@ -14,6 +14,8 @@ export const transformFeedItemToPoll = (item: FeedItem): Poll => {
         uri: m.url,
         type: m.type.toLowerCase() as 'image' | 'video',
         userId: m.userId || undefined,
+        goProfileAllowed: m.goProfileAllowed ?? true,
+        hasLeft: m.hasLeft ?? false,
     }));
 
     const basePoll = {
@@ -59,7 +61,6 @@ export const transformFeedItemToPoll = (item: FeedItem): Poll => {
                 pollType: PollType.Competition,
                 // status determines if competition is ready (ACTIVE = ready, ACCUMULATING = not ready)
                 isReady: item.status === 'ACTIVE',
-                participants: item.participants,
                 votes: item.votes,
             } as Poll;
         default:

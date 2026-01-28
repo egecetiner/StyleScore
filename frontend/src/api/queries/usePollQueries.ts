@@ -6,6 +6,7 @@ import {
     getVotedPolls,
     getPollById,
     deletePoll,
+    updatePoll,
     uploadMedia,
     validateMedia,
     CreatePollParams,
@@ -19,6 +20,8 @@ export const transformPollResponse = (poll: PollResponse): Poll => {
         uri: m.url,
         type: m.type.toLowerCase() as 'image' | 'video',
         userId: m.userId || undefined,
+        goProfileAllowed: m.goProfileAllowed ?? true,
+        hasLeft: m.hasLeft ?? false,
     }));
 
     // Preserve hasVoted and votedChoice if present in response
@@ -93,7 +96,6 @@ export const transformPollResponse = (poll: PollResponse): Poll => {
                 ...basePoll,
                 pollType: PollType.Competition,
                 isReady: poll.status === 'ACTIVE',
-                participants: poll.participants || [],
                 votes: backendVotes || {
                     choice0: { all: { first: 0, second: 0, third: 0, fourth: 0, count: 0 } },
                     choice1: { all: { first: 0, second: 0, third: 0, fourth: 0, count: 0 } },
@@ -176,6 +178,105 @@ export function useDeletePoll() {
             queryClient.removeQueries({ queryKey: queryKeys.polls.byId(pollId) });
             // Invalidate user polls to refetch
             queryClient.invalidateQueries({ queryKey: queryKeys.polls.all });
+            // Invalidate user profile to update pollsCount
+            queryClient.invalidateQueries({ queryKey: queryKeys.user.profile() });
+        },
+    });
+}
+
+/**
+ * Hook to update poll settings (commentsAllowed, goProfileAllowed)
+ * Uses optimistic updates to immediately reflect changes in the UI
+ */
+export function useUpdatePoll() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ({ pollId, data, userId }: { pollId: string; data: { commentsAllowed?: boolean; goProfileAllowed?: boolean }; userId?: string }) =>
+            updatePoll(pollId, data),
+        onMutate: async ({ pollId, data, userId }) => {
+            // Cancel any outgoing refetches for all poll-related queries
+            await queryClient.cancelQueries({
+                predicate: (query) => {
+                    const key = query.queryKey;
+                    return Array.isArray(key) && key[0] === 'polls';
+                }
+            });
+
+            // Helper to update poll in cache (handles both raw API response and transformed data)
+            const updatePollInCache = (oldData: any) => {
+                if (!oldData?.pages) return oldData;
+                return {
+                    ...oldData,
+                    pages: oldData.pages.map((page: any) => ({
+                        ...page,
+                        data: page.data.map((poll: any) => {
+                            if (String(poll.id) !== pollId) return poll;
+
+                            // For competition polls, update the user's media goProfileAllowed
+                            if ((poll.type === 'COMPETITION' || poll.pollType === 'Competition') && userId && data.goProfileAllowed !== undefined) {
+                                // Handle both 'media' (API) and 'medias' (transformed) formats
+                                const mediaKey = poll.media ? 'media' : 'medias';
+                                return {
+                                    ...poll,
+                                    [mediaKey]: poll[mediaKey]?.map((m: any) =>
+                                        m.userId === userId
+                                            ? { ...m, goProfileAllowed: data.goProfileAllowed }
+                                            : m
+                                    ),
+                                };
+                            }
+
+                            // For regular polls, update poll-level settings
+                            return { ...poll, ...data };
+                        }),
+                    })),
+                };
+            };
+
+            // Update ALL poll-related caches using predicate
+            queryClient.setQueriesData(
+                {
+                    predicate: (query) => {
+                        const key = query.queryKey;
+                        return Array.isArray(key) && key[0] === 'polls';
+                    }
+                },
+                updatePollInCache
+            );
+        },
+        onSuccess: (response, { pollId, data }) => {
+            // Helper to update poll in cache with server response
+            const updatePollInCache = (oldData: any) => {
+                if (!oldData?.pages) return oldData;
+                return {
+                    ...oldData,
+                    pages: oldData.pages.map((page: any) => ({
+                        ...page,
+                        data: page.data.map((poll: any) => {
+                            if (String(poll.id) !== pollId) return poll;
+                            // Update with data from request (server confirmed it)
+                            return { ...poll, ...data };
+                        }),
+                    })),
+                };
+            };
+
+            // Update cache with confirmed data
+            queryClient.setQueriesData(
+                {
+                    predicate: (query) => {
+                        const key = query.queryKey;
+                        return Array.isArray(key) && key[0] === 'polls';
+                    }
+                },
+                updatePollInCache
+            );
+        },
+        onError: () => {
+            // On error, invalidate to refetch correct data
+            queryClient.invalidateQueries({ queryKey: queryKeys.polls.all });
+            queryClient.invalidateQueries({ queryKey: queryKeys.polls.feed() });
         },
     });
 }

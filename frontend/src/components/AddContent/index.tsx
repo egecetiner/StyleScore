@@ -154,6 +154,7 @@ export default function AddContentComponent() {
           type: params.type,
           title: pollTitle,
           media: JSON.stringify(media), // Send local media objects
+          goProfileAllowed: permissionMessage ? 'true' : 'false',
         },
       });
     } catch (error) {

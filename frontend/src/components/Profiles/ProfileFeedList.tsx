@@ -4,10 +4,12 @@ import {
     View,
     StyleSheet,
     ViewToken,
+    Text,
 } from "react-native";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
+import { useTranslation } from "react-i18next";
 
-import { BottomSheetType, Poll } from "@/utils/types";
+import { BottomSheetType, Poll, PollType } from "@/utils/types";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { genderTypes } from "@/utils/constants/basicConstants";
 
@@ -39,6 +41,7 @@ export default function ProfileFeedList({
     const borderColor = useThemeColor("borderColor");
     const text = useThemeColor("text");
     const { userData } = useAuthContext();
+    const { t } = useTranslation();
 
     const flatListRef = useRef<FlatList<Poll>>(null);
     const hasScrolledRef = useRef(false);
@@ -134,12 +137,27 @@ export default function ProfileFeedList({
 
     const renderPollItem = useCallback(
         ({ item }: { item: Poll }) => {
+            // Create display item with overridden goProfileAllowed for PollItem display
+            // but keep original item for settings bottom sheet
+            const displayItem = {
+                ...item,
+                goProfileAllowed: item.pollType === PollType.Competition
+                    ? true
+                    : (allowProfileNavigation ? item.goProfileAllowed : false)
+            };
+
+            // Wrapper to pass original item to bottom sheet (for settings)
+            const handleOpenBottomSheet = (pollItem: Poll, type: BottomSheetType, isVoted: boolean) => {
+                // Use original item for settings, so goProfileAllowed reflects database value
+                openBottomSheet(item, type, isVoted);
+            };
+
             return (
                 <PollItem
                     visibleItemIds={visibleItemIdsRef.current}
-                    item={{ ...item, goProfileAllowed: allowProfileNavigation ?? false }}
+                    item={displayItem}
                     isVoteRequired={!!isOtherProfile}
-                    openBottomSheet={openBottomSheet}
+                    openBottomSheet={handleOpenBottomSheet}
                     resultGender={genderTypes}
                     colors={colors}
                     isHomeFeed={false}
@@ -147,7 +165,7 @@ export default function ProfileFeedList({
                 />
             );
         },
-        [openBottomSheet, colors, allowProfileNavigation]
+        [openBottomSheet, colors, allowProfileNavigation, isOtherProfile]
     );
 
     // Handle scrollToIndex failure for items not yet rendered
@@ -184,6 +202,14 @@ export default function ProfileFeedList({
                 windowSize={15}
                 removeClippedSubviews={false}
                 onScrollToIndexFailed={onScrollToIndexFailed}
+                contentContainerStyle={data.length === 0 ? styles.emptyContentContainer : undefined}
+                ListEmptyComponent={
+                    <View style={styles.emptyContainer}>
+                        <Text style={[styles.emptyText, { color: text }]}>
+                            {t("noPostsYet")}
+                        </Text>
+                    </View>
+                }
             />
 
             <CustomBottomSheet
@@ -220,5 +246,20 @@ const styles = StyleSheet.create({
         backgroundColor: "rgba(0,0,0,0.5)",
         justifyContent: "center",
         alignItems: "center",
+    },
+    emptyContentContainer: {
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center",
+    },
+    emptyContainer: {
+        justifyContent: "center",
+        alignItems: "center",
+    },
+    emptyText: {
+        fontSize: 16,
+        fontFamily: "ibmplexsans-regular",
+        textAlign: "center",
+        opacity: 0.6,
     },
 });

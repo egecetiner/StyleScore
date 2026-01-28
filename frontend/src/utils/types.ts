@@ -97,6 +97,8 @@ export interface MediaItemType {
   type: "image" | "video";
   userId?: string | number
   hasLeft?: boolean; // Indicates if contestant has left the competition
+  isWaiting?: boolean; // Indicates if the slot is waiting for a participant
+  goProfileAllowed?: boolean; // For competition: participant's profile visibility setting
 }
 
 // Poll Types
@@ -133,7 +135,6 @@ export interface RateItPoll extends PollBase {
 export interface CompetitionPoll extends PollBase {
   pollType: PollType.Competition;
   isReady: boolean;
-  participants: string[];
   votes: {
     // Each choice (media) tracks total accumulated points per gender
     // Points: 1st=10, 2nd=6, 3rd=3, 4th=0 (summed across all voters)

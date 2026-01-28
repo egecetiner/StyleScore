@@ -67,6 +67,33 @@ export function useCastVote() {
                     context.previousFeedData
                 );
             }
+
+            // Check if poll was deleted or is not active
+            const errorMessage = error instanceof Error ? error.message : String(error);
+            const isPollUnavailable =
+                errorMessage.includes('Poll not found') ||
+                errorMessage.includes('Poll is not active') ||
+                errorMessage.includes('not found');
+
+            if (isPollUnavailable && context?.pollId) {
+                // Remove the unavailable poll from feed cache
+                queryClient.setQueriesData<InfiniteData<FeedResult>>(
+                    { queryKey: [...queryKeys.polls.feed(), 'discover'] },
+                    (old) => {
+                        if (!old) return old;
+                        return {
+                            ...old,
+                            pages: old.pages.map((page) => ({
+                                ...page,
+                                data: page.data.filter((item) => String(item.id) !== String(context.pollId)),
+                            })),
+                        };
+                    }
+                );
+                // Also remove from poll cache
+                queryClient.removeQueries({ queryKey: queryKeys.polls.byId(context.pollId) });
+            }
+
             console.error('Vote failed:', error);
         },
     });

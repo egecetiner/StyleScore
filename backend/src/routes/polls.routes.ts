@@ -161,6 +161,29 @@ export async function pollRoutes(fastify: FastifyInstance): Promise<void> {
         }
     );
 
+    // Update poll settings (commentsAllowed, goProfileAllowed)
+    fastify.patch(
+        '/:id',
+        {
+            preHandler: [
+                authMiddleware,
+                validateParams(idParamSchema),
+                validateBody(z.object({
+                    commentsAllowed: z.boolean().optional(),
+                    goProfileAllowed: z.boolean().optional(),
+                }))
+            ]
+        },
+        async (request, reply) => {
+            const { id } = request.params as { id: string };
+            const body = request.body as { commentsAllowed?: boolean; goProfileAllowed?: boolean };
+
+            const poll = await pollService.updatePoll(id, request.user!.uid, body);
+
+            return reply.send({ success: true, data: poll });
+        }
+    );
+
     // Get comments for a poll
     fastify.get(
         '/:id/comments',

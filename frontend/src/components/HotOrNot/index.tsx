@@ -25,6 +25,7 @@ import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 
 import { useAppContext } from "@/context/AppContext";
 import { useAuthContext } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 import { castVote } from "@/api/client";
 import { useUpdateVoteCache } from "@/api/queries";
 
@@ -61,12 +62,14 @@ const HotOrNot = memo(
     const [isVoted, setIsVoted] = useState(false);
     const [showPointsAnimation, setShowPointsAnimation] = useState(false);
     const [pointsEarned, setPointsEarned] = useState(0); // State for dynamic points
-    const { incrementVoteCount, voteCount } = useAppContext();
+    const { incrementVoteCount, decrementVoteCount, voteCount } = useAppContext();
     const [localVotes, setLocalVotes] = useState(item.votes);
     const [votedChoice, setVotedChoiceState] = useState<HotOrNotEnums | undefined>(
       item.votedChoice as HotOrNotEnums | undefined
     );
     const { userData } = useAuthContext();
+    const { showToast } = useToast();
+    const { t } = useTranslation();
     const [voteData, setVoteData] = useState({
       percentages: ["0", "0"],
       positions: [width - 32, width - 32], // componentWidth initial value
@@ -284,9 +287,18 @@ const HotOrNot = memo(
           source: isOtherProfile ? 'other_profile' : (isHomeFeed ? 'home_feed' : undefined),
         });
       } catch (error) {
+        const errorMessage = (error instanceof Error ? error.message : String(error)).toLowerCase();
+        console.log('Vote error:', errorMessage);
+        if (errorMessage.includes('not found') || errorMessage.includes('not active')) {
+          showToast(t('pollRemoved'), { variant: 'error' });
+          // Rollback voteCount since vote failed
+          if (!isOtherProfile) {
+            decrementVoteCount();
+          }
+        }
         console.error('Failed to submit HOT vote:', error);
       }
-    }, [checkMajorityAndShowAnimation, getVoteGenderKey, item.id]);
+    }, [checkMajorityAndShowAnimation, getVoteGenderKey, item.id, showToast, t, decrementVoteCount, isOtherProfile]);
 
     const handleVoteNot = useCallback(async () => {
       // Store voted choice in local state
@@ -325,9 +337,18 @@ const HotOrNot = memo(
           source: isOtherProfile ? 'other_profile' : (isHomeFeed ? 'home_feed' : undefined),
         });
       } catch (error) {
+        const errorMessage = (error instanceof Error ? error.message : String(error)).toLowerCase();
+        console.log('Vote error:', errorMessage);
+        if (errorMessage.includes('not found') || errorMessage.includes('not active')) {
+          showToast(t('pollRemoved'), { variant: 'error' });
+          // Rollback voteCount since vote failed
+          if (!isOtherProfile) {
+            decrementVoteCount();
+          }
+        }
         console.error('Failed to submit NOT vote:', error);
       }
-    }, [checkMajorityAndShowAnimation, getVoteGenderKey, item.id]);
+    }, [checkMajorityAndShowAnimation, getVoteGenderKey, item.id, showToast, t, decrementVoteCount, isOtherProfile]);
 
     const handleCommonEvents = () => {
       if (Platform.OS === "ios" && !isVoted) {

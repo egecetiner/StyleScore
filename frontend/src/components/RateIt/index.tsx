@@ -19,6 +19,7 @@ import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 
 import { useAppContext } from "@/context/AppContext";
 import { useAuthContext } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 import { Genders } from "@/utils/types";
 import { castVote } from "@/api/client";
 import { useUpdateVoteCache } from "@/api/queries";
@@ -58,11 +59,12 @@ const RateIt = memo(
     const [pointsEarned, setPointsEarned] = useState(0); // State for dynamic points
     const [score, setScore] = useState(0);
     const { t } = useTranslation();
-    const { incrementVoteCount, voteCount } = useAppContext();
+    const { incrementVoteCount, decrementVoteCount, voteCount } = useAppContext();
     const overlayOpacity = useRef(new Animated.Value(0)).current;
 
     const [localVotes, setLocalVotes] = useState(item.votes);
     const { userData } = useAuthContext();
+    const { showToast } = useToast();
 
     useEffect(() => {
       setLocalVotes(item.votes);
@@ -275,6 +277,15 @@ const RateIt = memo(
             source: isOtherProfile ? 'other_profile' : (isHomeFeed ? 'home_feed' : undefined),
           });
         } catch (error) {
+          const errorMessage = (error instanceof Error ? error.message : String(error)).toLowerCase();
+          console.log('Vote error:', errorMessage);
+          if (errorMessage.includes('not found') || errorMessage.includes('not active')) {
+            showToast(t('pollRemoved'), { variant: 'error' });
+            // Rollback voteCount since vote failed
+            if (!isOtherProfile) {
+              decrementVoteCount();
+            }
+          }
           console.error('Failed to submit RateIt vote:', error);
         }
       }

@@ -43,6 +43,16 @@ export async function castVote(
         throw ForbiddenError('You cannot vote on your own poll');
     }
 
+    // Check if user is a participant in this competition
+    if (poll.type === 'COMPETITION') {
+        const isParticipant = await prisma.competitionEntry.findFirst({
+            where: { pollId, userId: voterId, hasLeft: false },
+        });
+        if (isParticipant) {
+            throw ForbiddenError('You cannot vote on a competition you are participating in');
+        }
+    }
+
     // Validate vote choice matches poll type
     validateVoteChoice(poll.type, choice);
 

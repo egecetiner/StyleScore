@@ -8,6 +8,7 @@ import GenericButton from "@/components/GenericButton";
 import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 import { useTranslation } from "react-i18next";
+import { useAuthContext } from "@/context/AuthContext";
 
 const GoProfileContent = ({
     bottomSheetPollItem,
@@ -22,6 +23,7 @@ const GoProfileContent = ({
     const textColor = useThemeColor("text");
     const borderColor = useThemeColor("borderColor");
     const { t } = useTranslation();
+    const { userData } = useAuthContext();
 
     return (
         <BottomSheetView>
@@ -35,9 +37,9 @@ const GoProfileContent = ({
                     {t("selectProfileToVisit")}
                 </Text>
 
-                <View style={[styles.mediaContainer, { justifyContent: bottomSheetPollItem?.medias.some(m => m.hasLeft) ? 'space-evenly' : 'space-between' }]}>
+                <View style={[styles.mediaContainer, { justifyContent: bottomSheetPollItem?.medias.filter((media: MediaItemType) => !media.hasLeft && media.userId !== userData?.id && (media.goProfileAllowed ?? true)).length === 4 ? 'space-between' : 'space-evenly' }]}>
                     {bottomSheetPollItem?.medias
-                        .filter((media: MediaItemType) => !media.hasLeft)
+                        .filter((media: MediaItemType) => !media.hasLeft && media.userId !== userData?.id && (media.goProfileAllowed ?? true))
                         .map(
                             (media: MediaItemType, index: number) => (
                                 <TouchableOpacity
@@ -75,7 +77,7 @@ const GoProfileContent = ({
                             // But actually filtered list indices might not match!
                             // Wait, the map index is from the filtered list.
                             // So we just need to get the media object from the filtered list.
-                            const filteredMedias = bottomSheetPollItem?.medias.filter((m) => !m.hasLeft);
+                            const filteredMedias = bottomSheetPollItem?.medias.filter((media: MediaItemType) => !media.hasLeft && media.userId !== userData?.id && (media.goProfileAllowed ?? true));
                             const selectedMedia = filteredMedias[selectedIndex];
                             if (selectedMedia?.userId) {
                                 router.navigate({
@@ -109,13 +111,13 @@ const styles = StyleSheet.create({
         fontSize: 20,
     },
     labelText: {
-        fontFamily: "sen-bold",
+        fontFamily: "sen-regular",
         fontSize: 16,
         marginHorizontal: 24,
         marginBottom: 6,
     },
     mediaContainer: {
-        marginTop: 8,
+        marginTop: 16,
         flexDirection: "row",
         justifyContent: "space-between",
         marginHorizontal: 24,

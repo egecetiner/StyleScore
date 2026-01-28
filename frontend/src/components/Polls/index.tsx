@@ -252,6 +252,11 @@ export default function PollsComponent() {
     bottomSheetModalRef.current?.dismiss();
   }, []);
 
+  // Handle poll update from settings (e.g., goProfileAllowed toggle)
+  const handlePollUpdate = useCallback((updatedPoll: Poll) => {
+    setBottomSheetPollItem(updatedPoll);
+  }, []);
+
   // Handle filter change: normalize empty arrays to full arrays and scroll to top
   const handleFilterChange = useCallback((newFilters: typeof filters) => {
     // Normalize empty arrays to "all" (empty means all selected in backend, so UI should match)
@@ -365,6 +370,7 @@ export default function PollsComponent() {
           pathname={pathname}
           setFilters={handleFilterChange}
           filters={filters}
+          onPollUpdate={handlePollUpdate}
         />
       </CustomBottomSheet>
     </View>

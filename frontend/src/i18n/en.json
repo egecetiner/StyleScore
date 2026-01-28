@@ -62,6 +62,7 @@
   "rateIt": "Rate It!",
   "competition": "Competition",
   "contestantLeft": "Contestant left the competition",
+  "competitionWaiting": "Waiting",
   "left": "Left",
   "hot": "Hot",
   "not": "Not",
@@ -167,6 +168,12 @@
   "reportComment": "Report the Comment",
   "deleteComment": "Delete comment",
   "reportPoll": "Report the Poll",
+  "deletePoll": "Delete Poll",
+  "leaveCompetition": "Leave Competition",
+  "closeComments": "Turn Off Comments",
+  "openComments": "Turn On Comments",
+  "closeProfile": "Hide Profile Navigation",
+  "openProfile": "Show Profile Navigation",
   "reportReason": "Reason for Reporting",
   "thanksTitle": "Thank you for your help!",
   "thanksMessage": "Your report has been forwarded to our moderation team.",
@@ -322,5 +329,6 @@
   "startConversation": "Start the conversation.",
   "addComment": "Add a comment...",
   "toSeeComments": "To see the comments, please cast your vote.",
-  "failedToPostComment": "Failed to post comment. Please try again."
+  "failedToPostComment": "Failed to post comment. Please try again.",
+  "pollRemoved": "This poll has been removed."
 }

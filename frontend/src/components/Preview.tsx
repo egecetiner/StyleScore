@@ -89,6 +89,9 @@ export default function PreviewComponent({ params }: any) {
         setUploadProgress(aggregate);
       };
 
+      // Parse goProfileAllowed from params (string 'true'/'false')
+      const goProfileAllowed = params.goProfileAllowed !== 'false';
+
       // Upload all media files first
       const uploadedMedia = await Promise.all(
         localMedia.map(async (mediaItem: any, index: number) => {
@@ -111,7 +114,8 @@ export default function PreviewComponent({ params }: any) {
             url: uploadResult.url,
             type: mediaItem.type === 'video' ? 'VIDEO' : 'IMAGE' as const,
             order: index,
-            userId: mediaItem.userId // preserve userId if present
+            userId: mediaItem.userId, // preserve userId if present
+            goProfileAllowed, // Add goProfileAllowed to media for competition
           };
         })
       );
@@ -127,7 +131,7 @@ export default function PreviewComponent({ params }: any) {
         type: pollTypeToBackend(params.type as PollType),
         title: displayTitle || undefined,
         commentsAllowed: true,
-        goProfileAllowed: true,
+        goProfileAllowed,
         media: uploadedMedia,
       };
 
@@ -169,7 +173,7 @@ export default function PreviewComponent({ params }: any) {
 
   // Calculate display title with fallback
   let displayTitle = params.title;
-  if (!displayTitle && params.type !== PollType.Competition) {
+  if (!displayTitle) {
     switch (params.type) {
       case PollType.HotOrNot:
         displayTitle = t("hotOrNot");
@@ -179,6 +183,9 @@ export default function PreviewComponent({ params }: any) {
         break;
       case PollType.RateIt:
         displayTitle = t("rateIt");
+        break;
+      case PollType.Competition:
+        displayTitle = t("rankStyles");
         break;
     }
   }

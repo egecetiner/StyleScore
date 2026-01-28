@@ -77,6 +77,7 @@ export interface CreateMediaInput {
     type: 'IMAGE' | 'VIDEO';
     order?: number;
     userId?: string; // For competition polls
+    goProfileAllowed?: boolean; // For competition: participant's profile visibility setting
 }
 
 export interface VoteInput {

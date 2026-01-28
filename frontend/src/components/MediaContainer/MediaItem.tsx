@@ -23,6 +23,17 @@ function MediaItem({
   const textColor = useThemeColor("text");
   const competitionLayoutColor = useThemeColor("progressBarBackground");
 
+  // If slot is waiting for participant
+  if (media.isWaiting) {
+    return (
+      <View style={[styles.container, localStyles.leftContainer, { backgroundColor: competitionLayoutColor }]}>
+        <Text style={[localStyles.leftText, { color: textColor, opacity: 0.4 }]}>
+          {t("competitionWaiting")}
+        </Text>
+      </View>
+    );
+  }
+
   // If contestant has left the competition, show placeholder
   if (media.hasLeft) {
     return (

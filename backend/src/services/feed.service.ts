@@ -362,14 +362,21 @@ export async function getDiscoverFeed(
     let excludePollIds: string[] = [];
 
     if (userId) {
-        // Run both queries in parallel
-        const [blockedIds, votedPollIds] = await Promise.all([
+        // Run queries in parallel
+        const [blockedIds, votedPollIds, participatingCompetitions] = await Promise.all([
             getBlockedUserIds(userId),
             getRecentVotedPollIds(userId, 500), // Limit to recent 500 votes for performance
+            // Get competition polls where user is/was a participant (including left ones)
+            prisma.competitionEntry.findMany({
+                where: { userId },  // Include both hasLeft: true and false
+                select: { pollId: true },
+            }),
         ]);
 
         excludeCreatorIds = [userId, ...Array.from(blockedIds)];
-        excludePollIds = Array.from(votedPollIds);
+        // Merge voted polls with participating competition polls
+        const participatingPollIds = participatingCompetitions.map(e => e.pollId);
+        excludePollIds = [...Array.from(votedPollIds), ...participatingPollIds];
     }
 
     // Build where clause

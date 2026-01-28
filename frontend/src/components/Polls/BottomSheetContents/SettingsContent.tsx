@@ -3,7 +3,9 @@ import { SelectableList } from "../../SelectableList";
 import DeletePollIcon from "@/assets/icons/delete-poll.svg";
 import BlockUserIcon from "@/assets/icons/block.svg";
 import ReportPollIcon from "@/assets/icons/report.svg";
-import { BottomSheetSettingsType } from "@/utils/types";
+import UserIcon from "@/assets/icons/user-alt.svg";
+import UserShieldIcon from "@/assets/icons/user-shield.svg";
+import { BottomSheetSettingsType, Poll, PollType } from "@/utils/types";
 import { useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import GenericButton from "../../GenericButton";
@@ -14,7 +16,9 @@ import BackIcon from "@/assets/icons/back.svg";
 import CopyIcon from "@/assets/icons/copy.svg";
 import { useReportItems } from "@/utils/constants/basicConstants";
 import * as Clipboard from "expo-clipboard";
-import { Entypo } from "@expo/vector-icons";
+import { Entypo, MaterialCommunityIcons } from "@expo/vector-icons";
+import { useAuthContext } from "@/context/AuthContext";
+import { useDeletePoll, useUpdatePoll } from "@/api/queries/usePollQueries";
 
 enum SettingsStep {
   Main,
@@ -23,24 +27,24 @@ enum SettingsStep {
   Copied,
 }
 
-import { useAuthContext } from "@/context/AuthContext";
-
-// ...
-
 const SettingsContent = ({
   handleDismiss,
   type,
   commentItem,
   messageItem,
   conversationId,
-  onDelete
+  pollItem: initialPollItem,
+  onDelete,
+  onPollUpdate,
 }: {
   handleDismiss?: any;
   commentItem?: any
   messageItem?: any
   conversationId?: string
+  pollItem?: Poll
   type: BottomSheetSettingsType
   onDelete?: (id: string) => void
+  onPollUpdate?: (updatedPoll: Poll) => void
 }) => {
   const { t } = useTranslation();
   const { userData } = useAuthContext();
@@ -49,6 +53,11 @@ const SettingsContent = ({
   const [selectedReasons, setSelectedReasons] = useState([]);
   const textColor = useThemeColor("text");
 
+  // Keep local copy of poll to update immediately when settings change
+  const [pollItem, setPollItem] = useState<Poll | undefined>(initialPollItem);
+
+  const deletePollMutation = useDeletePoll();
+  const updatePollMutation = useUpdatePoll();
   const toggleSelection = (item: any) => {
     setSelectedReasons((prev: any) =>
       prev.some((reason: any) => reason.value === item.value)
@@ -134,18 +143,181 @@ const SettingsContent = ({
     });
   }
 
-  const pollSettingsItems = [
-    {
-      label: t("reportPoll"),
-      icon: ReportPollIcon,
-      onPress: () => setStep(SettingsStep.Report),
-    },
-    {
-      label: t("blockUser"),
-      icon: BlockUserIcon,
-      onPress: () => console.log("3"),
-    },
-  ];
+  // For competition polls, compute userMedia from current pollItem state
+  const competitionPoll = pollItem as any;
+  const userMedia = pollItem?.pollType === PollType.Competition
+    ? competitionPoll?.medias?.find((media: any) => media.userId === userData?.id)
+    : null;
+  const isProfileAllowed = userMedia?.goProfileAllowed ?? true;
+
+  // Build poll settings items dynamically based on ownership and poll type
+  const buildPollSettingsItems = () => {
+    if (!pollItem) {
+      // Default fallback - report/block (other's poll)
+      return [
+        {
+          label: t("reportPoll"),
+          icon: ReportPollIcon,
+          onPress: () => setStep(SettingsStep.Report),
+        },
+        {
+          label: t("blockUser"),
+          icon: BlockUserIcon,
+          onPress: () => console.log("block"),
+        },
+      ];
+    }
+
+    const isOwnPoll = pollItem.creatorId === userData?.id;
+    const isCompetition = pollItem.pollType === PollType.Competition;
+    const isParticipant = isCompetition && !!userMedia;
+
+    // Scenario 1: Own non-competition poll
+    if (isOwnPoll && !isCompetition) {
+      return [
+        {
+          label: t("deletePoll"),
+          icon: DeletePollIcon,
+          onPress: () => {
+            deletePollMutation.mutate(String(pollItem.id), {
+              onSuccess: () => handleDismiss?.(),
+            });
+          },
+        },
+        {
+          label: pollItem.commentsAllowed ? t("closeComments") : t("openComments"),
+          icon: (props: any) => (
+            <MaterialCommunityIcons
+              name={pollItem.commentsAllowed ? "comment-off-outline" : "comment-outline"}
+              size={props.width || 24}
+              color={textColor}
+            />
+          ),
+          onPress: () => {
+            const newValue = !pollItem.commentsAllowed;
+            const updatedPoll = { ...pollItem, commentsAllowed: newValue };
+            setPollItem(updatedPoll);
+            onPollUpdate?.(updatedPoll);
+            updatePollMutation.mutate({
+              pollId: String(pollItem.id),
+              data: { commentsAllowed: newValue }
+            }, {
+              onSuccess: () => handleDismiss?.(),
+            });
+          },
+        },
+        {
+          label: pollItem.goProfileAllowed ? t("closeProfile") : t("openProfile"),
+          icon: (props: any) => {
+            if (pollItem.goProfileAllowed) {
+              return <UserShieldIcon width={20} height={20} color={textColor} />;
+            }
+            return <UserIcon width={20} height={20} color={textColor} />;
+          },
+          onPress: () => {
+            const newValue = !pollItem.goProfileAllowed;
+            const updatedPoll = { ...pollItem, goProfileAllowed: newValue };
+            setPollItem(updatedPoll);
+            onPollUpdate?.(updatedPoll);
+            updatePollMutation.mutate({
+              pollId: String(pollItem.id),
+              data: { goProfileAllowed: newValue }
+            }, {
+              onSuccess: () => handleDismiss?.(),
+            });
+          },
+        },
+      ];
+    }
+
+    // Scenario 2: Competition poll where user is a participant
+    if (isCompetition && isParticipant) {
+      return [{
+        label: t("leaveCompetition"),
+        icon: DeletePollIcon,
+        onPress: () => {
+          deletePollMutation.mutate(String(pollItem.id), {
+            onSuccess: () => handleDismiss?.(),
+          });
+        },
+      },
+      {
+        label: isProfileAllowed ? t("closeProfile") : t("openProfile"),
+        icon: (props: any) => {
+          if (isProfileAllowed) {
+            return <UserShieldIcon width={20} height={20} color={textColor} />;
+          }
+          return <UserIcon width={20} height={20} color={textColor} />;
+        },
+        onPress: () => {
+          const newValue = !isProfileAllowed;
+
+          // Update local pollItem state
+          const updatedPoll = {
+            ...pollItem,
+            medias: pollItem.medias?.map((m: any) =>
+              m.userId === userData?.id
+                ? { ...m, goProfileAllowed: newValue }
+                : m
+            ),
+          } as Poll;
+          setPollItem(updatedPoll);
+          onPollUpdate?.(updatedPoll);
+
+          updatePollMutation.mutate({
+            pollId: String(pollItem.id),
+            data: { goProfileAllowed: newValue },
+            userId: userData?.id,
+          }, {
+            onSuccess: () => handleDismiss?.(),
+          });
+        },
+      }, {
+        label: t("reportPoll"),
+        icon: ReportPollIcon,
+        onPress: () => setStep(SettingsStep.Report),
+      }
+      ];
+    }
+
+    // Scenario 3: Other's non-competition poll
+    if (!isOwnPoll && !isCompetition) {
+      return [
+        {
+          label: t("reportPoll"),
+          icon: ReportPollIcon,
+          onPress: () => setStep(SettingsStep.Report),
+        },
+        {
+          label: t("blockUser"),
+          icon: BlockUserIcon,
+          onPress: () => console.log("block"),
+        },
+      ];
+    }
+
+    // Scenario 4: Competition poll where user is NOT a participant
+    if (isCompetition && !isParticipant) {
+      return [
+        {
+          label: t("reportPoll"),
+          icon: ReportPollIcon,
+          onPress: () => setStep(SettingsStep.Report),
+        },
+      ];
+    }
+
+    // Default fallback
+    return [
+      {
+        label: t("reportPoll"),
+        icon: ReportPollIcon,
+        onPress: () => setStep(SettingsStep.Report),
+      },
+    ];
+  };
+
+  const pollSettingsItems = buildPollSettingsItems();
 
   let items;
 

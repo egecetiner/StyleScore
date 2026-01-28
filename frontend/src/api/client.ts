@@ -377,6 +377,7 @@ export interface CreatePollMedia {
     type: 'IMAGE' | 'VIDEO';
     order?: number;
     userId?: string;
+    goProfileAllowed?: boolean;
 }
 
 export interface CreatePollParams {
@@ -398,7 +399,6 @@ export interface PollResponse {
     goProfileAllowed: boolean;
     voteCount: number;
     commentCount: number;
-    participants: string[];  // Only relevant for COMPETITION
     createdAt: string;
     updatedAt: string;
     expiresAt: string | null;
@@ -408,6 +408,8 @@ export interface PollResponse {
         type: string;
         order: number;
         userId: string | null;
+        goProfileAllowed: boolean;
+        hasLeft?: boolean;
     }[];
     creator: {
         id: string;
@@ -504,6 +506,29 @@ export const deletePoll = async (pollId: string): Promise<void> => {
         const error = await response.json();
         throw new Error(error.error || 'Failed to delete poll');
     }
+};
+
+/**
+ * Update poll settings (commentsAllowed, goProfileAllowed)
+ */
+export const updatePoll = async (
+    pollId: string,
+    data: { commentsAllowed?: boolean; goProfileAllowed?: boolean }
+): Promise<PollResponse> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/polls/${pollId}`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to update poll');
+    }
+
+    const json = await response.json();
+    return json.data;
 };
 
 /**
@@ -633,7 +658,7 @@ export const castVote = async (data: VoteParams): Promise<void> => {
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to cast vote');
+        throw new Error(error.message || error.error || 'Failed to cast vote');
     }
 };
 

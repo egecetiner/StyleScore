@@ -148,6 +148,8 @@ model Media {
   type      MediaType
   order     Int       @default(0)
   userId    String?   // For competition: media owner
+  goProfileAllowed Boolean @default(true) // For competition: participant's profile visibility setting
+  hasLeft   Boolean   @default(false) // For competition: if participant left
   
   createdAt DateTime  @default(now())
   

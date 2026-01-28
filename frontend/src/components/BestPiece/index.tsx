@@ -18,6 +18,7 @@ import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 
 import { useAppContext } from "@/context/AppContext";
 import { useAuthContext } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 import { Genders } from "@/utils/types";
 import { castVote } from "@/api/client";
 import { useUpdateVoteCache } from "@/api/queries";
@@ -52,7 +53,7 @@ const BestPiece = memo(
   }: BestPieceProps) => {
     const { borderColor, text } = colors;
     const { t } = useTranslation();
-    const { incrementVoteCount, voteCount } = useAppContext();
+    const { incrementVoteCount, decrementVoteCount, voteCount } = useAppContext();
     const [pointsEarned, setPointsEarned] = useState(0); // State for dynamic points
     const componentWidth = useMemo(() => (width - 48) / 2, []);
     const pollChoiceCount = item.medias.length;
@@ -66,6 +67,7 @@ const BestPiece = memo(
       typeof item.votedChoice === 'number' ? item.votedChoice : undefined
     );
     const { userData } = useAuthContext();
+    const { showToast } = useToast();
 
     useEffect(() => {
       setLocalVotes(item.votes);
@@ -296,6 +298,15 @@ const BestPiece = memo(
             if (error?.message?.includes('Already voted')) {
               console.log('Vote already recorded on backend');
             } else {
+              const errorMessage = (error instanceof Error ? error.message : String(error)).toLowerCase();
+              console.log('Vote error:', errorMessage);
+              if (errorMessage.includes('not found') || errorMessage.includes('not active')) {
+                showToast(t('pollRemoved'), { variant: 'error' });
+                // Rollback voteCount since vote failed
+                if (!isOtherProfile) {
+                  decrementVoteCount();
+                }
+              }
               console.error('Failed to submit BestPiece vote:', error);
             }
           }

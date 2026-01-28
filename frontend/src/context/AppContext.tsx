@@ -4,6 +4,7 @@ interface AppContextType {
   flatListRef: RefObject<any | null>;
   voteCount: number;
   incrementVoteCount: () => void;
+  decrementVoteCount: () => void;
   setVoteCount: (count: number) => void;
 }
 
@@ -30,8 +31,17 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
+  const decrementVoteCount = () => {
+    setVoteCount(prev => {
+      // Reverse of increment: if we're at 1 after coming from 10, go back to 10
+      // Otherwise just decrement, but don't go below 0
+      const next = prev <= 0 ? 0 : prev - 1;
+      return next;
+    });
+  };
+
   return (
-    <AppContext.Provider value={{ flatListRef, voteCount, incrementVoteCount, setVoteCount }}>
+    <AppContext.Provider value={{ flatListRef, voteCount, incrementVoteCount, decrementVoteCount, setVoteCount }}>
       {children}
     </AppContext.Provider>
   );
