@@ -186,6 +186,13 @@ export async function deleteUser(userId: string): Promise<void> {
         }
     }
 
+    // Mark competition entries as left before deleting user
+    // The relation is set to SetNull, so userId will become null, but we want to mark them as left first
+    await prisma.competitionEntry.updateMany({
+        where: { userId },
+        data: { hasLeft: true }
+    });
+
     // Delete user from database (cascades to polls, media, etc.)
     await prisma.user.delete({
         where: { id: userId },

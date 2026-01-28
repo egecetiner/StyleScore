@@ -1,6 +1,6 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useTranslation } from "react-i18next";
-import { AntDesign, Ionicons, Octicons } from "@expo/vector-icons";
+import { AntDesign, Ionicons, EvilIcons } from "@expo/vector-icons";
 import { useCallback, useRef, useState, useMemo, useEffect } from "react";
 import {
   StyleSheet,
@@ -183,10 +183,10 @@ export default function Messages() {
     // Check for failed status
     if (item.status === 'failed') {
       return (
-        <Octicons
-          name="info"
+        <EvilIcons
+          name="clock"
           size={12}
-          color="#FF6B6B"
+          color={textColor}
           style={styles.statusIcon}
         />
       );

@@ -53,6 +53,10 @@ model User {
   competitionEntries CompetitionEntry[]
   blocking        Block[]   @relation("blocker")
   blockedBy       Block[]   @relation("blocked")
+  
+  // Conversation relations for cascade delete
+  conversationsA  Conversation[] @relation("UserA")
+  conversationsB  Conversation[] @relation("UserB")
 
   @@index([username])
   @@index([createdAt])
@@ -161,8 +165,8 @@ model CompetitionEntry {
   pollId          String
   poll            Poll      @relation(fields: [pollId], references: [id], onDelete: Cascade)
   
-  userId          String
-  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId          String?
+  user            User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
   
   mediaUrl        String    // User's competition photo
   
@@ -343,6 +347,10 @@ model Conversation {
   id            String    @id @default(cuid())
   participantA  String    // Always the smaller user ID
   participantB  String    // Always the larger user ID
+  
+  // Relations for cascade delete
+  userA         User      @relation("UserA", fields: [participantA], references: [id], onDelete: Cascade)
+  userB         User      @relation("UserB", fields: [participantB], references: [id], onDelete: Cascade)
   
   lastMessageAt DateTime  @default(now())
   lastMessage   String?
