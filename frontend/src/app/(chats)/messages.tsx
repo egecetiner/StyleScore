@@ -28,7 +28,7 @@ import SettingsContent from "@/components/Polls/BottomSheetContents/SettingsCont
 import * as Haptics from "expo-haptics";
 import { BottomSheetSettingsType } from "@/utils/types";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useMessages, useSendMessage, getAllMessages, useInvalidateChat, useUnreadChatCount } from "@/api/queries/useChatQueries";
+import { useMessages, useSendMessage, getAllMessages, useInvalidateChat, useCreateConversation } from "@/api/queries/useChatQueries";
 import { useAuthContext } from "@/context/AuthContext";
 import { Message } from "@/api/client";
 import { useSocket } from "@/context/SocketContext";
@@ -40,7 +40,8 @@ interface MessageWithStatus extends Message {
 
 export default function Messages() {
   const { t } = useTranslation();
-  const { conversationId, userId: otherUserId } = useLocalSearchParams<{ conversationId: string; userId: string }>();
+  const { conversationId: initialConversationId, userId: otherUserId } = useLocalSearchParams<{ conversationId?: string; userId: string }>();
+  const [conversationId, setConversationId] = useState<string | undefined>(initialConversationId);
   const { userData } = useAuthContext();
   const { markAsRead } = useSocket();
   const { invalidateConversations, invalidateUnreadCount, invalidateMessages } = useInvalidateChat();
@@ -65,6 +66,7 @@ export default function Messages() {
 
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage, error } = useMessages(conversationId);
   const sendMessageMutation = useSendMessage();
+  const createConversationMutation = useCreateConversation();
 
   const messages = useMemo(() => {
     let allMessages = getAllMessages(data) as MessageWithStatus[];
@@ -284,11 +286,26 @@ export default function Messages() {
     );
   };
 
-  const handleSendMessage = useCallback(() => {
-    if (!message.trim() || !conversationId) return;
+  const handleSendMessage = useCallback(async () => {
+    if (!message.trim() || !otherUserId) return;
+
+    // If we don't have a conversationId yet, create the conversation first
+    let activeConversationId = conversationId;
+    if (!activeConversationId) {
+      try {
+        const conversation = await createConversationMutation.mutateAsync(otherUserId);
+        activeConversationId = conversation.id;
+        setConversationId(activeConversationId);
+      } catch (error) {
+        console.error("Error creating conversation:", error);
+        showToast(t("profileNotFound"), { variant: "error" });
+        router.back();
+        return;
+      }
+    }
 
     sendMessageMutation.mutate(
-      { conversationId, content: message.trim() },
+      { conversationId: activeConversationId, content: message.trim() },
       {
         onSuccess: () => {
           setMessage("");
@@ -308,7 +325,7 @@ export default function Messages() {
         },
       }
     );
-  }, [message, conversationId, sendMessageMutation, t, showToast, invalidateConversations]);
+  }, [message, conversationId, otherUserId, sendMessageMutation, createConversationMutation, t, showToast, invalidateConversations]);
 
   // Handle scroll to detect if user is near bottom
   const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -335,7 +352,9 @@ export default function Messages() {
 
   const buttonContainerPadding = Platform.OS === 'android' && insets.bottom >= 30 ? insets.bottom - 20 : 0;
 
-  if (isLoading) {
+  // Only show loading if we have a conversationId and it's actually loading
+  // If no conversationId, we show empty chat (for new conversations from profile)
+  if (isLoading && conversationId) {
     return (
       <View style={[styles.container, styles.centered, { backgroundColor }]}>
         <ActivityIndicator size="large" color={textColor} />
@@ -455,7 +474,7 @@ export default function Messages() {
         {message.trim() !== "" && (
           <Pressable
             onPress={handleSendMessage}
-            disabled={sendMessageMutation.isPending}
+            disabled={sendMessageMutation.isPending || createConversationMutation.isPending}
             style={{
               display: "flex",
               justifyContent: "center",
@@ -465,10 +484,10 @@ export default function Messages() {
               paddingLeft: 8,
               paddingRight: 8,
               height: 30,
-              opacity: sendMessageMutation.isPending ? 0.5 : 1,
+              opacity: (sendMessageMutation.isPending || createConversationMutation.isPending) ? 0.5 : 1,
             }}
           >
-            {sendMessageMutation.isPending ? (
+            {(sendMessageMutation.isPending || createConversationMutation.isPending) ? (
               <ActivityIndicator size="small" color={textColor} />
             ) : (
               <AntDesign name="arrow-up" size={18} color={textColor} />

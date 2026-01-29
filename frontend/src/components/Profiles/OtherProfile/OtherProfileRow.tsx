@@ -13,7 +13,6 @@ import { useTranslation } from "react-i18next";
 import { UserProfile } from "@/api/client";
 import { useFollowUser, useUnfollowUser } from "@/api/queries/useFollowQueries";
 import { useUnblockUser } from "@/api/queries/useBlockQueries";
-import { useCreateConversation } from "@/api/queries/useChatQueries";
 import { useToast } from "@/context/ToastContext";
 import { useInvalidateFeed } from "@/api/queries/useFeedQueries";
 
@@ -36,9 +35,6 @@ export default function OtherProfileRow({ openSheet, userId, user, isBlocked }: 
   const followMutation = useFollowUser();
   const unfollowMutation = useUnfollowUser();
   const unblockMutation = useUnblockUser();
-
-  const createConversation = useCreateConversation();
-  const [isMessageLoading, setIsMessageLoading] = useState(false);
 
   // Use local optimistic state for better UX
   const [optimisticIsFollowing, setOptimisticIsFollowing] = useState(user?.isFollowing ?? false);
@@ -81,29 +77,17 @@ export default function OtherProfileRow({ openSheet, userId, user, isBlocked }: 
     unblockMutation.mutate(userId);
   };
 
-  const handleMessagePress = async () => {
-    if (!userId || isMessageLoading) return;
+  const handleMessagePress = () => {
+    if (!userId) return;
 
-    setIsMessageLoading(true);
-    try {
-      // 1. Get or create conversation (to get the ID)
-      const conversation = await createConversation.mutateAsync(userId);
-
-      // 2. Always navigate to chat
-      router.navigate({
-        pathname: routerPathnames.messages,
-        params: {
-          conversationId: conversation.id,
-          username: user?.username || "",
-          userId: userId
-        }
-      });
-    } catch (error) {
-      console.error("Error handling message press:", error);
-      // Fallback to opening the sheet in case of error (e.g. network issue)
-    } finally {
-      setIsMessageLoading(false);
-    }
+    // Navigate to messages with only userId - conversation will be created when first message is sent
+    router.navigate({
+      pathname: routerPathnames.messages,
+      params: {
+        username: user?.username || "",
+        userId: userId
+      }
+    });
   };
 
   return (
@@ -167,8 +151,6 @@ export default function OtherProfileRow({ openSheet, userId, user, isBlocked }: 
                 onPress={handleMessagePress}
                 flex
                 containerStyle={{ marginTop: 0 }}
-                disabled={isMessageLoading}
-                icon={isMessageLoading ? <ActivityIndicator size="small" color={textColor} /> : undefined}
               />
             </>
           )}
