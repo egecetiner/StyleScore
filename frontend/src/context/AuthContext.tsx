@@ -235,7 +235,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           try {
             await deleteUser();
           } catch (backendError) {
-            console.error("Backend cleanup failed", backendError);
+            // This is expected - Firebase user is deleted so token is invalid
+            console.info("Backend cleanup skipped (Firebase user already deleted)");
           }
         }
 

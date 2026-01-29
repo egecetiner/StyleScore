@@ -159,6 +159,8 @@ export function useCreatePoll() {
             queryClient.invalidateQueries({ queryKey: queryKeys.polls.byUser(newPoll.creatorId) });
             // Invalidate user profile to update poll count
             queryClient.invalidateQueries({ queryKey: queryKeys.user.profile() });
+            // Invalidate feed to show new poll in profile feed
+            queryClient.invalidateQueries({ queryKey: queryKeys.polls.feed() });
         },
     });
 }

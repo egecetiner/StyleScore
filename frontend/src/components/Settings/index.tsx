@@ -137,18 +137,7 @@ const SettingsComponent = () => {
         return (
           <DeleteAccountSheet
             onCancel={handleDismiss}
-            onDelete={async (password) => {
-              try {
-                await deleteAccount(password);
-                handleDismiss();
-                resetToPath(navigation, routerPathnames.signup);
-              } catch (error: any) {
-                if (error?.code === "auth/requires-recent-login") {
-                  setBottomSheetType(SheetStep.deleteAccountReauth);
-                }
-                throw error;
-              }
-            }}
+            onDelete={() => setBottomSheetType(SheetStep.deleteAccountReauth)}
           />
         );
 
@@ -156,7 +145,7 @@ const SettingsComponent = () => {
         return (
           <DeleteAccountSheet
             onCancel={handleDismiss}
-            onDelete={async (password) => {
+            onDelete={async (password: any) => {
               await deleteAccount(password);
               handleDismiss();
               resetToPath(navigation, routerPathnames.signup);

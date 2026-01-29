@@ -13,7 +13,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 interface DeleteAccountSheetProps {
   onCancel: () => void;
-  onDelete: (password?: string) => Promise<void>;
+  onDelete: any;
   requiresPassword?: boolean;
 }
 

@@ -10,6 +10,8 @@ import { resetToPath } from "@/utils/helpers/navigationDispatch";
 import { CreatePollParams } from "@/api/client";
 import { useToast } from "@/context/ToastContext";
 import { useCreatePoll, useUploadMedia } from "@/api/queries/usePollQueries";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/api/queries/queryKeys";
 import { useAuthContext } from "@/context/AuthContext";
 
 // Map frontend PollType to backend PollType
@@ -50,6 +52,7 @@ export default function PreviewComponent({ params }: any) {
   const navigation = useNavigation();
   const { showToast, updateToast, hideToast } = useToast();
   const { reloadUser } = useAuthContext();
+  const queryClient = useQueryClient();
 
   // TanStack Query mutations
   const uploadMediaMutation = useUploadMedia();
@@ -143,12 +146,16 @@ export default function PreviewComponent({ params }: any) {
           media: uploadedMedia,
         };
 
-        await createPollMutation.mutateAsync(pollData);
+        const newPoll = await createPollMutation.mutateAsync(pollData);
+
+        // Force refetch profile polls to ensure new poll is visible
+        // Use refetchQueries instead of invalidateQueries for guaranteed refetch
+        await queryClient.refetchQueries({ queryKey: queryKeys.polls.byUser(newPoll.creatorId) });
 
         // Reload user in background
         reloadUser();
 
-        // Hide toast - profile will refresh automatically via onSuccess invalidation
+        // Hide toast - profile now shows the new poll
         hideToast();
       } catch (error) {
         console.error("Error creating poll:", error);

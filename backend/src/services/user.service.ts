@@ -140,6 +140,7 @@ export async function updateUser(
 
 /**
  * Delete user and all associated Cloudinary media
+ * Also leaves all competitions the user is participating in
  */
 export async function deleteUser(userId: string): Promise<void> {
     // First, get the user and their media to delete from Cloudinary
@@ -158,6 +159,82 @@ export async function deleteUser(userId: string): Promise<void> {
     if (!user) {
         logger.info({ userId }, 'User not found in database, skipping deletion');
         return;
+    }
+
+    // Leave all competitions the user is participating in
+    // This handles media cleanup, ownership transfer, and Redis cleanup
+    const competitionEntries = await prisma.competitionEntry.findMany({
+        where: {
+            userId,
+            hasLeft: false,
+        },
+        include: {
+            poll: {
+                include: {
+                    media: true,
+                    competitionEntries: {
+                        where: { hasLeft: false },
+                    },
+                },
+            },
+        },
+    });
+
+    for (const entry of competitionEntries) {
+        const competition = entry.poll;
+        if (!competition) continue;
+
+        const remainingParticipants = competition.competitionEntries.filter(e => e.userId !== userId);
+        const isActiveCompetition = competition.status === 'ACTIVE';
+
+        await prisma.$transaction(async (tx) => {
+            if (isActiveCompetition) {
+                // ACTIVE competition: Mark media as left (keep for placeholder display)
+                await tx.media.updateMany({
+                    where: {
+                        pollId: competition.id,
+                        userId: userId,
+                    },
+                    data: {
+                        hasLeft: true,
+                    },
+                });
+            } else {
+                // ACCUMULATING competition: Delete media (slot becomes available)
+                await tx.media.deleteMany({
+                    where: {
+                        pollId: competition.id,
+                        userId: userId,
+                    },
+                });
+            }
+
+            // Mark entry as left
+            await tx.competitionEntry.update({
+                where: { id: entry.id },
+                data: { hasLeft: true },
+            });
+
+            // For ACCUMULATING competitions: delete poll if no participants left
+            if (!isActiveCompetition && remainingParticipants.length === 0) {
+                await tx.poll.delete({ where: { id: competition.id } });
+            } else if (remainingParticipants.length > 0) {
+                // If leaving user was the creator, transfer ownership
+                if (competition.creatorId === userId && remainingParticipants[0].userId) {
+                    await tx.poll.update({
+                        where: { id: competition.id },
+                        data: { creatorId: remainingParticipants[0].userId },
+                    });
+                }
+            }
+        });
+
+        // If active competition, remove from discover feed
+        if (isActiveCompetition) {
+            await redis.zrem(RedisKeys.discoverFeed(), competition.id);
+        }
+
+        trackEvent(userId, 'competition_left', { pollId: competition.id, wasActive: isActiveCompetition, reason: 'account_deleted' });
     }
 
     // Collect all Cloudinary public IDs to delete
@@ -185,13 +262,6 @@ export async function deleteUser(userId: string): Promise<void> {
             }
         }
     }
-
-    // Mark competition entries as left before deleting user
-    // The relation is set to SetNull, so userId will become null, but we want to mark them as left first
-    await prisma.competitionEntry.updateMany({
-        where: { userId },
-        data: { hasLeft: true }
-    });
 
     // Delete user from database (cascades to polls, media, etc.)
     await prisma.user.delete({
