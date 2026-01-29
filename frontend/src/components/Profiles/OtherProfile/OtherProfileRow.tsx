@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { UserProfile } from "@/api/client";
 import { useFollowUser, useUnfollowUser } from "@/api/queries/useFollowQueries";
 import { useUnblockUser } from "@/api/queries/useBlockQueries";
+import { useCreateConversation } from "@/api/queries/useChatQueries";
 import { useToast } from "@/context/ToastContext";
 import { useInvalidateFeed } from "@/api/queries/useFeedQueries";
 
@@ -35,6 +36,9 @@ export default function OtherProfileRow({ openSheet, userId, user, isBlocked }: 
   const followMutation = useFollowUser();
   const unfollowMutation = useUnfollowUser();
   const unblockMutation = useUnblockUser();
+
+  const createConversation = useCreateConversation();
+  const [isMessageLoading, setIsMessageLoading] = useState(false);
 
   // Use local optimistic state for better UX
   const [optimisticIsFollowing, setOptimisticIsFollowing] = useState(user?.isFollowing ?? false);
@@ -75,6 +79,31 @@ export default function OtherProfileRow({ openSheet, userId, user, isBlocked }: 
   const handleUnblock = () => {
     if (!userId || unblockMutation.isPending) return;
     unblockMutation.mutate(userId);
+  };
+
+  const handleMessagePress = async () => {
+    if (!userId || isMessageLoading) return;
+
+    setIsMessageLoading(true);
+    try {
+      // 1. Get or create conversation (to get the ID)
+      const conversation = await createConversation.mutateAsync(userId);
+
+      // 2. Always navigate to chat
+      router.navigate({
+        pathname: routerPathnames.messages,
+        params: {
+          conversationId: conversation.id,
+          username: user?.username || "",
+          userId: userId
+        }
+      });
+    } catch (error) {
+      console.error("Error handling message press:", error);
+      // Fallback to opening the sheet in case of error (e.g. network issue)
+    } finally {
+      setIsMessageLoading(false);
+    }
   };
 
   return (
@@ -135,9 +164,11 @@ export default function OtherProfileRow({ openSheet, userId, user, isBlocked }: 
               <ProfileActionButton
                 label={t("profilePage.actions.message")}
                 backgroundColor={buttonBg}
-                onPress={() => openSheet(BottomSheetType.Message)}
+                onPress={handleMessagePress}
                 flex
                 containerStyle={{ marginTop: 0 }}
+                disabled={isMessageLoading}
+                icon={isMessageLoading ? <ActivityIndicator size="small" color={textColor} /> : undefined}
               />
             </>
           )}

@@ -211,6 +211,17 @@ export default function Chat() {
     }
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
+  const flashListRef = useRef<any>(null);
+  const previousConversationsLengthRef = useRef(conversations.length);
+
+  // Scroll to top when a new conversation is added
+  useEffect(() => {
+    if (conversations.length > previousConversationsLengthRef.current) {
+      flashListRef.current?.scrollToOffset({ offset: 0, animated: true });
+    }
+    previousConversationsLengthRef.current = conversations.length;
+  }, [conversations.length]);
+
   if (isLoading) {
     return (
       <View style={[styles.container, styles.centered, { backgroundColor }]}>
@@ -221,11 +232,14 @@ export default function Chat() {
 
   return (
     <View style={[styles.container, { backgroundColor }]}>
+      {/* @ts-ignore */}
       <FlashList
+        ref={flashListRef as any}
         ItemSeparatorComponent={() => (
           <View style={[styles.divider, { backgroundColor: borderColor }]} />
         )}
         data={conversations}
+        contentContainerStyle={styles.contentContainer}
         renderItem={renderItem}
         estimatedItemSize={76}
         drawDistance={400}
@@ -320,10 +334,6 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 24,
   },
-  contentContainer: {
-    flex: 1,
-    justifyContent: "center",
-  },
   topRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -368,5 +378,8 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: "sen-regular",
     opacity: 0.6,
+  },
+  contentContainer: {
+    flexGrow: 1,
   },
 });

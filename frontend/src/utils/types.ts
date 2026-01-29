@@ -18,7 +18,6 @@ export enum PollType {
 export enum BottomSheetType {
   Comment = "comment",
   Filter = "filter",
-  Message = "message",
   Result = "result",
   PollSettings = "poll-settings",
   ProfileSettings = "profile-settings",
@@ -28,7 +27,6 @@ export enum BottomSheetType {
 
 export enum BottomSheetSettingsType {
   Comment = "comment",
-  Message = "message",
   Poll = "poll",
   Profile = "profile",
   Chat = "chat",

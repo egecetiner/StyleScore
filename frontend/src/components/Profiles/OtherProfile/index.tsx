@@ -13,7 +13,7 @@ import GridFilledIcon from "@/assets/icons/grid-fill.svg";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import CustomBottomSheet from "../../CustomBottomSheet";
 import { BottomSheetSettingsType, BottomSheetType, Poll } from "@/utils/types";
-import MessageContent from "../../Polls/BottomSheetContents/MessageContent";
+
 import SettingsContent from "../../Polls/BottomSheetContents/SettingsContent";
 import OtherProfileRow from "./OtherProfileRow";
 import ProfileHeader from "@/components/Headers/ProfileHeader";
@@ -118,14 +118,6 @@ export default function OtherProfileComponent({ userId }: Props) {
                         handleDismiss={handleDismiss}
                         userId={userId}
                         isBlocked={isBlocked}
-                    />
-                );
-
-            case BottomSheetType.Message:
-                return (
-                    <MessageContent
-                        userId={userId || ""}
-                        handleDismiss={handleDismiss}
                     />
                 );
 
