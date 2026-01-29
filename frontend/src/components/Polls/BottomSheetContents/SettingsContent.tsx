@@ -21,12 +21,14 @@ import { useAuthContext } from "@/context/AuthContext";
 import { useDeletePoll, useUpdatePoll } from "@/api/queries/usePollQueries";
 import { useBlockUser, useUnblockUser } from "@/api/queries/useBlockQueries";
 import { router } from "expo-router";
+import { useToast } from "@/context/ToastContext";
+import { routerPathnames } from "@/utils/constants/routes";
+import { useInvalidateFeed } from "@/api/queries/useFeedQueries";
 
 enum SettingsStep {
   Main,
   Report,
   Thanks,
-  Copied,
   BlockConfirm,
 }
 
@@ -63,6 +65,8 @@ const SettingsContent = ({
   const textColor = useThemeColor("text");
   const inputBackground = useThemeColor("inputBackground");
   const borderColor = useThemeColor("borderColor");
+  const { showToast } = useToast();
+  const { invalidateDiscoverFeed } = useInvalidateFeed();
 
   // Keep local copy of poll to update immediately when settings change
   const [pollItem, setPollItem] = useState<Poll | undefined>(initialPollItem);
@@ -89,6 +93,12 @@ const SettingsContent = ({
       onSuccess: () => {
         handleDismiss?.();
       },
+      onError: () => {
+        handleDismiss?.();
+        showToast(t("profileNotFound"), { variant: "error" });
+        invalidateDiscoverFeed();
+        router.replace(routerPathnames.home);
+      },
     });
   };
 
@@ -98,10 +108,17 @@ const SettingsContent = ({
     blockMutation.mutate(blockTargetUserId, {
       onSuccess: () => {
         handleDismiss?.();
-        // Navigate back if on profile
+        // Navigate to home after blocking - don't use back() as it could return to blocked profile
         if (type === BottomSheetSettingsType.Profile) {
-          router.back();
+          invalidateDiscoverFeed();
+          router.replace(routerPathnames.home);
         }
+      },
+      onError: () => {
+        handleDismiss?.();
+        showToast(t("profileNotFound"), { variant: "error" });
+        invalidateDiscoverFeed();
+        router.replace(routerPathnames.home);
       },
     });
   };
@@ -118,8 +135,9 @@ const SettingsContent = ({
       label: t("copyMessage"),
       icon: CopyIcon,
       onPress: async () => {
-        await Clipboard.setStringAsync(messageItem.text);
-        setStep(SettingsStep.Copied);
+        await Clipboard.setStringAsync(messageItem.content || messageItem.text || "");
+        handleDismiss?.();
+        showToast(t("copied"), { variant: "info" });
       },
     },
     {
@@ -445,19 +463,6 @@ const SettingsContent = ({
           <Text style={[styles.infoText, { color: textColor }]}>
             {t("thanksMessage")}
           </Text>
-          <GenericButton
-            containerStyle={styles.buttonContainer}
-            handlePress={handleDismiss}
-            text={t("okay")}
-          />
-        </>
-      )}
-      {step === SettingsStep.Copied && (
-        <>
-          <Text style={[styles.headerText, { color: textColor }]}>{t("copied")}</Text>
-          <View style={styles.iconContainer}>
-            <Entypo name="check" size={50} color="black" />
-          </View>
           <GenericButton
             containerStyle={styles.buttonContainer}
             handlePress={handleDismiss}

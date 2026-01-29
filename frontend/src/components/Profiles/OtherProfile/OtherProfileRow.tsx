@@ -13,6 +13,8 @@ import { useTranslation } from "react-i18next";
 import { UserProfile } from "@/api/client";
 import { useFollowUser, useUnfollowUser } from "@/api/queries/useFollowQueries";
 import { useUnblockUser } from "@/api/queries/useBlockQueries";
+import { useToast } from "@/context/ToastContext";
+import { useInvalidateFeed } from "@/api/queries/useFeedQueries";
 
 interface Props {
   openSheet: (type: BottomSheetType) => void;
@@ -23,6 +25,8 @@ interface Props {
 
 export default function OtherProfileRow({ openSheet, userId, user, isBlocked }: Props) {
   const { t } = useTranslation();
+  const { showToast } = useToast();
+  const { invalidateDiscoverFeed } = useInvalidateFeed();
 
   const textColor = useThemeColor("text");
   const buttonBg = useThemeColor("buttonDisabledBackground");
@@ -48,13 +52,22 @@ export default function OtherProfileRow({ openSheet, userId, user, isBlocked }: 
     const newFollowState = !optimisticIsFollowing;
     setOptimisticIsFollowing(newFollowState);
 
+    const handleError = () => {
+      // Revert optimistic update
+      setOptimisticIsFollowing(!newFollowState);
+      // Show toast and navigate to home - user may be deleted or has blocked us
+      showToast(t("profileNotFound"), { variant: "error" });
+      invalidateDiscoverFeed();
+      router.replace(routerPathnames.home);
+    };
+
     if (optimisticIsFollowing) {
       unfollowMutation.mutate(userId, {
-        onError: () => setOptimisticIsFollowing(true), // Revert on error
+        onError: handleError,
       });
     } else {
       followMutation.mutate(userId, {
-        onError: () => setOptimisticIsFollowing(false), // Revert on error
+        onError: handleError,
       });
     }
   };

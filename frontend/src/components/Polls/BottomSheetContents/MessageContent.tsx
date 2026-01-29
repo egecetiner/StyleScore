@@ -6,6 +6,10 @@ import { useTranslation } from "react-i18next";
 import { BottomSheetTextInput, BottomSheetView } from "@gorhom/bottom-sheet";
 import GenericButton from "@/components/GenericButton";
 import { useCreateConversation, useSendMessage } from "@/api/queries/useChatQueries";
+import { useInvalidateFeed } from "@/api/queries/useFeedQueries";
+import { useToast } from "@/context/ToastContext";
+import { router } from "expo-router";
+import { routerPathnames } from "@/utils/constants/routes";
 
 enum MessageStep {
   Main,
@@ -30,6 +34,8 @@ const MessageContent = ({ userId, handleDismiss }: MessageContentProps) => {
 
   const createConversation = useCreateConversation();
   const sendMessage = useSendMessage();
+  const { showToast } = useToast();
+  const { invalidateDiscoverFeed } = useInvalidateFeed();
 
   const handleSendMessage = async () => {
     if (!message.trim() || !userId) return;
@@ -48,7 +54,11 @@ const MessageContent = ({ userId, handleDismiss }: MessageContentProps) => {
       setStep(MessageStep.Done);
     } catch (error) {
       console.error("Failed to send message:", error);
-      setStep(MessageStep.Error);
+      // Show toast, dismiss sheet, and navigate to home - user may be deleted or has blocked us
+      handleDismiss();
+      showToast(t("profileNotFound"), { variant: "error" });
+      invalidateDiscoverFeed();
+      router.replace(routerPathnames.home);
     } finally {
       setIsSending(false);
     }

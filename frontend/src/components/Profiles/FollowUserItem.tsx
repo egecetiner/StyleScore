@@ -7,6 +7,9 @@ import { truncateName } from "@/utils/scripts/basicScripts";
 import { useTranslation } from "react-i18next";
 import { useFollowUser, useUnfollowUser } from "@/api/queries/useFollowQueries";
 import { useAuthContext } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
+import { useInvalidateFeed } from "@/api/queries/useFeedQueries";
+import { routerPathnames } from "@/utils/constants/routes";
 
 interface FollowUserItemProps {
     user: {
@@ -36,6 +39,8 @@ function FollowUserItem({
 }: FollowUserItemProps) {
     const { t } = useTranslation();
     const { user: currentUser, userData } = useAuthContext();
+    const { showToast } = useToast();
+    const { invalidateDiscoverFeed } = useInvalidateFeed();
     const { textColor, buttonBg, backgroundColor, followBg } = colors;
 
     const followMutation = useFollowUser();
@@ -72,13 +77,22 @@ function FollowUserItem({
         const newFollowState = !isFollowing;
         setIsFollowing(newFollowState);
 
+        const handleError = () => {
+            // Revert optimistic update
+            setIsFollowing(!newFollowState);
+            // Show toast and navigate to home - user may be deleted or has blocked us
+            showToast(t("profileNotFound"), { variant: "error" });
+            invalidateDiscoverFeed();
+            router.replace(routerPathnames.home);
+        };
+
         if (newFollowState) {
             followMutation.mutate(user.id, {
-                onError: () => setIsFollowing(false), // Revert on error
+                onError: handleError,
             });
         } else {
             unfollowMutation.mutate(user.id, {
-                onError: () => setIsFollowing(true), // Revert on error
+                onError: handleError,
             });
         }
     };

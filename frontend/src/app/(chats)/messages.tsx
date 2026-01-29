@@ -13,6 +13,9 @@ import {
   FlatList,
   ActivityIndicator,
   DeviceEventEmitter,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
+  Animated,
 } from "react-native";
 import { useLocalSearchParams, router } from "expo-router";
 import { useToast } from "@/context/ToastContext";
@@ -25,7 +28,7 @@ import SettingsContent from "@/components/Polls/BottomSheetContents/SettingsCont
 import * as Haptics from "expo-haptics";
 import { BottomSheetSettingsType } from "@/utils/types";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useMessages, useSendMessage, getAllMessages, useInvalidateChat } from "@/api/queries/useChatQueries";
+import { useMessages, useSendMessage, getAllMessages, useInvalidateChat, useUnreadChatCount } from "@/api/queries/useChatQueries";
 import { useAuthContext } from "@/context/AuthContext";
 import { Message } from "@/api/client";
 import { useSocket } from "@/context/SocketContext";
@@ -40,7 +43,7 @@ export default function Messages() {
   const { conversationId, userId: otherUserId } = useLocalSearchParams<{ conversationId: string; userId: string }>();
   const { userData } = useAuthContext();
   const { markAsRead } = useSocket();
-  const { invalidateConversations } = useInvalidateChat();
+  const { invalidateConversations, invalidateUnreadCount, invalidateMessages } = useInvalidateChat();
   const { showToast } = useToast();
 
   const backgroundColor = useThemeColor("background");
@@ -54,7 +57,10 @@ export default function Messages() {
 
   const [message, setMessage] = useState<string>("");
   const messageRef = useRef<BottomSheetModal>(null);
+  const flatListRef = useRef<FlatList>(null);
   const [messageSettings, setMessageSettings] = useState<any>(undefined);
+  const [newMessageCount, setNewMessageCount] = useState(0);
+  const isNearBottomRef = useRef(true);
   const insets = useSafeAreaInsets();
 
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage, error } = useMessages(conversationId);
@@ -75,11 +81,13 @@ export default function Messages() {
     return [...allMessages].reverse();
   }, [data]);
 
-  // Handle error (403 blocked, etc.) - navigate back first, then show toast
+  // Handle error (403 blocked, 404 not found, etc.) - navigate back and refresh chat list
   useEffect(() => {
     if (error) {
       router.back();
       showToast(t("profileNotFound"), { variant: "error" });
+      // Refresh chat list to remove deleted conversation
+      invalidateConversations();
     }
   }, [error, t]);
 
@@ -97,19 +105,19 @@ export default function Messages() {
     };
   }, [otherUserId, t, showToast]);
 
-  // Listen for user deleted event - if deleted user is the person we're chatting with, exit immediately
+  // Listen for new messages from socket and show new message count if not near bottom
   useEffect(() => {
-    const subscription = DeviceEventEmitter.addListener('user:deleted', (data: { deletedUserId: string }) => {
-      if (data.deletedUserId === otherUserId) {
-        router.back();
-        showToast(t("profileNotFound"), { variant: "error" });
+    const subscription = DeviceEventEmitter.addListener('chat:newMessage', (data: { senderId: string }) => {
+      // If the message is from the other user and we're not near the bottom, increment count
+      if (data.senderId === otherUserId && !isNearBottomRef.current) {
+        setNewMessageCount(prev => prev + 1);
       }
     });
 
     return () => {
       subscription.remove();
     };
-  }, [otherUserId, t, showToast]);
+  }, [otherUserId]);
 
   // Get the other user's ID from messages or params
   const otherUserIdFromMessages = useMemo(() => {
@@ -119,8 +127,15 @@ export default function Messages() {
     return otherMessage?.senderId || null;
   }, [messages, userData?.id, otherUserId]);
 
-  // Mark messages as read when entering the conversation
+  // Mark messages as read when entering the conversation and refresh unread count
   useEffect(() => {
+    // Always invalidate unread count when entering chat to sync with backend
+    invalidateUnreadCount();
+    // Also invalidate messages cache to get fresh data (handles deleted user messages)
+    if (conversationId) {
+      invalidateMessages(conversationId);
+    }
+
     if (otherUserIdFromMessages && messages.length > 0) {
       // Check if there are any unread messages from the other user
       const hasUnread = messages.some(m => m.senderId === otherUserIdFromMessages && !m.isRead);
@@ -277,10 +292,40 @@ export default function Messages() {
       {
         onSuccess: () => {
           setMessage("");
+          // Scroll to bottom after sending message
+          setTimeout(() => {
+            flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+          }, 100);
+        },
+        onError: (error: any) => {
+          // Check if it's a 404 (user not found) or 403 (blocked) error
+          if (error?.message?.includes('404') || error?.message?.includes('403') ||
+            error?.message?.includes('not found') || error?.message?.includes('Cannot send')) {
+            router.back();
+            showToast(t("profileNotFound"), { variant: "error" });
+            invalidateConversations();
+          }
         },
       }
     );
-  }, [message, conversationId, sendMessageMutation]);
+  }, [message, conversationId, sendMessageMutation, t, showToast, invalidateConversations]);
+
+  // Handle scroll to detect if user is near bottom
+  const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const offsetY = event.nativeEvent.contentOffset.y;
+    // In inverted list, offset 0 means we're at the bottom (newest messages)
+    const nearBottom = offsetY < 100;
+    isNearBottomRef.current = nearBottom;
+    if (nearBottom) {
+      setNewMessageCount(0);
+    }
+  }, []);
+
+  // Scroll to bottom (newest messages)
+  const scrollToBottom = useCallback(() => {
+    flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+    setNewMessageCount(0);
+  }, []);
 
   const handleLoadMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -305,12 +350,16 @@ export default function Messages() {
       style={{ flex: 1, backgroundColor: backgroundColor, paddingBottom: buttonContainerPadding }}
     >
       <FlatList
+        ref={flatListRef}
         inverted={true}
         contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 12 }}
         data={messages}
         keyExtractor={(item) => item.id}
         onEndReached={handleLoadMore}
         onEndReachedThreshold={0.5}
+        onScroll={handleScroll}
+        scrollEventThrottle={100}
+        refreshControl={undefined} // Ensure no refresh control is active
         ListFooterComponent={() => (
           isFetchingNextPage ? <ActivityIndicator size="small" color={textColor} style={{ marginVertical: 10 }} /> : null
         )}
@@ -369,6 +418,18 @@ export default function Messages() {
           );
         }}
       />
+
+      {newMessageCount > 0 && (
+        <Pressable
+          onPress={scrollToBottom}
+          style={[styles.newMessageButton, { backgroundColor: userChatMessages }]}
+        >
+          <Text style={styles.newMessageText}>
+            {newMessageCount > 99 ? '99+' : newMessageCount}
+          </Text>
+          <Ionicons name="arrow-down" size={16} color="#fff" />
+        </Pressable>
+      )}
 
       <View
         style={[
@@ -513,5 +574,26 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     maxHeight: 100,
     minHeight: 48,
+  },
+  newMessageButton: {
+    position: "absolute",
+    bottom: 100,
+    alignSelf: "center",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 18,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+    elevation: 4,
+  },
+  newMessageText: {
+    fontFamily: "sen-bold",
+    fontSize: 14,
+    color: "#fff",
   },
 });

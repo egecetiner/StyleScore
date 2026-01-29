@@ -22,6 +22,13 @@ export function initSentry(): void {
         profileLifecycle: 'trace',
         // Send default PII data (IP addresses, etc.)
         sendDefaultPii: true,
+        // Ignore specific errors
+        ignoreErrors: [
+            'User not found',
+            'User not found in database',
+            /User not found/i,
+            'Profile not found',
+        ],
     });
 
     console.info('✅ Sentry initialized');

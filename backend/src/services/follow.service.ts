@@ -15,6 +15,30 @@ export async function followUser(
         throw new Error('Cannot follow yourself');
     }
 
+    // Check if target user exists
+    const targetUser = await prisma.user.findUnique({
+        where: { id: followingId },
+        select: { id: true },
+    });
+
+    if (!targetUser) {
+        throw NotFoundError('User not found');
+    }
+
+    // Check if blocked by target user (can't follow someone who blocked you)
+    const isBlockedByTarget = await prisma.block.findUnique({
+        where: {
+            blockerId_blockedId: {
+                blockerId: followingId,
+                blockedId: followerId,
+            },
+        },
+    });
+
+    if (isBlockedByTarget) {
+        throw NotFoundError('User not found');
+    }
+
     // Check if already following
     const existingFollow = await prisma.follow.findUnique({
         where: {
@@ -86,6 +110,30 @@ export async function unfollowUser(
     followerId: string,
     followingId: string
 ): Promise<{ success: boolean }> {
+    // Check if target user exists
+    const targetUser = await prisma.user.findUnique({
+        where: { id: followingId },
+        select: { id: true },
+    });
+
+    if (!targetUser) {
+        throw NotFoundError('User not found');
+    }
+
+    // Check if blocked by target user (can't interact with someone who blocked you)
+    const isBlockedByTarget = await prisma.block.findUnique({
+        where: {
+            blockerId_blockedId: {
+                blockerId: followingId,
+                blockedId: followerId,
+            },
+        },
+    });
+
+    if (isBlockedByTarget) {
+        throw NotFoundError('User not found');
+    }
+
     const existingFollow = await prisma.follow.findUnique({
         where: {
             followerId_followingId: {

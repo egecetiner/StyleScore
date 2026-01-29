@@ -18,7 +18,7 @@ import {
   BottomSheetView,
 } from "@gorhom/bottom-sheet";
 import SettingsContent from "@/components/Polls/BottomSheetContents/SettingsContent";
-import { useCallback, useRef, useMemo, useState } from "react";
+import { useCallback, useRef, useMemo, useState, useEffect } from "react";
 import * as Haptics from "expo-haptics";
 import { routerPathnames } from "@/utils/constants/routes";
 import { BottomSheetSettingsType } from "@/utils/types";
@@ -41,8 +41,15 @@ export default function Chat() {
 
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useConversations();
   const conversations = useMemo(() => getAllConversations(data), [data]);
-  const { invalidateConversations } = useInvalidateChat();
+  const { invalidateConversations, invalidateUnreadCount } = useInvalidateChat();
   const { data: isPartnerBlocked } = useBlockStatus(selectedPartnerId || undefined);
+
+  // Refresh conversations and unread count when entering chat list
+  useEffect(() => {
+    invalidateConversations();
+    invalidateUnreadCount();
+  }, []);
+
 
   const handleDismissReport = () => {
     chatRef.current?.dismiss();

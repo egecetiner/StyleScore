@@ -9,11 +9,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 const DetailsHeader = ({
   title,
   gender,
-  onBackPress
+  onBackPress,
+  onTitlePress
 }: {
   title: string;
   gender?: Genders;
   onBackPress?: () => void;
+  onTitlePress?: () => void;
 }) => {
   const textColor = useThemeColor("text");
   const borderColor = useThemeColor("borderColor");
@@ -43,9 +45,17 @@ const DetailsHeader = ({
           <BackIcon width={18} height={18} color={textColor} />
         </TouchableOpacity>
 
-        <Text style={[styles.semiHeaderText, { color: textColor }]}>
-          {title}
-        </Text>
+        {onTitlePress ? (
+          <TouchableOpacity activeOpacity={0.7} onPress={onTitlePress}>
+            <Text style={[styles.semiHeaderText, { color: textColor }]}>
+              {title}
+            </Text>
+          </TouchableOpacity>
+        ) : (
+          <Text style={[styles.semiHeaderText, { color: textColor }]}>
+            {title}
+          </Text>
+        )}
 
         {IconComponent && (
           <View style={{ height: 42, paddingTop: 5, paddingLeft: 6 }}>

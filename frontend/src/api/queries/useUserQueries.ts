@@ -61,6 +61,7 @@ export function useUserProfileById(userId?: string) {
         },
         enabled: !!userId,
         staleTime: 2 * 60 * 1000, // 2 minutes
+        refetchOnMount: 'always', // Always refetch when component mounts to get fresh follow status
     });
 }
 

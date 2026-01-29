@@ -24,6 +24,7 @@ export function useConversations(pageSize = 20) {
         getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.nextCursor : undefined,
         staleTime: 30 * 1000, // 30 seconds
         gcTime: 5 * 60 * 1000, // 5 minutes
+        refetchOnMount: 'always', // Always refetch when entering chat list to show new conversations
     });
 }
 
@@ -42,6 +43,8 @@ export function useMessages(conversationId: string | undefined, pageSize = 50) {
         enabled: !!conversationId,
         staleTime: 10 * 1000, // 10 seconds - messages should be fresh
         gcTime: 5 * 60 * 1000, // 5 minutes
+        refetchOnMount: 'always', // Always refetch when entering chat to get new messages
+        retry: false, // Don't retry on error - fail fast for deleted conversations
     });
 }
 
@@ -55,6 +58,8 @@ export function useUnreadChatCount() {
         staleTime: 30 * 1000, // 30 seconds
         gcTime: 5 * 60 * 1000, // 5 minutes
         refetchInterval: 60 * 1000, // Refetch every minute
+        refetchOnMount: 'always', // Always refetch when component mounts (returning to home)
+        refetchOnWindowFocus: true, // Refetch when app comes to foreground
     });
 }
 
@@ -152,12 +157,17 @@ export function getAllConversations(
 
 /**
  * Helper to get all messages from infinite query data
+ * Pages come in order: [newest page, ..., oldest page]
+ * Each page contains messages in chronological order (oldest first within page)
+ * For inverted FlatList, we need: oldest messages first in the array
+ * So we reverse the pages order before flattening
  */
 export function getAllMessages(
     data: ReturnType<typeof useMessages>['data']
 ): Message[] {
     if (!data?.pages) return [];
-    return data.pages.flatMap(page => page.data);
+    // Reverse pages so oldest page comes first, then flatten
+    return [...data.pages].reverse().flatMap(page => page.data);
 }
 
 /**
@@ -174,7 +184,8 @@ export function useInvalidateChat() {
             queryClient.invalidateQueries({ queryKey: queryKeys.chat.messages(conversationId) });
         },
         invalidateUnreadCount: () => {
-            queryClient.invalidateQueries({ queryKey: queryKeys.chat.unreadCount() });
+            // Use refetchQueries to force immediate refetch, not just mark as stale
+            queryClient.refetchQueries({ queryKey: queryKeys.chat.unreadCount() });
         },
         invalidateAll: () => {
             queryClient.invalidateQueries({ queryKey: queryKeys.chat.all });

@@ -13,6 +13,7 @@ import { useToast } from "@/context/ToastContext";
 import { Genders } from "@/utils/types";
 import { castVote } from "@/api/client";
 import { useUpdateVoteCache } from "@/api/queries";
+import { useInvalidateFeed } from "@/api/queries/useFeedQueries";
 
 import PollChoice from "./PollChoice";
 import { voteNumberCompetition } from "@/utils/scripts/voteNumber";
@@ -77,6 +78,7 @@ const Competition = memo(
     const [localVotes, setLocalVotes] = useState(item.votes);
     const { userData } = useAuthContext();
     const { showToast } = useToast();
+    const { removePollFromFeed } = useInvalidateFeed();
 
     useEffect(() => {
       setLocalVotes(item.votes);
@@ -407,6 +409,8 @@ const Competition = memo(
           console.log('Vote error:', errorMessage);
           if (errorMessage.includes('not found') || errorMessage.includes('not active')) {
             showToast(t('pollRemoved'), { variant: 'error' });
+            // Remove this poll from feed instead of refreshing entire list
+            removePollFromFeed(item.id);
             // Rollback voteCount since vote failed
             if (!isOtherProfile) {
               decrementVoteCount();

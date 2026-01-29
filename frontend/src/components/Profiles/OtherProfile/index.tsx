@@ -46,7 +46,7 @@ export default function OtherProfileComponent({ userId }: Props) {
     const posthog = usePostHog();
 
     // Fetch user profile data
-    const { data: userProfile, isLoading: isProfileLoading, error: profileError } = useUserProfileById(userId);
+    const { data: userProfile, isLoading: isProfileLoading } = useUserProfileById(userId);
 
     // Check if current user has blocked this profile
     const { data: isBlocked } = useBlockStatus(userId);
@@ -181,12 +181,13 @@ export default function OtherProfileComponent({ userId }: Props) {
     const [fetchedPolls, setFetchedPolls] = useState<Poll[]>([]);
 
     // Handle profile not found (deleted account) - show toast and navigate back
+    // Check after loading completes and userProfile is null
     useEffect(() => {
-        if (profileError) {
+        if (!isProfileLoading && !userProfile && userId) {
             showToast(t("profileNotFound"), { variant: "error" });
             router.back();
         }
-    }, [profileError, t, showToast]);
+    }, [isProfileLoading, userProfile, userId, t, showToast]);
 
     // Handle blocked profile - show toast and navigate back
     useEffect(() => {
@@ -198,6 +199,15 @@ export default function OtherProfileComponent({ userId }: Props) {
 
     // Loading state
     if (isProfileLoading) {
+        return (
+            <View style={[styles.container, { backgroundColor: background, justifyContent: 'center', alignItems: 'center' }]}>
+                <ActivityIndicator size="large" color={textColor} />
+            </View>
+        );
+    }
+
+    // Profile not found - show loading while redirecting
+    if (!userProfile) {
         return (
             <View style={[styles.container, { backgroundColor: background, justifyContent: 'center', alignItems: 'center' }]}>
                 <ActivityIndicator size="large" color={textColor} />

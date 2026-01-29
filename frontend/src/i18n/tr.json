@@ -285,7 +285,8 @@
       "Aralık"
     ],
     "noMessages": "Henüz mesaj yok",
-    "noConversations": "Henüz sohbet yok"
+    "noConversations": "Henüz sohbet yok",
+    "newMessages": "Yeni mesajlar"
   },
   "messageSheet": {
     "title": "Mesaj Gönder",

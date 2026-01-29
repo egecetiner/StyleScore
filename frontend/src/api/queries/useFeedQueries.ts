@@ -126,6 +126,26 @@ export function useFeedItems(data: ReturnType<typeof useDiscoverFeed>['data']): 
 export function useInvalidateFeed() {
     const queryClient = useQueryClient();
 
+    const removePollFromFeed = useCallback((pollId: string | number) => {
+        // Get all discover feed query keys
+        const queryKey = [...queryKeys.polls.feed(), 'discover'];
+
+        // Update all matching queries to remove the poll
+        queryClient.setQueriesData({ queryKey }, (oldData: any) => {
+            if (!oldData?.pages) return oldData;
+
+            return {
+                ...oldData,
+                pages: oldData.pages.map((page: any) => ({
+                    ...page,
+                    data: page.data.filter((item: any) =>
+                        String(item.id) !== String(pollId)
+                    ),
+                })),
+            };
+        });
+    }, [queryClient]);
+
     return {
         invalidateDiscoverFeed: () => {
             queryClient.invalidateQueries({ queryKey: [...queryKeys.polls.feed(), 'discover'] });
@@ -133,6 +153,7 @@ export function useInvalidateFeed() {
         invalidateAllFeeds: () => {
             queryClient.invalidateQueries({ queryKey: queryKeys.polls.feed() });
         },
+        removePollFromFeed,
     };
 }
 

@@ -298,7 +298,7 @@ export default function PollsComponent() {
         translateY={stickyProgressLineTranslateY}
         opacity={stickyProgressLineOpacity}
       />
-      {(isManualRefreshing || isRefetching) && (
+      {(isManualRefreshing) && (
         <View
           style={{
             position: 'absolute',
@@ -350,7 +350,7 @@ export default function PollsComponent() {
           }
           refreshControl={
             <RefreshControl
-              refreshing={isManualRefreshing || isRefetching}
+              refreshing={isManualRefreshing}
               onRefresh={handleRefresh}
             />
           }

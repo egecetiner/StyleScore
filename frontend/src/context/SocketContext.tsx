@@ -11,7 +11,6 @@ interface SocketContextType {
     isConnected: boolean;
     sendMessage: (receiverId: string, content: string, tempId?: string) => void;
     markAsRead: (senderId: string) => void;
-    setTyping: (receiverId: string, isTyping: boolean) => void;
 }
 
 const SocketContext = createContext<SocketContextType | undefined>(undefined);
@@ -112,6 +111,9 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                         messageIds: [message.id]
                     });
 
+                    // Emit event for messages screen to show new message button
+                    DeviceEventEmitter.emit('chat:newMessage', { senderId: message.senderId });
+
                     queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
                     queryClient.invalidateQueries({ queryKey: queryKeys.chat.unreadCount() });
                     queryClient.invalidateQueries({ queryKey: queryKeys.chat.all });
@@ -138,10 +140,6 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                             };
                         }
                     );
-                });
-
-                newSocket.on('chat:typing', (data: any) => {
-                    console.log('Typing indicator:', data);
                 });
 
                 newSocket.on('chat:read', (data: { readerId: string }) => {
@@ -176,22 +174,6 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                     queryClient.invalidateQueries({ queryKey: queryKeys.chat.unreadCount() });
                     // Emit custom event for messages screen to handle navigation
                     DeviceEventEmitter.emit('chat:blocked', data);
-                });
-
-                // Handle user deleted notification (triggered when a user you interact with deletes their account)
-                newSocket.on('user:deleted', (data: { deletedUserId: string }) => {
-                    console.log('User deleted their account:', data.deletedUserId);
-                    // Invalidate chat data
-                    queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
-                    queryClient.invalidateQueries({ queryKey: queryKeys.chat.unreadCount() });
-                    // Invalidate follow lists (follower/following counts changed)
-                    queryClient.invalidateQueries({ queryKey: queryKeys.follows.all });
-                    // Invalidate current user profile (follower/following counts)
-                    queryClient.invalidateQueries({ queryKey: queryKeys.user.profile() });
-                    // Remove deleted user's cached profile
-                    queryClient.removeQueries({ queryKey: queryKeys.user.byId(data.deletedUserId) });
-                    // Emit custom event for navigation handling
-                    DeviceEventEmitter.emit('user:deleted', data);
                 });
 
             } catch (error) {
@@ -248,19 +230,12 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         queryClient.invalidateQueries({ queryKey: queryKeys.chat.unreadCount() });
     }, [queryClient]);
 
-    // Set typing indicator
-    const setTyping = useCallback((receiverId: string, isTyping: boolean) => {
-        if (!socketRef.current?.connected) return;
-        socketRef.current.emit('chat:typing', { receiverId, isTyping });
-    }, []);
-
     return (
         <SocketContext.Provider value={{
             socket,
             isConnected,
             sendMessage,
             markAsRead,
-            setTyping,
         }}>
             {children}
         </SocketContext.Provider>

@@ -285,7 +285,8 @@
       "December"
     ],
     "noMessages": "No messages yet",
-    "noConversations": "No conversations yet"
+    "noConversations": "No conversations yet",
+    "newMessages": "New messages"
   },
   "messageSheet": {
     "title": "Send Message",

@@ -74,43 +74,8 @@ export async function userRoutes(fastify: FastifyInstance): Promise<void> {
         async (request, reply) => {
             const userId = request.user!.uid;
 
-            // Get affected users before deletion (followers, following, conversation partners)
-            const [followers, following, conversations] = await Promise.all([
-                prisma.follow.findMany({
-                    where: { followingId: userId },
-                    select: { followerId: true }
-                }),
-                prisma.follow.findMany({
-                    where: { followerId: userId },
-                    select: { followingId: true }
-                }),
-                prisma.conversation.findMany({
-                    where: {
-                        OR: [
-                            { participantA: userId },
-                            { participantB: userId }
-                        ]
-                    }
-                })
-            ]);
-
             // Delete the user
             await userService.deleteUser(userId);
-
-            // Notify affected users via socket
-            if (fastify.io) {
-                const affectedUserIds = new Set([
-                    ...followers.map(f => f.followerId),
-                    ...following.map(f => f.followingId),
-                    ...conversations.map(c => c.participantA === userId ? c.participantB : c.participantA)
-                ]);
-
-                for (const affectedUserId of affectedUserIds) {
-                    fastify.io.to(`user:${affectedUserId}`).emit('user:deleted', {
-                        deletedUserId: userId
-                    });
-                }
-            }
 
             return reply.send({ success: true, message: 'User deleted' });
         }

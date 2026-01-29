@@ -30,6 +30,7 @@ export function useFollowers(userId: string | undefined, pageSize = 20) {
         enabled: !!userId,
         staleTime: 30 * 1000, // 30 seconds - keep fresh for better UX
         gcTime: 5 * 60 * 1000, // 5 minutes
+        refetchOnMount: 'always', // Always refetch to get accurate follow status after block/unblock
     });
 }
 
@@ -48,6 +49,7 @@ export function useFollowing(userId: string | undefined, pageSize = 20) {
         enabled: !!userId,
         staleTime: 30 * 1000, // 30 seconds - keep fresh for better UX
         gcTime: 5 * 60 * 1000, // 5 minutes
+        refetchOnMount: 'always', // Always refetch to get accurate follow status after block/unblock
     });
 }
 
@@ -265,12 +267,19 @@ export function getAllUsersFromInfiniteData(
 export function useInvalidateFollows() {
     const queryClient = useQueryClient();
 
-    return (userId?: string) => {
-        if (userId) {
-            queryClient.invalidateQueries({ queryKey: queryKeys.follows.followers(userId) });
-            queryClient.invalidateQueries({ queryKey: queryKeys.follows.following(userId) });
-        } else {
-            queryClient.invalidateQueries({ queryKey: queryKeys.follows.all });
-        }
+    return {
+        invalidateFollows: (userId?: string) => {
+            if (userId) {
+                queryClient.invalidateQueries({ queryKey: queryKeys.follows.followers(userId) });
+                queryClient.invalidateQueries({ queryKey: queryKeys.follows.following(userId) });
+            } else {
+                queryClient.invalidateQueries({ queryKey: queryKeys.follows.all });
+            }
+        },
+        refetchUserProfile: (userId: string) => {
+            // Force immediate refetch of user profile to update follower/following counts
+            queryClient.refetchQueries({ queryKey: queryKeys.user.byId(userId) });
+            queryClient.refetchQueries({ queryKey: queryKeys.user.profile() });
+        },
     };
 }

@@ -13,10 +13,6 @@ interface SendMessagePayload {
     tempId?: string; // Client-side ID for optimistic UI
 }
 
-interface TypingPayload {
-    receiverId: string;
-    isTyping: boolean;
-}
 
 export function chatHandler(io: Server, socket: AuthenticatedSocket): void {
     const userId = socket.userId;
@@ -162,29 +158,6 @@ export function chatHandler(io: Server, socket: AuthenticatedSocket): void {
         }
     });
 
-    // Typing indicator
-    socket.on('chat:typing', async (payload: TypingPayload) => {
-        try {
-            const { receiverId, isTyping } = payload;
-            const conversationId = getConversationId(userId, receiverId);
-
-            // Store typing status in Redis with short TTL
-            if (isTyping) {
-                await redis.set(RedisKeys.typing(conversationId), userId, 'EX', 5);
-            } else {
-                await redis.del(RedisKeys.typing(conversationId));
-            }
-
-            // Emit to receiver
-            io.to(`user:${receiverId}`).emit('chat:typing', {
-                userId,
-                isTyping,
-            });
-        } catch (error) {
-            logger.error({ err: error }, 'Error with typing indicator');
-        }
-    });
-
     // Mark messages as read
     socket.on('chat:read', async (payload: { senderId: string }) => {
         try {
@@ -235,41 +208,6 @@ export function chatHandler(io: Server, socket: AuthenticatedSocket): void {
         }
     });
 
-    // Get conversation history
-    socket.on('chat:history', async (payload: { partnerId: string; cursor?: string; limit?: number }, ack) => {
-        try {
-            const { partnerId, cursor, limit = 50 } = payload;
-
-            const messages = await prisma.message.findMany({
-                where: {
-                    OR: [
-                        { senderId: userId, receiverId: partnerId },
-                        { senderId: partnerId, receiverId: userId },
-                    ],
-                },
-                orderBy: { createdAt: 'desc' },
-                take: limit + 1,
-                ...(cursor && {
-                    cursor: { id: cursor },
-                    skip: 1,
-                }),
-            });
-
-            const hasMore = messages.length > limit;
-            const items = hasMore ? messages.slice(0, -1) : messages;
-
-            ack?.({
-                success: true,
-                data: {
-                    messages: items.reverse(), // Oldest first
-                    nextCursor: hasMore ? items[items.length - 1].id : null,
-                },
-            });
-        } catch (error) {
-            logger.error({ err: error }, 'Error fetching chat history');
-            ack?.({ success: false, error: 'Failed to fetch history' });
-        }
-    });
     // Enter chat room (mark as present)
     socket.on('chat:enter', async (payload: { conversationId: string }) => {
         try {
