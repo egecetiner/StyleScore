@@ -24,6 +24,7 @@ import ProfileTabBar from "./ProfileTabBar";
 import BadgesList from "../Badges/BadgesList";
 import ProfileFeedList from "../ProfileFeedList";
 import { useAuthContext } from "@/context/AuthContext";
+import { useAppContext } from "@/context/AppContext";
 import { usePostHog } from "posthog-react-native";
 
 export default function ProfileComponent() {
@@ -41,10 +42,13 @@ export default function ProfileComponent() {
   ]);
 
   const { user, userData } = useAuthContext();
+  const { profileViewMode, setProfileViewMode } = useAppContext();
   const posthog = usePostHog();
 
-  // View mode state for grid/feed toggle
-  const [viewMode, setViewMode] = useState<"grid" | "feed">("grid");
+  // Use context viewMode
+  const viewMode = profileViewMode;
+  const setViewMode = setProfileViewMode;
+
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   // Separate states for different lists to avoid overwriting
   const [outfitPolls, setOutfitPolls] = useState<Poll[]>([]);

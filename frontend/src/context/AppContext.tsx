@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, ReactNode, useRef, RefObject, useEffect } from "react";
+import { createContext, useContext, useState, ReactNode, useRef, RefObject, useEffect, useCallback } from "react";
 
 interface AppContextType {
   flatListRef: RefObject<any | null>;
@@ -6,6 +6,10 @@ interface AppContextType {
   incrementVoteCount: () => void;
   decrementVoteCount: () => void;
   setVoteCount: (count: number) => void;
+  // Profile view mode
+  profileViewMode: "grid" | "feed";
+  setProfileViewMode: (mode: "grid" | "feed") => void;
+  resetProfileToGrid: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -15,6 +19,7 @@ import { useAuthContext } from "./AuthContext";
 export const AppProvider = ({ children }: { children: ReactNode }) => {
   const flatListRef = useRef<any | null>(null);
   const [voteCount, setVoteCount] = useState(0);
+  const [profileViewMode, setProfileViewMode] = useState<"grid" | "feed">("grid");
   const { userData } = useAuthContext();
 
   // Sync with backend user data when it loads
@@ -40,8 +45,21 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
+  const resetProfileToGrid = useCallback(() => {
+    setProfileViewMode("grid");
+  }, []);
+
   return (
-    <AppContext.Provider value={{ flatListRef, voteCount, incrementVoteCount, decrementVoteCount, setVoteCount }}>
+    <AppContext.Provider value={{
+      flatListRef,
+      voteCount,
+      incrementVoteCount,
+      decrementVoteCount,
+      setVoteCount,
+      profileViewMode,
+      setProfileViewMode,
+      resetProfileToGrid,
+    }}>
       {children}
     </AppContext.Provider>
   );

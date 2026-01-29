@@ -23,7 +23,7 @@ import { resetToPath } from "@/utils/helpers/navigationDispatch";
 
 export default function TabLayout() {
   const textColor = useThemeColor("text");
-  const { flatListRef } = useAppContext();
+  const { flatListRef, resetProfileToGrid } = useAppContext();
   const backgroundColor = useThemeColor("background");
 
   const borderColor = useThemeColor("borderColor");
@@ -159,6 +159,12 @@ export default function TabLayout() {
               textColor={textColor}
             />
           ),
+        }}
+        listeners={{
+          tabPress: () => {
+            // Reset profile to grid view when tab is pressed
+            resetProfileToGrid();
+          },
         }}
       />
     </Tabs>
