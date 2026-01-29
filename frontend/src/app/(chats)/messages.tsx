@@ -97,6 +97,20 @@ export default function Messages() {
     };
   }, [otherUserId, t, showToast]);
 
+  // Listen for user deleted event - if deleted user is the person we're chatting with, exit immediately
+  useEffect(() => {
+    const subscription = DeviceEventEmitter.addListener('user:deleted', (data: { deletedUserId: string }) => {
+      if (data.deletedUserId === otherUserId) {
+        router.back();
+        showToast(t("profileNotFound"), { variant: "error" });
+      }
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, [otherUserId, t, showToast]);
+
   // Get the other user's ID from messages or params
   const otherUserIdFromMessages = useMemo(() => {
     if (otherUserId) return otherUserId;

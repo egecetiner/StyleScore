@@ -292,7 +292,7 @@
     "placeholder": "Ne söylemek istersin?",
     "send": "Gönder",
     "sentTitle": "Mesaj Gönderildi!",
-    "sentDescription": "Mesajınız başarıyla gönderildi.",
+    "sentDescription": "Mesajınız gönderildi.",
     "errorTitle": "Hata",
     "errorDescription": "Mesaj gönderilemedi. Lütfen tekrar deneyin."
   },

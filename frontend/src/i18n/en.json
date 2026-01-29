@@ -292,7 +292,7 @@
     "placeholder": "What would you like to say?",
     "send": "Send",
     "sentTitle": "Message Sent!",
-    "sentDescription": "Your message has been successfully sent.",
+    "sentDescription": "Your message has been sent.",
     "errorTitle": "Error",
     "errorDescription": "Failed to send message. Please try again."
   },
