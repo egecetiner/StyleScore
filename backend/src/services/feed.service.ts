@@ -479,6 +479,18 @@ export async function blockUser(blockerId: string, blockedId: string): Promise<v
             update: {},
         });
 
+        // Check existing follow relationships before deleting
+        const blockerFollowsBlocked = await tx.follow.findUnique({
+            where: {
+                followerId_followingId: { followerId: blockerId, followingId: blockedId },
+            },
+        });
+        const blockedFollowsBlocker = await tx.follow.findUnique({
+            where: {
+                followerId_followingId: { followerId: blockedId, followingId: blockerId },
+            },
+        });
+
         // Remove any existing follow relationships
         await tx.follow.deleteMany({
             where: {
@@ -486,6 +498,52 @@ export async function blockUser(blockerId: string, blockedId: string): Promise<v
                     { followerId: blockerId, followingId: blockedId },
                     { followerId: blockedId, followingId: blockerId },
                 ],
+            },
+        });
+
+        // Update follow counts if blocker was following blocked
+        if (blockerFollowsBlocked) {
+            await tx.user.update({
+                where: { id: blockerId },
+                data: { followingCount: { decrement: 1 } },
+            });
+            await tx.user.update({
+                where: { id: blockedId },
+                data: { followersCount: { decrement: 1 } },
+            });
+        }
+
+        // Update follow counts if blocked was following blocker
+        if (blockedFollowsBlocker) {
+            await tx.user.update({
+                where: { id: blockedId },
+                data: { followingCount: { decrement: 1 } },
+            });
+            await tx.user.update({
+                where: { id: blockerId },
+                data: { followersCount: { decrement: 1 } },
+            });
+        }
+
+        // Hard delete conversation between the two users
+        // Conversation uses normalized participant order (smaller ID first)
+        const [participantA, participantB] = [blockerId, blockedId].sort();
+
+        // First delete all messages in the conversation
+        await tx.message.deleteMany({
+            where: {
+                OR: [
+                    { senderId: blockerId, receiverId: blockedId },
+                    { senderId: blockedId, receiverId: blockerId },
+                ],
+            },
+        });
+
+        // Then delete the conversation
+        await tx.conversation.deleteMany({
+            where: {
+                participantA,
+                participantB,
             },
         });
     });
@@ -522,9 +580,23 @@ export async function isBlocked(userId: string, targetId: string): Promise<boole
 }
 
 /**
+ * Check if viewer is blocked BY the target (one-way check)
+ * Used for profile viewing - you can view someone you blocked, but not someone who blocked you
+ */
+export async function isBlockedBy(viewerId: string, targetId: string): Promise<boolean> {
+    const block = await prisma.block.findFirst({
+        where: {
+            blockerId: targetId,
+            blockedId: viewerId,
+        },
+    });
+    return !!block;
+}
+
+/**
  * Get blocked users list
  */
-export async function getBlockedUsers(userId: string): Promise<{ id: string; username: string; avatarUrl: string | null }[]> {
+export async function getBlockedUsers(userId: string): Promise<{ id: string; username: string; avatarUrl: string | null; bio: string | null }[]> {
     const blocks = await prisma.block.findMany({
         where: { blockerId: userId },
         select: { blockedId: true },
@@ -535,7 +607,7 @@ export async function getBlockedUsers(userId: string): Promise<{ id: string; use
 
     const users = await prisma.user.findMany({
         where: { id: { in: blockedIds } },
-        select: { id: true, username: true, avatarUrl: true },
+        select: { id: true, username: true, avatarUrl: true, bio: true },
     });
 
     return users;

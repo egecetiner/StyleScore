@@ -13,6 +13,7 @@ import TermsPolicy from "@/assets/icons/terms-policy.svg";
 import TermsPolicyDark from "@/assets/icons/terms-policy-dark.svg";
 import LanguageIcon from "@/assets/icons/language.svg";
 import ChangePasswordIcon from "@/assets/icons/change-password.svg";
+import BlockIcon from "@/assets/icons/block.svg";
 
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useThemeContext } from "@/context/ThemeContext";
@@ -24,6 +25,7 @@ import CustomBottomSheet from "@/components/CustomBottomSheet";
 import { SelectableList } from "@/components/SelectableList";
 import { ChangePasswordSheet } from "@/components/ChangePasswordSheet";
 import { DeleteAccountSheet } from "@/components/DeleteAccountSheet";
+import BlockedUsersContent from "@/components/Polls/BottomSheetContents/BlockedUsersContent";
 import GenericButton from "@/components/GenericButton";
 
 import { languages } from "@/utils/scripts/localization";
@@ -39,6 +41,7 @@ export enum SheetStep {
   changeLanguage,
   deleteAccount,
   deleteAccountReauth,
+  blockedUsers,
 }
 
 const SettingsComponent = () => {
@@ -123,14 +126,21 @@ const SettingsComponent = () => {
 
       case SheetStep.changeLanguage:
         return (
-          <SelectableList
-            items={languages}
-            toggleSelection={async (item: any) => {
-              await AsyncStorage.setItem("language", item.value);
-              i18n.changeLanguage(item.value);
-              handleDismiss();
-            }}
-          />
+          <View style={{ flex: 1 }}>
+            <View style={[styles.headerContainer, { borderColor }]}>
+              <Text style={[styles.headerText, { color: textColor }]}>
+                {t("changeLanguage")}
+              </Text>
+            </View>
+            <SelectableList
+              items={languages}
+              toggleSelection={async (item: any) => {
+                await AsyncStorage.setItem("language", item.value);
+                i18n.changeLanguage(item.value);
+                handleDismiss();
+              }}
+            />
+          </View>
         );
 
       case SheetStep.deleteAccount:
@@ -154,6 +164,9 @@ const SettingsComponent = () => {
           />
         );
 
+      case SheetStep.blockedUsers:
+        return <BlockedUsersContent handleDismiss={handleDismiss} />;
+
       default:
         return null;
     }
@@ -174,6 +187,11 @@ const SettingsComponent = () => {
       title: t("termsPolicy"),
       icon: isDarkMode ? <TermsPolicyDark /> : <TermsPolicy />,
       onPress: () => { },
+    },
+    {
+      title: t("blockedUsers"),
+      icon: <BlockIcon color={textColor} />,
+      onPress: () => openSheet(SheetStep.blockedUsers),
     },
     {
       title: t("logout"),

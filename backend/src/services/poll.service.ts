@@ -4,7 +4,7 @@ import { CreatePollInput } from '../types/index.js';
 import { NotFoundError } from '../middleware/errorHandler.js';
 import { trackEvent } from '../utils/analytics.js';
 import { chunkArray } from '../utils/helpers.js';
-import { calculateVotes } from './feed.service.js';
+import { calculateVotes, isBlocked } from './feed.service.js';
 import type { Poll, Media, PollType, PollStatus, Gender, Prisma } from '@prisma/client';
 
 type PollWithMedia = Poll & { media: Media[]; creator: { id: string; username: string; avatarUrl: string | null } };
@@ -516,12 +516,17 @@ export async function getPollById(pollId: string): Promise<PollWithMedia | null>
 
 /**
  * Get polls by user (includes competitions they're participating in)
+ * If viewerId is provided and blocked, only shows COMPETITION polls (exempt from block)
  */
 export async function getPollsByUser(
     userId: string,
+    viewerId?: string,
     cursor?: string,
     limit = 20
 ): Promise<{ polls: PollWithMedia[]; nextCursor: string | null }> {
+    // Check if blocked (either direction)
+    const isBlockedStatus = viewerId ? await isBlocked(viewerId, userId) : false;
+
     // First, get competition poll IDs where user is a participant
     const competitionEntries = await prisma.competitionEntry.findMany({
         where: { userId, hasLeft: false },
@@ -529,8 +534,16 @@ export async function getPollsByUser(
     });
     const competitionPollIds = competitionEntries.map(e => e.pollId);
 
-    const polls = await prisma.poll.findMany({
-        where: {
+    // Build where clause based on block status
+    let whereClause: any;
+    if (isBlockedStatus) {
+        // If blocked, only show competition polls (exempt from block)
+        whereClause = {
+            type: 'COMPETITION',
+            id: { in: competitionPollIds },
+        };
+    } else {
+        whereClause = {
             OR: [
                 { creatorId: userId },
                 // Also include competitions where user is a participant
@@ -539,7 +552,11 @@ export async function getPollsByUser(
                     id: { in: competitionPollIds },
                 },
             ],
-        },
+        };
+    }
+
+    const polls = await prisma.poll.findMany({
+        where: whereClause,
         include: {
             media: { orderBy: { order: 'asc' } },
             creator: {

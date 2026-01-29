@@ -1,11 +1,11 @@
-import { View, Text, StyleSheet, useWindowDimensions, ActivityIndicator } from "react-native";
+import { View, Text, StyleSheet, useWindowDimensions, ActivityIndicator, TouchableOpacity } from "react-native";
 import Hamburger from "@/assets/icons/hamburger.svg";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { router } from "expo-router";
 import { userData, pollData } from "@/utils/mockData";
 import GridPoll from "@/components/Polls/GridPoll";
 import { TabView } from "react-native-tab-view";
-import { useCallback, useRef, useState, useMemo } from "react";
+import { useCallback, useRef, useState, useMemo, useEffect } from "react";
 import TrophyIcon from "@/assets/icons/trophy.svg";
 import GridIcon from "@/assets/icons/grid.svg";
 import TrophyFilledIcon from "@/assets/icons/trophy-fill.svg";
@@ -23,6 +23,8 @@ import { useTranslation } from "react-i18next";
 import ProfileFeedList from "../ProfileFeedList";
 import { usePostHog } from "posthog-react-native";
 import { useUserProfileById } from "@/api/queries/useUserQueries";
+import { useToast } from "@/context/ToastContext";
+import { useBlockStatus } from "@/api/queries/useBlockQueries";
 
 interface Props {
     userId?: string;
@@ -32,6 +34,7 @@ export default function OtherProfileComponent({ userId }: Props) {
     const { t } = useTranslation();
     const textColor = useThemeColor("text");
     const background = useThemeColor("background");
+    const { showToast } = useToast();
 
     const layout = useWindowDimensions();
 
@@ -44,6 +47,9 @@ export default function OtherProfileComponent({ userId }: Props) {
 
     // Fetch user profile data
     const { data: userProfile, isLoading: isProfileLoading } = useUserProfileById(userId);
+
+    // Check if current user has blocked this profile
+    const { data: isBlocked } = useBlockStatus(userId);
 
     const handleIndexChange = useCallback((index: number) => {
         setIndex(index);
@@ -110,6 +116,8 @@ export default function OtherProfileComponent({ userId }: Props) {
                     <SettingsContent
                         type={BottomSheetSettingsType.Profile}
                         handleDismiss={handleDismiss}
+                        userId={userId}
+                        isBlocked={isBlocked}
                     />
                 );
 
@@ -172,7 +180,25 @@ export default function OtherProfileComponent({ userId }: Props) {
     // Store fetched polls for the feed view
     const [fetchedPolls, setFetchedPolls] = useState<Poll[]>([]);
 
+    // Handle blocked profile - show toast and navigate back
+    useEffect(() => {
+        if ((userProfile as any)?.isBlocked) {
+            showToast(t("profileNotFound"), { variant: "error" });
+            router.back();
+        }
+    }, [userProfile, t, showToast]);
+
+    // Loading state
     if (isProfileLoading) {
+        return (
+            <View style={[styles.container, { backgroundColor: background, justifyContent: 'center', alignItems: 'center' }]}>
+                <ActivityIndicator size="large" color={textColor} />
+            </View>
+        );
+    }
+
+    // Don't render anything while redirecting blocked profile
+    if ((userProfile as any)?.isBlocked) {
         return (
             <View style={[styles.container, { backgroundColor: background, justifyContent: 'center', alignItems: 'center' }]}>
                 <ActivityIndicator size="large" color={textColor} />
@@ -279,6 +305,29 @@ const styles = StyleSheet.create({
         marginLeft: 21,
         marginBottom: 10,
         fontFamily: "ibmplexsans-regular",
+        fontSize: 16,
+    },
+    blockedContainer: {
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center",
+        paddingHorizontal: 40,
+    },
+    blockedText: {
+        fontFamily: "sen-bold",
+        fontSize: 18,
+        textAlign: "center",
+        marginBottom: 20,
+    },
+    backButton: {
+        backgroundColor: "#7C3AED",
+        paddingHorizontal: 24,
+        paddingVertical: 12,
+        borderRadius: 8,
+    },
+    backButtonText: {
+        color: "#fff",
+        fontFamily: "sen-bold",
         fontSize: 16,
     },
 });

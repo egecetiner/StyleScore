@@ -55,14 +55,21 @@ export async function feedRoutes(fastify: FastifyInstance): Promise<void> {
 
     // ============ BLOCK ROUTES ============
 
-    // Block a user
     fastify.post(
         '/block/:userId',
         { preHandler: [authMiddleware] },
         async (request, reply) => {
             const { userId } = request.params as { userId: string };
+            const blockerId = request.user!.uid;
 
-            await feedService.blockUser(request.user!.uid, userId);
+            await feedService.blockUser(blockerId, userId);
+
+            // Notify blocked user - they should exit any conversation with blocker and refresh chat data
+            if (fastify.io) {
+                fastify.io.to(`user:${userId}`).emit('chat:blocked', {
+                    blockerUserId: blockerId,
+                });
+            }
 
             return reply.send({
                 success: true,

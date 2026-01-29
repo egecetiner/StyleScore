@@ -12,8 +12,10 @@ import {
   Pressable,
   FlatList,
   ActivityIndicator,
+  DeviceEventEmitter,
 } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, router } from "expo-router";
+import { useToast } from "@/context/ToastContext";
 import {
   BottomSheetBackdrop,
   BottomSheetModal,
@@ -39,6 +41,7 @@ export default function Messages() {
   const { userData } = useAuthContext();
   const { markAsRead } = useSocket();
   const { invalidateConversations } = useInvalidateChat();
+  const { showToast } = useToast();
 
   const backgroundColor = useThemeColor("background");
   const buttonBackground = useThemeColor("buttonInsideInput");
@@ -54,7 +57,7 @@ export default function Messages() {
   const [messageSettings, setMessageSettings] = useState<any>(undefined);
   const insets = useSafeAreaInsets();
 
-  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useMessages(conversationId);
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage, error } = useMessages(conversationId);
   const sendMessageMutation = useSendMessage();
 
   const messages = useMemo(() => {
@@ -71,6 +74,28 @@ export default function Messages() {
     // Reverse for inverted FlatList (newest at bottom)
     return [...allMessages].reverse();
   }, [data]);
+
+  // Handle error (403 blocked, etc.) - navigate back first, then show toast
+  useEffect(() => {
+    if (error) {
+      router.back();
+      showToast(t("profileNotFound"), { variant: "error" });
+    }
+  }, [error, t]);
+
+  // Listen for socket blocked event - if blocker is the person we're chatting with, exit immediately
+  useEffect(() => {
+    const subscription = DeviceEventEmitter.addListener('chat:blocked', (data: { blockerUserId: string }) => {
+      if (data.blockerUserId === otherUserId) {
+        router.back();
+        showToast(t("profileNotFound"), { variant: "error" });
+      }
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, [otherUserId, t, showToast]);
 
   // Get the other user's ID from messages or params
   const otherUserIdFromMessages = useMemo(() => {

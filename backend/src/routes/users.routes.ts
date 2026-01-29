@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { authMiddleware, optionalAuthMiddleware } from '../middleware/auth.js';
 import * as userService from '../services/user.service.js';
+import * as feedService from '../services/feed.service.js';
 import { createUserSchema, updateUserSchema, usernameParamSchema, idParamSchema } from '../types/schemas.js';
 import { validateBody, validateParams } from '../middleware/validate.js';
 import { RateLimits } from '../middleware/rateLimiter.js';
@@ -89,6 +90,23 @@ export async function userRoutes(fastify: FastifyInstance): Promise<void> {
                 return reply.status(404).send({ success: false, error: 'User not found' });
             }
 
+            // Check if target user has blocked the viewer
+            if (viewerId && viewerId !== user.id) {
+                const blocked = await feedService.isBlockedBy(viewerId, user.id);
+                if (blocked) {
+                    // Return limited profile info with blocked flag
+                    return reply.send({
+                        success: true,
+                        data: {
+                            id: user.id,
+                            username: user.username,
+                            avatarUrl: user.avatarUrl,
+                            isBlocked: true,
+                        },
+                    });
+                }
+            }
+
             // Get profile with follow status if viewer is logged in
             const profile = viewerId ? await userService.getUserProfile(user.id, viewerId) : user;
 
@@ -103,6 +121,28 @@ export async function userRoutes(fastify: FastifyInstance): Promise<void> {
         async (request, reply) => {
             const { id } = request.params as { id: string };
             const viewerId = request.user?.uid;
+
+            // Check if target user has blocked the viewer
+            if (viewerId && viewerId !== id) {
+                const blocked = await feedService.isBlockedBy(viewerId, id);
+                if (blocked) {
+                    // Get basic user info for blocked response
+                    const basicUser = await userService.getUserById(id);
+                    if (!basicUser) {
+                        return reply.status(404).send({ success: false, error: 'User not found' });
+                    }
+                    // Return limited profile info with blocked flag
+                    return reply.send({
+                        success: true,
+                        data: {
+                            id: basicUser.id,
+                            username: basicUser.username,
+                            avatarUrl: basicUser.avatarUrl,
+                            isBlocked: true,
+                        },
+                    });
+                }
+            }
 
             const user = await userService.getUserProfile(id, viewerId);
 

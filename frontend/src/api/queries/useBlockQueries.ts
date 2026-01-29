@@ -23,6 +23,7 @@ export function useBlockedUsers() {
         queryKey: blockQueryKeys.list(),
         queryFn: getBlockedUsers,
         staleTime: 5 * 60 * 1000, // 5 minutes
+        refetchOnMount: 'always', // Always refetch when component mounts (bottom sheet opens)
     });
 }
 
@@ -50,7 +51,7 @@ export function useBlockUser() {
     return useMutation({
         mutationFn: (userId: string) => blockUser(userId),
         onSuccess: (_, blockedUserId) => {
-            // Invalidate blocked list
+            // Invalidate blocked list so newly blocked users appear
             queryClient.invalidateQueries({ queryKey: blockQueryKeys.list() });
             // Update block status cache
             queryClient.setQueryData(blockQueryKeys.status(blockedUserId), true);
@@ -60,6 +61,11 @@ export function useBlockUser() {
             queryClient.invalidateQueries({ queryKey: queryKeys.polls.feed() });
             // Invalidate blocked user's profile
             queryClient.invalidateQueries({ queryKey: queryKeys.user.byId(blockedUserId) });
+            // Invalidate current user's profile to update follower/following counts
+            queryClient.invalidateQueries({ queryKey: queryKeys.user.profile() });
+            // Invalidate chat conversations and unread count (blocking deletes conversation)
+            queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
+            queryClient.invalidateQueries({ queryKey: queryKeys.chat.unreadCount() });
         },
     });
 }
@@ -73,12 +79,12 @@ export function useUnblockUser() {
     return useMutation({
         mutationFn: (userId: string) => unblockUser(userId),
         onSuccess: (_, unblockedUserId) => {
-            // Invalidate blocked list
-            queryClient.invalidateQueries({ queryKey: blockQueryKeys.list() });
             // Update block status cache
             queryClient.setQueryData(blockQueryKeys.status(unblockedUserId), false);
             // Invalidate discover feed to potentially show unblocked user's polls
             queryClient.invalidateQueries({ queryKey: queryKeys.polls.feed() });
+            // Invalidate unblocked user's profile so it refetches without isBlocked flag
+            queryClient.invalidateQueries({ queryKey: queryKeys.user.byId(unblockedUserId) });
         },
     });
 }

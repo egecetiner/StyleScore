@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, ReactNode, useCallback, useRef } from 'react';
+import { DeviceEventEmitter } from 'react-native';
 import { io, Socket } from 'socket.io-client';
 import { getAuth, getIdToken } from '@react-native-firebase/auth';
 import { useQueryClient } from '@tanstack/react-query';
@@ -165,6 +166,16 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                     );
                     // Also invalidate conversations to update unreadCount
                     queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
+                });
+
+                // Handle blocked notification (triggered when someone blocks you)
+                newSocket.on('chat:blocked', (data: { blockerUserId: string }) => {
+                    console.log('You were blocked by:', data.blockerUserId);
+                    // Invalidate chat data
+                    queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
+                    queryClient.invalidateQueries({ queryKey: queryKeys.chat.unreadCount() });
+                    // Emit custom event for messages screen to handle navigation
+                    DeviceEventEmitter.emit('chat:blocked', data);
                 });
 
             } catch (error) {

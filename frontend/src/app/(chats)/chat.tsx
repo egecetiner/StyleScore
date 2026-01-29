@@ -25,6 +25,7 @@ import { BottomSheetSettingsType } from "@/utils/types";
 import { useConversations, getAllConversations, useInvalidateChat } from "@/api/queries/useChatQueries";
 import { Conversation, deleteConversation } from "@/api/client";
 import BlankProfile from "@/assets/images/blank-profile.png";
+import { useBlockStatus } from "@/api/queries/useBlockQueries";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
@@ -36,14 +37,17 @@ export default function Chat() {
   const bottomSheetBackground = useThemeColor("bottomSheetBackground");
   const chatRef = useRef<BottomSheetModal>(null);
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
+  const [selectedPartnerId, setSelectedPartnerId] = useState<string | null>(null);
 
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useConversations();
   const conversations = useMemo(() => getAllConversations(data), [data]);
   const { invalidateConversations } = useInvalidateChat();
+  const { data: isPartnerBlocked } = useBlockStatus(selectedPartnerId || undefined);
 
   const handleDismissReport = () => {
     chatRef.current?.dismiss();
     setSelectedConversationId(null);
+    setSelectedPartnerId(null);
   };
 
   const handleDeleteConversation = async (id: string) => {
@@ -102,6 +106,7 @@ export default function Chat() {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
           }
           setSelectedConversationId(item.id);
+          setSelectedPartnerId(item.otherUser.id);
           chatRef.current?.present();
         }}
         onPress={() => {
@@ -255,6 +260,8 @@ export default function Chat() {
               handleDismiss={handleDismissReport}
               type={BottomSheetSettingsType.Chat}
               conversationId={selectedConversationId || undefined}
+              chatPartnerId={selectedPartnerId || undefined}
+              isBlocked={isPartnerBlocked}
               onDelete={handleDeleteConversation}
             />
           }

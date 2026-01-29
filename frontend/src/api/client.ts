@@ -896,6 +896,9 @@ export interface BlockedUser {
  */
 export const blockUser = async (userId: string): Promise<void> => {
     const headers = await getHeaders();
+    // Fastify throws error if Content-Type is application/json but body is empty
+    delete (headers as any)['Content-Type'];
+
     const response = await fetch(`${API_URL}/feed/block/${userId}`, {
         method: 'POST',
         headers,
@@ -912,6 +915,9 @@ export const blockUser = async (userId: string): Promise<void> => {
  */
 export const unblockUser = async (userId: string): Promise<void> => {
     const headers = await getHeaders();
+    // Fastify throws error if Content-Type is application/json but body is empty
+    delete (headers as any)['Content-Type'];
+
     const response = await fetch(`${API_URL}/feed/block/${userId}`, {
         method: 'DELETE',
         headers,

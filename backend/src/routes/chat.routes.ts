@@ -6,6 +6,7 @@ import { validateParams, validateQuery } from '../middleware/validate.js';
 import { z } from 'zod';
 import { decodeCursor, encodeCursor } from '../utils/helpers.js';
 import { logger } from '../utils/logger.js';
+import * as feedService from '../services/feed.service.js';
 
 const idParamSchema = z.object({
     id: z.string().min(1),
@@ -264,6 +265,15 @@ export async function chatRoutes(fastify: FastifyInstance): Promise<void> {
                 });
             }
 
+            // Check if either user has blocked the other
+            const blocked = await feedService.isBlocked(currentUserId, otherUserId);
+            if (blocked) {
+                return reply.status(403).send({
+                    success: false,
+                    error: 'Cannot start conversation with this user',
+                });
+            }
+
             // Normalize participant order (smaller ID first)
             const [participantA, participantB] = [currentUserId, otherUserId].sort();
 
@@ -321,6 +331,15 @@ export async function chatRoutes(fastify: FastifyInstance): Promise<void> {
             const receiverId = conversation.participantA === userId
                 ? conversation.participantB
                 : conversation.participantA;
+
+            // Check if either user has blocked the other
+            const blocked = await feedService.isBlocked(userId, receiverId);
+            if (blocked) {
+                return reply.status(403).send({
+                    success: false,
+                    error: 'Cannot send message to this user',
+                });
+            }
 
             // Create message and update conversation
             const [message] = await prisma.$transaction([

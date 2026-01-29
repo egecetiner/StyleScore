@@ -59,7 +59,7 @@ export const SelectableList = memo(<T,>({
             )}
             {item?.icon && (
               <View style={styles.iconContainer}>
-                <GenericIconComponent width={20} height={20} />
+                <GenericIconComponent width={20} height={20} color={item?.iconColor} />
               </View>
             )}
             <Text style={[styles.text, { color: textColor }]}>

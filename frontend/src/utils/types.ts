@@ -22,7 +22,8 @@ export enum BottomSheetType {
   Result = "result",
   PollSettings = "poll-settings",
   ProfileSettings = "profile-settings",
-  GoProfile = "go-profile"
+  GoProfile = "go-profile",
+  BlockedUsers = "blocked-users",
 }
 
 export enum BottomSheetSettingsType {

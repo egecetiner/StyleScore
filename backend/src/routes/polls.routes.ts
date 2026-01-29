@@ -66,7 +66,7 @@ export async function pollRoutes(fastify: FastifyInstance): Promise<void> {
             const { id } = request.params as { id: string };
             const { cursor, limit } = request.query as { cursor?: string; limit?: number };
 
-            const result = await pollService.getPollsByUser(id, cursor, limit);
+            const result = await pollService.getPollsByUser(id, request.user?.uid, cursor, limit);
 
             // If authenticated, check which polls user has voted on
             let pollsWithVoteStatus = result.polls as any[];

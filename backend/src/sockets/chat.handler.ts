@@ -5,6 +5,7 @@ import { redis, RedisKeys } from '../config/redis.js';
 import { logger } from '../utils/logger.js';
 import { getConversationId } from '../utils/helpers.js';
 import { trackEvent } from '../utils/analytics.js';
+import * as feedService from '../services/feed.service.js';
 
 interface SendMessagePayload {
     receiverId: string;
@@ -80,6 +81,12 @@ export function chatHandler(io: Server, socket: AuthenticatedSocket): void {
 
             if (!receiver) {
                 return ack?.({ success: false, error: 'Receiver not found' });
+            }
+
+            // Check if either user has blocked the other
+            const blocked = await feedService.isBlocked(userId, receiverId);
+            if (blocked) {
+                return ack?.({ success: false, error: 'Cannot send message to this user' });
             }
 
             // Create message

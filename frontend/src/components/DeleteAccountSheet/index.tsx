@@ -134,9 +134,8 @@ export const DeleteAccountSheet = ({
             styles.button,
             styles.deleteButtonStyle,
             {
-              backgroundColor: isDeleting || (requiresPassword && !password.trim())
-                ? "#FDA29B"
-                : errorColor,
+              backgroundColor: errorColor,
+              opacity: 0.8,
             },
           ]}
           onPress={handleDelete}

@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from "react-native";
 import { SelectableList } from "../../SelectableList";
 import DeletePollIcon from "@/assets/icons/delete-poll.svg";
 import BlockUserIcon from "@/assets/icons/block.svg";
@@ -19,12 +19,15 @@ import * as Clipboard from "expo-clipboard";
 import { Entypo, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useAuthContext } from "@/context/AuthContext";
 import { useDeletePoll, useUpdatePoll } from "@/api/queries/usePollQueries";
+import { useBlockUser, useUnblockUser } from "@/api/queries/useBlockQueries";
+import { router } from "expo-router";
 
 enum SettingsStep {
   Main,
   Report,
   Thanks,
   Copied,
+  BlockConfirm,
 }
 
 const SettingsContent = ({
@@ -36,6 +39,9 @@ const SettingsContent = ({
   pollItem: initialPollItem,
   onDelete,
   onPollUpdate,
+  userId,
+  chatPartnerId,
+  isBlocked,
 }: {
   handleDismiss?: any;
   commentItem?: any
@@ -45,6 +51,9 @@ const SettingsContent = ({
   type: BottomSheetSettingsType
   onDelete?: (id: string) => void
   onPollUpdate?: (updatedPoll: Poll) => void
+  userId?: string
+  chatPartnerId?: string
+  isBlocked?: boolean
 }) => {
   const { t } = useTranslation();
   const { userData } = useAuthContext();
@@ -52,12 +61,51 @@ const SettingsContent = ({
   const [step, setStep] = useState(SettingsStep.Main);
   const [selectedReasons, setSelectedReasons] = useState([]);
   const textColor = useThemeColor("text");
+  const inputBackground = useThemeColor("inputBackground");
+  const borderColor = useThemeColor("borderColor");
 
   // Keep local copy of poll to update immediately when settings change
   const [pollItem, setPollItem] = useState<Poll | undefined>(initialPollItem);
 
   const deletePollMutation = useDeletePoll();
   const updatePollMutation = useUpdatePoll();
+  const blockMutation = useBlockUser();
+  const unblockMutation = useUnblockUser();
+
+  // Store target user ID for block confirmation
+  const [blockTargetUserId, setBlockTargetUserId] = useState<string | undefined>(undefined);
+
+  // Helper function to handle block user action
+  const handleBlockUser = (targetUserId: string | undefined) => {
+    if (!targetUserId || targetUserId === "undefined" || targetUserId === "null") return;
+    setBlockTargetUserId(targetUserId);
+    setStep(SettingsStep.BlockConfirm);
+  };
+
+  // Helper function to handle unblock user action (no confirmation needed)
+  const handleUnblockUser = (targetUserId: string | undefined) => {
+    if (!targetUserId || targetUserId === "undefined" || targetUserId === "null") return;
+    unblockMutation.mutate(targetUserId, {
+      onSuccess: () => {
+        handleDismiss?.();
+      },
+    });
+  };
+
+  // Execute block action
+  const executeBlock = () => {
+    if (!blockTargetUserId) return;
+    blockMutation.mutate(blockTargetUserId, {
+      onSuccess: () => {
+        handleDismiss?.();
+        // Navigate back if on profile
+        if (type === BottomSheetSettingsType.Profile) {
+          router.back();
+        }
+      },
+    });
+  };
+
   const toggleSelection = (item: any) => {
     setSelectedReasons((prev: any) =>
       prev.some((reason: any) => reason.value === item.value)
@@ -99,7 +147,8 @@ const SettingsContent = ({
     {
       label: t("blockUser"),
       icon: BlockUserIcon,
-      onPress: () => console.log("3"),
+      iconColor: "#C02F2F",
+      onPress: () => handleBlockUser(chatPartnerId),
     },
   ];
 
@@ -111,9 +160,10 @@ const SettingsContent = ({
       onPress: () => setStep(SettingsStep.Report),
     },
     {
-      label: t("blockUser"),
+      label: isBlocked ? t("unblock") : t("blockUser"),
       icon: BlockUserIcon,
-      onPress: () => console.log("3"),
+      iconColor: isBlocked ? textColor : "#C02F2F",
+      onPress: () => isBlocked ? handleUnblockUser(userId) : handleBlockUser(userId),
     },
   ];
 
@@ -126,7 +176,8 @@ const SettingsContent = ({
     {
       label: t("blockUser"),
       icon: BlockUserIcon,
-      onPress: () => console.log("3"),
+      iconColor: "#C02F2F",
+      onPress: () => handleBlockUser(commentItem?.commentorId),
     },
   ];
 
@@ -163,7 +214,8 @@ const SettingsContent = ({
         {
           label: t("blockUser"),
           icon: BlockUserIcon,
-          onPress: () => console.log("block"),
+          iconColor: "#C02F2F",
+          onPress: () => pollItem?.creatorId && handleBlockUser(pollItem.creatorId),
         },
       ];
     }
@@ -291,7 +343,8 @@ const SettingsContent = ({
         {
           label: t("blockUser"),
           icon: BlockUserIcon,
-          onPress: () => console.log("block"),
+          iconColor: "#C02F2F",
+          onPress: () => handleBlockUser(pollItem.creatorId),
         },
       ];
     }
@@ -412,6 +465,54 @@ const SettingsContent = ({
           />
         </>
       )}
+      {step === SettingsStep.BlockConfirm && (
+        <>
+          <View style={styles.headerContainer}>
+            <TouchableOpacity
+              activeOpacity={1}
+              onPress={() => setStep(SettingsStep.Main)}
+              style={styles.backButton}
+            >
+              <BackIcon color={textColor} width={20} height={20} />
+            </TouchableOpacity>
+            <View style={{ flex: 1, marginRight: 65 }}>
+              <Text style={[styles.headerText, { color: textColor }]}>
+                {t("blockUser")}
+              </Text>
+            </View>
+          </View>
+
+          <Text style={[styles.infoText, { color: textColor }]}>
+            {t("blockUserConfirmation")}
+          </Text>
+
+          <View style={styles.blockButtonsContainer}>
+            <TouchableOpacity
+              style={[styles.cancelButton, { backgroundColor: inputBackground, borderColor, borderWidth: 1 }]}
+              onPress={() => setStep(SettingsStep.Main)}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.cancelButtonText, { color: textColor }]}>
+                {t("cancel")}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.blockButton, blockMutation.isPending && styles.blockButtonDisabled]}
+              onPress={executeBlock}
+              activeOpacity={0.8}
+              disabled={blockMutation.isPending}
+            >
+              {blockMutation.isPending ? (
+                <ActivityIndicator color="white" />
+              ) : (
+                <Text style={styles.blockButtonText}>
+                  {t("block")}
+                </Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        </>
+      )}
     </BottomSheetView>
   );
 };
@@ -468,6 +569,42 @@ const styles = StyleSheet.create({
     marginLeft: 6,
     fontFamily: "sen-bold",
     fontSize: 14,
+  },
+  blockButtonsContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginHorizontal: 24,
+    marginTop: 20,
+    marginBottom: 20,
+    gap: 12,
+  },
+  cancelButton: {
+    flex: 1,
+    height: 48,
+    borderRadius: 10,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  cancelButtonText: {
+    fontFamily: "sen-bold",
+    fontSize: 16,
+  },
+  blockButton: {
+    flex: 1,
+    height: 48,
+    borderRadius: 10,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#E74C4C",
+    opacity: 0.8
+  },
+  blockButtonDisabled: {
+    opacity: 0.5,
+  },
+  blockButtonText: {
+    fontFamily: "sen-bold",
+    fontSize: 16,
+    color: "#FFFFFF",
   },
 });
 
