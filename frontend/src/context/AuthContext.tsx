@@ -211,23 +211,35 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const auth = getAuth();
     if (auth.currentUser) {
       try {
-        // Re-authenticate if password provided (for requires-recent-login)
         if (password && auth.currentUser.email) {
+          // Password provided - reauthenticate first
           const credential = EmailAuthProvider.credential(
             auth.currentUser.email,
             password
           );
           await reauthenticateWithCredential(auth.currentUser, credential);
+
+          // Reauthentication succeeded - safe to delete from backend first
+          // (we need valid token for backend, and Firebase delete invalidates it)
+          await deleteUser();
+
+          // Then delete from Firebase
+          await auth.currentUser.delete();
+        } else {
+          // No password provided - try Firebase delete first
+          // If it needs reauthentication, it will throw and we won't touch backend
+          await auth.currentUser.delete();
+
+          // Firebase deletion succeeded without password (unlikely but possible)
+          // Try to cleanup backend (token might still be valid briefly)
+          try {
+            await deleteUser();
+          } catch (backendError) {
+            console.error("Backend cleanup failed", backendError);
+          }
         }
 
-        // Delete from backend first (requires valid token)
-        await deleteUser();
-
-        // Then delete from Firebase
-        await auth.currentUser.delete();
-
-        // User is automatically signed out after delete
-        // We manually clear local state just in case
+        // Clear local state
         setUser(null);
         setUserData(null);
       } catch (error) {
