@@ -221,6 +221,7 @@ export default function OtherProfileComponent({ userId }: Props) {
                     openSheet={openSheet}
                     userId={userId}
                     user={userProfile}
+                    isBlocked={isBlocked}
                 />
 
                 {userProfile?.bio && (

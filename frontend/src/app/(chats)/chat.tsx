@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    paddingTop: 100,
+    height: SCREEN_HEIGHT * 0.7, // Ensure it takes up vertical space to center
   },
   emptyText: {
     fontSize: 16,

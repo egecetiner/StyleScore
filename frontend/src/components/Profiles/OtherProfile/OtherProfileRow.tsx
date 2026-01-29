@@ -12,14 +12,16 @@ import ProfileActionButton from "../ProfileActionButton";
 import { useTranslation } from "react-i18next";
 import { UserProfile } from "@/api/client";
 import { useFollowUser, useUnfollowUser } from "@/api/queries/useFollowQueries";
+import { useUnblockUser } from "@/api/queries/useBlockQueries";
 
 interface Props {
   openSheet: (type: BottomSheetType) => void;
   userId?: string;
   user?: UserProfile | null;
+  isBlocked?: boolean;
 }
 
-export default function OtherProfileRow({ openSheet, userId, user }: Props) {
+export default function OtherProfileRow({ openSheet, userId, user, isBlocked }: Props) {
   const { t } = useTranslation();
 
   const textColor = useThemeColor("text");
@@ -28,6 +30,7 @@ export default function OtherProfileRow({ openSheet, userId, user }: Props) {
 
   const followMutation = useFollowUser();
   const unfollowMutation = useUnfollowUser();
+  const unblockMutation = useUnblockUser();
 
   // Use local optimistic state for better UX
   const [optimisticIsFollowing, setOptimisticIsFollowing] = useState(user?.isFollowing ?? false);
@@ -54,6 +57,11 @@ export default function OtherProfileRow({ openSheet, userId, user }: Props) {
         onError: () => setOptimisticIsFollowing(false), // Revert on error
       });
     }
+  };
+
+  const handleUnblock = () => {
+    if (!userId || unblockMutation.isPending) return;
+    unblockMutation.mutate(userId);
   };
 
   return (
@@ -89,23 +97,37 @@ export default function OtherProfileRow({ openSheet, userId, user }: Props) {
         />
 
         <View style={styles.actionRow}>
-          <ProfileActionButton
-            label={optimisticIsFollowing ? t("profilePage.actions.unfollow") : t("profilePage.actions.follow")}
-            backgroundColor={optimisticIsFollowing ? buttonBg : followBg}
-            onPress={handleFollowPress}
-            flex
-            containerStyle={{ marginTop: 0 }}
-            disabled={isLoading}
-            icon={isLoading ? <ActivityIndicator size="small" color={textColor} /> : undefined}
-          />
+          {isBlocked ? (
+            <ProfileActionButton
+              label={t("unblock")}
+              backgroundColor={buttonBg}
+              onPress={handleUnblock}
+              flex
+              containerStyle={{ marginTop: 0 }}
+              disabled={unblockMutation.isPending}
+              icon={unblockMutation.isPending ? <ActivityIndicator size="small" color={textColor} /> : undefined}
+            />
+          ) : (
+            <>
+              <ProfileActionButton
+                label={optimisticIsFollowing ? t("profilePage.actions.unfollow") : t("profilePage.actions.follow")}
+                backgroundColor={optimisticIsFollowing ? buttonBg : followBg}
+                onPress={handleFollowPress}
+                flex
+                containerStyle={{ marginTop: 0 }}
+                disabled={isLoading}
+                icon={isLoading ? <ActivityIndicator size="small" color={textColor} /> : undefined}
+              />
 
-          <ProfileActionButton
-            label={t("profilePage.actions.message")}
-            backgroundColor={buttonBg}
-            onPress={() => openSheet(BottomSheetType.Message)}
-            flex
-            containerStyle={{ marginTop: 0 }}
-          />
+              <ProfileActionButton
+                label={t("profilePage.actions.message")}
+                backgroundColor={buttonBg}
+                onPress={() => openSheet(BottomSheetType.Message)}
+                flex
+                containerStyle={{ marginTop: 0 }}
+              />
+            </>
+          )}
         </View>
       </View>
     </View>
