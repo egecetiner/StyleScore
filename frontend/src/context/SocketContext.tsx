@@ -178,6 +178,22 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                     DeviceEventEmitter.emit('chat:blocked', data);
                 });
 
+                // Handle user deleted notification (triggered when a user you interact with deletes their account)
+                newSocket.on('user:deleted', (data: { deletedUserId: string }) => {
+                    console.log('User deleted their account:', data.deletedUserId);
+                    // Invalidate chat data
+                    queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
+                    queryClient.invalidateQueries({ queryKey: queryKeys.chat.unreadCount() });
+                    // Invalidate follow lists (follower/following counts changed)
+                    queryClient.invalidateQueries({ queryKey: queryKeys.follows.all });
+                    // Invalidate current user profile (follower/following counts)
+                    queryClient.invalidateQueries({ queryKey: queryKeys.user.profile() });
+                    // Remove deleted user's cached profile
+                    queryClient.removeQueries({ queryKey: queryKeys.user.byId(data.deletedUserId) });
+                    // Emit custom event for navigation handling
+                    DeviceEventEmitter.emit('user:deleted', data);
+                });
+
             } catch (error) {
                 console.error('Failed to initialize socket:', error);
                 isConnectingRef.current = false;

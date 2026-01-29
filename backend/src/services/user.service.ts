@@ -263,6 +263,35 @@ export async function deleteUser(userId: string): Promise<void> {
         }
     }
 
+    // Update follow counts before deleting user
+    // Get users the deleted user was following (their followersCount needs to decrease)
+    const following = await prisma.follow.findMany({
+        where: { followerId: userId },
+        select: { followingId: true }
+    });
+
+    // Get users who were following the deleted user (their followingCount needs to decrease)
+    const followers = await prisma.follow.findMany({
+        where: { followingId: userId },
+        select: { followerId: true }
+    });
+
+    // Decrement followersCount for users the deleted user was following
+    if (following.length > 0) {
+        await prisma.user.updateMany({
+            where: { id: { in: following.map(f => f.followingId) } },
+            data: { followersCount: { decrement: 1 } }
+        });
+    }
+
+    // Decrement followingCount for users who were following the deleted user
+    if (followers.length > 0) {
+        await prisma.user.updateMany({
+            where: { id: { in: followers.map(f => f.followerId) } },
+            data: { followingCount: { decrement: 1 } }
+        });
+    }
+
     // Delete user from database (cascades to polls, media, etc.)
     await prisma.user.delete({
         where: { id: userId },

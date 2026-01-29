@@ -46,7 +46,7 @@ export default function OtherProfileComponent({ userId }: Props) {
     const posthog = usePostHog();
 
     // Fetch user profile data
-    const { data: userProfile, isLoading: isProfileLoading } = useUserProfileById(userId);
+    const { data: userProfile, isLoading: isProfileLoading, error: profileError } = useUserProfileById(userId);
 
     // Check if current user has blocked this profile
     const { data: isBlocked } = useBlockStatus(userId);
@@ -179,6 +179,14 @@ export default function OtherProfileComponent({ userId }: Props) {
 
     // Store fetched polls for the feed view
     const [fetchedPolls, setFetchedPolls] = useState<Poll[]>([]);
+
+    // Handle profile not found (deleted account) - show toast and navigate back
+    useEffect(() => {
+        if (profileError) {
+            showToast(t("profileNotFound"), { variant: "error" });
+            router.back();
+        }
+    }, [profileError, t, showToast]);
 
     // Handle blocked profile - show toast and navigate back
     useEffect(() => {
