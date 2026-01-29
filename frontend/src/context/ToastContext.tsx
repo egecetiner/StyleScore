@@ -5,10 +5,13 @@ interface ToastOptions {
     title?: string;
     variant?: ToastVariant;
     duration?: number;
+    persistent?: boolean; // If true, toast won't auto-hide
 }
 
 interface ToastContextType {
     showToast: (message: string, options?: ToastOptions) => void;
+    updateToast: (message: string) => void; // Update current toast message
+    hideToast: () => void; // Manually hide toast
 }
 
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
@@ -19,6 +22,7 @@ interface ToastState {
     title?: string;
     variant: ToastVariant;
     duration: number;
+    persistent: boolean;
 }
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
@@ -27,6 +31,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         message: "",
         variant: "info",
         duration: 3000,
+        persistent: false,
     });
 
     const showToast = useCallback((message: string, options?: ToastOptions) => {
@@ -36,14 +41,19 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             title: options?.title,
             variant: options?.variant ?? "info",
             duration: options?.duration ?? 3000,
+            persistent: options?.persistent ?? false,
         });
+    }, []);
+
+    const updateToast = useCallback((message: string) => {
+        setToast((prev) => ({ ...prev, message }));
     }, []);
 
     const hideToast = useCallback(() => {
         setToast((prev) => ({ ...prev, visible: false }));
     }, []);
 
-    const contextValue = useMemo(() => ({ showToast }), [showToast]);
+    const contextValue = useMemo(() => ({ showToast, updateToast, hideToast }), [showToast, updateToast, hideToast]);
 
     return (
         <ToastContext.Provider value={contextValue}>
@@ -53,8 +63,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 message={toast.message}
                 title={toast.title}
                 variant={toast.variant}
-                duration={toast.duration}
+                duration={toast.persistent ? 0 : toast.duration}
                 onHide={hideToast}
+                persistent={toast.persistent}
             />
         </ToastContext.Provider>
     );

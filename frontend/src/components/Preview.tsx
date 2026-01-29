@@ -1,5 +1,4 @@
 import MediaContainer from "@/components/MediaContainer";
-import { useState } from "react";
 import TitleContainer from "@/components/TitleContainer";
 import { PollType } from "@/utils/types";
 import { useNavigation } from "expo-router";
@@ -12,8 +11,6 @@ import { CreatePollParams } from "@/api/client";
 import { useToast } from "@/context/ToastContext";
 import { useCreatePoll, useUploadMedia } from "@/api/queries/usePollQueries";
 import { useAuthContext } from "@/context/AuthContext";
-import { Text } from "react-native";
-import { useThemeColor } from "@/hooks/useThemeColor";
 
 // Map frontend PollType to backend PollType
 const pollTypeToBackend = (type: PollType): CreatePollParams['type'] => {
@@ -50,18 +47,13 @@ const uriToBase64 = async (uri: string, mimeType: string): Promise<string> => {
 
 export default function PreviewComponent({ params }: any) {
   const { t } = useTranslation();
-  const text = useThemeColor("text");
   const navigation = useNavigation();
-  const { showToast } = useToast();
+  const { showToast, updateToast, hideToast } = useToast();
   const { reloadUser } = useAuthContext();
 
   // TanStack Query mutations
   const uploadMediaMutation = useUploadMedia();
   const createPollMutation = useCreatePoll();
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const isLoading = isSubmitting || isSuccess;
 
   // Local media passed from AddContent
   const localMedia = JSON.parse(params.media as string);
@@ -74,104 +66,7 @@ export default function PreviewComponent({ params }: any) {
     };
   });
 
-  const [uploadProgress, setUploadProgress] = useState(0);
-
-  const handlePress = async () => {
-    try {
-      setIsSubmitting(true);
-      setUploadProgress(0); // Reset progress
-
-      // Track progress for each file
-      const fileProgressRef = new Array(localMedia.length).fill(0);
-      const updateAggregateProgress = () => {
-        const total = fileProgressRef.reduce((a, b) => a + b, 0);
-        const aggregate = Math.round(total / localMedia.length);
-        setUploadProgress(aggregate);
-      };
-
-      // Parse goProfileAllowed from params (string 'true'/'false')
-      const goProfileAllowed = params.goProfileAllowed !== 'false';
-
-      // Upload all media files first
-      const uploadedMedia = await Promise.all(
-        localMedia.map(async (mediaItem: any, index: number) => {
-          // Determine mime type
-          const mimeType = mediaItem.type === 'video' ? 'video/mp4' : 'image/jpeg';
-
-          // Convert to base64
-          const base64WithPrefix = await uriToBase64(mediaItem.uri, mimeType);
-
-          // Upload to server using mutation
-          const uploadResult = await uploadMediaMutation.mutateAsync({
-            base64Image: base64WithPrefix,
-            onProgress: (progress) => {
-              fileProgressRef[index] = progress;
-              updateAggregateProgress();
-            }
-          });
-
-          return {
-            url: uploadResult.url,
-            type: mediaItem.type === 'video' ? 'VIDEO' : 'IMAGE' as const,
-            order: index,
-            userId: mediaItem.userId, // preserve userId if present
-            goProfileAllowed, // Add goProfileAllowed to media for competition
-          };
-        })
-      );
-
-      // Create the poll using mutation
-      // We use the computed displayTitle, unless it's a Competition which might allow empty title intentionally? 
-      // The original code said: "Competition doesn't get a default title as per requirements"
-      // So if params.title is empty and it IS competition, displayTitle is also empty/undefined (based on my previous edit's logic 
-      // 'if (!displayTitle && params.type !== PollType.Competition)'). 
-      // So displayTitle is safe to use.
-
-      const pollData: CreatePollParams = {
-        type: pollTypeToBackend(params.type as PollType),
-        title: displayTitle || undefined,
-        commentsAllowed: true,
-        goProfileAllowed,
-        media: uploadedMedia,
-      };
-
-      await createPollMutation.mutateAsync(pollData);
-      setIsSuccess(true);
-
-      // Reload user to update profile stats (e.g. polls count)
-      await reloadUser();
-
-      showToast(t("pollCreatedSuccess"), { variant: "success" });
-      resetToPath(navigation, routerPathnames.profile);
-    } catch (error) {
-      setIsSubmitting(false);
-      setIsSuccess(false);
-      setUploadProgress(0);
-      console.error("Error creating poll:", error);
-
-      // Handle upload errors specific to Preview
-      const errorCodeToI18nKey: Record<string, string> = {
-        'VIDEO_TOO_LONG': 'videoTimeLimitError',
-        'VIDEO_TOO_LARGE': 'videoSizeLimitError',
-        'IMAGE_TOO_LARGE': 'photoSizeLimitError',
-        'INVALID_FORMAT': 'invalidFormatError',
-        'UPLOAD_FAILED': 'uploadFailedError',
-      };
-
-      // We need to import UploadError in Preview.tsx or use loose Check
-      if ((error as any).errorCode) {
-        const i18nKey = errorCodeToI18nKey[(error as any).errorCode];
-        if (i18nKey) {
-          showToast(t(i18nKey), { variant: "error" });
-          return;
-        }
-      }
-
-      showToast(t("pollCreatedError"), { variant: "error" });
-    }
-  };
-
-  // Calculate display title with fallback
+  // Calculate display title with fallback (moved up so it's available in handlePress)
   let displayTitle = params.title;
   if (!displayTitle) {
     switch (params.type) {
@@ -190,6 +85,98 @@ export default function PreviewComponent({ params }: any) {
     }
   }
 
+  const handlePress = () => {
+    // Navigate immediately - don't wait for upload
+    resetToPath(navigation, routerPathnames.profile);
+
+    // Show persistent toast with initial progress
+    showToast(`${t("uploading")} 0%`, { persistent: true, variant: "info" });
+
+    // Run upload in background
+    (async () => {
+      try {
+        // Track progress for each file
+        const fileProgressRef = new Array(localMedia.length).fill(0);
+        const updateAggregateProgress = () => {
+          const total = fileProgressRef.reduce((a, b) => a + b, 0);
+          const aggregate = Math.round(total / localMedia.length);
+          if (aggregate < 100) {
+            updateToast(`${t("uploading")} ${aggregate}%`);
+          } else {
+            updateToast(t("processing"));
+          }
+        };
+
+        // Parse goProfileAllowed from params (string 'true'/'false')
+        const goProfileAllowed = params.goProfileAllowed !== 'false';
+
+        // Upload all media files
+        const uploadedMedia = await Promise.all(
+          localMedia.map(async (mediaItem: any, index: number) => {
+            const mimeType = mediaItem.type === 'video' ? 'video/mp4' : 'image/jpeg';
+            const base64WithPrefix = await uriToBase64(mediaItem.uri, mimeType);
+
+            const uploadResult = await uploadMediaMutation.mutateAsync({
+              base64Image: base64WithPrefix,
+              onProgress: (progress) => {
+                fileProgressRef[index] = progress;
+                updateAggregateProgress();
+              }
+            });
+
+            return {
+              url: uploadResult.url,
+              type: mediaItem.type === 'video' ? 'VIDEO' : 'IMAGE' as const,
+              order: index,
+              userId: mediaItem.userId,
+              goProfileAllowed,
+            };
+          })
+        );
+
+        // Create the poll
+        const pollData: CreatePollParams = {
+          type: pollTypeToBackend(params.type as PollType),
+          title: displayTitle || undefined,
+          commentsAllowed: true,
+          goProfileAllowed,
+          media: uploadedMedia,
+        };
+
+        await createPollMutation.mutateAsync(pollData);
+
+        // Reload user in background
+        reloadUser();
+
+        // Hide toast - profile will refresh automatically via onSuccess invalidation
+        hideToast();
+      } catch (error) {
+        console.error("Error creating poll:", error);
+
+        // Handle upload errors
+        const errorCodeToI18nKey: Record<string, string> = {
+          'VIDEO_TOO_LONG': 'videoTimeLimitError',
+          'VIDEO_TOO_LARGE': 'videoSizeLimitError',
+          'IMAGE_TOO_LARGE': 'photoSizeLimitError',
+          'INVALID_FORMAT': 'invalidFormatError',
+          'UPLOAD_FAILED': 'uploadFailedError',
+        };
+
+        hideToast();
+
+        if ((error as any).errorCode) {
+          const i18nKey = errorCodeToI18nKey[(error as any).errorCode];
+          if (i18nKey) {
+            showToast(t(i18nKey), { variant: "error" });
+            return;
+          }
+        }
+
+        showToast(t("pollCreatedError"), { variant: "error" });
+      }
+    })();
+  };
+
   return (
     <View>
       <TitleContainer title={displayTitle} pollType={params.type as PollType} />
@@ -199,22 +186,8 @@ export default function PreviewComponent({ params }: any) {
       />
       <GenericButton
         handlePress={handlePress}
-        disabled={isLoading}
-        text={
-          isLoading
-            ? uploadProgress > 0 && uploadProgress < 100
-              ? `${t("uploading")} ${uploadProgress}%`
-              : uploadProgress === 100
-                ? t("processing")
-                : t("creating")
-            : t("createThePoll")
-        }
+        text={t("createThePoll")}
       />
-      {isLoading && (
-        <Text style={{ textAlign: 'center', marginTop: 10, color: text, paddingHorizontal: 20 }}>
-          {t("doNotCloseScreen")}
-        </Text>
-      )}
     </View>
   );
 }

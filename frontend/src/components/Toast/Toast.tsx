@@ -20,6 +20,7 @@ interface ToastProps {
     variant?: ToastVariant;
     duration?: number;
     onHide: () => void;
+    persistent?: boolean; // If true, toast won't auto-hide
 }
 
 const ICON_MAP: Record<ToastVariant, keyof typeof Ionicons.glyphMap> = {
@@ -35,6 +36,7 @@ export default function Toast({
     variant = "info",
     duration = 3000,
     onHide,
+    persistent = false,
 }: ToastProps) {
     const translateY = useSharedValue(-100);
     const opacity = useSharedValue(0);
@@ -60,19 +62,22 @@ export default function Toast({
             translateY.value = withTiming(0, { duration: 300 });
             opacity.value = withTiming(1, { duration: 300 });
 
-            const timer = setTimeout(() => {
-                translateY.value = withTiming(-100, { duration: 300 });
-                opacity.value = withSequence(
-                    withTiming(0, { duration: 300 }),
-                    withTiming(0, { duration: 0 }, () => {
-                        runOnJS(onHide)();
-                    })
-                );
-            }, duration);
+            // Only auto-hide if not persistent
+            if (!persistent && duration > 0) {
+                const timer = setTimeout(() => {
+                    translateY.value = withTiming(-100, { duration: 300 });
+                    opacity.value = withSequence(
+                        withTiming(0, { duration: 300 }),
+                        withTiming(0, { duration: 0 }, () => {
+                            runOnJS(onHide)();
+                        })
+                    );
+                }, duration);
 
-            return () => clearTimeout(timer);
+                return () => clearTimeout(timer);
+            }
         }
-    }, [visible, duration, onHide, translateY, opacity]);
+    }, [visible, duration, onHide, translateY, opacity, persistent]);
 
     const animatedStyle = useAnimatedStyle(() => ({
         transform: [{ translateY: translateY.value }],

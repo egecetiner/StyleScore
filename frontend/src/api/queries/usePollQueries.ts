@@ -157,8 +157,6 @@ export function useCreatePoll() {
         onSuccess: (newPoll) => {
             // Invalidate user polls to refetch with new poll
             queryClient.invalidateQueries({ queryKey: queryKeys.polls.byUser(newPoll.creatorId) });
-            // Also invalidate feed if it exists
-            queryClient.invalidateQueries({ queryKey: queryKeys.polls.feed() });
             // Invalidate user profile to update poll count
             queryClient.invalidateQueries({ queryKey: queryKeys.user.profile() });
         },
