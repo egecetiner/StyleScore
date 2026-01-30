@@ -109,8 +109,8 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
             const base64Content = image.split(',')[1] || image;
             const fileSizeBytes = Math.ceil((base64Content.length * 3) / 4);
 
-            // Video size limit: 50MB
-            const VIDEO_SIZE_LIMIT = 50 * 1024 * 1024; // 50MB in bytes
+            // Video size limit: 25MB
+            const VIDEO_SIZE_LIMIT = 25 * 1024 * 1024; // 25MB in bytes
             // Image size limit: 10MB
             const IMAGE_SIZE_LIMIT = 10 * 1024 * 1024; // 10MB in bytes
             // Video duration limit: 15 seconds
@@ -120,7 +120,7 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
             if (isVideo && fileSizeBytes > VIDEO_SIZE_LIMIT) {
                 return reply.status(400).send({
                     success: false,
-                    error: 'The video file size cannot exceed 50 MB.',
+                    error: 'The video file size cannot exceed 25 MB.',
                     errorCode: 'VIDEO_TOO_LARGE',
                 });
             }
@@ -198,14 +198,14 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
             const base64Content = image.split(',')[1] || image;
             const fileSizeBytes = Math.ceil((base64Content.length * 3) / 4);
 
-            const VIDEO_SIZE_LIMIT = 50 * 1024 * 1024;
+            const VIDEO_SIZE_LIMIT = 25 * 1024 * 1024;
             const IMAGE_SIZE_LIMIT = 10 * 1024 * 1024;
             const VIDEO_DURATION_LIMIT = 15;
 
             if (isVideo && fileSizeBytes > VIDEO_SIZE_LIMIT) {
                 return reply.status(400).send({
                     success: false,
-                    error: 'The video file size cannot exceed 50 MB.',
+                    error: 'The video file size cannot exceed 25 MB.',
                     errorCode: 'VIDEO_TOO_LARGE',
                 });
             }
