@@ -1,10 +1,11 @@
-import { useEffect, memo, useRef, useState } from "react";
+import { useEffect, memo, useRef, useState, useMemo } from "react";
 import { View, Text, Dimensions, DimensionValue, Animated, AppState, Platform } from "react-native";
 import { styles } from "./MediaContainer.styles";
 import { VideoItemProps } from "@/utils/types";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useIsFocused } from "@react-navigation/native";
 import { Image } from "expo-image";
+import { optimizeVideoUrl, getVideoThumbnailUrl } from "@/utils/optimizeVideoUrl";
 
 const { width } = Dimensions.get("window");
 
@@ -122,6 +123,10 @@ function VideoItem({
 
   const shouldPlay = isFocused && !isStop && isVisible && itemIndex === currentIndex && isAppActive;
 
+  // Optimize Cloudinary video URLs for mobile playback
+  const optimizedVideoUri = useMemo(() => optimizeVideoUrl(uri), [uri]);
+  const thumbnailUri = useMemo(() => getVideoThumbnailUrl(uri), [uri]);
+
   // Pre-calculate styles to avoid inline style objects
   const styleCondition = isSmall
     ? smallStyle ? smallStyle : { width: size, borderRadius: 10, height: size }
@@ -134,7 +139,7 @@ function VideoItem({
   return (
     <View style={containerStyle}>
       <Image
-        source={typeof uri === 'string' ? { uri: uri.replace(/\.(mp4|mov|avi|mkv)$/i, ".jpg") } : uri}
+        source={typeof thumbnailUri === 'string' ? { uri: thumbnailUri } : thumbnailUri}
         style={[styles.video, styleCondition, { position: 'absolute' }]}
         contentFit="cover"
         placeholder={{ blurhash }}
@@ -142,7 +147,7 @@ function VideoItem({
       />
       {shouldPlay && (
         <ActiveVideoPlayer
-          uri={uri}
+          uri={optimizedVideoUri}
           isSmall={isSmall}
           shouldPlay={shouldPlay}
           style={[styles.video, styleCondition, { backgroundColor: 'transparent' }]}
