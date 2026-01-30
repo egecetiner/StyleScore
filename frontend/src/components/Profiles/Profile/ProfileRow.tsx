@@ -8,7 +8,7 @@ import { routerPathnames } from "@/utils/constants/routes";
 import ProfileStats from "../ProfileStats";
 import ProfileActionButton from "../ProfileActionButton";
 import { useTranslation } from "react-i18next";
-import BlankProfile from "@/assets/images/blank-profile.png";
+import BlankProfile from "@/assets/images/blank-profile.webp";
 import { optimizeAvatarUrl } from "@/utils/optimizeImageUrl";
 
 export default function ProfileRow() {

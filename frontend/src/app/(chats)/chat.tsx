@@ -24,7 +24,7 @@ import { routerPathnames } from "@/utils/constants/routes";
 import { BottomSheetSettingsType } from "@/utils/types";
 import { useConversations, getAllConversations, useInvalidateChat } from "@/api/queries/useChatQueries";
 import { Conversation, deleteConversation } from "@/api/client";
-import BlankProfile from "@/assets/images/blank-profile.png";
+import BlankProfile from "@/assets/images/blank-profile.webp";
 import { useBlockStatus } from "@/api/queries/useBlockQueries";
 import { optimizeAvatarUrl } from "@/utils/optimizeImageUrl";
 

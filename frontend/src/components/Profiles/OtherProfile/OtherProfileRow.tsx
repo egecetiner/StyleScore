@@ -4,7 +4,7 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 
-import BlankProfile from "@/assets/images/blank-profile.png";
+import BlankProfile from "@/assets/images/blank-profile.webp";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { BottomSheetType } from "@/utils/types";
 import { optimizeAvatarUrl } from "@/utils/optimizeImageUrl";

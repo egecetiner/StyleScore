@@ -1,6 +1,5 @@
 import { View, StyleSheet, Pressable } from 'react-native';
 import FavoriteStyleBox from './FavoriteStyleBox';
-import RandomGirl from "@/assets/images/randomGirl.png";
 import Person2 from "@/assets/images/person2.webp";
 import SectionHeader from './SectionHeader';
 import { router } from 'expo-router';
@@ -8,7 +7,6 @@ import { routerPathnames } from '@/utils/constants/routes';
 import { useTranslation } from 'react-i18next';
 
 const STYLES = [
-  { image: RandomGirl, score: '8.8' },
   { image: Person2, score: '7.6' },
 ];
 

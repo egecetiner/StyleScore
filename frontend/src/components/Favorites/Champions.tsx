@@ -1,6 +1,5 @@
 import { View, StyleSheet, Pressable } from 'react-native';
 import FavoriteStylistBox from './FavoriteStylistBox';
-import RandomGirl from "@/assets/images/randomGirl.png";
 import Person1 from "@/assets/images/person1.webp";
 import Person2 from "@/assets/images/person2.webp";
 import SectionHeader from './SectionHeader';
@@ -9,7 +8,6 @@ import { routerPathnames } from '@/utils/constants/routes';
 import { useTranslation } from 'react-i18next';
 
 const CHAMPIONS = [
-  { image: RandomGirl, name: 'egectnr', point: '688', borderColor: '#EDBE1A' },
   { image: Person2, name: 'asddas1123', point: '477', borderColor: '#B8B8B8' },
   { image: Person1, name: 'oguzhan_kocmar', point: '344', borderColor: '#E68A00' },
 ];

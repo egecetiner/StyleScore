@@ -11,7 +11,7 @@ import { useAuthContext } from "@/context/AuthContext";
 import ProfileActionButton from "@/components/Profiles/ProfileActionButton";
 import { useTranslation } from "react-i18next";
 import { useToast } from "@/context/ToastContext";
-import BlankProfile from "@/assets/images/blank-profile.png";
+import BlankProfile from "@/assets/images/blank-profile.webp";
 import { uploadAvatar } from "@/api/client";
 
 export default function EditProfile() {

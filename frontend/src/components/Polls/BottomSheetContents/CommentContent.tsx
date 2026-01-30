@@ -226,7 +226,7 @@ const CommentContent = ({
         <TouchableOpacity onPress={goToProfile}>
           <View style={[styles.avatarContainer, { borderColor }]}>
             <Image
-              source={item.commentorAvatar ?? require("@/assets/images/blank-profile.png")}
+              source={item.commentorAvatar ?? require("@/assets/images/blank-profile.webp")}
               style={{ width: "100%", height: "100%", borderRadius: 16 }}
             />
           </View>
@@ -354,7 +354,7 @@ const CommentContent = ({
             {/* User Avatar */}
             <View style={styles.inputAvatar}>
               <Image
-                source={userData?.avatarUrl ? { uri: optimizeAvatarUrl(userData.avatarUrl) } : require("@/assets/images/blank-profile.png")}
+                source={userData?.avatarUrl ? { uri: optimizeAvatarUrl(userData.avatarUrl) } : require("@/assets/images/blank-profile.webp")}
                 style={{ width: "100%", height: "100%", borderRadius: 16 }}
               />
             </View>

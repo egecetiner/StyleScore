@@ -2,7 +2,7 @@ import React, { memo, useState, useEffect } from "react";
 import { View, Text, StyleSheet, Pressable, ActivityIndicator } from "react-native";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import BlankProfile from "@/assets/images/blank-profile.png";
+import BlankProfile from "@/assets/images/blank-profile.webp";
 import { truncateName } from "@/utils/scripts/basicScripts";
 import { useTranslation } from "react-i18next";
 import { useFollowUser, useUnfollowUser } from "@/api/queries/useFollowQueries";

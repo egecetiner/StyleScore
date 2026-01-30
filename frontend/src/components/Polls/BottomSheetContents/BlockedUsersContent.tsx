@@ -5,7 +5,7 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { useBlockedUsers, useUnblockUser, useBlockUser } from "@/api/queries/useBlockQueries";
 import { useState, useCallback } from "react";
 import { BottomSheetFlatList, BottomSheetView } from "@gorhom/bottom-sheet";
-import BlankProfile from "@/assets/images/blank-profile.png";
+import BlankProfile from "@/assets/images/blank-profile.webp";
 import { truncateName } from "@/utils/scripts/basicScripts";
 import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";

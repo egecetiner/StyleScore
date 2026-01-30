@@ -1,6 +1,5 @@
 import { View, Text, StyleSheet, ScrollView } from "react-native";
 import RankBox from "./RankBox";
-import RandomGirl from "@/assets/images/randomGirl.png";
 import Person1 from "@/assets/images/person1.webp";
 import Person2 from "@/assets/images/person2.webp";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -10,7 +9,6 @@ import { useTranslation } from "react-i18next";
 
 const stilistler = [
   { image: Person2, name: "asddas1123", point: "477", borderColor: "#B8B8B8", rank: 2, id: 101 },
-  { image: RandomGirl, name: "egectnr", point: "688", borderColor: "#EDBE1A", rank: 1, id: 11 },
   { image: Person1, name: "oguzhan_kocmar", point: "344", borderColor: "#E68A00", rank: 3, id: 102 },
 ];
 
