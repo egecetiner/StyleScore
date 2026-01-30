@@ -33,18 +33,35 @@ Sentry.init({
   enableAutoSessionTracking: !__DEV__, // Only in production
   beforeSend(event, hint) {
     const error = hint.originalException;
-    if (error && typeof error === 'object' && 'code' in error) {
-      const code = (error as any).code;
-      const ignoredCodes = [
-        'auth/wrong-password',
-        'auth/user-not-found',
-        'auth/invalid-email',
-        'auth/too-many-requests',
-        'auth/email-already-in-use',
-        'auth/weak-password',
-      ];
-      if (ignoredCodes.includes(code)) {
-        return null;
+    if (error && typeof error === 'object') {
+      // Filter by strict error codes
+      if ('code' in error) {
+        const code = (error as any).code;
+        const ignoredCodes = [
+          'auth/wrong-password',
+          'auth/user-not-found',
+          'auth/invalid-email',
+          'auth/too-many-requests',
+          'auth/email-already-in-use',
+          'auth/weak-password',
+        ];
+        if (ignoredCodes.includes(code)) {
+          return null;
+        }
+      }
+
+      // Filter by error message content (for operational errors like 404s or blocks)
+      if ('message' in error) {
+        const message = (error as any).message || '';
+        const ignoredMessages = [
+          'Poll not found',
+          'Anket bulunamadı',
+          'blocked',
+        ];
+        // Check if the error message partially contains any of the ignored strings
+        if (ignoredMessages.some(msg => message.includes(msg))) {
+          return null;
+        }
       }
     }
     return event;
