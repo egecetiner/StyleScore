@@ -26,10 +26,11 @@ import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { usePollComments, useCreateComment, transformCommentResponse, useDeleteComment, useToggleCommentLike } from "@/api/queries";
+import { usePollComments, useCreateComment, transformCommentResponse, useDeleteComment, useToggleCommentLike, queryKeys } from "@/api/queries";
 import { ActivityIndicator, FlatList } from "react-native";
 import { useAuthContext } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
+import { useQueryClient } from "@tanstack/react-query";
 
 const CommentContent = ({
   bottomSheetPollItem,
@@ -56,6 +57,7 @@ const CommentContent = ({
   const insets = useSafeAreaInsets();
   const { userData } = useAuthContext();
   const { showToast } = useToast();
+  const queryClient = useQueryClient();
 
   // Fetch comments
   const {
@@ -89,9 +91,36 @@ const CommentContent = ({
         listRef.current?.scrollToOffset({ offset: 0 });
       }, 100);
 
-    } catch (error) {
+    } catch (error: any) {
       console.error("Failed to post comment:", error);
-      showToast(t('failedToPostComment'));
+      const errorMessage = error?.message || '';
+      // Check if poll not found or user is blocked (poll creator blocked current user)
+      if (errorMessage.includes('Poll not found') || errorMessage.includes('not found') || errorMessage.includes('blocked')) {
+        showToast(t('noPollsFound'), { variant: 'error' });
+        // Remove poll from all caches without refetching
+        const pollId = bottomSheetPollItem?.id?.toString();
+        if (pollId) {
+          const removePollFromCache = (oldData: any) => {
+            if (!oldData?.pages) return oldData;
+            return {
+              ...oldData,
+              pages: oldData.pages.map((page: any) => ({
+                ...page,
+                data: page.data.filter((poll: any) => poll.id?.toString() !== pollId),
+              })),
+            };
+          };
+          // Remove from feed
+          queryClient.setQueriesData({ queryKey: queryKeys.polls.feed() }, removePollFromCache);
+          // Remove from user polls
+          queryClient.setQueriesData({ queryKey: ['polls', 'user'] }, removePollFromCache);
+          // Remove from voted polls
+          queryClient.setQueriesData({ queryKey: ['polls', 'voted'] }, removePollFromCache);
+        }
+        handleDismiss();
+      } else {
+        showToast(t('failedToPostComment'));
+      }
     }
   };
 

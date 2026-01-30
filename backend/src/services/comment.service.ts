@@ -44,6 +44,20 @@ export async function createComment(
         throw new Error('Comments are turned off for this poll');
     }
 
+    // Check if there is a block relationship
+    const isBlocked = await prisma.block.findFirst({
+        where: {
+            OR: [
+                { blockerId: poll.creatorId, blockedId: userId },
+                { blockerId: userId, blockedId: poll.creatorId }
+            ]
+        }
+    });
+
+    if (isBlocked) {
+        throw NotFoundError('Poll');
+    }
+
     const comment = await prisma.$transaction(async (tx) => {
         const newComment = await tx.comment.create({
             data: {

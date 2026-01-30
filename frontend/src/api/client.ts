@@ -723,6 +723,10 @@ export const createComment = async (pollId: string, content: string): Promise<Co
 
     if (!response.ok) {
         const error = await response.json();
+        // Handle 404 specifically for poll not found or blocked user scenarios
+        if (response.status === 404 || response.status === 403) {
+            throw new Error('Poll not found');
+        }
         throw new Error(error.error || 'Failed to create comment');
     }
 

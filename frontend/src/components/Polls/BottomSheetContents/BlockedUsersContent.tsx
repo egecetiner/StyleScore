@@ -26,8 +26,8 @@ export default function BlockedUsersContent({ handleDismiss }: Props) {
     const { t } = useTranslation();
     const textColor = useThemeColor("text");
     const background = useThemeColor("bottomSheetBackground");
-    const buttonBg = useThemeColor("inputBackground");
-    const followBg = useThemeColor("buttonBackground");
+    const buttonBg = useThemeColor("buttonDisabledBackground");
+    const followBg = useThemeColor("rateColor");
     const borderColor = useThemeColor("borderColor");
 
     const { data: blockedUsers, isLoading } = useBlockedUsers();
