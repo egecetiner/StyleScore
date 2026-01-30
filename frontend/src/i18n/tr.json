@@ -11,6 +11,7 @@
   "select": "Seç",
   "touchUpload": "Yüklemek için dokunun",
   "noPostsYet": "Henüz gönderi yok",
+  "loadPrevious": "Önceki {{count}} gönderiyi yükle",
   "noPollsFound": "Anket bulunamadı",
   "noVotedPollsYet": "Henüz oy verilen anket yok",
   "votedPolls": "Oyladığım Anketler",

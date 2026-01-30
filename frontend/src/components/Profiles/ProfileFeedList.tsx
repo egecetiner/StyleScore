@@ -1,11 +1,12 @@
-import React, { useState, useCallback, useRef, useMemo, useEffect } from "react";
+import React, { useState, useCallback, useRef, useMemo } from "react";
 import {
-    FlatList,
     View,
     StyleSheet,
     ViewToken,
     Text,
+    ActivityIndicator,
 } from "react-native";
+import { FlashList, FlashListRef } from "@shopify/flash-list";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { useTranslation } from "react-i18next";
 
@@ -43,7 +44,10 @@ export default function ProfileFeedList({
     const { userData } = useAuthContext();
     const { t } = useTranslation();
 
-    const flatListRef = useRef<FlatList<Poll>>(null);
+    const flashListRef = useRef<FlashListRef<Poll>>(null);
+
+    // Hide list until initial scroll is complete to prevent visual glitches
+    const [isReady, setIsReady] = useState(initialScrollIndex === 0);
     const hasScrolledRef = useRef(false);
 
     const colors = useMemo(
@@ -74,21 +78,6 @@ export default function ProfileFeedList({
         itemVisiblePercentThreshold: 50,
     }).current;
 
-    // Scroll to initial index after layout is ready
-    useEffect(() => {
-        if (initialScrollIndex > 0 && !hasScrolledRef.current && data.length > 0) {
-            // Use requestAnimationFrame to ensure layout is complete
-            requestAnimationFrame(() => {
-                flatListRef.current?.scrollToIndex({
-                    index: initialScrollIndex,
-                    animated: false,
-                    viewPosition: 0,
-                });
-                hasScrolledRef.current = true;
-            });
-        }
-    }, [initialScrollIndex, data.length]);
-
     const onViewableItemsChanged = useCallback(
         ({ viewableItems }: { viewableItems: ViewToken[] }) => {
             const newVisibleIds = viewableItems.map((item) => item.item.id);
@@ -97,6 +86,22 @@ export default function ProfileFeedList({
         },
         []
     );
+
+    // Handle initial scroll on load
+    const handleOnLoad = useCallback(() => {
+        if (initialScrollIndex > 0 && !hasScrolledRef.current && data.length > 0) {
+            hasScrolledRef.current = true;
+            // Scroll to the target index
+            flashListRef.current?.scrollToIndex({
+                index: initialScrollIndex,
+                animated: false,
+            });
+            // Small delay to ensure scroll completes before showing
+            setTimeout(() => {
+                setIsReady(true);
+            }, 250);
+        }
+    }, [initialScrollIndex, data.length]);
 
     const openBottomSheet = useCallback(
         (pollItem: Poll, type: BottomSheetType, isVoted: boolean) => {
@@ -168,49 +173,42 @@ export default function ProfileFeedList({
         [openBottomSheet, colors, allowProfileNavigation, isOtherProfile]
     );
 
-    // Handle scrollToIndex failure for items not yet rendered
-    const onScrollToIndexFailed = useCallback((info: {
-        index: number;
-        highestMeasuredFrameIndex: number;
-        averageItemLength: number;
-    }) => {
-        const wait = new Promise(resolve => setTimeout(resolve, 100));
-        wait.then(() => {
-            flatListRef.current?.scrollToIndex({
-                index: info.index,
-                animated: false,
-                viewPosition: 0,
-            });
-        });
-    }, []);
-
     return (
         <View style={[styles.container, { backgroundColor }]}>
             <DetailsHeader title={headerTitle || userData?.username || ""} onBackPress={onBack} />
 
-            <FlatList
-                ref={flatListRef}
-                data={data}
-                renderItem={renderPollItem}
-                keyExtractor={(item) => item.id.toString()}
-                showsVerticalScrollIndicator={false}
-                onViewableItemsChanged={onViewableItemsChanged}
-                viewabilityConfig={viewabilityConfig}
-                extraData={visibleItemIds}
-                initialNumToRender={Math.max(initialScrollIndex + 2, 5)}
-                maxToRenderPerBatch={5}
-                windowSize={5} // Memory optimization: Keep fewer items (videos) in memory
-                removeClippedSubviews={false}
-                onScrollToIndexFailed={onScrollToIndexFailed}
-                contentContainerStyle={data.length === 0 ? styles.emptyContentContainer : undefined}
-                ListEmptyComponent={
-                    <View style={styles.emptyContainer}>
-                        <Text style={[styles.emptyText, { color: text }]}>
-                            {t("noPostsYet")}
-                        </Text>
+            <View style={{ flex: 1 }}>
+                {/* Loading indicator while scrolling to initial position */}
+                {!isReady && (
+                    <View style={styles.loadingContainer}>
+                        <ActivityIndicator size="large" color={text} />
                     </View>
-                }
-            />
+                )}
+
+                <View style={[styles.listContainer, !isReady && styles.hidden]}>
+                    <FlashList
+                        ref={flashListRef}
+                        data={data}
+                        renderItem={renderPollItem}
+                        keyExtractor={(item: Poll) => item.id.toString()}
+                        showsVerticalScrollIndicator={false}
+                        onViewableItemsChanged={onViewableItemsChanged}
+                        viewabilityConfig={viewabilityConfig}
+                        extraData={visibleItemIds}
+                        // @ts-ignore - FlashList specific prop
+                        estimatedItemSize={600}
+                        onLoad={handleOnLoad}
+                        contentContainerStyle={data.length === 0 ? styles.emptyContentContainer : undefined}
+                        ListEmptyComponent={
+                            <View style={styles.emptyContainer}>
+                                <Text style={[styles.emptyText, { color: text }]}>
+                                    {t("noPostsYet")}
+                                </Text>
+                            </View>
+                        }
+                    />
+                </View>
+            </View>
 
             <CustomBottomSheet
                 ref={bottomSheetModalRef}
@@ -230,6 +228,9 @@ export default function ProfileFeedList({
 
 const styles = StyleSheet.create({
     container: {
+        flex: 1,
+    },
+    listContainer: {
         flex: 1,
     },
     contentContainer: {
@@ -262,4 +263,14 @@ const styles = StyleSheet.create({
         textAlign: "center",
         opacity: 0.6,
     },
+    loadingContainer: {
+        ...StyleSheet.absoluteFillObject,
+        justifyContent: "center",
+        alignItems: "center",
+        zIndex: 1,
+    },
+    hidden: {
+        opacity: 0,
+    },
 });
+
