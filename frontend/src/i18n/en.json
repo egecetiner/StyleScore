@@ -160,6 +160,7 @@
   "logout": "Log Out",
   "passwordChangedTitle": "Password Changed!",
   "passwordChangedMessage": "Your password has been successfully changed.",
+  "passwordChangedSuccess": "Password changed successfully",
   "copyMessage": "Copy Message",
   "deleteMessage": "Delete the Message for Everyone",
   "reportMessage": "Report the Message",

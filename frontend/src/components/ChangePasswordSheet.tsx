@@ -13,6 +13,7 @@ import {
 import GenericButton from "./GenericButton";
 import { useAuthContext } from "@/context/AuthContext";
 import { getAuth, EmailAuthProvider, reauthenticateWithCredential } from "@react-native-firebase/auth";
+import { useToast } from "@/context/ToastContext";
 
 export enum SheetStep {
   changePassword,
@@ -20,7 +21,7 @@ export enum SheetStep {
   changeLanguage,
 }
 
-export const ChangePasswordSheet = memo(({ setBottomSheetType }: any) => {
+export const ChangePasswordSheet = memo(({ handleDismiss }: { handleDismiss: () => void }) => {
   const textColor = useThemeColor("text");
   const borderColor = useThemeColor("borderColor");
   const bottomSheetInputBackground = useThemeColor(
@@ -29,6 +30,7 @@ export const ChangePasswordSheet = memo(({ setBottomSheetType }: any) => {
   const buttonDisabledText = useThemeColor("buttonDisabledText");
   const errorColor = "#E74C4C";
   const { t } = useTranslation();
+  const { showToast } = useToast();
 
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -36,8 +38,9 @@ export const ChangePasswordSheet = memo(({ setBottomSheetType }: any) => {
   const [isVisibleNew, setIsVisibleNew] = useState(false);
   const [oldPasswordError, setOldPasswordError] = useState("");
   const [newPasswordError, setNewPasswordError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
-  const isDisabled = oldPassword.trim() === "" || newPassword.trim() === "";
+  const isDisabled = oldPassword.trim() === "" || newPassword.trim() === "" || isLoading;
 
   const validateNewPassword = useCallback((password: string) => {
     if (password.length > 0 && password.length < 6) {
@@ -55,6 +58,8 @@ export const ChangePasswordSheet = memo(({ setBottomSheetType }: any) => {
   const { user, changePassword } = useAuthContext();
 
   const handleSubmit = async () => {
+    if (isLoading) return;
+
     // Clear previous errors
     setOldPasswordError("");
     setNewPasswordError("");
@@ -68,6 +73,8 @@ export const ChangePasswordSheet = memo(({ setBottomSheetType }: any) => {
 
     if (!user || !user.email) return;
 
+    setIsLoading(true);
+
     try {
       // 1. Re-authenticate with old password to verify it
       const auth = getAuth();
@@ -77,10 +84,11 @@ export const ChangePasswordSheet = memo(({ setBottomSheetType }: any) => {
       // 2. Change password
       await changePassword(newPassword);
 
-      // Success
-      setBottomSheetType(SheetStep.passwordChanged);
+      // Success - close bottom sheet and show toast
       setOldPassword("");
       setNewPassword("");
+      handleDismiss();
+      showToast(t("passwordChangedSuccess"), { variant: "success" });
     } catch (error: any) {
       console.error("Change password error", error);
       if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password') {
@@ -91,6 +99,8 @@ export const ChangePasswordSheet = memo(({ setBottomSheetType }: any) => {
       } else {
         setNewPasswordError(t("auth.errors.networkError"));
       }
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -206,7 +216,7 @@ export const ChangePasswordSheet = memo(({ setBottomSheetType }: any) => {
         containerStyle={styles.buttonContainer}
         handlePress={handleSubmit}
         disabled={isDisabled}
-        text={t("change")}
+        text={isLoading ? t("processing") : t("change")}
       />
     </BottomSheetView>
   );

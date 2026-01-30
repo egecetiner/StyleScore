@@ -162,6 +162,7 @@
   "logout": "Oturumu Kapat",
   "passwordChangedTitle": "Şifre Değiştirildi!",
   "passwordChangedMessage": "Şifreniz başarıyla değiştirildi.",
+  "passwordChangedSuccess": "Şifre başarıyla değiştirildi",
   "copyMessage": "Mesajı Kopyala",
   "deleteMessage": "Mesajı Herkesten Sil",
   "reportMessage": "Mesajı Bildir",

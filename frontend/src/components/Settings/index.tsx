@@ -6,7 +6,6 @@ import {
 } from "react-native";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 
-import Shield from "@/assets/icons/shield.svg";
 import LogOutIcon from "@/assets/icons/log-out.svg";
 import DeleteAccountIcon from "@/assets/icons/delete-account.svg";
 import TermsPolicy from "@/assets/icons/terms-policy.svg";
@@ -18,7 +17,7 @@ import BlockIcon from "@/assets/icons/block.svg";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useThemeContext } from "@/context/ThemeContext";
 import { useTranslation } from "react-i18next";
-import { router, useNavigation } from "expo-router";
+import { useNavigation } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import CustomBottomSheet from "@/components/CustomBottomSheet";
@@ -26,7 +25,6 @@ import { SelectableList } from "@/components/SelectableList";
 import { ChangePasswordSheet } from "@/components/ChangePasswordSheet";
 import { DeleteAccountSheet } from "@/components/DeleteAccountSheet";
 import BlockedUsersContent from "@/components/Polls/BottomSheetContents/BlockedUsersContent";
-import GenericButton from "@/components/GenericButton";
 
 import { languages } from "@/utils/scripts/localization";
 import i18n from "@/i18n";
@@ -37,7 +35,6 @@ import { resetToPath } from "@/utils/helpers/navigationDispatch";
 
 export enum SheetStep {
   changePassword,
-  passwordChanged,
   changeLanguage,
   deleteAccount,
   deleteAccountReauth,
@@ -96,32 +93,7 @@ const SettingsComponent = () => {
     switch (bottomSheetType) {
       case SheetStep.changePassword:
         return (
-          <ChangePasswordSheet setBottomSheetType={setBottomSheetType} />
-        );
-
-      case SheetStep.passwordChanged:
-        return (
-          <>
-            <Text
-              style={[styles.headerText, { color: textColor, marginTop: 10 }]}
-            >
-              {t("passwordChangedTitle")}
-            </Text>
-
-            <View style={styles.iconContainer}>
-              <Shield height={100} />
-            </View>
-
-            <Text style={[styles.infoText, { color: textColor }]}>
-              {t("passwordChangedMessage")}
-            </Text>
-
-            <GenericButton
-              containerStyle={styles.buttonContainer}
-              handlePress={handleDismiss}
-              text={t("okay")}
-            />
-          </>
+          <ChangePasswordSheet handleDismiss={handleDismiss} />
         );
 
       case SheetStep.changeLanguage:
