@@ -2,7 +2,6 @@ import { View, Text, StyleSheet, useWindowDimensions, ActivityIndicator, Touchab
 import Hamburger from "@/assets/icons/hamburger.svg";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { router } from "expo-router";
-import { userData, pollData } from "@/utils/mockData";
 import GridPoll from "@/components/Polls/GridPoll";
 import { TabView } from "react-native-tab-view";
 import { useCallback, useRef, useState, useMemo, useEffect } from "react";
