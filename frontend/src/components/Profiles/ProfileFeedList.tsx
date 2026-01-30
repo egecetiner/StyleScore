@@ -199,7 +199,7 @@ export default function ProfileFeedList({
                 extraData={visibleItemIds}
                 initialNumToRender={Math.max(initialScrollIndex + 2, 5)}
                 maxToRenderPerBatch={5}
-                windowSize={15}
+                windowSize={5} // Memory optimization: Keep fewer items (videos) in memory
                 removeClippedSubviews={false}
                 onScrollToIndexFailed={onScrollToIndexFailed}
                 contentContainerStyle={data.length === 0 ? styles.emptyContentContainer : undefined}

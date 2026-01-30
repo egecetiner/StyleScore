@@ -5,7 +5,7 @@ import { VideoItemProps } from "@/utils/types";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useIsFocused } from "@react-navigation/native";
 import { Image } from "expo-image";
-import { optimizeVideoUrl, getVideoThumbnailUrl } from "@/utils/optimizeVideoUrl";
+import { optimizeVideoUrl } from "@/utils/optimizeVideoUrl";
 
 const { width } = Dimensions.get("window");
 
@@ -111,6 +111,10 @@ function VideoItem({
   const isFocused = useIsFocused();
   const [isAppActive, setIsAppActive] = useState(AppState.currentState === 'active');
 
+  // CRITICAL FIX: Track if player should be mounted (once visible, stays mounted)
+  // This prevents player recreation on scroll which was causing 7000+ requests
+  const [shouldMount, setShouldMount] = useState(false);
+
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextAppState) => {
       setIsAppActive(nextAppState === 'active');
@@ -121,36 +125,71 @@ function VideoItem({
     };
   }, []);
 
+  // shouldPlay controls playback state (play/pause)
   const shouldPlay = isFocused && !isStop && isVisible && itemIndex === currentIndex && isAppActive;
+
+  // Once shouldPlay becomes true, keep player mounted to avoid re-fetching
+  // Player will pause when not visible but won't be destroyed
+  useEffect(() => {
+    if (shouldPlay && !shouldMount) {
+      setShouldMount(true);
+    }
+  }, [shouldPlay, shouldMount]);
 
   // Optimize Cloudinary video URLs for mobile playback
   const optimizedVideoUri = useMemo(() => optimizeVideoUrl(uri), [uri]);
-  const thumbnailUri = useMemo(() => getVideoThumbnailUrl(uri), [uri]);
+  // Use original thumbnail logic
+  const thumbnailUri = useMemo(() => {
+    if (typeof uri !== 'string') return uri;
+    return uri.replace(/\.(mp4|mov|avi|mkv)$/i, ".jpg");
+  }, [uri]);
 
-  // Pre-calculate styles to avoid inline style objects
-  const styleCondition = isSmall
+  // Pre-calculate and MEMOIZE styles to avoid creating new objects on every render
+  // This prevents ActiveVideoPlayer from re-mounting unnecessarily
+  const styleCondition = useMemo(() => isSmall
     ? smallStyle ? smallStyle : { width: size, borderRadius: 10, height: size }
-    : { width, borderRadius: 0, height: "100%" as DimensionValue };
+    : { width, borderRadius: 0, height: "100%" as DimensionValue },
+    [isSmall, smallStyle, size]
+  );
 
-  const containerStyle = isSmall
+  const containerStyle = useMemo(() => isSmall
     ? { width: size, height: size }
-    : { width, height: "100%" as DimensionValue };
+    : { width, height: "100%" as DimensionValue },
+    [isSmall, size]
+  );
+
+  // Memoize video player style to prevent recreation
+  const videoPlayerStyle = useMemo(
+    () => [styles.video, styleCondition, { backgroundColor: 'transparent' }],
+    [styleCondition]
+  );
+
+  const thumbnailStyle = useMemo(
+    () => [
+      styles.video,
+      styleCondition,
+      { position: 'absolute' }
+    ] as any, // Cast to any to avoid ViewStyle/ImageStyle mismatch (overflow property)
+    [styleCondition]
+  );
 
   return (
     <View style={containerStyle}>
       <Image
         source={typeof thumbnailUri === 'string' ? { uri: thumbnailUri } : thumbnailUri}
-        style={[styles.video, styleCondition, { position: 'absolute' }]}
+        style={thumbnailStyle}
         contentFit="cover"
         placeholder={{ blurhash }}
         transition={200}
       />
-      {shouldPlay && (
+      {/* CRITICAL: Use shouldMount (stable) for mounting, shouldPlay for playback control */}
+      {/* Player stays mounted once visible, only play/pause changes - NO MORE RE-FETCHING */}
+      {shouldMount && (
         <ActiveVideoPlayer
           uri={optimizedVideoUri}
           isSmall={isSmall}
           shouldPlay={shouldPlay}
-          style={[styles.video, styleCondition, { backgroundColor: 'transparent' }]}
+          style={videoPlayerStyle}
         />
       )}
       {(selectedStars as number) > 0 && (
