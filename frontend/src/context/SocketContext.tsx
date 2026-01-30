@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode, useCallback, useRef } from 'react';
 import { DeviceEventEmitter } from 'react-native';
 import { io, Socket } from 'socket.io-client';
-import { getAuth, getIdToken } from '@react-native-firebase/auth';
+import { getAuth, getIdToken, onAuthStateChanged } from '@react-native-firebase/auth';
 import { useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/api/queries/queryKeys';
 import { API_URL } from '@/api/client';
@@ -190,7 +190,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         };
 
         // Listen for auth state changes
-        unsubscribeAuth = auth.onAuthStateChanged((user) => {
+        unsubscribeAuth = onAuthStateChanged(auth, (user) => {
             if (user) {
                 // Only init if not already existing
                 if (!socketRef.current) {

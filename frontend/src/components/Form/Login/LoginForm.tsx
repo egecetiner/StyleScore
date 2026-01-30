@@ -18,6 +18,7 @@ import PasswordField from "@/components/Form/PasswordField";
 import EmailField from "@/components/Form/EmailField";
 import { usePostHog } from "posthog-react-native";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { getAuth } from "@react-native-firebase/auth";
 
 type LoginFormValues = {
     email: string;
@@ -111,8 +112,8 @@ export default function EmailLoginForm({ styles, setIsEmailLogin }: EmailLoginFo
         try {
             await login(values.email, values.password);
 
-            const firebaseAuth = require("@react-native-firebase/auth").default;
-            const currentUser = firebaseAuth().currentUser;
+            const auth = getAuth();
+            const currentUser = auth.currentUser;
 
             if (currentUser && !currentUser.emailVerified) {
                 await logout();

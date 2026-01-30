@@ -8,10 +8,12 @@ import {
   EmailAuthProvider,
   reauthenticateWithCredential,
   sendPasswordResetEmail,
+  sendEmailVerification,
   updatePassword,
   reload,
+  deleteUser as deleteFirebaseUser,
 } from "@react-native-firebase/auth";
-import firebase from "@react-native-firebase/app";
+import { getApps } from "@react-native-firebase/app";
 import {
   createContext,
   useContext,
@@ -75,7 +77,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const lastFetchedUserId = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!firebase.apps.length) {
+    if (!getApps().length) {
       console.error("Firebase is not initialized. Make sure google-services.json/GoogleService-Info.plist are correctly configured and you are using a Development Build (not Expo Go).");
       setAuthLoading(false);
       return;
@@ -170,14 +172,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       console.error("Failed to sync new user with backend", e);
       // Sync failed (very unlikely if health check passed), but still clean up
       try {
-        await userCredential.user.delete();
+        await deleteFirebaseUser(userCredential.user);
       } catch (delErr) {
         console.error("Failed to cleanup firebase user", delErr);
       }
       throw e;
     }
 
-    await userCredential.user.sendEmailVerification();
+    await sendEmailVerification(userCredential.user);
   };
 
   const logout = async () => {
@@ -203,7 +205,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const resendVerificationEmail = async () => {
     const auth = getAuth();
     if (auth.currentUser) {
-      await auth.currentUser.sendEmailVerification();
+      await sendEmailVerification(auth.currentUser);
     }
   };
 
@@ -224,11 +226,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           await deleteUser();
 
           // Then delete from Firebase
-          await auth.currentUser.delete();
+          await deleteFirebaseUser(auth.currentUser);
         } else {
           // No password provided - try Firebase delete first
           // If it needs reauthentication, it will throw and we won't touch backend
-          await auth.currentUser.delete();
+          await deleteFirebaseUser(auth.currentUser);
 
           // Firebase deletion succeeded without password (unlikely but possible)
           // Try to cleanup backend (token might still be valid briefly)

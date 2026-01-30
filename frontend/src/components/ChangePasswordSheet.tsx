@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import GenericButton from "./GenericButton";
 import { useAuthContext } from "@/context/AuthContext";
+import { getAuth, EmailAuthProvider, reauthenticateWithCredential } from "@react-native-firebase/auth";
 
 export enum SheetStep {
   changePassword,
@@ -69,10 +70,9 @@ export const ChangePasswordSheet = memo(({ setBottomSheetType }: any) => {
 
     try {
       // 1. Re-authenticate with old password to verify it
-      const firebaseAuth = require("@react-native-firebase/auth").default;
-      const { EmailAuthProvider, reauthenticateWithCredential } = require("@react-native-firebase/auth");
+      const auth = getAuth();
       const credential = EmailAuthProvider.credential(user.email, oldPassword);
-      await reauthenticateWithCredential(firebaseAuth().currentUser, credential);
+      await reauthenticateWithCredential(auth.currentUser!, credential);
 
       // 2. Change password
       await changePassword(newPassword);
