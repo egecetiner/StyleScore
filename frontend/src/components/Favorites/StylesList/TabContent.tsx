@@ -1,7 +1,7 @@
 import { View, Text, StyleSheet, ViewToken, Dimensions } from "react-native";
 import { AnimatedFlashList } from "@shopify/flash-list";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { useState, useCallback, useRef } from "react";
+import React, { useState, useCallback, useRef } from "react";
 
 import { bestStylesData } from "@/utils/mockData";
 import { BottomSheetType, Poll } from "@/utils/types";
@@ -12,11 +12,11 @@ import { genderTypes } from "@/utils/constants/basicConstants";
 import PollItem from "@/components/Polls/PollItem";
 import { PollsBottomSheetContent } from "@/components/Polls/BottomSheetContents";
 import { useTranslation } from "react-i18next";
-import React = require("react");
+
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
-const TabContent = ({ isActive }: { type: any; isActive: boolean }) => {
+const TabContent = ({ isActive }: { isActive: boolean }) => {
   const pathname = usePathname();
   const textColor = useThemeColor("text");
   const backgroundColor = useThemeColor("background");
