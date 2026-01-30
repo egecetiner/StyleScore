@@ -36,7 +36,7 @@ export default function EditProfile() {
             mediaTypes: ['images'],
             allowsEditing: true,
             aspect: [1, 1],
-            quality: 0.8,
+            quality: 1,
         });
 
         if (!result.canceled) {

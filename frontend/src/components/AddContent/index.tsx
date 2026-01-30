@@ -72,9 +72,9 @@ export default function AddContentComponent() {
     BOTTOM_SHEET_ITEMS.map((item) => ({ ...item, label: t(item.label) }))
   ).current;
 
-
-
   const pickMedia = async () => {
+    if (isLoading) return; // Prevent picking while loading
+
     Keyboard.dismiss();
     const { granted } = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
@@ -92,8 +92,6 @@ export default function AddContentComponent() {
 
     if (result.canceled) return;
 
-
-
     let uri = result.assets[0].uri;
 
     if (Platform.OS === "android" && uri.startsWith("file://")) {
@@ -103,15 +101,12 @@ export default function AddContentComponent() {
     const newAsset = result.assets[0];
 
     const isDuplicate = media.some((item: any) => {
-      // If both have assetId (mostly iOS), use it
       if (item.assetId && newAsset.assetId) {
         return item.assetId === newAsset.assetId;
       }
-      // If fileName exists on both and is not null, use it (backup)
       if (item.fileName && newAsset.fileName) {
         return item.fileName === newAsset.fileName;
       }
-      // Fallback to URI
       return item.uri === newAsset.uri;
     });
 
@@ -123,8 +118,10 @@ export default function AddContentComponent() {
   };
 
   const removeMedia = (uri: string) => {
+    if (isLoading) return; // Prevent removing while loading
     setMedia((prevMedia) => prevMedia.filter((item) => item.uri !== uri));
   };
+
   const handleSnapPress = useCallback((type: string) => {
     Keyboard.dismiss();
     setBottomSheetType(type);
@@ -239,11 +236,13 @@ export default function AddContentComponent() {
             {params.type !== PollType.Competition && media.length < 4 && (
               <TouchableOpacity
                 onPress={pickMedia}
+                disabled={isLoading}
                 style={[
                   styles.addMedia,
                   {
                     borderColor: addMediaBorder,
                     backgroundColor: addMediaBackground,
+                    opacity: isLoading ? 0.5 : 1,
                   },
                 ]}
               >
@@ -254,8 +253,9 @@ export default function AddContentComponent() {
             {media.map((item: any, index: number) => (
               <TouchableOpacity
                 onPress={() => removeMedia(item.uri)}
+                disabled={isLoading}
                 key={index}
-                style={styles.mediaItemContainer}
+                style={[styles.mediaItemContainer, { opacity: isLoading ? 0.5 : 1 }]}
               >
                 <View style={styles.removeContainer}>
                   <Text style={styles.removeText}>-</Text>
@@ -270,9 +270,10 @@ export default function AddContentComponent() {
         ) : (
           <TouchableOpacity
             onPress={pickMedia}
+            disabled={isLoading}
             style={[
               styles.mediaContentEmpty,
-              { backgroundColor: inputBackground, borderColor: borderColor },
+              { backgroundColor: inputBackground, borderColor: borderColor, opacity: isLoading ? 0.5 : 1 },
             ]}
           >
             <ImagesIcon />
