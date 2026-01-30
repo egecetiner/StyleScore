@@ -5,23 +5,21 @@ import { VideoItemProps } from "@/utils/types";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useIsFocused } from "@react-navigation/native";
 import { Image } from "expo-image";
-import { optimizeVideoUrl } from "@/utils/optimizeVideoUrl";
+import { optimizeVideoUrl, getVideoThumbnailUrl } from "@/utils/optimizeVideoUrl";
+import { BLURHASH } from "@/utils/constants/basicConstants";
 
 const { width } = Dimensions.get("window");
 
-// Blurhash placeholder for better UX
-const blurhash = '|rF?hV%2WCj[ayj[a|j[az_NaeWBj@ayfRayfQfQM{M|azj[azf6teleAWj[ayfRazfQfQayj[ayjn%NWFo#aeV}o2aeWCj@ayjkayjibHj]ayjnj]ayj]';
+
 
 // Sub-component to handle active player lifecycle
 // This only mounts (and creates a player) when the video is actually visible
 const ActiveVideoPlayer = memo(({
   uri,
-  isSmall,
   shouldPlay,
   style
 }: {
   uri: string | number;
-  isSmall?: boolean;
   shouldPlay: boolean;
   style: any;
 }) => {
@@ -30,7 +28,7 @@ const ActiveVideoPlayer = memo(({
   const player = useVideoPlayer(uri, (player) => {
     try {
       player.loop = true;
-      player.muted = !!isSmall;
+      player.muted = true
     } catch (error) {
       console.warn('Player initialization error:', error);
     }
@@ -54,15 +52,11 @@ const ActiveVideoPlayer = memo(({
     if (isPlayerReleased.current) return;
 
     try {
-      if (isSmall) {
-        player.muted = true;
-      } else {
-        player.muted = false;
-      }
+      player.muted = true;
     } catch (error) {
       isPlayerReleased.current = true;
     }
-  }, [isSmall, player]);
+  }, [player]);
 
   // Cleanup player on unmount
   useEffect(() => {
@@ -138,11 +132,7 @@ function VideoItem({
 
   // Optimize Cloudinary video URLs for mobile playback
   const optimizedVideoUri = useMemo(() => optimizeVideoUrl(uri), [uri]);
-  // Use original thumbnail logic
-  const thumbnailUri = useMemo(() => {
-    if (typeof uri !== 'string') return uri;
-    return uri.replace(/\.(mp4|mov|avi|mkv)$/i, ".jpg");
-  }, [uri]);
+  const thumbnailUri = useMemo(() => getVideoThumbnailUrl(uri), [uri]);
 
   // Pre-calculate and MEMOIZE styles to avoid creating new objects on every render
   // This prevents ActiveVideoPlayer from re-mounting unnecessarily
@@ -179,7 +169,7 @@ function VideoItem({
         source={typeof thumbnailUri === 'string' ? { uri: thumbnailUri } : thumbnailUri}
         style={thumbnailStyle}
         contentFit="cover"
-        placeholder={{ blurhash }}
+        placeholder={{ blurhash: BLURHASH }}
         transition={200}
       />
       {/* CRITICAL: Use shouldMount (stable) for mounting, shouldPlay for playback control */}
@@ -187,7 +177,6 @@ function VideoItem({
       {shouldMount && (
         <ActiveVideoPlayer
           uri={optimizedVideoUri}
-          isSmall={isSmall}
           shouldPlay={shouldPlay}
           style={videoPlayerStyle}
         />

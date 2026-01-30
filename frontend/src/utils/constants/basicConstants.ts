@@ -6,6 +6,10 @@ import Woman from "@/assets/icons/woman.svg";
 import Nonbinary from "@/assets/icons/nonbinary.svg";
 import Others from "@/assets/icons/lgbt.svg";
 
+
+// Blurhash placeholder for better UX
+export const BLURHASH = '|rF?hV%2WCj[ayj[a|j[az_NaeWBj@ayfRayfQfQM{M|azj[azf6teleAWj[ayfRazfQfQayj[ayjn%NWFo#aeV}o2aeWCj@ayjkayjibHj]ayjnj]ayj]';
+
 export const pollTypes = [
   PollType.HotOrNot,
   PollType.BestPiece,

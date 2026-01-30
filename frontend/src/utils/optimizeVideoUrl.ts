@@ -13,7 +13,8 @@
  * - c_limit: Preserve aspect ratio while limiting dimensions
  */
 
-const CLOUDINARY_VIDEO_TRANSFORMATIONS = 'q_auto,f_mp4,w_800,c_limit';
+// ac_none removes audio codec - saves bandwidth since videos play silently
+const CLOUDINARY_VIDEO_TRANSFORMATIONS = 'q_auto,f_mp4,w_800,c_limit,ac_none';
 
 /**
  * Check if URL is a Cloudinary video URL

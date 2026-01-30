@@ -101,10 +101,13 @@ export async function uploadMedia(
     if (isVideo) {
         // Video-specific transformations
         // We only use eager transformations (async) to avoid timeouts with large files
+        // Remove audio track since videos are played silently - saves ~20-30% file size
         uploadOptions.eager = [
-            { format: 'mp4', transformation: [{ quality: 'auto:good' }] },
+            { format: 'mp4', transformation: [{ quality: 'auto:good', audio_codec: 'none' }] },
         ];
         uploadOptions.eager_async = true;
+        // Also remove audio from the original uploaded video
+        uploadOptions.transformation = [{ audio_codec: 'none' }];
     } else {
         // Image transformations
         uploadOptions.transformation = [

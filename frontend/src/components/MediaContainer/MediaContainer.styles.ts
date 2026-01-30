@@ -14,20 +14,6 @@ export const styles = StyleSheet.create({
     zIndex: 10,
     overflow: "hidden",
   },
-  muteContainer: {
-    height: 40,
-    width: 40,
-    alignItems: "center",
-    justifyContent: "center",
-    position: "absolute",
-    borderRadius: 50,
-    display: "flex",
-    top: "33%",
-    left: "50%",
-    transform: [{ translateX: -20 }, { translateY: -20 }], // Yarı genişlik ve yüksekliği çıkararak ortalar
-    zIndex: 10,
-    overflow: "hidden",
-  },
   playContainer: {
     height: 60,
     width: 60,
@@ -49,14 +35,6 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 50,
-  },
-  mutePressable: {
-    width: 40,
-    height: 40,
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 20,
   },
   count: {
     fontFamily: "ibmplexsans-regular",

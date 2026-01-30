@@ -8,9 +8,7 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { useTranslation } from "react-i18next";
 import { getVideoThumbnailUrl } from "@/utils/optimizeVideoUrl";
 import { optimizePollImageUrl } from "@/utils/optimizeImageUrl";
-
-// Blurhash placeholder for better UX
-const blurhash = '|rF?hV%2WCj[ayj[a|j[az_NaeWBj@ayfRayfQfQM{M|azj[azf6teleAWj[ayfRazfQfQayj[ayjn%NWFo#aeV}o2aeWCj@ayjkayjibHj]ayjnj]ayj]';
+import { BLURHASH } from "@/utils/constants/basicConstants";
 
 function SmallMediaItem({ media, size }: MediaItemProps) {
   const { t } = useTranslation();
@@ -76,7 +74,7 @@ function SmallMediaItem({ media, size }: MediaItemProps) {
           contentFit="cover"
           style={[styles.smallImage, { width: size, height: size }]}
           source={typeof thumbnailUri === 'string' ? { uri: thumbnailUri } : thumbnailUri}
-          placeholder={{ blurhash }}
+          placeholder={{ blurhash: BLURHASH }}
           cachePolicy="memory-disk"
           recyclingKey={typeof media.uri === 'string' ? media.uri : undefined}
         />
@@ -92,7 +90,7 @@ function SmallMediaItem({ media, size }: MediaItemProps) {
       contentFit="cover"
       style={[styles.smallImage, { width: size, height: size }]}
       source={typeof media.uri === "number" ? media.uri : { uri: optimizePollImageUrl(media.uri) }}
-      placeholder={{ blurhash }}
+      placeholder={{ blurhash: BLURHASH }}
       cachePolicy="memory-disk"
       recyclingKey={media.uri}
     />
