@@ -16,7 +16,7 @@ import { useTranslation } from "react-i18next";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
-const TabContent = ({ isActive }: { isActive: boolean }) => {
+const TabContent = ({ type, isActive }: { type: any; isActive: boolean }) => {
   const pathname = usePathname();
   const textColor = useThemeColor("text");
   const backgroundColor = useThemeColor("background");
