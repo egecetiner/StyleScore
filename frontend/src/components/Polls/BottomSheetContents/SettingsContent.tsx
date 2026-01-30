@@ -24,6 +24,7 @@ import { router } from "expo-router";
 import { useToast } from "@/context/ToastContext";
 import { routerPathnames } from "@/utils/constants/routes";
 import { useInvalidateFeed } from "@/api/queries/useFeedQueries";
+import { useSocket } from "@/context/SocketContext";
 
 enum SettingsStep {
   Main,
@@ -67,6 +68,7 @@ const SettingsContent = ({
   const borderColor = useThemeColor("borderColor");
   const { showToast } = useToast();
   const { invalidateDiscoverFeed } = useInvalidateFeed();
+  const { deleteMessage } = useSocket();
 
   // Keep local copy of poll to update immediately when settings change
   const [pollItem, setPollItem] = useState<Poll | undefined>(initialPollItem);
@@ -130,6 +132,8 @@ const SettingsContent = ({
         : [...prev, item]
     );
   };
+  const isMyMessage = messageItem?.senderId === userData?.id;
+
   const messageSettingsItems = [
     {
       label: t("copyMessage"),
@@ -139,18 +143,29 @@ const SettingsContent = ({
         handleDismiss?.();
         showToast(t("copied"), { variant: "info" });
       },
-    },
-    {
+    }
+  ];
+
+  if (isMyMessage) {
+    messageSettingsItems.push({
       label: t("deleteMessage"),
       icon: DeletePollIcon,
-      onPress: () => console.log("3"),
-    },
-    {
-      label: t("reportMessage"), // kendini reportlayamaz bunun varlığına id kontrolü
+      onPress: async () => {
+        if (messageItem?.id) {
+          const success = await deleteMessage(messageItem.id);
+          if (success) {
+            handleDismiss?.();
+          }
+        }
+      },
+    });
+  } else {
+    messageSettingsItems.push({
+      label: t("reportMessage"),
       icon: ReportPollIcon,
       onPress: () => setStep(SettingsStep.Report),
-    },
-  ];
+    });
+  }
 
   const chatSettingsItems = [
     {

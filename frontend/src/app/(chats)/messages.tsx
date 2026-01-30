@@ -371,7 +371,7 @@ export default function Messages() {
       <FlatList
         ref={flatListRef}
         inverted={true}
-        contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 12 }}
+        contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 12, flexGrow: 1 }}
         data={messages}
         keyExtractor={(item) => item.id}
         onEndReached={handleLoadMore}
@@ -379,6 +379,13 @@ export default function Messages() {
         onScroll={handleScroll}
         scrollEventThrottle={100}
         refreshControl={undefined} // Ensure no refresh control is active
+        ListEmptyComponent={() => (
+          <View style={styles.emptyContainer}>
+            <Text style={[styles.emptyText, { color: textColor }]}>
+              {t("chat.noMessages")}
+            </Text>
+          </View>
+        )}
         ListFooterComponent={() => (
           isFetchingNextPage ? <ActivityIndicator size="small" color={textColor} style={{ marginVertical: 10 }} /> : null
         )}
@@ -614,5 +621,17 @@ const styles = StyleSheet.create({
     fontFamily: "sen-bold",
     fontSize: 14,
     color: "#fff",
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingBottom: 50,
+    transform: [{ scaleY: -1 }], // Fix for inverted FlatList
+  },
+  emptyText: {
+    fontSize: 16,
+    fontFamily: "sen-regular",
+    opacity: 0.6,
   },
 });

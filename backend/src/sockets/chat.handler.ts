@@ -218,6 +218,78 @@ export function chatHandler(io: Server, socket: AuthenticatedSocket): void {
         }
     });
 
+    // Delete message for everyone
+    socket.on('chat:delete', async (payload: { messageId: string }, ack) => {
+        try {
+            const { messageId } = payload;
+
+            if (!messageId) {
+                return ack?.({ success: false, error: 'Invalid payload' });
+            }
+
+            // Find the message and verify ownership
+            const message = await prisma.message.findUnique({
+                where: { id: messageId },
+                select: { id: true, senderId: true, receiverId: true },
+            });
+
+            if (!message) {
+                return ack?.({ success: false, error: 'Message not found' });
+            }
+
+            // Only the sender can delete the message
+            if (message.senderId !== userId) {
+                return ack?.({ success: false, error: 'Not authorized to delete this message' });
+            }
+
+            // Delete the message
+            await prisma.message.delete({
+                where: { id: messageId },
+            });
+
+            // Update conversation lastMessage if this was the last message
+            const [participantA, participantB] = [message.senderId, message.receiverId].sort();
+            const lastMessage = await prisma.message.findFirst({
+                where: {
+                    OR: [
+                        { senderId: participantA, receiverId: participantB },
+                        { senderId: participantB, receiverId: participantA },
+                    ],
+                },
+                orderBy: { createdAt: 'desc' },
+                select: { content: true, createdAt: true },
+            });
+
+            await prisma.conversation.update({
+                where: {
+                    participantA_participantB: { participantA, participantB },
+                },
+                data: {
+                    lastMessage: lastMessage?.content?.substring(0, 100) || null,
+                    lastMessageAt: lastMessage?.createdAt || new Date(),
+                },
+            });
+
+            // Notify the receiver about the deleted message
+            io.to(`user:${message.receiverId}`).emit('chat:deleted', {
+                messageId,
+                deletedBy: userId,
+            });
+
+            // Also emit to sender for other devices
+            io.to(`user:${userId}`).emit('chat:deleted', {
+                messageId,
+                deletedBy: userId,
+            });
+
+            ack?.({ success: true });
+            logger.debug({ userId, messageId }, 'Message deleted');
+        } catch (error) {
+            logger.error({ err: error }, 'Error deleting message');
+            ack?.({ success: false, error: 'Failed to delete message' });
+        }
+    });
+
     // Leave chat room
     socket.on('chat:leave', async () => {
         try {

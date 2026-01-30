@@ -11,6 +11,7 @@ interface SocketContextType {
     isConnected: boolean;
     sendMessage: (receiverId: string, content: string, tempId?: string) => void;
     markAsRead: (senderId: string) => void;
+    deleteMessage: (messageId: string) => Promise<boolean>;
 }
 
 const SocketContext = createContext<SocketContextType | undefined>(undefined);
@@ -35,7 +36,6 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
 
         const cleanupSocket = () => {
             if (socketRef.current) {
-                console.log('Cleaning up socket connection');
                 socketRef.current.disconnect();
                 socketRef.current = null;
                 setSocket(null);
@@ -65,8 +65,6 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                 if (socketRef.current) {
                     socketRef.current.disconnect();
                 }
-
-                console.log('Connecting to socket at:', socketUrl);
 
                 const newSocket = io(socketUrl, {
                     auth: { token },
@@ -103,15 +101,11 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
 
                 // Handle incoming chat messages
                 newSocket.on('chat:message', (message: any) => {
-                    console.log('Received chat message:', message);
-
-                    // Emit delivery confirmation back to sender via server
                     newSocket.emit('chat:delivered', {
                         senderId: message.senderId,
                         messageIds: [message.id]
                     });
 
-                    // Emit event for messages screen to show new message button
                     DeviceEventEmitter.emit('chat:newMessage', { senderId: message.senderId });
 
                     queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
@@ -121,8 +115,6 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
 
                 // Handle delivery confirmation
                 newSocket.on('chat:delivered', (data: { deliveredTo: string; messageIds: string[] }) => {
-                    console.log('Messages delivered to:', data.deliveredTo, 'messageIds:', data.messageIds);
-                    // Optimistically update the message cache to set isDelivered: true
                     queryClient.setQueriesData(
                         { queryKey: queryKeys.chat.all },
                         (old: any) => {
@@ -143,8 +135,6 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                 });
 
                 newSocket.on('chat:read', (data: { readerId: string }) => {
-                    console.log('Messages read by:', data.readerId);
-                    // Optimistically update the message cache to set isRead: true
                     queryClient.setQueriesData(
                         { queryKey: queryKeys.chat.all },
                         (old: any) => {
@@ -168,12 +158,29 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
 
                 // Handle blocked notification (triggered when someone blocks you)
                 newSocket.on('chat:blocked', (data: { blockerUserId: string }) => {
-                    console.log('You were blocked by:', data.blockerUserId);
-                    // Invalidate chat data
                     queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
                     queryClient.invalidateQueries({ queryKey: queryKeys.chat.unreadCount() });
-                    // Emit custom event for messages screen to handle navigation
                     DeviceEventEmitter.emit('chat:blocked', data);
+                });
+
+                // Handle message deletion
+                newSocket.on('chat:deleted', (data: { messageId: string; deletedBy: string }) => {
+                    // Remove the message from cache
+                    queryClient.setQueriesData(
+                        { queryKey: queryKeys.chat.all },
+                        (old: any) => {
+                            if (!old?.pages) return old;
+                            return {
+                                ...old,
+                                pages: old.pages.map((page: any) => ({
+                                    ...page,
+                                    data: page.data?.filter((msg: any) => msg.id !== data.messageId),
+                                })),
+                            };
+                        }
+                    );
+                    // Also refresh conversations to update lastMessage
+                    queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
                 });
 
             } catch (error) {
@@ -214,10 +221,8 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
 
         socketRef.current.emit('chat:send', { receiverId, content, tempId }, (response: any) => {
             if (response.success) {
-                console.log('Message sent successfully');
                 queryClient.invalidateQueries({ queryKey: queryKeys.chat.all });
             } else {
-                console.error('Failed to send message:', response.error);
                 queryClient.invalidateQueries({ queryKey: queryKeys.chat.all });
             }
         });
@@ -230,12 +235,34 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         queryClient.invalidateQueries({ queryKey: queryKeys.chat.unreadCount() });
     }, [queryClient]);
 
+    // Delete message for everyone
+    const deleteMessage = useCallback((messageId: string): Promise<boolean> => {
+        return new Promise((resolve) => {
+            if (!socketRef.current?.connected) {
+                console.warn('Socket not connected, cannot delete message');
+                resolve(false);
+                return;
+            }
+
+            socketRef.current.emit('chat:delete', { messageId }, (response: any) => {
+                if (response.success) {
+                    queryClient.invalidateQueries({ queryKey: queryKeys.chat.all });
+                    queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
+                    resolve(true);
+                } else {
+                    resolve(false);
+                }
+            });
+        });
+    }, [queryClient]);
+
     return (
         <SocketContext.Provider value={{
             socket,
             isConnected,
             sendMessage,
             markAsRead,
+            deleteMessage,
         }}>
             {children}
         </SocketContext.Provider>
