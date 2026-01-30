@@ -17,6 +17,7 @@ import {
   BottomSheetModal,
   BottomSheetTextInput,
   BottomSheetView,
+  useBottomSheet,
 } from "@gorhom/bottom-sheet";
 import { AntDesign, Entypo } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -31,6 +32,7 @@ import { ActivityIndicator, FlatList } from "react-native";
 import { useAuthContext } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { useQueryClient } from "@tanstack/react-query";
+import { optimizeAvatarUrl } from "@/utils/optimizeImageUrl";
 
 const CommentContent = ({
   bottomSheetPollItem,
@@ -74,6 +76,9 @@ const CommentContent = ({
   // Create comment mutation
   const createCommentMutation = useCreateComment(bottomSheetPollItem?.id?.toString() || "");
 
+  // Get bottom sheet context for force resize
+  const { close, expand } = useBottomSheet();
+
   const handleSendComment = async () => {
     if (!comment.trim() || !bottomSheetPollItem?.id) return;
 
@@ -86,10 +91,18 @@ const CommentContent = ({
       setComment(""); // Clear input on success
       Keyboard.dismiss();
 
+      // Force bottom sheet to resize after keyboard dismissal
+      setTimeout(() => {
+        close();
+        setTimeout(() => {
+          expand();
+        }, 50);
+      }, 150);
+
       // Scroll to top to show the new comment
       setTimeout(() => {
         listRef.current?.scrollToOffset({ offset: 0 });
-      }, 100);
+      }, 200);
 
     } catch (error: any) {
       console.error("Failed to post comment:", error);
@@ -124,6 +137,7 @@ const CommentContent = ({
     }
   };
 
+
   useEffect(() => {
     const keyboardWillShow = Keyboard.addListener(
       Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow",
@@ -131,14 +145,24 @@ const CommentContent = ({
     );
     const keyboardWillHide = Keyboard.addListener(
       Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide",
-      () => setIsKeyboardVisible(false)
+      () => {
+        setIsKeyboardVisible(false);
+        // Force bottom sheet to recalculate its size after keyboard hides
+        // Small delay to ensure keyboard animation is complete
+        setTimeout(() => {
+          close();
+          setTimeout(() => {
+            expand();
+          }, 50);
+        }, 100);
+      }
     );
 
     return () => {
       keyboardWillShow.remove();
       keyboardWillHide.remove();
     };
-  }, []);
+  }, [close, expand]);
   // Like comment mutation
   const toggleLikeMutation = useToggleCommentLike(bottomSheetPollItem?.id?.toString() || "");
 
@@ -330,7 +354,7 @@ const CommentContent = ({
             {/* User Avatar */}
             <View style={styles.inputAvatar}>
               <Image
-                source={userData?.avatarUrl ? { uri: userData.avatarUrl } : require("@/assets/images/blank-profile.png")}
+                source={userData?.avatarUrl ? { uri: optimizeAvatarUrl(userData.avatarUrl) } : require("@/assets/images/blank-profile.png")}
                 style={{ width: "100%", height: "100%", borderRadius: 16 }}
               />
             </View>

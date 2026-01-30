@@ -26,6 +26,7 @@ import { useConversations, getAllConversations, useInvalidateChat } from "@/api/
 import { Conversation, deleteConversation } from "@/api/client";
 import BlankProfile from "@/assets/images/blank-profile.png";
 import { useBlockStatus } from "@/api/queries/useBlockQueries";
+import { optimizeAvatarUrl } from "@/utils/optimizeImageUrl";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
@@ -135,7 +136,7 @@ export default function Chat() {
         <View style={[styles.avatarContainer, { backgroundColor: borderColor }]}>
           {item.otherUser.avatarUrl ? (
             <Image
-              source={{ uri: item.otherUser.avatarUrl }}
+              source={{ uri: optimizeAvatarUrl(item.otherUser.avatarUrl) }}
               style={styles.avatarImage}
               contentFit="cover"
             />

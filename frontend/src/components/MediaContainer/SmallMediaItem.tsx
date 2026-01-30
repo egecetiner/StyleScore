@@ -7,6 +7,7 @@ import { Image } from "expo-image";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useTranslation } from "react-i18next";
 import { getVideoThumbnailUrl } from "@/utils/optimizeVideoUrl";
+import { optimizePollImageUrl } from "@/utils/optimizeImageUrl";
 
 // Blurhash placeholder for better UX
 const blurhash = '|rF?hV%2WCj[ayj[a|j[az_NaeWBj@ayfRayfQfQM{M|azj[azf6teleAWj[ayfRazfQfQayj[ayjn%NWFo#aeV}o2aeWCj@ayjkayjibHj]ayjnj]ayj]';
@@ -90,7 +91,7 @@ function SmallMediaItem({ media, size }: MediaItemProps) {
     <Image
       contentFit="cover"
       style={[styles.smallImage, { width: size, height: size }]}
-      source={typeof media.uri === "number" ? media.uri : { uri: media.uri }}
+      source={typeof media.uri === "number" ? media.uri : { uri: optimizePollImageUrl(media.uri) }}
       placeholder={{ blurhash }}
       cachePolicy="memory-disk"
       recyclingKey={media.uri}

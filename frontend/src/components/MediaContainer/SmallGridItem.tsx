@@ -5,6 +5,7 @@ import { PollType, CompetitionPoll } from "@/utils/types";
 import { Image } from "expo-image";
 import EvilIcons from "@expo/vector-icons/EvilIcons";
 import { useTranslation } from "react-i18next";
+import { optimizePollImageUrl } from "@/utils/optimizeImageUrl";
 
 // Use memory cache for better performance
 const blurhash = '|rF?hV%2WCj[ayj[a|j[az_NaeWBj@ayfRayfQfQM{M|azj[azf6teleAWj[ayfRazfQfQayj[ayjn%NWFo#aeV}o2aeWCj@ayjkayjibHj]ayjnj]ayj]';
@@ -54,7 +55,7 @@ function SmallGridItem({ item, size }: any) {
       <Image
         contentFit="cover"
         style={containerStyle}
-        source={typeof media.uri === "number" ? media.uri : { uri: media.uri }}
+        source={typeof media.uri === "number" ? media.uri : { uri: optimizePollImageUrl(media.uri) }}
         placeholder={{ blurhash }}
         cachePolicy="memory-disk"
         recyclingKey={media.uri}

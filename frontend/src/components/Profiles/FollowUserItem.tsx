@@ -6,6 +6,7 @@ import BlankProfile from "@/assets/images/blank-profile.png";
 import { truncateName } from "@/utils/scripts/basicScripts";
 import { useTranslation } from "react-i18next";
 import { useFollowUser, useUnfollowUser } from "@/api/queries/useFollowQueries";
+import { optimizeAvatarUrl } from "@/utils/optimizeImageUrl";
 import { useAuthContext } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { useInvalidateFeed } from "@/api/queries/useFeedQueries";
@@ -59,8 +60,9 @@ function FollowUserItem({
     const shouldShowFollowButton = showFollowButton && !isSelf;
 
     const effectiveAvatarUrl = isSelf ? userData?.avatarUrl : user.avatarUrl;
-    const avatarSource = effectiveAvatarUrl
-        ? { uri: effectiveAvatarUrl }
+    const optimizedAvatarUrl = optimizeAvatarUrl(effectiveAvatarUrl);
+    const avatarSource = optimizedAvatarUrl
+        ? { uri: optimizedAvatarUrl }
         : BlankProfile;
 
     const handlePress = () => {

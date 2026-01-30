@@ -9,6 +9,7 @@ import ProfileStats from "../ProfileStats";
 import ProfileActionButton from "../ProfileActionButton";
 import { useTranslation } from "react-i18next";
 import BlankProfile from "@/assets/images/blank-profile.png";
+import { optimizeAvatarUrl } from "@/utils/optimizeImageUrl";
 
 export default function ProfileRow() {
   const { t } = useTranslation();
@@ -24,8 +25,9 @@ export default function ProfileRow() {
   const buttonBg = useThemeColor("buttonDisabledBackground");
 
   const getAvatarSource = () => {
-    if (userData?.avatarUrl) {
-      return { uri: userData.avatarUrl };
+    const optimizedUrl = optimizeAvatarUrl(userData?.avatarUrl);
+    if (optimizedUrl) {
+      return { uri: optimizedUrl };
     }
     return BlankProfile;
   };
