@@ -80,7 +80,7 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
     /**
      * Upload poll media
      * Media constraints:
-     * - Video: max 10 seconds, max 30MB
+     * - Video: max 15 seconds, max 30MB
      * - Image: max 10MB
      */
     fastify.post(
@@ -113,8 +113,8 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
             const VIDEO_SIZE_LIMIT = 50 * 1024 * 1024; // 50MB in bytes
             // Image size limit: 10MB
             const IMAGE_SIZE_LIMIT = 10 * 1024 * 1024; // 10MB in bytes
-            // Video duration limit: 30 seconds
-            const VIDEO_DURATION_LIMIT = 30; // seconds
+            // Video duration limit: 15 seconds
+            const VIDEO_DURATION_LIMIT = 15; // seconds
 
             // Check file size before upload
             if (isVideo && fileSizeBytes > VIDEO_SIZE_LIMIT) {
@@ -143,7 +143,7 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
                     if (metadata.format.duration && metadata.format.duration > VIDEO_DURATION_LIMIT) {
                         return reply.status(400).send({
                             success: false,
-                            error: 'The video cannot be longer than 30 seconds.',
+                            error: 'The video cannot be longer than 15 seconds.',
                             errorCode: 'VIDEO_TOO_LONG',
                         });
                     }
@@ -200,7 +200,7 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
 
             const VIDEO_SIZE_LIMIT = 50 * 1024 * 1024;
             const IMAGE_SIZE_LIMIT = 10 * 1024 * 1024;
-            const VIDEO_DURATION_LIMIT = 30;
+            const VIDEO_DURATION_LIMIT = 15;
 
             if (isVideo && fileSizeBytes > VIDEO_SIZE_LIMIT) {
                 return reply.status(400).send({
@@ -226,7 +226,7 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
                     if (metadata.format.duration && metadata.format.duration > VIDEO_DURATION_LIMIT) {
                         return reply.status(400).send({
                             success: false,
-                            error: 'The video cannot be longer than 30 seconds.',
+                            error: 'The video cannot be longer than 15 seconds.',
                             errorCode: 'VIDEO_TOO_LONG',
                         });
                     }
