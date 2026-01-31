@@ -63,9 +63,11 @@ export async function reportRoutes(fastify: FastifyInstance) {
                         break;
                 }
 
+                // If target doesn't exist (deleted), silently return success
                 if (!targetExists) {
-                    return reply.status(404).send({
-                        error: `${targetType} not found with id: ${targetId}`
+                    return reply.status(201).send({
+                        success: true,
+                        reportId: null,
                     });
                 }
 
