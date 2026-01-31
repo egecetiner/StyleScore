@@ -17,7 +17,6 @@ import {
   BottomSheetModal,
   BottomSheetTextInput,
   BottomSheetView,
-  useBottomSheet,
 } from "@gorhom/bottom-sheet";
 import { AntDesign, Entypo } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -76,28 +75,22 @@ const CommentContent = ({
   // Create comment mutation
   const createCommentMutation = useCreateComment(bottomSheetPollItem?.id?.toString() || "");
 
-  // Get bottom sheet context for force resize
-  const { close, expand } = useBottomSheet();
-
   const handleSendComment = async () => {
     if (!comment.trim() || !bottomSheetPollItem?.id) return;
+
+    const commentText = comment.trim();
+
+    // First: clear input and dismiss keyboard BEFORE mutation
+    // This allows bottom sheet to resize before content changes
+    setComment("");
+    Keyboard.dismiss();
 
     try {
       if (Platform.OS === "ios") {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       }
 
-      await createCommentMutation.mutateAsync(comment.trim());
-      setComment(""); // Clear input on success
-      Keyboard.dismiss();
-
-      // Force bottom sheet to resize after keyboard dismissal
-      setTimeout(() => {
-        close();
-        setTimeout(() => {
-          expand();
-        }, 50);
-      }, 150);
+      await createCommentMutation.mutateAsync(commentText);
 
       // Scroll to top to show the new comment
       setTimeout(() => {
@@ -145,24 +138,14 @@ const CommentContent = ({
     );
     const keyboardWillHide = Keyboard.addListener(
       Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide",
-      () => {
-        setIsKeyboardVisible(false);
-        // Force bottom sheet to recalculate its size after keyboard hides
-        // Small delay to ensure keyboard animation is complete
-        setTimeout(() => {
-          close();
-          setTimeout(() => {
-            expand();
-          }, 50);
-        }, 100);
-      }
+      () => setIsKeyboardVisible(false)
     );
 
     return () => {
       keyboardWillShow.remove();
       keyboardWillHide.remove();
     };
-  }, [close, expand]);
+  }, []);
   // Like comment mutation
   const toggleLikeMutation = useToggleCommentLike(bottomSheetPollItem?.id?.toString() || "");
 
