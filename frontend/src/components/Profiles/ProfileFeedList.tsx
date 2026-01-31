@@ -197,6 +197,7 @@ export default function ProfileFeedList({
                         extraData={visibleItemIds}
                         // @ts-ignore - FlashList specific prop
                         estimatedItemSize={600}
+                        drawDistance={2500}
                         onLoad={handleOnLoad}
                         contentContainerStyle={data.length === 0 ? styles.emptyContentContainer : undefined}
                         ListEmptyComponent={
