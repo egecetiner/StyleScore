@@ -6,11 +6,12 @@ import Onboarding from "@/components/Onboarding";
 import { useAuthContext } from "@/context/AuthContext";
 import { routerPathnames } from "@/utils/constants/routes";
 import { resetToPath } from "@/utils/helpers/navigationDispatch";
+import { CustomLoader } from "@/components/CustomLoader";
 
 SplashScreen.preventAutoHideAsync();
 
 // Timeout in milliseconds for waiting for userData to load
-const USER_DATA_TIMEOUT = 10000;
+const USER_DATA_TIMEOUT = 3000;
 
 export default function Index() {
   const [isReady, setIsReady] = useState(false);
@@ -115,7 +116,7 @@ export default function Index() {
   if (!isReady || authLoading) {
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <ActivityIndicator size="large" />
+        <CustomLoader />
       </View>
     );
   } else {

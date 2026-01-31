@@ -1999,7 +1999,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - RNFBApp (23.8.3):
+  - RNFBApp (23.8.4):
     - Firebase/CoreOnly (= 12.8.0)
     - hermes-engine
     - RCTRequired
@@ -2022,7 +2022,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - RNFBAuth (23.8.3):
+  - RNFBAuth (23.8.4):
     - Firebase/Auth (= 12.8.0)
     - hermes-engine
     - RCTRequired
@@ -2798,8 +2798,8 @@ SPEC CHECKSUMS:
   ReactNativeDependencies: 71ce9c28beb282aa720ea7b46980fff9669f428a
   RecaptchaInterop: 11e0b637842dfb48308d242afc3f448062325aba
   RNCAsyncStorage: c8407cc394627a3a4cf56b457d594bfa822b6ab8
-  RNFBApp: c3bea09cf9162c2cad12062648b4e64b1fee7fa1
-  RNFBAuth: 5442e4bb9e2a4a86630176393c40639833cb5c6c
+  RNFBApp: 4f45ffec5426079cd552c756b1b1e5ab5dd06de4
+  RNFBAuth: 6684273e151d09c0ff547dcc0b97a33128bc845a
   RNGestureHandler: c3831b3b1b5014c6afab7fff7e4171394a3419ab
   RNReanimated: 8315d083516a6690fcdb479b56fca8fabf65a73d
   RNScreens: 33bbd1d0f86ed957557620dc94054b71db0a94ee
