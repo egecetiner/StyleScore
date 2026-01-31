@@ -20,6 +20,8 @@ import { Entypo, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useAuthContext } from "@/context/AuthContext";
 import { useDeletePoll, useUpdatePoll } from "@/api/queries/usePollQueries";
 import { useBlockUser, useUnblockUser } from "@/api/queries/useBlockQueries";
+import { useSubmitReport } from "@/api/queries/useReportQueries";
+import { ReportTargetType } from "@/api/client";
 import { router } from "expo-router";
 import { useToast } from "@/context/ToastContext";
 import { routerPathnames } from "@/utils/constants/routes";
@@ -77,9 +79,58 @@ const SettingsContent = ({
   const updatePollMutation = useUpdatePoll();
   const blockMutation = useBlockUser();
   const unblockMutation = useUnblockUser();
+  const reportMutation = useSubmitReport();
 
   // Store target user ID for block confirmation
   const [blockTargetUserId, setBlockTargetUserId] = useState<string | undefined>(undefined);
+
+  // Determine target type and ID for reports based on context
+  const getReportTarget = (): { targetType: ReportTargetType; targetId: string } | null => {
+    switch (type) {
+      case BottomSheetSettingsType.Profile:
+        if (userId) return { targetType: 'USER', targetId: userId };
+        break;
+      case BottomSheetSettingsType.Poll:
+        if (pollItem?.id) return { targetType: 'POLL', targetId: String(pollItem.id) };
+        break;
+      case BottomSheetSettingsType.Comment:
+        if (commentItem?.id) return { targetType: 'COMMENT', targetId: commentItem.id };
+        break;
+      case BottomSheetSettingsType.Message:
+        if (messageItem?.id) return { targetType: 'MESSAGE', targetId: messageItem.id };
+        break;
+    }
+    return null;
+  };
+
+  // Handle report submission
+  const handleSubmitReport = () => {
+    const target = getReportTarget();
+    if (!target || selectedReasons.length === 0) {
+      setStep(SettingsStep.Thanks);
+      return;
+    }
+
+    const reasonValues = selectedReasons.map((r: any) => r.value);
+
+    reportMutation.mutate(
+      {
+        targetType: target.targetType,
+        targetId: target.targetId,
+        reasons: reasonValues,
+      },
+      {
+        onSuccess: () => {
+          setStep(SettingsStep.Thanks);
+        },
+        onError: (error) => {
+          console.error('Failed to submit report:', error);
+          // Still show thanks screen even if submission fails
+          setStep(SettingsStep.Thanks);
+        },
+      }
+    );
+  };
 
   // Helper function to handle block user action
   const handleBlockUser = (targetUserId: string | undefined) => {
@@ -461,8 +512,10 @@ const SettingsContent = ({
           />
           <GenericButton
             containerStyle={styles.buttonContainer}
-            handlePress={() => setStep(SettingsStep.Thanks)}
+            handlePress={handleSubmitReport}
             text={t("report")}
+            disabled={reportMutation.isPending}
+            loading={reportMutation.isPending}
           />
         </>
       )}

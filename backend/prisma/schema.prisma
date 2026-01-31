@@ -54,6 +54,10 @@ model User {
   blocking        Block[]   @relation("blocker")
   blockedBy       Block[]   @relation("blocked")
   
+  // Report relations
+  reportsSubmitted Report[]  @relation("reporter")
+  reportsReceived  Report[]  @relation("reportedUser")
+  
   // Conversation relations for cascade delete
   conversationsA  Conversation[] @relation("UserA")
   conversationsB  Conversation[] @relation("UserB")
@@ -114,6 +118,7 @@ model Poll {
   votes           Vote[]
   comments        Comment[]
   competitionEntries CompetitionEntry[]
+  reports         Report[]
   
   @@index([creatorId])
   @@index([type])
@@ -229,6 +234,7 @@ model Comment {
   likeCount   Int       @default(0)
   
   likes       CommentLike[]
+  reports     Report[]
   
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
@@ -336,6 +342,8 @@ model Message {
   isDelivered Boolean   @default(false)
   isRead      Boolean   @default(false)
   
+  reports     Report[]
+  
   createdAt   DateTime  @default(now())
   
   @@index([senderId, receiverId])
@@ -396,4 +404,48 @@ enum NotificationType {
   BADGE_EARNED
   COMPETITION_READY
   NEW_MESSAGE
+}
+
+// ============ REPORTS ============
+model Report {
+  id            String       @id @default(cuid())
+  reporterId    String       // User who submitted the report
+  reporter      User         @relation("reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  
+  // Report target (only one should be set)
+  targetType    ReportTargetType
+  targetUserId  String?      // For USER reports
+  targetUser    User?        @relation("reportedUser", fields: [targetUserId], references: [id], onDelete: Cascade)
+  targetPollId  String?      // For POLL reports
+  targetPoll    Poll?        @relation(fields: [targetPollId], references: [id], onDelete: Cascade)
+  targetCommentId String?    // For COMMENT reports
+  targetComment Comment?     @relation(fields: [targetCommentId], references: [id], onDelete: Cascade)
+  targetMessageId String?    // For MESSAGE reports
+  targetMessage Message?     @relation(fields: [targetMessageId], references: [id], onDelete: Cascade)
+  
+  // Report details
+  reasons       String[]     // Array of reason codes
+  status        ReportStatus @default(PENDING)
+  
+  createdAt     DateTime     @default(now())
+  resolvedAt    DateTime?
+  
+  @@index([reporterId])
+  @@index([targetType])
+  @@index([status])
+  @@index([createdAt(sort: Desc)])
+}
+
+enum ReportTargetType {
+  USER
+  POLL
+  COMMENT
+  MESSAGE
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWED
+  RESOLVED
+  DISMISSED
 }

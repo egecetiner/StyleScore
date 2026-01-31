@@ -1147,3 +1147,39 @@ export const deleteConversation = async (conversationId: string): Promise<void> 
         throw new Error(error.error || 'Failed to delete conversation');
     }
 };
+
+// ============ REPORT API ============
+
+export type ReportTargetType = 'USER' | 'POLL' | 'COMMENT' | 'MESSAGE';
+
+export interface SubmitReportParams {
+    targetType: ReportTargetType;
+    targetId: string;
+    reasons: string[];
+}
+
+export interface SubmitReportResponse {
+    success: boolean;
+    reportId: string;
+}
+
+/**
+ * Submit a report for a user, poll, comment, or message
+ */
+export const submitReport = async (data: SubmitReportParams): Promise<SubmitReportResponse> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/reports`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to submit report');
+    }
+
+    const json = await response.json();
+    return json;
+};
+

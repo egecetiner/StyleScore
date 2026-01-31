@@ -8,6 +8,7 @@ import { uploadRoutes } from './upload.routes.js';
 import { leaderboardRoutes } from './leaderboards.routes.js';
 import { competitionRoutes } from './competitions.routes.js';
 import { chatRoutes } from './chat.routes.js';
+import { reportRoutes } from './report.routes.js';
 
 export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
     // Health check endpoint
@@ -47,5 +48,8 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
 
         // Chat routes
         api.register(chatRoutes, { prefix: '/chat' });
+
+        // Report routes
+        api.register(reportRoutes, { prefix: '/reports' });
     }, { prefix: '/api/v1' });
 }

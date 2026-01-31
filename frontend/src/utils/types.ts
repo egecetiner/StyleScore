@@ -30,6 +30,7 @@ export enum BottomSheetSettingsType {
   Poll = "poll",
   Profile = "profile",
   Chat = "chat",
+  Message = "message",
 }
 
 export interface CustomBottomSheetProps {
