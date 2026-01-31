@@ -127,8 +127,14 @@ export default function PreviewComponent({ params }: any) {
               }
             });
 
+            // For videos: use optimizedUrl if available (pre-generated eager transformation)
+            // This prevents on-demand transformations and uses Cloudinary cache
+            const mediaUrl = mediaItem.type === 'video' && uploadResult.optimizedUrl
+              ? uploadResult.optimizedUrl
+              : uploadResult.url;
+
             return {
-              url: uploadResult.url,
+              url: mediaUrl,
               type: mediaItem.type === 'video' ? 'VIDEO' : 'IMAGE' as const,
               order: index,
               userId: mediaItem.userId,

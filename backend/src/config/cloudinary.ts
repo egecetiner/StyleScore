@@ -12,6 +12,7 @@ export interface UploadResult {
     publicId: string;
     width: number;
     height: number;
+    optimizedUrl?: string; // Pre-generated eager transformation URL for videos
 }
 
 /**
@@ -100,12 +101,20 @@ export async function uploadMedia(
 
     if (isVideo) {
         // Video-specific transformations
-        // We only use eager transformations (async) to avoid timeouts with large files
-        // Remove audio track since videos are played silently - saves ~20-30% file size
+        // Eager transformation with EXACT same parameters as frontend expects:
+        // q_auto, f_mp4, w_800, c_limit, ac_none
+        // This ensures Cloudinary cache is used instead of creating new transformations
         uploadOptions.eager = [
-            { format: 'mp4', transformation: [{ quality: 'auto:good', audio_codec: 'none' }] },
+            {
+                format: 'mp4',
+                transformation: [
+                    { quality: 'auto', width: 800, crop: 'limit', audio_codec: 'none' }
+                ]
+            },
         ];
-        uploadOptions.eager_async = true;
+        // Synchronous - wait for transformation to complete before returning
+        // This ensures the optimized URL is ready immediately
+        uploadOptions.eager_async = false;
         // Also remove audio from the original uploaded video
         uploadOptions.transformation = [{ audio_codec: 'none' }];
     } else {
@@ -124,6 +133,13 @@ export async function uploadMedia(
 
     const result = await cloudinary.uploader.upload(base64Data, uploadOptions);
 
+    // For videos, return the eager transformation URL (pre-generated optimized version)
+    // This URL is already cache-friendly and won't create new transformations on request
+    let optimizedUrl: string | undefined;
+    if (isVideo && result.eager && result.eager.length > 0) {
+        optimizedUrl = result.eager[0].secure_url;
+    }
+
     return {
         url: result.secure_url,
         publicId: result.public_id,
@@ -131,6 +147,7 @@ export async function uploadMedia(
         height: result.height,
         resourceType,
         duration: isVideo ? result.duration : undefined, // Video duration in seconds
+        optimizedUrl, // Pre-generated eager transformation URL
     };
 }
 

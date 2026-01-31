@@ -157,6 +157,8 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
                         url: result.url,
                         publicId: result.publicId,
                         resourceType: result.resourceType,
+                        // For videos: pre-generated optimized URL that uses Cloudinary cache
+                        optimizedUrl: result.optimizedUrl,
                     },
                 });
             } catch (error) {

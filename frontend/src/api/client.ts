@@ -232,6 +232,10 @@ export const checkUsernameAvailability = async (username: string): Promise<boole
 export interface UploadAvatarResult {
     url: string;
     publicId: string;
+    resourceType?: 'image' | 'video';
+    // Pre-generated optimized video URL from Cloudinary eager transformation
+    // This URL is cache-friendly and avoids on-demand transformations
+    optimizedUrl?: string;
 }
 
 /**

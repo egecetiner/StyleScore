@@ -39,8 +39,10 @@ export function optimizeVideoUrl(url: string | number): string | number {
         return url;
     }
 
-    // Check if transformations are already applied
-    if (url.includes('q_auto') || url.includes('w_800')) {
+    // Check if transformations are already applied (including eager transformations)
+    // Eager transformations from backend include: q_auto, w_800, ac_none
+    // This prevents double-transformation and ensures cache-friendly URLs work
+    if (url.includes('q_auto') || url.includes('w_800') || url.includes('ac_none')) {
         return url;
     }
 
