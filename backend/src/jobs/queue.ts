@@ -1,14 +1,12 @@
 import { Queue, Worker, Job, QueueEvents } from 'bullmq';
 import { config } from '../config/index.js';
 import { logger } from '../utils/logger.js';
-import { badgeProcessor } from './badge.job.js';
 import { pollExpiryProcessor } from './poll-expiry.job.js';
 import { feedRefreshProcessor } from './feed-refresh.job.js';
 import { archiveInactivePolls } from './archive.job.js';
 
 // Queue names
 export const QueueNames = {
-    BADGE: 'badge-calculation',
     POLL_EXPIRY: 'poll-expiry',
     FEED_REFRESH: 'feed-refresh',
     ARCHIVE: 'poll-archive',
@@ -39,7 +37,6 @@ const defaultQueueOptions = {
 };
 
 // Create queues
-export const badgeQueue = new Queue(QueueNames.BADGE, defaultQueueOptions);
 export const pollExpiryQueue = new Queue(QueueNames.POLL_EXPIRY, defaultQueueOptions);
 export const feedRefreshQueue = new Queue(QueueNames.FEED_REFRESH, defaultQueueOptions);
 export const archiveQueue = new Queue(QueueNames.ARCHIVE, defaultQueueOptions);
@@ -61,21 +58,6 @@ async function archiveProcessor(job: Job): Promise<void> {
 
 // Create workers
 export function initializeWorkers(): void {
-    // Badge calculation worker
-    const badgeWorker = new Worker(
-        QueueNames.BADGE,
-        badgeProcessor,
-        workerOptions
-    );
-
-    badgeWorker.on('completed', (job: Job) => {
-        logger.info({ jobId: job.id, name: job.name }, 'Badge job completed');
-    });
-
-    badgeWorker.on('failed', (job: Job | undefined, err: Error) => {
-        logger.error({ jobId: job?.id, err }, 'Badge job failed');
-    });
-
     // Poll expiry worker
     const pollExpiryWorker = new Worker(
         QueueNames.POLL_EXPIRY,
@@ -124,30 +106,8 @@ export function initializeWorkers(): void {
     logger.info('BullMQ workers initialized');
 }
 
-// Schedule recurring jobs
+// Schedule recurring jobs (Note: Badge calculation is handled by leaderboard.job.ts)
 export async function scheduleRecurringJobs(): Promise<void> {
-    // Badge calculation - daily at midnight
-    await badgeQueue.add(
-        'daily-badge-calculation',
-        { timeframe: 'DAILY' },
-        {
-            repeat: {
-                pattern: '0 0 * * *', // Every day at midnight
-            },
-        }
-    );
-
-    // Weekly badge calculation - every Sunday at midnight
-    await badgeQueue.add(
-        'weekly-badge-calculation',
-        { timeframe: 'WEEKLY' },
-        {
-            repeat: {
-                pattern: '0 0 * * 0', // Every Sunday at midnight
-            },
-        }
-    );
-
     // Poll expiry check - every 5 minutes
     await pollExpiryQueue.add(
         'check-expired-polls',

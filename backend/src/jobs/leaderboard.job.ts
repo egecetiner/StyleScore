@@ -19,45 +19,43 @@ export const leaderboardQueue = new Queue(queueName, {
 /**
  * Schedule leaderboard calculation jobs
  * All resets happen at 17:00 UTC (20:00 Turkey time / UTC+3)
+ * Uses upsertJobScheduler which creates or updates the scheduler
  */
 export async function scheduleLeaderboardJobs(): Promise<void> {
     try {
-        // Remove existing jobs
-        const repeatableJobs = await leaderboardQueue.getRepeatableJobs();
-        for (const job of repeatableJobs) {
-            await leaderboardQueue.removeRepeatableByKey(job.key);
-        }
-
         // Daily at 17:00 UTC (20:00 Turkey time)
-        await leaderboardQueue.add(
-            'calculate-daily-leaderboards',
-            { period: 'DAILY' },
+        await leaderboardQueue.upsertJobScheduler(
+            'daily-leaderboard-scheduler',
             {
-                repeat: {
-                    pattern: '0 17 * * *', // Every day at 17:00 UTC
-                },
+                pattern: '0 17 * * *', // Every day at 17:00 UTC
+            },
+            {
+                name: 'calculate-daily-leaderboards',
+                data: { period: 'DAILY' },
             }
         );
 
         // Weekly on Sunday at 17:00 UTC (20:00 Turkey time)
-        await leaderboardQueue.add(
-            'calculate-weekly-leaderboards',
-            { period: 'WEEKLY' },
+        await leaderboardQueue.upsertJobScheduler(
+            'weekly-leaderboard-scheduler',
             {
-                repeat: {
-                    pattern: '0 17 * * 0', // Every Sunday at 17:00 UTC
-                },
+                pattern: '0 17 * * 0', // Every Sunday at 17:00 UTC
+            },
+            {
+                name: 'calculate-weekly-leaderboards',
+                data: { period: 'WEEKLY' },
             }
         );
 
         // Monthly on 1st at 17:00 UTC (20:00 Turkey time)
-        await leaderboardQueue.add(
-            'calculate-monthly-leaderboards',
-            { period: 'MONTHLY' },
+        await leaderboardQueue.upsertJobScheduler(
+            'monthly-leaderboard-scheduler',
             {
-                repeat: {
-                    pattern: '0 17 1 * *', // First day of month at 17:00 UTC
-                },
+                pattern: '0 17 1 * *', // First day of month at 17:00 UTC
+            },
+            {
+                name: 'calculate-monthly-leaderboards',
+                data: { period: 'MONTHLY' },
             }
         );
 
