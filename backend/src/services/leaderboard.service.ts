@@ -4,47 +4,121 @@ import type { BadgePeriod } from '@prisma/client';
 import { logger } from '../utils/logger.js';
 
 const MINIMUM_VOTES = 50; // Minimum votes required for leaderboard eligibility
+const RESET_HOUR = 17; // 20:00 Turkey time (UTC+3) = 17:00 UTC
 
 interface LeaderboardEntry {
     id: string;
     username: string;
     avatarUrl: string | null;
     score: number;
+    rank: number;
+}
+
+interface StylistLeaderboardResponse {
+    leaderboard: LeaderboardEntry[];
+    userRank: {
+        id: string;
+        username: string;
+        avatarUrl: string | null;
+        rank: number;
+        score: number;
+    } | null;
+    remainingTime: {
+        hours: number;
+        minutes: number;
+        seconds: number;
+        totalSeconds: number;
+    };
+    periodEnd: string;
 }
 
 /**
- * Get period range (start and end dates)
+ * Get period range with 20:00 Turkey time (17:00 UTC) reset
  */
 function getPeriodRange(period: BadgePeriod): { start: Date; end: Date } {
     const now = new Date();
     const start = new Date();
     const end = new Date();
 
+    // Get current hour in UTC
+    const currentHourUTC = now.getUTCHours();
+
     switch (period) {
         case 'DAILY':
-            start.setHours(0, 0, 0, 0);
-            end.setHours(23, 59, 59, 999);
+            // If before 17:00 UTC (20:00 Turkey), period started yesterday at 17:00
+            // If after 17:00 UTC, period started today at 17:00
+            if (currentHourUTC < RESET_HOUR) {
+                start.setUTCDate(now.getUTCDate() - 1);
+            }
+            start.setUTCHours(RESET_HOUR, 0, 0, 0);
+
+            // End is next day at 17:00 UTC
+            end.setTime(start.getTime());
+            end.setUTCDate(end.getUTCDate() + 1);
             break;
+
         case 'WEEKLY':
-            // Start of week (Monday)
-            const day = start.getDay();
-            const diff = start.getDate() - day + (day === 0 ? -6 : 1);
-            start.setDate(diff);
-            start.setHours(0, 0, 0, 0);
-            // End of week (Sunday)
-            end.setDate(start.getDate() + 6);
-            end.setHours(23, 59, 59, 999);
+            // Week ends on Sunday at 17:00 UTC (20:00 Turkey)
+            const dayOfWeek = now.getUTCDay(); // 0 = Sunday
+
+            // Find the most recent Sunday at 17:00 UTC
+            if (dayOfWeek === 0 && currentHourUTC >= RESET_HOUR) {
+                // It's Sunday after reset, period just started
+                start.setUTCDate(now.getUTCDate());
+            } else if (dayOfWeek === 0) {
+                // It's Sunday before reset, period started last Sunday
+                start.setUTCDate(now.getUTCDate() - 7);
+            } else {
+                // It's not Sunday, go back to last Sunday
+                start.setUTCDate(now.getUTCDate() - dayOfWeek);
+            }
+            start.setUTCHours(RESET_HOUR, 0, 0, 0);
+
+            // End is next Sunday at 17:00 UTC
+            end.setTime(start.getTime());
+            end.setUTCDate(end.getUTCDate() + 7);
             break;
+
         case 'MONTHLY':
-            start.setDate(1);
-            start.setHours(0, 0, 0, 0);
-            end.setMonth(start.getMonth() + 1);
-            end.setDate(0);
-            end.setHours(23, 59, 59, 999);
+            // Month resets on 1st at 17:00 UTC (20:00 Turkey)
+            if (now.getUTCDate() === 1 && currentHourUTC < RESET_HOUR) {
+                // First day before reset - previous month's period
+                start.setUTCMonth(now.getUTCMonth() - 1);
+            }
+            start.setUTCDate(1);
+            start.setUTCHours(RESET_HOUR, 0, 0, 0);
+
+            // End is next month's 1st at 17:00 UTC
+            end.setTime(start.getTime());
+            end.setUTCMonth(end.getUTCMonth() + 1);
             break;
     }
 
     return { start, end };
+}
+
+/**
+ * Calculate remaining time until period ends
+ */
+function getRemainingTime(periodEnd: Date): {
+    hours: number;
+    minutes: number;
+    seconds: number;
+    totalSeconds: number;
+} {
+    const now = new Date();
+    const diff = periodEnd.getTime() - now.getTime();
+
+    if (diff <= 0) {
+        return { hours: 0, minutes: 0, seconds: 0, totalSeconds: 0 };
+    }
+
+    const totalSeconds = Math.floor(diff / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    return { hours, minutes, seconds, totalSeconds };
 }
 
 /**
@@ -55,10 +129,17 @@ export async function calculateLeaderboards(period: BadgePeriod): Promise<void> 
 
     logger.info(`Calculating ${period} leaderboards from ${start} to ${end}`);
 
+    // Run each calculation independently so one failure doesn't block others
     await Promise.all([
-        calculateBestStyles(period, start, end),
-        calculateCompetitionChampionship(period, start, end),
-        calculateBestStylist(period, start, end),
+        calculateBestStyles(period, start, end).catch(err => {
+            logger.error(`Failed to calculate Best Styles ${period}: ${err.message}`);
+        }),
+        calculateCompetitionChampionship(period, start, end).catch(err => {
+            logger.error(`Failed to calculate Competition Championship ${period}: ${err.message}`);
+        }),
+        calculateBestStylist(period, start, end).catch(err => {
+            logger.error(`Failed to calculate Best Stylist ${period}: ${err.message}`);
+        }),
     ]);
 
     logger.info(`Completed ${period} leaderboards calculation`);
@@ -164,51 +245,68 @@ async function calculateCompetitionChampionship(
 
 /**
  * Best Stylist Leaderboard
- * Top 10 users by stylist points earned
+ * Top 10 users by stylist points earned in the period
  */
 async function calculateBestStylist(
     period: BadgePeriod,
     start: Date,
     end: Date
 ): Promise<void> {
-    // Get users who earned points in this period
-    const topStylists = await prisma.user.findMany({
-        where: {
-            votes: {
-                some: {
-                    createdAt: { gte: start, lte: end },
-                    pointsEarned: { gt: 0 },
-                },
-            },
-        },
-        orderBy: { stylistPoints: 'desc' },
-        take: 10,
-        select: {
-            id: true,
-            username: true,
-            avatarUrl: true,
-            stylistPoints: true,
-        },
-    });
+    // Get top 10 users ranked by:
+    // 1. Points earned in this period (primary)
+    // 2. Overall stylist points (secondary/tie-breaker)
+    // allowing 0-point users to appear in the list based on their overall status
+    const topStylists = await prisma.$queryRaw<(LeaderboardEntry & { score: bigint; periodScore: bigint })[]>`
+        SELECT 
+            u.id,
+            u.username,
+            u."avatarUrl",
+            u."stylistPoints"::bigint as "overallScore",
+            COALESCE((
+                SELECT SUM(v."pointsEarned")
+                FROM "Vote" v
+                WHERE v."voterId" = u.id 
+                    AND v."createdAt" >= ${start} 
+                    AND v."createdAt" < ${end}
+            ), 0)::bigint as "periodScore"
+        FROM "User" u
+        ORDER BY "periodScore" DESC, "overallScore" DESC
+        LIMIT 10
+    `;
+
+    // Convert bigint to number and add rank
+    // Note: We use periodScore as the displayed score
+    const formattedStylists: LeaderboardEntry[] = topStylists.map((s, i) => ({
+        id: s.id,
+        username: s.username,
+        avatarUrl: s.avatarUrl,
+        score: Number(s.periodScore),
+        rank: i + 1,
+    }));
 
     // Award badges to top 3
-    for (let i = 0; i < 3 && i < topStylists.length; i++) {
+    for (let i = 0; i < 3 && i < formattedStylists.length; i++) {
         await awardBadge({
-            userId: topStylists[i].id,
+            userId: formattedStylists[i].id,
             placement: i + 1,
             category: 'BEST_STYLIST',
             period,
             periodStart: start,
             periodEnd: end,
-            score: topStylists[i].stylistPoints,
+            score: formattedStylists[i].score,
         });
     }
 
-    // Cache
+    // Cache with period end time for remaining time calculation
+    const cacheData = {
+        leaderboard: formattedStylists,
+        periodEnd: end.toISOString(),
+        periodStart: start.toISOString(),
+    };
     const cacheKey = `leaderboard:stylist:${period.toLowerCase()}`;
-    await redis.setex(cacheKey, 86400, JSON.stringify(topStylists));
+    await redis.setex(cacheKey, 3600, JSON.stringify(cacheData)); // 1 hour cache
 
-    logger.info(`Best Stylist ${period}: ${topStylists.length} entries cached`);
+    logger.info(`Best Stylist ${period}: ${formattedStylists.length} entries cached`);
 }
 
 /**
@@ -228,8 +326,8 @@ async function awardBadge(params: {
         params.placement === 1
             ? 'FIRST_PLACE'
             : params.placement === 2
-            ? 'SECOND_PLACE'
-            : 'THIRD_PLACE';
+                ? 'SECOND_PLACE'
+                : 'THIRD_PLACE';
 
     // Check if badge already exists
     const existing = await prisma.badge.findUnique({
@@ -282,7 +380,7 @@ async function awardBadge(params: {
 }
 
 /**
- * Get cached leaderboard data
+ * Get cached leaderboard data (basic version for non-stylist leaderboards)
  */
 export async function getLeaderboard(
     category: 'best-styles' | 'competition' | 'stylist',
@@ -292,7 +390,12 @@ export async function getLeaderboard(
     const cached = await redis.get(cacheKey);
 
     if (cached) {
-        return JSON.parse(cached);
+        const parsed = JSON.parse(cached);
+        // For stylist, return just the leaderboard array for backward compatibility
+        if (category === 'stylist' && parsed.leaderboard) {
+            return parsed.leaderboard;
+        }
+        return parsed;
     }
 
     // If not cached, calculate on-demand (shouldn't happen if cron is working)
@@ -300,5 +403,138 @@ export async function getLeaderboard(
     await calculateLeaderboards(period);
 
     const recached = await redis.get(cacheKey);
-    return recached ? JSON.parse(recached) : [];
+    if (recached) {
+        const parsed = JSON.parse(recached);
+        if (category === 'stylist' && parsed.leaderboard) {
+            return parsed.leaderboard;
+        }
+        return parsed;
+    }
+    return [];
+}
+
+/**
+ * Get stylist leaderboard with user's own rank
+ */
+export async function getStylistLeaderboard(
+    period: BadgePeriod,
+    userId?: string
+): Promise<StylistLeaderboardResponse> {
+    const { start, end } = getPeriodRange(period);
+    const cacheKey = `leaderboard:stylist:${period.toLowerCase()}`;
+
+    let leaderboard: LeaderboardEntry[] = [];
+    let periodEnd = end;
+
+    // Try to get cached data
+    const cached = await redis.get(cacheKey);
+    if (cached) {
+        const parsed = JSON.parse(cached);
+        leaderboard = parsed.leaderboard || [];
+        if (parsed.periodEnd) {
+            periodEnd = new Date(parsed.periodEnd);
+        }
+    } else {
+        // Calculate on-demand if not cached
+        logger.warn(`Stylist leaderboard cache miss: ${cacheKey}`);
+        await calculateBestStylist(period, start, end);
+
+        const recached = await redis.get(cacheKey);
+        if (recached) {
+            const parsed = JSON.parse(recached);
+            leaderboard = parsed.leaderboard || [];
+            if (parsed.periodEnd) {
+                periodEnd = new Date(parsed.periodEnd);
+            }
+        }
+    }
+
+    // Get user's own rank if userId provided
+    let userRank: StylistLeaderboardResponse['userRank'] = null;
+
+    if (userId) {
+        // Check if user is in the leaderboard
+        const userInLeaderboard = leaderboard.find(entry => entry.id === userId);
+
+        if (userInLeaderboard) {
+            userRank = {
+                id: userInLeaderboard.id,
+                username: userInLeaderboard.username,
+                avatarUrl: userInLeaderboard.avatarUrl,
+                rank: userInLeaderboard.rank,
+                score: userInLeaderboard.score,
+            };
+        } else {
+            // User not in top 10, calculate their rank using the same logic:
+            // Rank = (Count of users with higher periodScore) + (Count of users with equal periodScore AND higher overallScore) + 1
+
+            // 1. Get User's scores
+            const userScore = await prisma.$queryRaw<[{ overallScore: bigint; periodScore: bigint; username: string; avatarUrl: string | null }]>`
+                SELECT 
+                    u."stylistPoints"::bigint as "overallScore",
+                    COALESCE((
+                        SELECT SUM(v."pointsEarned")
+                        FROM "Vote" v
+                        WHERE v."voterId" = u.id 
+                            AND v."createdAt" >= ${start} 
+                            AND v."createdAt" < ${end}
+                    ), 0)::bigint as "periodScore",
+                    u.username,
+                    u."avatarUrl"
+                FROM "User" u
+                WHERE u.id = ${userId}
+            `;
+
+            if (userScore.length > 0) {
+                const uPeriod = Number(userScore[0].periodScore);
+                const uOverall = Number(userScore[0].overallScore);
+
+                // 2. Count better users
+                // Complex query to handle the composite sorting logic
+                // Users better if:
+                // (theirPeriod > userPeriod) OR (theirPeriod = userPeriod AND theirOverall > userOverall)
+                const rankResult = await prisma.$queryRaw<[{ rank: bigint }]>`
+                   SELECT COUNT(*)::bigint + 1 as rank
+                   FROM (
+                       SELECT 
+                           u.id,
+                           u."stylistPoints" as overall,
+                           COALESCE((
+                               SELECT SUM(v2."pointsEarned")
+                               FROM "Vote" v2
+                               WHERE v2."voterId" = u.id 
+                                   AND v2."createdAt" >= ${start} 
+                                   AND v2."createdAt" < ${end}
+                           ), 0) as period
+                       FROM "User" u
+                   ) as scores
+                   WHERE scores.period > ${uPeriod}
+                      OR (scores.period = ${uPeriod} AND scores.overall > ${uOverall})
+                `;
+
+                userRank = {
+                    id: userId,
+                    username: userScore[0].username,
+                    avatarUrl: userScore[0].avatarUrl,
+                    rank: Number(rankResult[0].rank),
+                    score: uPeriod,
+                };
+            }
+        }
+    }
+
+    return {
+        leaderboard,
+        userRank,
+        remainingTime: getRemainingTime(periodEnd),
+        periodEnd: periodEnd.toISOString(),
+    };
+}
+
+/**
+ * Get top 3 stylists for the month (preview for favorites page)
+ */
+export async function getTopStylistsPreview(): Promise<LeaderboardEntry[]> {
+    const response = await getStylistLeaderboard('MONTHLY');
+    return response.leaderboard.slice(0, 3);
 }

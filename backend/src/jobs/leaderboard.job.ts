@@ -18,6 +18,7 @@ export const leaderboardQueue = new Queue(queueName, {
 
 /**
  * Schedule leaderboard calculation jobs
+ * All resets happen at 17:00 UTC (20:00 Turkey time / UTC+3)
  */
 export async function scheduleLeaderboardJobs(): Promise<void> {
     try {
@@ -27,40 +28,40 @@ export async function scheduleLeaderboardJobs(): Promise<void> {
             await leaderboardQueue.removeRepeatableByKey(job.key);
         }
 
-        // Daily at midnight UTC
+        // Daily at 17:00 UTC (20:00 Turkey time)
         await leaderboardQueue.add(
             'calculate-daily-leaderboards',
             { period: 'DAILY' },
             {
                 repeat: {
-                    pattern: '0 0 * * *', // Every day at midnight
+                    pattern: '0 17 * * *', // Every day at 17:00 UTC
                 },
             }
         );
 
-        // Weekly on Monday at midnight UTC
+        // Weekly on Sunday at 17:00 UTC (20:00 Turkey time)
         await leaderboardQueue.add(
             'calculate-weekly-leaderboards',
             { period: 'WEEKLY' },
             {
                 repeat: {
-                    pattern: '0 0 * * 1', // Every Monday at midnight
+                    pattern: '0 17 * * 0', // Every Sunday at 17:00 UTC
                 },
             }
         );
 
-        // Monthly on 1st at midnight UTC
+        // Monthly on 1st at 17:00 UTC (20:00 Turkey time)
         await leaderboardQueue.add(
             'calculate-monthly-leaderboards',
             { period: 'MONTHLY' },
             {
                 repeat: {
-                    pattern: '0 0 1 * *', // First day of month at midnight
+                    pattern: '0 17 1 * *', // First day of month at 17:00 UTC
                 },
             }
         );
 
-        logger.info('Leaderboard jobs scheduled successfully');
+        logger.info('Leaderboard jobs scheduled successfully (reset at 17:00 UTC / 20:00 Turkey)');
     } catch (error) {
         logger.error({ error }, 'Failed to schedule leaderboard jobs');
         throw error;

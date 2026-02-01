@@ -322,7 +322,16 @@
     "remainingTime": "Kalan Zaman: {{time}}",
     "daily": "Günlük",
     "weekly": "Haftalık",
-    "monthly": "Aylık"
+    "monthly": "Aylık",
+    "errorLoading": "Yüklenirken hata oluştu",
+    "noData": "Henüz veri yok",
+    "dayShort": "g",
+    "hourShort": "sa",
+    "minuteShort": "dk",
+    "secondShort": "sn"
+  },
+  "leaderboard": {
+    "remainingTime": "Kalan Zaman"
   },
   "toast": {
     "passwordResetSent": "Şifre sıfırlama e-postası gönderildi. Gelen kutunuzu kontrol edin.",

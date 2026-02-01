@@ -37,4 +37,11 @@ export const queryKeys = {
         all: ['notifications'] as const,
         unread: () => [...queryKeys.notifications.all, 'unread'] as const,
     },
+
+    // Leaderboard queries
+    leaderboards: {
+        all: ['leaderboards'] as const,
+        bestStylistsPreview: () => [...queryKeys.leaderboards.all, 'best-stylists', 'preview'] as const,
+        stylist: (period: string) => [...queryKeys.leaderboards.all, 'stylist', period] as const,
+    },
 } as const;

@@ -322,7 +322,16 @@
     "remainingTime": "Remaining Time: {{time}}",
     "daily": "Daily",
     "weekly": "Weekly",
-    "monthly": "Monthly"
+    "monthly": "Monthly",
+    "errorLoading": "Error loading",
+    "noData": "No data yet",
+    "dayShort": "d",
+    "hourShort": "h",
+    "minuteShort": "m",
+    "secondShort": "s"
+  },
+  "leaderboard": {
+    "remainingTime": "Time Remaining"
   },
   "toast": {
     "passwordResetSent": "Password reset email sent. Check your inbox.",

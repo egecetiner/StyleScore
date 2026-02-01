@@ -63,3 +63,9 @@ export {
     useBlockUser,
     useUnblockUser,
 } from './useBlockQueries';
+
+// Re-export leaderboard query hooks
+export {
+    useBestStylistsPreview,
+    useStylistLeaderboard,
+} from './useLeaderboardQueries';

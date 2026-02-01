@@ -1,16 +1,52 @@
 import { View, Text, StyleSheet, Pressable } from "react-native";
-
 import { Image } from "expo-image";
 import { formatRank } from "@/utils/scripts/basicScripts";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-const ListComponent = ({ stylist, i, colors }: any) => {
+// Pre-load blank profile image to prevent flicker on re-renders
+const BLANK_PROFILE_IMAGE = require("@/assets/images/blank-profile.webp");
+
+interface ListComponentProps {
+  stylist: {
+    id: string;
+    name: string;
+    point: number;
+    rank: number;
+    width: number;
+    color?: string;
+    avatarUrl?: string | null;
+  };
+  i: number;
+  colors: {
+    background: string;
+    buttonText: string;
+    buttonBackground: string;
+    buttonDisabledText: string;
+    textColor: string;
+  };
+  isCurrentUser?: boolean;
+}
+
+const ListComponent = ({ stylist, i, colors, isCurrentUser }: ListComponentProps) => {
   const { background, buttonDisabledText: textColor, buttonText, buttonBackground } = colors;
   const { t } = useTranslation();
 
   const isColored = !!stylist.color;
-  const isHighlighted = i === 6;
+  // Highlight if it's the current user
+  const isHighlighted = isCurrentUser || false;
+
+  const getBackgroundColor = () => {
+    if (isColored) return stylist.color;
+    if (isHighlighted) return buttonBackground;
+    return background;
+  };
+
+  const getTextColor = () => {
+    if (isColored) return "black";
+    if (isHighlighted) return buttonText;
+    return textColor;
+  };
 
   return (
     <Pressable
@@ -23,11 +59,7 @@ const ListComponent = ({ stylist, i, colors }: any) => {
       style={[
         styles.stylistBox,
         {
-          backgroundColor: isColored
-            ? stylist.color
-            : isHighlighted
-              ? buttonBackground
-              : background,
+          backgroundColor: getBackgroundColor(),
           width: stylist.width,
         },
       ]}
@@ -35,19 +67,25 @@ const ListComponent = ({ stylist, i, colors }: any) => {
       <Text
         style={[
           styles.rankText,
-          {
-            color: isColored
-              ? "black"
-              : isHighlighted
-                ? buttonText
-                : textColor,
-          },
+          { color: getTextColor() },
         ]}
       >
         {formatRank(stylist.rank)}
       </Text>
 
-      <Image source={stylist.image} contentFit="cover" style={styles.avatar} />
+      {stylist.avatarUrl ? (
+        <Image
+          source={{ uri: stylist.avatarUrl }}
+          contentFit="cover"
+          style={styles.avatar}
+        />
+      ) : (
+        <Image
+          source={BLANK_PROFILE_IMAGE}
+          contentFit="cover"
+          style={styles.avatar}
+        />
+      )}
 
       <View style={styles.row}>
         <Text
@@ -55,13 +93,7 @@ const ListComponent = ({ stylist, i, colors }: any) => {
           ellipsizeMode="tail"
           style={[
             styles.stylistName,
-            {
-              color: isColored
-                ? "black"
-                : isHighlighted
-                  ? buttonText
-                  : textColor,
-            },
+            { color: getTextColor() },
           ]}
         >
           {stylist.name}
@@ -70,13 +102,7 @@ const ListComponent = ({ stylist, i, colors }: any) => {
         <Text
           style={[
             styles.pointText,
-            {
-              color: isColored
-                ? "black"
-                : isHighlighted
-                  ? buttonText
-                  : textColor,
-            },
+            { color: getTextColor() },
           ]}
         >
           {formatRank(stylist.point)} {t("pts")}
@@ -90,13 +116,12 @@ export default ListComponent;
 
 const styles = StyleSheet.create({
   stylistBox: {
-    height: 48,
+    minHeight: 48,
     borderTopLeftRadius: 16,
     borderBottomLeftRadius: 16,
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 12,
-    marginVertical: 4,
   },
   row: {
     flexDirection: "row",
@@ -122,5 +147,8 @@ const styles = StyleSheet.create({
     height: 32,
     borderRadius: 5,
     marginRight: 12,
+  },
+  avatarPlaceholder: {
+    backgroundColor: "rgba(128, 128, 128, 0.3)",
   },
 });

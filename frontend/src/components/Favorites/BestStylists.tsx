@@ -1,53 +1,82 @@
-import { View, Text, Dimensions, StyleSheet, Pressable } from 'react-native';
+import { View, Text, Dimensions, StyleSheet, Pressable, ActivityIndicator } from 'react-native';
 import SectionHeader from './SectionHeader';
 import { router } from 'expo-router';
 import { routerPathnames } from '@/utils/constants/routes';
 import { useThemeColor } from '@/hooks/useThemeColor';
 import { useTranslation } from 'react-i18next';
+import { useBestStylistsPreview } from '@/api/queries';
+import type { LeaderboardEntry } from '@/api/client';
 
-const STYLISTS = [
-  { name: 'egectnr', point: 567, color: '#EDBE1A', id: 11 },
-  { name: 'senem12', point: 323, color: '#B8B8B8', id: 101 },
-  { name: 'asd13d', point: 25, color: '#E68A00', id: 102 },
-];
+const RANK_COLORS = ['#EDBE1A', '#B8B8B8', '#E68A00']; // Gold, Silver, Bronze
 
 const STYLIST_BOX_HEIGHT = (Dimensions.get('window').height - 674) / 5;
-const MIN_WIDTH = 250; // minimum genişlik
-const MAX_WIDTH = Dimensions.get("window").width - 48;;
+const MIN_WIDTH = 250;
+const MAX_WIDTH = Dimensions.get("window").width - 48;
 
-const getBoxWidth = (point: number) => {
-  const maxPoint = STYLISTS[0].point; // stilistler listesindeki en yüksek point
-  const width = MIN_WIDTH + (point / maxPoint) * (MAX_WIDTH - MIN_WIDTH);
+const getBoxWidth = (score: number, maxScore: number) => {
+  if (maxScore === 0) return MIN_WIDTH;
+  const width = MIN_WIDTH + (score / maxScore) * (MAX_WIDTH - MIN_WIDTH);
   return width;
 };
 
 const BestStylists = () => {
   const progressBarBackground = useThemeColor('progressBarBackground');
+  const textColor = useThemeColor('text');
   const { t } = useTranslation();
+
+  const { data: stylists, isLoading, error } = useBestStylistsPreview();
+
+  const maxScore = stylists && stylists.length > 0 ? stylists[0].score : 0;
+
   return (
-    <Pressable onPress={() => {
-      router.navigate({
-        pathname: routerPathnames.stylists,
-        params: { title: t("bestStylistsTitle") },
-      });
-    }} style={styles.sectionContainer}>
+    <Pressable
+      onPress={() => {
+        router.navigate({
+          pathname: routerPathnames.stylists,
+          params: { title: t("bestStylistsTitle") },
+        });
+      }}
+      style={styles.sectionContainer}
+    >
       <SectionHeader title={t("bestStylistsTitle")} />
       <View style={[styles.stylistList, { backgroundColor: progressBarBackground }]}>
-        {STYLISTS.map((stylist) => (
-          <View
-            key={stylist.name}
-            style={[
-              styles.stylistBox,
-              { backgroundColor: stylist.color, height: STYLIST_BOX_HEIGHT, width: getBoxWidth(stylist.point) },
-            ]}
-          >
-            <Text style={[styles.stylistName]} >{stylist.name}</Text>
-            <Text style={styles.stylistName}>{stylist.point} {t("pts")}</Text>
+        {isLoading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="small" color={textColor} />
           </View>
-        ))}
+        ) : error ? (
+          <View style={styles.loadingContainer}>
+            <Text style={[styles.errorText, { color: textColor }]}>
+              {t("common.errorLoading")}
+            </Text>
+          </View>
+        ) : stylists && stylists.length > 0 ? (
+          stylists.map((stylist: LeaderboardEntry, index: number) => (
+            <View
+              key={stylist.id}
+              style={[
+                styles.stylistBox,
+                {
+                  backgroundColor: RANK_COLORS[index] || '#888',
+                  height: STYLIST_BOX_HEIGHT,
+                  width: getBoxWidth(stylist.score, maxScore)
+                },
+              ]}
+            >
+              <Text style={styles.stylistName}>{stylist.username}</Text>
+              <Text style={styles.stylistName}>{stylist.score} {t("pts")}</Text>
+            </View>
+          ))
+        ) : (
+          <View style={styles.loadingContainer}>
+            <Text style={[styles.emptyText, { color: textColor }]}>
+              {t("common.noData")}
+            </Text>
+          </View>
+        )}
       </View>
     </Pressable>
-  )
+  );
 };
 
 const styles = StyleSheet.create({
@@ -80,6 +109,21 @@ const styles = StyleSheet.create({
     fontFamily: 'ibmplexsans-bold',
     color: 'black',
   },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  errorText: {
+    fontSize: 12,
+    fontFamily: 'sen-regular',
+    opacity: 0.5,
+  },
+  emptyText: {
+    fontSize: 12,
+    fontFamily: 'sen-regular',
+    opacity: 0.5,
+  },
 });
 
-export default BestStylists; 
+export default BestStylists;

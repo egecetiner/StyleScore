@@ -1,8 +1,9 @@
 import { FastifyInstance } from 'fastify';
-import { getLeaderboard, calculateLeaderboards } from '../services/leaderboard.service.js';
+import { getLeaderboard, getStylistLeaderboard, getTopStylistsPreview } from '../services/leaderboard.service.js';
 import type { BadgePeriod } from '@prisma/client';
 import { z } from 'zod';
 import { validateQuery } from '../middleware/validate.js';
+import { optionalAuthMiddleware } from '../middleware/auth.js';
 
 const periodQuerySchema = z.object({
     period: z.enum(['DAILY', 'WEEKLY', 'MONTHLY']).default('DAILY'),
@@ -43,19 +44,36 @@ export async function leaderboardRoutes(fastify: FastifyInstance): Promise<void>
         }
     );
 
-    // Get Best Stylist leaderboard
+    // Get Best Stylist leaderboard with user's own rank
     fastify.get(
         '/best-stylist',
-        { preHandler: [validateQuery(periodQuerySchema)] },
+        { preHandler: [optionalAuthMiddleware, validateQuery(periodQuerySchema)] },
         async (request, reply) => {
             const { period } = request.query as { period: BadgePeriod };
+            const userId = request.user?.uid;
 
-            const leaderboard = await getLeaderboard('stylist', period);
+            const result = await getStylistLeaderboard(period, userId);
 
             return reply.send({
                 success: true,
-                data: leaderboard,
+                data: result.leaderboard,
+                userRank: result.userRank,
+                remainingTime: result.remainingTime,
+                periodEnd: result.periodEnd,
                 period,
+            });
+        }
+    );
+
+    // Get top 3 stylists preview for favorites page (monthly)
+    fastify.get(
+        '/best-stylist/preview',
+        async (request, reply) => {
+            const topStylists = await getTopStylistsPreview();
+
+            return reply.send({
+                success: true,
+                data: topStylists,
             });
         }
     );
@@ -67,6 +85,7 @@ export async function leaderboardRoutes(fastify: FastifyInstance): Promise<void>
             const { period } = request.body as { period?: BadgePeriod };
 
             const periodToCalculate = period || 'DAILY';
+            const { calculateLeaderboards } = await import('../services/leaderboard.service.js');
             await calculateLeaderboards(periodToCalculate);
 
             return reply.send({

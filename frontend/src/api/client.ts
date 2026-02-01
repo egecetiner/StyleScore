@@ -1183,3 +1183,75 @@ export const submitReport = async (data: SubmitReportParams): Promise<SubmitRepo
     return json;
 };
 
+// ============ LEADERBOARD API ============
+
+export type LeaderboardPeriod = 'DAILY' | 'WEEKLY' | 'MONTHLY';
+
+export interface LeaderboardEntry {
+    id: string;
+    username: string;
+    avatarUrl: string | null;
+    score: number;
+    rank: number;
+}
+
+export interface StylistLeaderboardResponse {
+    success: boolean;
+    data: LeaderboardEntry[];
+    userRank: {
+        id: string;
+        username: string;
+        avatarUrl: string | null;
+        rank: number;
+        score: number;
+    } | null;
+    remainingTime: {
+        hours: number;
+        minutes: number;
+        seconds: number;
+        totalSeconds: number;
+    };
+    periodEnd: string;
+    period: LeaderboardPeriod;
+}
+
+/**
+ * Get best stylist leaderboard with user's own rank
+ */
+export const getStylistLeaderboard = async (
+    period: LeaderboardPeriod = 'DAILY'
+): Promise<StylistLeaderboardResponse> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/leaderboards/best-stylist?period=${period}`, {
+        method: 'GET',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to fetch stylist leaderboard');
+    }
+
+    const json = await response.json();
+    return json;
+};
+
+/**
+ * Get top 3 stylists preview for favorites page (monthly)
+ */
+export const getTopStylistsPreview = async (): Promise<LeaderboardEntry[]> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/leaderboards/best-stylist/preview`, {
+        method: 'GET',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to fetch top stylists preview');
+    }
+
+    const json = await response.json();
+    return json.data;
+};
+
