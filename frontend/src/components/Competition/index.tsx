@@ -1,8 +1,37 @@
-import { memo, useCallback, useEffect, useState, useMemo } from "react";
+import { memo, useCallback, useEffect, useState, useMemo, useRef } from "react";
 import { View, Platform, Text, TouchableOpacity } from "react-native";
 import TitleContainer from "../TitleContainer";
 import { styles } from "./Competition.styles";
 import { CompetitionProps, MediaItemType, PollType } from "@/utils/types";
+
+/**
+ * Generate a deterministic shuffle based on a seed string
+ * This ensures the same user sees the same order for a poll, but different users see different orders
+ */
+const seededShuffle = <T,>(array: T[], seed: string): T[] => {
+  const result = [...array];
+
+  // Simple hash function to convert seed to number
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    const char = seed.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash; // Convert to 32bit integer
+  }
+
+  // Fisher-Yates shuffle with seeded random
+  const seededRandom = () => {
+    hash = (hash * 1103515245 + 12345) & 0x7fffffff;
+    return hash / 0x7fffffff;
+  };
+
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(seededRandom() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+
+  return result;
+};
 import * as Haptics from "expo-haptics";
 import MediaContainer from "../MediaContainer";
 import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
@@ -515,8 +544,18 @@ const Competition = memo(
         }
         return padded;
       }
+
+      // Shuffle medias for fair voting - each user sees a different order
+      // Uses poll ID + user ID as seed for deterministic shuffle per user
+      // This prevents position bias (first media getting more votes)
+      // Vote counting uses original media indices, so shuffling display order doesn't affect results
+      if (item.pollType === PollType.Competition && item.isReady) {
+        const seed = `${item.id}-${userData?.id || 'anonymous'}`;
+        return seededShuffle(item.medias, seed);
+      }
+
       return item.medias;
-    }, [item.medias, item.pollType, item.isReady, item.id]);
+    }, [item.medias, item.pollType, item.isReady, item.id, userData?.id]);
 
     return (
       <View style={[styles.container, { borderColor, marginBottom: isVoted ? 0 : 16 }]}>
