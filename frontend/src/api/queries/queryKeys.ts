@@ -45,5 +45,7 @@ export const queryKeys = {
         stylist: (period: string) => [...queryKeys.leaderboards.all, 'stylist', period] as const,
         bestStylesPreview: () => [...queryKeys.leaderboards.all, 'best-styles', 'preview'] as const,
         bestStyles: (period: string) => [...queryKeys.leaderboards.all, 'best-styles', period] as const,
+        championsPreview: () => [...queryKeys.leaderboards.all, 'champions', 'preview'] as const,
+        championship: (period: string) => [...queryKeys.leaderboards.all, 'championship', period] as const,
     },
 } as const;

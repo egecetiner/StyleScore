@@ -5,26 +5,57 @@ import { formatRank, truncateName } from "@/utils/scripts/basicScripts";
 import { router } from "expo-router";
 import { memo } from "react";
 
-const ListComponent = ({ item, index, colors }: any) => {
-  const { background, buttonDisabledText, buttonText, buttonBackground } = colors;
+interface ListComponentProps {
+  item: {
+    id: string;
+    name: string;
+    point: number;
+    rank: number | string;
+    image: any;
+  };
+  index: number;
+  colors: {
+    background: string;
+    buttonDisabledText: string;
+    buttonText: string;
+    buttonBackground: string;
+    textColor: string;
+  };
+  isCurrentUser?: boolean;
+}
+
+const ListComponent = ({ item, index, colors, isCurrentUser }: ListComponentProps) => {
+  const { background, buttonDisabledText, buttonBackground, textColor } = colors;
+
+  // Show "-" for rank if it's already "-" or if user has 0 points
+  const displayRank = item.rank === "-" || item.point === 0 ? "-" : formatRank(item.rank);
+
   return (
-    <Pressable onPress={() => {
-      router.navigate({
-        pathname: "/otherProfile",
-        params: { id: item.id },
-      });
-    }} style={[styles.listItem, { backgroundColor: index === 4 ? buttonBackground : background }]} key={index}>
-      <Text style={[styles.rankText, { color: index === 4 ? buttonText : buttonDisabledText }]}>
-        {formatRank(item.rank)}
+    <Pressable
+      onPress={() => {
+        router.navigate({
+          pathname: "/otherProfile",
+          params: { id: item.id },
+        });
+      }}
+      style={[
+        styles.listItem,
+        { backgroundColor: background },
+        isCurrentUser && { borderWidth: 1.5, borderColor: buttonBackground }
+      ]}
+      key={index}
+    >
+      <Text style={[styles.rankText, { color: isCurrentUser ? textColor : buttonDisabledText }]}>
+        {displayRank}
       </Text>
 
       <Image source={item.image} contentFit="cover" style={styles.avatar} />
 
-      <Text style={[styles.nameText, { color: index === 4 ? buttonText : buttonDisabledText }]}>
+      <Text style={[styles.nameText, { color: isCurrentUser ? textColor : buttonDisabledText }]}>
         {truncateName(item.name, 14)}
       </Text>
 
-      <Text style={[styles.pointText, { color: index === 4 ? buttonText : buttonDisabledText }]}>
+      <Text style={[styles.pointText, { color: isCurrentUser ? textColor : buttonDisabledText }]}>
         {formatRank(item.point)} Puan
       </Text>
     </Pressable>
@@ -32,13 +63,14 @@ const ListComponent = ({ item, index, colors }: any) => {
 };
 
 
-const areEqual = (prevProps: any, nextProps: any) => {
+const areEqual = (prevProps: ListComponentProps, nextProps: ListComponentProps) => {
   return (
     prevProps.item.id === nextProps.item.id &&
     prevProps.item.point === nextProps.item.point &&
     prevProps.item.rank === nextProps.item.rank &&
     prevProps.index === nextProps.index &&
-    prevProps.colors === nextProps.colors
+    prevProps.colors === nextProps.colors &&
+    prevProps.isCurrentUser === nextProps.isCurrentUser
   );
 };
 
@@ -46,9 +78,8 @@ export default memo(ListComponent, areEqual);
 
 const styles = StyleSheet.create({
   listItem: {
-    height: 48,
+    minHeight: 48,
     borderRadius: 16,
-    marginVertical: 4,
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 16,
@@ -58,6 +89,7 @@ const styles = StyleSheet.create({
     marginRight: 16,
     width: "8%",
     textAlign: "center",
+    fontFamily: "sen-regular",
   },
   avatar: {
     width: 32,
@@ -69,9 +101,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
     flex: 1,
     marginRight: 16,
+    fontFamily: "sen-regular",
   },
   pointText: {
     fontSize: 14,
     marginRight: 8,
+    fontFamily: "sen-regular",
   },
 });

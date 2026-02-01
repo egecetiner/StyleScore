@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   separator: {
     width: "100%",
     alignItems: "center",
-    paddingVertical: 8,
+    paddingBottom: 12,
   },
   separatorText: {
     fontSize: 20,

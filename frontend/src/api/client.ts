@@ -1330,3 +1330,65 @@ export const getTopStylesPreview = async (): Promise<BestStyleEntry[]> => {
     const json = await response.json();
     return json.data;
 };
+
+// ============ COMPETITION CHAMPIONSHIP LEADERBOARD API ============
+
+export interface ChampionshipLeaderboardResponse {
+    success: boolean;
+    data: LeaderboardEntry[];
+    userRank: {
+        id: string;
+        username: string;
+        avatarUrl: string | null;
+        rank: number;
+        score: number;
+    } | null;
+    remainingTime: {
+        hours: number;
+        minutes: number;
+        seconds: number;
+        totalSeconds: number;
+    };
+    periodEnd: string;
+    period: LeaderboardPeriod;
+}
+
+/**
+ * Get competition championship leaderboard with user's own rank
+ */
+export const getCompetitionChampionshipLeaderboard = async (
+    period: LeaderboardPeriod = 'DAILY'
+): Promise<ChampionshipLeaderboardResponse> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/leaderboards/competition?period=${period}`, {
+        method: 'GET',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to fetch championship leaderboard');
+    }
+
+    const json = await response.json();
+    return json;
+};
+
+/**
+ * Get top 3 champions preview for favorites page (monthly)
+ */
+export const getTopChampionsPreview = async (): Promise<LeaderboardEntry[]> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/leaderboards/competition/preview`, {
+        method: 'GET',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to fetch top champions preview');
+    }
+
+    const json = await response.json();
+    return json.data;
+};

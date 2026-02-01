@@ -1,19 +1,20 @@
-import { View, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable, Text, ActivityIndicator } from 'react-native';
 import FavoriteStylistBox from './FavoriteStylistBox';
-import Person1 from "@/assets/images/person1.webp";
-import Person2 from "@/assets/images/person2.webp";
 import SectionHeader from './SectionHeader';
 import { router } from 'expo-router';
 import { routerPathnames } from '@/utils/constants/routes';
 import { useTranslation } from 'react-i18next';
+import { useChampionsPreview } from '@/api/queries';
+import { useThemeColor } from '@/hooks/useThemeColor';
+import BlankProfile from "@/assets/images/blank-profile.webp";
 
-const CHAMPIONS = [
-  { image: Person2, name: 'asddas1123', point: '477', borderColor: '#B8B8B8' },
-  { image: Person1, name: 'oguzhan_kocmar', point: '344', borderColor: '#E68A00' },
-];
+const RANK_COLORS = ['#EDBE1A', '#B8B8B8', '#E68A00']; // Gold, Silver, Bronze
 
 const Champions = () => {
   const { t } = useTranslation();
+  const textColor = useThemeColor('text');
+  const { data: champions, isLoading, error } = useChampionsPreview();
+
   return (
     <Pressable onPress={() => {
       router.navigate({
@@ -23,17 +24,34 @@ const Champions = () => {
     }} style={styles.sectionContainer}>
       <SectionHeader title={t("championsTitle")} />
       <View style={styles.rowBetween}>
-        {CHAMPIONS.map((champ) => (
-          <FavoriteStylistBox
-            key={champ.name}
-            image={champ.image}
-            name={champ.name}
-            point={champ.point}
-            borderColor={champ.borderColor}
-          />
-        ))}
+        {isLoading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="small" color={textColor} />
+          </View>
+        ) : error ? (
+          <View style={styles.loadingContainer}>
+            <Text style={[styles.errorText, { color: textColor }]}>
+              {t("common.errorLoading")}
+            </Text>
+          </View>
+        ) : champions && champions.length > 0 ? (
+          champions.slice(0, 3).map((champ, index) => (
+            <FavoriteStylistBox
+              key={champ.id}
+              image={champ.avatarUrl ? { uri: champ.avatarUrl } : BlankProfile}
+              name={champ.username}
+              point={String(champ.score)}
+              borderColor={RANK_COLORS[index] || '#888'}
+            />
+          ))
+        ) : (
+          <View style={styles.loadingContainer}>
+            <Text style={[styles.emptyText, { color: textColor }]}>
+              {t("common.noData")}
+            </Text>
+          </View>
+        )}
       </View>
-
     </Pressable >
   )
 };
@@ -48,7 +66,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     marginHorizontal: 24,
     marginTop: 16,
+    minHeight: 80,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  errorText: {
+    fontSize: 12,
+    fontFamily: 'sen-regular',
+    opacity: 0.5,
+  },
+  emptyText: {
+    fontSize: 12,
+    fontFamily: 'sen-regular',
+    opacity: 0.5,
   },
 });
 
-export default Champions; 
+export default Champions;

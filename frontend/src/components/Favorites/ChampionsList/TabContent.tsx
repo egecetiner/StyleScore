@@ -1,29 +1,20 @@
-import { View, Text, StyleSheet, ScrollView } from "react-native";
-import RankBox from "./RankBox";
-import Person1 from "@/assets/images/person1.webp";
-import Person2 from "@/assets/images/person2.webp";
+import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import ListComponent from "./ListComponent";
-import React, { useCallback } from "react";
+import { useChampionshipLeaderboard } from "@/api/queries";
+import type { LeaderboardPeriod, LeaderboardEntry } from "@/api/client";
 import { useTranslation } from "react-i18next";
+import { formatTimeRemaining } from "@/utils/formatTimeRemaining";
+import { useMemo } from "react";
+import BlankProfile from "@/assets/images/blank-profile.webp";
 
-const stilistler = [
-  { image: Person2, name: "asddas1123", point: "477", borderColor: "#B8B8B8", rank: 2, id: 101 },
-  { image: Person1, name: "oguzhan_kocmar", point: "344", borderColor: "#E68A00", rank: 3, id: 102 },
-];
+const PERIOD_MAP: Record<string, LeaderboardPeriod> = {
+  daily: "DAILY",
+  weekly: "WEEKLY",
+  monthly: "MONTHLY",
+};
 
-const stilistler2 = [
-  { name: "asddas1123", point: 334, rank: 4, image: Person2, id: 101 }, // id ve is you da içermeli
-  { name: "egectnr", point: 312, rank: 5, image: Person2, id: 11 },
-  { name: "oguzhan_kocmar", point: 268, rank: 6, image: Person2, id: 102 },
-  { name: "oguzhan_kocmar", point: 254, rank: 7, image: Person2, id: 102 },
-  { name: "oguzhan_kocmar", point: 212, rank: 8, image: Person2, id: 102 },
-  { name: "oguzhan_kocmar", point: 174, rank: 9, image: Person2, id: 102 },
-  { name: "oguzhan_kocmar", point: 168, rank: 10, image: Person2, id: 102 },
-  { name: "egectnr", point: 2, rank: 23546, image: Person2, id: 11 },
-];
-
-const TabContent = ({ type }: any) => {
+const TabContent = ({ type }: { type: "daily" | "weekly" | "monthly" }) => {
   const textColor = useThemeColor("text");
   const viewBackground = useThemeColor("progressBarBackground");
   const background = useThemeColor("background");
@@ -32,7 +23,7 @@ const TabContent = ({ type }: any) => {
   const buttonBackground = useThemeColor("rateColor");
   const { t } = useTranslation();
 
-  const colors = React.useMemo(() => ({
+  const colors = useMemo(() => ({
     background,
     buttonDisabledText,
     buttonText,
@@ -40,48 +31,119 @@ const TabContent = ({ type }: any) => {
     textColor
   }), [background, buttonDisabledText, buttonText, buttonBackground, textColor]);
 
-  const TopContent = useCallback(() => (
-    <>
-      <View style={styles.topRanks}>
-        {stilistler.map((champ, i) => (
-          <View key={champ.name} style={i === 1 && styles.centerLift}>
-            <RankBox
-              image={champ.image}
-              name={champ.name}
-              point={champ.point}
-              borderColor={champ.borderColor}
-              textColor={textColor}
-              rank={champ.rank}
-              id={champ.id}
-              colors={colors}
-            />
-          </View>
-        ))}
+  const period = PERIOD_MAP[type];
+  const { data, isLoading, error } = useChampionshipLeaderboard(period);
+
+  // Remaining time from API
+  const remainingTime = useMemo(() => {
+    if (!data?.remainingTime) return { hours: 0, minutes: 0, seconds: 0 };
+    return {
+      hours: data.remainingTime.hours,
+      minutes: data.remainingTime.minutes,
+      seconds: data.remainingTime.seconds,
+    };
+  }, [data?.remainingTime]);
+
+  // Current user ID from API response
+  const currentUserId = data?.userRank?.id;
+
+  // Transform leaderboard data for ListComponent
+  const champions = useMemo(() => {
+    if (!data?.data || data.data.length === 0) return [];
+
+    return data.data.map((champion: LeaderboardEntry) => ({
+      id: champion.id,
+      name: champion.username,
+      point: champion.score,
+      rank: champion.rank,
+      image: champion.avatarUrl ? { uri: champion.avatarUrl } : BlankProfile,
+    }));
+  }, [data?.data]);
+
+  // Check if current user is in the leaderboard
+  const isCurrentUserInList = useMemo(() => {
+    if (!currentUserId) return false;
+    return champions.some(c => c.id === currentUserId);
+  }, [champions, currentUserId]);
+
+  // User's rank (if NOT in top 10) - show even with 0 points
+  const userRank = useMemo(() => {
+    if (!data?.userRank) return null;
+    if (isCurrentUserInList) return null;
+
+    return {
+      id: data.userRank.id,
+      name: data.userRank.username,
+      point: data.userRank.score,
+      // If 0 points, rank will be shown as "-" by ListComponent
+      rank: data.userRank.score === 0 ? "-" : data.userRank.rank,
+      image: data.userRank.avatarUrl ? { uri: data.userRank.avatarUrl } : BlankProfile,
+    };
+  }, [data?.userRank, isCurrentUserInList]);
+
+  if (isLoading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={textColor} />
       </View>
-    </>
-  ), [textColor, colors]);
+    );
+  }
 
-  return (
-
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.scroll}
-      showsVerticalScrollIndicator={false}
-    >
-      <TopContent />
-      <View style={styles.timer}>
-        <Text style={[styles.timerText, { color: textColor }]}>
-          {t("common.remainingTime", { time: "3h" })}
+  if (error) {
+    return (
+      <View style={styles.loadingContainer}>
+        <Text style={[styles.errorText, { color: textColor }]}>
+          {t("common.errorLoading")}
         </Text>
       </View>
-      <View style={[styles.contentContainer, { backgroundColor: viewBackground }]}>
-        {stilistler2.map((item, index) => (
-          <View key={index} style={{ paddingHorizontal: 16 }}>
-            <ListComponent item={item} index={index} colors={colors} />
-          </View>
-        ))}
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.timer}>
+        <Text style={[styles.timerText, { color: textColor }]}>
+          {t("leaderboard.remainingTime")}: {formatTimeRemaining(remainingTime, t)}
+        </Text>
       </View>
-    </ScrollView>
+
+      <View style={[styles.contentContainer, { backgroundColor: viewBackground }]}>
+        {champions.length === 0 ? (
+          <View style={styles.emptyContainer}>
+            <Text style={[styles.emptyText, { color: textColor }]}>
+              {t("common.noData")}
+            </Text>
+          </View>
+        ) : (
+          <View style={styles.listContainer}>
+            {champions.map((item, index) => (
+              <ListComponent
+                key={item.id}
+                item={item}
+                index={index}
+                colors={colors}
+                isCurrentUser={item.id === currentUserId}
+              />
+            ))}
+
+            {/* User's rank if not in top 10 */}
+            {userRank && (
+              <>
+                <View style={styles.separator}>
+                  <Text style={[styles.separatorText, { color: textColor }]}>...</Text>
+                </View>
+                <ListComponent
+                  item={userRank}
+                  index={-1}
+                  colors={colors}
+                  isCurrentUser={true}
+                />
+              </>
+            )}
+          </View>
+        )}
+      </View>
+    </View>
   );
 };
 
@@ -91,26 +153,16 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  scroll: {
-    flexGrow: 1,
-  },
   contentContainer: {
+    flex: 1,
     marginTop: 10,
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
-    paddingBottom: 20,
-    paddingTop: 20
+    paddingVertical: 16,
+    paddingHorizontal: 16,
   },
-  topRanks: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginHorizontal: 24,
-    marginTop: 40,
-    flex: 1
-  },
-  centerLift: {
-    marginTop: -50,
+  listContainer: {
+    gap: 6,
   },
   timer: {
     justifyContent: "center",
@@ -121,5 +173,35 @@ const styles = StyleSheet.create({
     opacity: 0.3,
     fontSize: 10,
     fontFamily: "sen-regular",
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  errorText: {
+    fontSize: 14,
+    fontFamily: "sen-regular",
+    opacity: 0.5,
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  emptyText: {
+    fontSize: 14,
+    fontFamily: "sen-regular",
+    opacity: 0.5,
+  },
+  separator: {
+    justifyContent: "center",
+    alignItems: "center",
+    paddingBottom: 8
+  },
+  separatorText: {
+    fontSize: 16,
+    fontFamily: "sen-bold",
+    opacity: 0.3,
   },
 });

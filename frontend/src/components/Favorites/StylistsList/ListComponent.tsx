@@ -12,7 +12,7 @@ interface ListComponentProps {
     id: string;
     name: string;
     point: number;
-    rank: number;
+    rank: number | null;
     width: number;
     color?: string;
     avatarUrl?: string | null;
@@ -70,7 +70,7 @@ const ListComponent = ({ stylist, i, colors, isCurrentUser }: ListComponentProps
           { color: getTextColor() },
         ]}
       >
-        {formatRank(stylist.rank)}
+        {stylist.rank === null || stylist.point === 0 ? "-" : formatRank(stylist.rank)}
       </Text>
 
       {stylist.avatarUrl ? (

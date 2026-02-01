@@ -1,5 +1,5 @@
 import { FastifyInstance } from 'fastify';
-import { getLeaderboard, getStylistLeaderboard, getTopStylistsPreview, getBestStylesLeaderboard, getTopStylesPreview } from '../services/leaderboard.service.js';
+import { getLeaderboard, getStylistLeaderboard, getTopStylistsPreview, getBestStylesLeaderboard, getTopStylesPreview, getCompetitionChampionshipLeaderboard, getTopChampionsPreview } from '../services/leaderboard.service.js';
 import type { BadgePeriod } from '@prisma/client';
 import { z } from 'zod';
 import { validateQuery } from '../middleware/validate.js';
@@ -42,19 +42,36 @@ export async function leaderboardRoutes(fastify: FastifyInstance): Promise<void>
         }
     );
 
-    // Get Competition Championship leaderboard
+    // Get Competition Championship leaderboard with user's own rank
     fastify.get(
         '/competition',
-        { preHandler: [validateQuery(periodQuerySchema)] },
+        { preHandler: [optionalAuthMiddleware, validateQuery(periodQuerySchema)] },
         async (request, reply) => {
             const { period } = request.query as { period: BadgePeriod };
+            const userId = request.user?.uid;
 
-            const leaderboard = await getLeaderboard('competition', period);
+            const result = await getCompetitionChampionshipLeaderboard(period, userId);
 
             return reply.send({
                 success: true,
-                data: leaderboard,
+                data: result.leaderboard,
+                userRank: result.userRank,
+                remainingTime: result.remainingTime,
+                periodEnd: result.periodEnd,
                 period,
+            });
+        }
+    );
+
+    // Get top 3 champions preview for favorites page (monthly)
+    fastify.get(
+        '/competition/preview',
+        async (request, reply) => {
+            const topChampions = await getTopChampionsPreview();
+
+            return reply.send({
+                success: true,
+                data: topChampions,
             });
         }
     );

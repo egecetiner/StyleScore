@@ -70,4 +70,6 @@ export {
     useStylistLeaderboard,
     useBestStylesPreview,
     useBestStylesLeaderboard,
+    useChampionsPreview,
+    useChampionshipLeaderboard,
 } from './useLeaderboardQueries';

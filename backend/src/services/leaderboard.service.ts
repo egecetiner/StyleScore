@@ -222,70 +222,130 @@ async function calculateBestStyles(
 /**
  * Competition Championship Leaderboard
  * Top 10 users by total competition points earned
+ * Points: 1st=10, 2nd=6, 3rd=3, 4th=0, left=0
+ * Also caches all user ranks for O(1) lookup
+ * 
+ * NOTE: Placement is calculated dynamically based on totalPoints within each poll,
+ * not from the static ce.placement field (which is never populated during voting).
  */
 async function calculateCompetitionChampionship(
     period: BadgePeriod,
     start: Date,
     end: Date
 ): Promise<void> {
-    // Aggregate user points from CompetitionEntry
-    const topUsers = await prisma.$queryRaw<LeaderboardEntry[]>`
+    // Aggregate ALL users' championship points based on DYNAMIC placement in each competition
+    // We use ROW_NUMBER() to calculate rank within each poll based on totalPoints
+    // 1st place = 10 points, 2nd = 6 points, 3rd = 3 points, 4th+ = 0 points
+    const allUsers = await prisma.$queryRaw<{ id: string; username: string; avatarUrl: string | null; score: bigint }[]>`
+        WITH ranked_entries AS (
+            SELECT 
+                ce."userId",
+                ce."pollId",
+                ce."totalPoints",
+                ROW_NUMBER() OVER (PARTITION BY ce."pollId" ORDER BY ce."totalPoints" DESC) as rank_in_poll
+            FROM "CompetitionEntry" ce
+            JOIN "Poll" p ON ce."pollId" = p.id
+            WHERE p."createdAt" >= ${start}
+                AND p."createdAt" <= ${end}
+                AND p.status = 'ACTIVE'
+                AND p.type = 'COMPETITION'
+                AND ce."hasLeft" = false
+                AND ce."userId" IS NOT NULL
+        )
         SELECT 
-            ce.user_id as id,
+            re."userId" as id,
             u.username,
             u."avatarUrl",
-            SUM(ce.total_points) as score
-        FROM competition_entries ce
-        JOIN polls p ON ce.poll_id = p.id
-        JOIN users u ON ce.user_id = u.id
-        WHERE p.created_at >= ${start}
-            AND p.created_at <= ${end}
-            AND p.vote_count >= ${MINIMUM_VOTES}
-            AND p.type = 'COMPETITION'
-        GROUP BY ce.user_id, u.username, u."avatarUrl"
+            COALESCE(SUM(
+                CASE 
+                    WHEN re.rank_in_poll = 1 THEN 10
+                    WHEN re.rank_in_poll = 2 THEN 6
+                    WHEN re.rank_in_poll = 3 THEN 3
+                    ELSE 0
+                END
+            ), 0)::bigint as score
+        FROM ranked_entries re
+        JOIN "User" u ON re."userId" = u.id
+        GROUP BY re."userId", u.username, u."avatarUrl"
+        HAVING COALESCE(SUM(
+            CASE 
+                WHEN re.rank_in_poll = 1 THEN 10
+                WHEN re.rank_in_poll = 2 THEN 6
+                WHEN re.rank_in_poll = 3 THEN 3
+                ELSE 0
+            END
+        ), 0) > 0
         ORDER BY score DESC
-        LIMIT 10
     `;
 
+    // Build all user ranks map (userId -> {rank, score, username, avatarUrl})
+    const allUserRanks: Record<string, { rank: number; score: number; username: string; avatarUrl: string | null }> = {};
+    allUsers.forEach((u, i) => {
+        allUserRanks[u.id] = {
+            rank: i + 1,
+            score: Number(u.score),
+            username: u.username,
+            avatarUrl: u.avatarUrl,
+        };
+    });
+
+    // Get top 10 for leaderboard display
+    const formattedUsers: LeaderboardEntry[] = allUsers.slice(0, 10).map((u, i) => ({
+        id: u.id,
+        username: u.username,
+        avatarUrl: u.avatarUrl,
+        score: Number(u.score),
+        rank: i + 1,
+    }));
+
     // Award badges to top 3
-    for (let i = 0; i < 3 && i < topUsers.length; i++) {
+    for (let i = 0; i < 3 && i < formattedUsers.length; i++) {
         await awardBadge({
-            userId: topUsers[i].id,
+            userId: formattedUsers[i].id,
             placement: i + 1,
             category: 'COMPETITION_CHAMPIONSHIP',
             period,
             periodStart: start,
             periodEnd: end,
-            score: topUsers[i].score,
+            score: formattedUsers[i].score,
         });
     }
 
-    // Cache
     // Cache duration depends on period: 
     // - DAILY: 15 mins (more dynamic)
     // - WEEKLY: 1 hour
     // - MONTHLY: 6 hours
     const cacheDuration = period === 'DAILY' ? 900 : (period === 'WEEKLY' ? 3600 : 21600);
-    const cacheKey = `leaderboard:competition:${period.toLowerCase()}`;
-    await redis.setex(cacheKey, cacheDuration, JSON.stringify(topUsers));
 
-    logger.info(`Competition Championship ${period}: ${topUsers.length} entries cached`);
+    // Cache top 10 leaderboard with period info
+    const cacheData = {
+        leaderboard: formattedUsers,
+        periodEnd: end.toISOString(),
+        periodStart: start.toISOString(),
+    };
+    const cacheKey = `leaderboard:competition:${period.toLowerCase()}`;
+    await redis.setex(cacheKey, cacheDuration, JSON.stringify(cacheData));
+
+    // Cache all user ranks for O(1) lookup
+    const ranksKey = `leaderboard:competition:${period.toLowerCase()}:ranks`;
+    await redis.setex(ranksKey, cacheDuration, JSON.stringify(allUserRanks));
+
+    logger.info(`Competition Championship ${period}: ${formattedUsers.length} top entries, ${Object.keys(allUserRanks).length} total ranks cached`);
 }
 
 /**
  * Best Stylist Leaderboard
  * Top 10 users by stylist points earned in the period
+ * Also caches all user ranks for O(1) lookup
  */
 async function calculateBestStylist(
     period: BadgePeriod,
     start: Date,
     end: Date
 ): Promise<void> {
-    // Get top 10 users ranked by:
-    // 1. Points earned in this period (primary)
-    // 2. Overall stylist points (secondary/tie-breaker)
-    // allowing 0-point users to appear in the list based on their overall status
-    const topStylists = await prisma.$queryRaw<(LeaderboardEntry & { score: bigint; periodScore: bigint })[]>`
+    // Get ALL users with their period scores for ranking
+    // This allows us to cache everyone's rank for O(1) lookup
+    const allStylists = await prisma.$queryRaw<{ id: string; username: string; avatarUrl: string | null; periodScore: bigint; overallScore: bigint }[]>`
         SELECT 
             u.id,
             u.username,
@@ -299,13 +359,28 @@ async function calculateBestStylist(
                     AND v."createdAt" < ${end}
             ), 0)::bigint as "periodScore"
         FROM "User" u
+        WHERE EXISTS (
+            SELECT 1 FROM "Vote" v 
+            WHERE v."voterId" = u.id 
+                AND v."createdAt" >= ${start} 
+                AND v."createdAt" < ${end}
+        )
         ORDER BY "periodScore" DESC, "overallScore" DESC
-        LIMIT 10
     `;
 
-    // Convert bigint to number and add rank
-    // Note: We use periodScore as the displayed score
-    const formattedStylists: LeaderboardEntry[] = topStylists.map((s, i) => ({
+    // Build all user ranks map (userId -> {rank, score, username, avatarUrl})
+    const allUserRanks: Record<string, { rank: number; score: number; username: string; avatarUrl: string | null }> = {};
+    allStylists.forEach((s, i) => {
+        allUserRanks[s.id] = {
+            rank: i + 1,
+            score: Number(s.periodScore),
+            username: s.username,
+            avatarUrl: s.avatarUrl,
+        };
+    });
+
+    // Get top 10 for leaderboard display
+    const formattedStylists: LeaderboardEntry[] = allStylists.slice(0, 10).map((s, i) => ({
         id: s.id,
         username: s.username,
         avatarUrl: s.avatarUrl,
@@ -326,21 +401,26 @@ async function calculateBestStylist(
         });
     }
 
-    // Cache with period end time for remaining time calculation
-    const cacheData = {
-        leaderboard: formattedStylists,
-        periodEnd: end.toISOString(),
-        periodStart: start.toISOString(),
-    };
     // Cache duration depends on period: 
     // - DAILY: 15 mins (more dynamic)
     // - WEEKLY: 1 hour
     // - MONTHLY: 6 hours
     const cacheDuration = period === 'DAILY' ? 900 : (period === 'WEEKLY' ? 3600 : 21600);
+
+    // Cache top 10 leaderboard with period info
+    const cacheData = {
+        leaderboard: formattedStylists,
+        periodEnd: end.toISOString(),
+        periodStart: start.toISOString(),
+    };
     const cacheKey = `leaderboard:stylist:${period.toLowerCase()}`;
     await redis.setex(cacheKey, cacheDuration, JSON.stringify(cacheData));
 
-    logger.info(`Best Stylist ${period}: ${formattedStylists.length} entries cached`);
+    // Cache all user ranks for O(1) lookup
+    const ranksKey = `leaderboard:stylist:${period.toLowerCase()}:ranks`;
+    await redis.setex(ranksKey, cacheDuration, JSON.stringify(allUserRanks));
+
+    logger.info(`Best Stylist ${period}: ${formattedStylists.length} top entries, ${Object.keys(allUserRanks).length} total ranks cached`);
 }
 
 /**
@@ -456,24 +536,40 @@ export async function getStylistLeaderboard(
 ): Promise<StylistLeaderboardResponse> {
     const { start, end } = getPeriodRange(period);
     const cacheKey = `leaderboard:stylist:${period.toLowerCase()}`;
+    const ranksKey = `leaderboard:stylist:${period.toLowerCase()}:ranks`;
 
     let leaderboard: LeaderboardEntry[] = [];
     let periodEnd = end;
+    let allRanks: Record<string, { rank: number; score: number; username: string; avatarUrl: string | null }> = {};
 
     // Try to get cached data
-    const cached = await redis.get(cacheKey);
+    const [cached, ranksCached] = await Promise.all([
+        redis.get(cacheKey),
+        redis.get(ranksKey),
+    ]);
+
     if (cached) {
         const parsed = JSON.parse(cached);
         leaderboard = parsed.leaderboard || [];
         if (parsed.periodEnd) {
             periodEnd = new Date(parsed.periodEnd);
         }
-    } else {
-        // Calculate on-demand if not cached
+    }
+
+    if (ranksCached) {
+        allRanks = JSON.parse(ranksCached);
+    }
+
+    // If cache miss, recalculate
+    if (!cached || !ranksCached) {
         logger.warn(`Stylist leaderboard cache miss: ${cacheKey}`);
         await calculateBestStylist(period, start, end);
 
-        const recached = await redis.get(cacheKey);
+        const [recached, ranksRecached] = await Promise.all([
+            redis.get(cacheKey),
+            redis.get(ranksKey),
+        ]);
+
         if (recached) {
             const parsed = JSON.parse(recached);
             leaderboard = parsed.leaderboard || [];
@@ -481,77 +577,39 @@ export async function getStylistLeaderboard(
                 periodEnd = new Date(parsed.periodEnd);
             }
         }
+        if (ranksRecached) {
+            allRanks = JSON.parse(ranksRecached);
+        }
     }
 
-    // Get user's own rank if userId provided
+    // Get user's own rank from cache (O(1) lookup!)
     let userRank: StylistLeaderboardResponse['userRank'] = null;
 
     if (userId) {
-        // Check if user is in the leaderboard
-        const userInLeaderboard = leaderboard.find(entry => entry.id === userId);
+        const userRankData = allRanks[userId];
 
-        if (userInLeaderboard) {
+        if (userRankData) {
             userRank = {
-                id: userInLeaderboard.id,
-                username: userInLeaderboard.username,
-                avatarUrl: userInLeaderboard.avatarUrl,
-                rank: userInLeaderboard.rank,
-                score: userInLeaderboard.score,
+                id: userId,
+                username: userRankData.username,
+                avatarUrl: userRankData.avatarUrl,
+                rank: userRankData.rank,
+                score: userRankData.score,
             };
         } else {
-            // User not in top 10, calculate their rank using the same logic:
-            // Rank = (Count of users with higher periodScore) + (Count of users with equal periodScore AND higher overallScore) + 1
+            // User has no activity in this period, return with 0 score
+            const user = await prisma.user.findUnique({
+                where: { id: userId },
+                select: { username: true, avatarUrl: true },
+            });
 
-            // 1. Get User's scores
-            const userScore = await prisma.$queryRaw<[{ overallScore: bigint; periodScore: bigint; username: string; avatarUrl: string | null }]>`
-                SELECT 
-                    u."stylistPoints"::bigint as "overallScore",
-                    COALESCE((
-                        SELECT SUM(v."pointsEarned")
-                        FROM "Vote" v
-                        WHERE v."voterId" = u.id 
-                            AND v."createdAt" >= ${start} 
-                            AND v."createdAt" < ${end}
-                    ), 0)::bigint as "periodScore",
-                    u.username,
-                    u."avatarUrl"
-                FROM "User" u
-                WHERE u.id = ${userId}
-            `;
-
-            if (userScore.length > 0) {
-                const uPeriod = Number(userScore[0].periodScore);
-                const uOverall = Number(userScore[0].overallScore);
-
-                // 2. Count better users
-                // Complex query to handle the composite sorting logic
-                // Users better if:
-                // (theirPeriod > userPeriod) OR (theirPeriod = userPeriod AND theirOverall > userOverall)
-                const rankResult = await prisma.$queryRaw<[{ rank: bigint }]>`
-                   SELECT COUNT(*)::bigint + 1 as rank
-                   FROM (
-                       SELECT 
-                           u.id,
-                           u."stylistPoints" as overall,
-                           COALESCE((
-                               SELECT SUM(v2."pointsEarned")
-                               FROM "Vote" v2
-                               WHERE v2."voterId" = u.id 
-                                   AND v2."createdAt" >= ${start} 
-                                   AND v2."createdAt" < ${end}
-                           ), 0) as period
-                       FROM "User" u
-                   ) as scores
-                   WHERE scores.period > ${uPeriod}
-                      OR (scores.period = ${uPeriod} AND scores.overall > ${uOverall})
-                `;
-
+            if (user) {
                 userRank = {
                     id: userId,
-                    username: userScore[0].username,
-                    avatarUrl: userScore[0].avatarUrl,
-                    rank: Number(rankResult[0].rank),
-                    score: uPeriod,
+                    username: user.username,
+                    avatarUrl: user.avatarUrl,
+                    rank: 0, // Will display as "-" in frontend
+                    score: 0,
                 };
             }
         }
@@ -780,4 +838,129 @@ export async function getTopStylesPreview(): Promise<BestStyleEntry[]> {
         media: poll.media,
         creator: poll.creator,
     }));
+}
+
+// ============ COMPETITION CHAMPIONSHIP LEADERBOARD ============
+
+interface ChampionshipLeaderboardResponse {
+    leaderboard: LeaderboardEntry[];
+    userRank: {
+        id: string;
+        username: string;
+        avatarUrl: string | null;
+        rank: number;
+        score: number;
+    } | null;
+    remainingTime: {
+        hours: number;
+        minutes: number;
+        seconds: number;
+        totalSeconds: number;
+    };
+    periodEnd: string;
+}
+
+/**
+ * Get Competition Championship leaderboard with user's own rank
+ * Shows top 10 users by competition points + requesting user's rank if not in top 10
+ */
+export async function getCompetitionChampionshipLeaderboard(
+    period: BadgePeriod,
+    userId?: string
+): Promise<ChampionshipLeaderboardResponse> {
+    const { start, end } = getPeriodRange(period);
+    const cacheKey = `leaderboard:competition:${period.toLowerCase()}`;
+    const ranksKey = `leaderboard:competition:${period.toLowerCase()}:ranks`;
+
+    let leaderboard: LeaderboardEntry[] = [];
+    let periodEnd = end;
+    let allRanks: Record<string, { rank: number; score: number; username: string; avatarUrl: string | null }> = {};
+
+    // Try to get cached data
+    const [cached, ranksCached] = await Promise.all([
+        redis.get(cacheKey),
+        redis.get(ranksKey),
+    ]);
+
+    if (cached) {
+        const parsed = JSON.parse(cached);
+        leaderboard = parsed.leaderboard || [];
+        if (parsed.periodEnd) {
+            periodEnd = new Date(parsed.periodEnd);
+        }
+    }
+
+    if (ranksCached) {
+        allRanks = JSON.parse(ranksCached);
+    }
+
+    // If cache miss, recalculate
+    if (!cached || !ranksCached) {
+        logger.warn(`Competition Championship leaderboard cache miss: ${cacheKey}`);
+        await calculateCompetitionChampionship(period, start, end);
+
+        const [recached, ranksRecached] = await Promise.all([
+            redis.get(cacheKey),
+            redis.get(ranksKey),
+        ]);
+
+        if (recached) {
+            const parsed = JSON.parse(recached);
+            leaderboard = parsed.leaderboard || [];
+            if (parsed.periodEnd) {
+                periodEnd = new Date(parsed.periodEnd);
+            }
+        }
+        if (ranksRecached) {
+            allRanks = JSON.parse(ranksRecached);
+        }
+    }
+
+    // Get user's own rank from cache (O(1) lookup!)
+    let userRank: ChampionshipLeaderboardResponse['userRank'] = null;
+
+    if (userId) {
+        const userRankData = allRanks[userId];
+
+        if (userRankData) {
+            userRank = {
+                id: userId,
+                username: userRankData.username,
+                avatarUrl: userRankData.avatarUrl,
+                rank: userRankData.rank,
+                score: userRankData.score,
+            };
+        } else {
+            // User has no activity in this period, return with 0 score
+            const user = await prisma.user.findUnique({
+                where: { id: userId },
+                select: { username: true, avatarUrl: true },
+            });
+
+            if (user) {
+                userRank = {
+                    id: userId,
+                    username: user.username,
+                    avatarUrl: user.avatarUrl,
+                    rank: 0, // Will display as "-" in frontend
+                    score: 0,
+                };
+            }
+        }
+    }
+
+    return {
+        leaderboard,
+        userRank,
+        remainingTime: getRemainingTime(periodEnd),
+        periodEnd: periodEnd.toISOString(),
+    };
+}
+
+/**
+ * Get top 3 champions for the month (preview for favorites page)
+ */
+export async function getTopChampionsPreview(): Promise<LeaderboardEntry[]> {
+    const response = await getCompetitionChampionshipLeaderboard('MONTHLY');
+    return response.leaderboard.slice(0, 3);
 }

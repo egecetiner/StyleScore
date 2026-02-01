@@ -5,11 +5,14 @@ import {
     getTopStylistsPreview,
     getBestStylesLeaderboard,
     getTopStylesPreview,
+    getCompetitionChampionshipLeaderboard,
+    getTopChampionsPreview,
     type LeaderboardPeriod,
     type StylistLeaderboardResponse,
     type LeaderboardEntry,
     type BestStyleEntry,
     type BestStylesLeaderboardResponse,
+    type ChampionshipLeaderboardResponse,
 } from '../client';
 
 /**
@@ -61,3 +64,29 @@ export const useBestStylesLeaderboard = (period: LeaderboardPeriod) => {
         refetchInterval: 60 * 1000, // Refetch every minute for countdown
     });
 };
+
+/**
+ * Hook to fetch top 3 competition champions for the favorites preview page
+ * Uses monthly leaderboard data
+ */
+export const useChampionsPreview = () => {
+    return useQuery<LeaderboardEntry[], Error>({
+        queryKey: queryKeys.leaderboards.championsPreview(),
+        queryFn: getTopChampionsPreview,
+        staleTime: 5 * 60 * 1000, // 5 minutes cache
+    });
+};
+
+/**
+ * Hook to fetch competition championship leaderboard for a specific period
+ * Includes user's own rank and remaining time
+ */
+export const useChampionshipLeaderboard = (period: LeaderboardPeriod) => {
+    return useQuery<ChampionshipLeaderboardResponse, Error>({
+        queryKey: queryKeys.leaderboards.championship(period),
+        queryFn: () => getCompetitionChampionshipLeaderboard(period),
+        staleTime: 60 * 1000, // 1 minute cache (updates frequently)
+        refetchInterval: 60 * 1000, // Refetch every minute for countdown
+    });
+};
+
