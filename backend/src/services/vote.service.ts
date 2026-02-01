@@ -446,7 +446,12 @@ function calculateBestPiecePoints(choice: BestPieceChoice, poll: any, voteWeight
 }
 
 /**
- * Calculate points for Rate It votes (5 points if within ±0.5 of average)
+ * Calculate points for Rate It votes using distance-based scoring
+ * 
+ * Scoring Rules:
+ * - Tier 1 (Perfect): diff <= 0.5 → 5 Points
+ * - Tier 2 (Close): diff > 0.5 AND diff <= 1.0 → 2 Points
+ * - Tier 3 (Miss): diff > 1.0 → 0 Points
  */
 function calculateRateItPoints(choice: RateItChoice, poll: any, voteWeight: number = 1): number {
     // If no existing average, use the current vote as the average (which matches perfectly)
@@ -461,10 +466,20 @@ function calculateRateItPoints(choice: RateItChoice, poll: any, voteWeight: numb
 
     const average = newSum / newCount;
 
-    const lowerBound = Math.floor(average);
-    const upperBound = Math.ceil(average);
+    // Calculate distance between user vote and average
+    const diff = Math.abs(choice.rating - average);
 
-    return (choice.rating === lowerBound || choice.rating === upperBound) ? 5 : 0;
+    // Apply distance-based scoring
+    if (diff <= 0.5) {
+        // Tier 1 (Perfect): Within 0.5 of the average
+        return 5;
+    } else if (diff <= 1.0) {
+        // Tier 2 (Close): Within 1.0 of the average
+        return 2;
+    } else {
+        // Tier 3 (Miss): More than 1.0 away from average
+        return 0;
+    }
 }
 
 /**

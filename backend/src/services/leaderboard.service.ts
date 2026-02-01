@@ -3,7 +3,6 @@ import { redis } from '../config/redis.js';
 import type { BadgePeriod } from '@prisma/client';
 import { logger } from '../utils/logger.js';
 
-const MINIMUM_VOTES = 0; // No minimum votes required
 const RESET_HOUR = 17; // 17:00 UTC = 20:00 Turkey time (UTC+3) - daily reset at this hour
 
 // Minimum vote thresholds for Best Styles leaderboard by period
