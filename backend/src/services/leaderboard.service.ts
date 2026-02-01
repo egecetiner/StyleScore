@@ -4,8 +4,14 @@ import type { BadgePeriod } from '@prisma/client';
 import { logger } from '../utils/logger.js';
 
 const MINIMUM_VOTES = 0; // No minimum votes required
-const MINIMUM_VOTES_STYLES = 0; // No minimum votes for Best Styles
 const RESET_HOUR = 17; // 17:00 UTC = 20:00 Turkey time (UTC+3) - daily reset at this hour
+
+// Minimum vote thresholds for Best Styles leaderboard by period
+const MINIMUM_VOTES_STYLES: Record<BadgePeriod, number> = {
+    DAILY: 10,
+    WEEKLY: 100,
+    MONTHLY: 500,
+};
 
 interface LeaderboardEntry {
     id: string;
@@ -155,11 +161,12 @@ async function calculateBestStyles(
     start: Date,
     end: Date
 ): Promise<void> {
+    const minimumVotes = MINIMUM_VOTES_STYLES[period];
     const topPolls = await prisma.poll.findMany({
         where: {
             type: 'RATE_IT',
             status: 'ACTIVE',
-            voteCount: { gte: MINIMUM_VOTES_STYLES },
+            voteCount: { gte: minimumVotes },
             createdAt: { gte: start, lte: end },
         },
         orderBy: { ratingAverage: 'desc' },
@@ -201,9 +208,13 @@ async function calculateBestStyles(
     }
 
     // Cache in Redis - need to map to BestStyleEntry format (which now includes title/commentCount)
-    // Actually topPolls already has all fields needed, prisma return type matches
+    // Cache duration depends on period: 
+    // - DAILY: 15 mins (more dynamic)
+    // - WEEKLY: 1 hour
+    // - MONTHLY: 6 hours
+    const cacheDuration = period === 'DAILY' ? 900 : (period === 'WEEKLY' ? 3600 : 21600);
     const cacheKey = `leaderboard:best-styles:v2:${period.toLowerCase()}`;
-    await redis.setex(cacheKey, 86400, JSON.stringify(topPolls)); // 24 hours
+    await redis.setex(cacheKey, cacheDuration, JSON.stringify(topPolls));
 
     logger.info(`Best Styles ${period}: ${topPolls.length} entries cached (period: ${start.toISOString()} - ${end.toISOString()})`);
 }
@@ -250,8 +261,13 @@ async function calculateCompetitionChampionship(
     }
 
     // Cache
+    // Cache duration depends on period: 
+    // - DAILY: 15 mins (more dynamic)
+    // - WEEKLY: 1 hour
+    // - MONTHLY: 6 hours
+    const cacheDuration = period === 'DAILY' ? 900 : (period === 'WEEKLY' ? 3600 : 21600);
     const cacheKey = `leaderboard:competition:${period.toLowerCase()}`;
-    await redis.setex(cacheKey, 86400, JSON.stringify(topUsers));
+    await redis.setex(cacheKey, cacheDuration, JSON.stringify(topUsers));
 
     logger.info(`Competition Championship ${period}: ${topUsers.length} entries cached`);
 }
@@ -316,8 +332,13 @@ async function calculateBestStylist(
         periodEnd: end.toISOString(),
         periodStart: start.toISOString(),
     };
+    // Cache duration depends on period: 
+    // - DAILY: 15 mins (more dynamic)
+    // - WEEKLY: 1 hour
+    // - MONTHLY: 6 hours
+    const cacheDuration = period === 'DAILY' ? 900 : (period === 'WEEKLY' ? 3600 : 21600);
     const cacheKey = `leaderboard:stylist:${period.toLowerCase()}`;
-    await redis.setex(cacheKey, 3600, JSON.stringify(cacheData)); // 1 hour cache
+    await redis.setex(cacheKey, cacheDuration, JSON.stringify(cacheData));
 
     logger.info(`Best Stylist ${period}: ${formattedStylists.length} entries cached`);
 }
@@ -595,6 +616,7 @@ export async function getBestStylesLeaderboard(
 ): Promise<BestStylesLeaderboardResponse> {
     const { start, end } = getPeriodRange(period);
     const cacheKey = `leaderboard:best-styles:v2:${period.toLowerCase()}`;
+    const minimumVotes = MINIMUM_VOTES_STYLES[period];
 
     let leaderboard: BestStyleEntry[] = [];
     let periodEnd = end;
@@ -604,26 +626,10 @@ export async function getBestStylesLeaderboard(
     if (cached) {
         const parsed = JSON.parse(cached);
         // Transform cached polls to BestStyleEntry format with rank
-        leaderboard = (parsed as any[]).map((poll, index) => ({
-            id: poll.id,
-            creatorId: poll.creatorId,
-            ratingAverage: poll.ratingAverage || 0,
-            voteCount: poll.voteCount || 0,
-            rank: index + 1,
-            title: poll.title,
-            commentCount: poll.commentCount || 0,
-            media: poll.media || [],
-            creator: poll.creator,
-        }));
-    } else {
-        // Calculate on-demand if not cached
-        logger.warn(`Best Styles leaderboard cache miss: ${cacheKey}`);
-        await calculateBestStyles(period, start, end);
-
-        const recached = await redis.get(cacheKey);
-        if (recached) {
-            const parsed = JSON.parse(recached);
-            leaderboard = (parsed as any[]).map((poll, index) => ({
+        // Also filter by minimum votes threshold for this period
+        leaderboard = (parsed as any[])
+            .filter(poll => (poll.voteCount || 0) >= minimumVotes)
+            .map((poll, index) => ({
                 id: poll.id,
                 creatorId: poll.creatorId,
                 ratingAverage: poll.ratingAverage || 0,
@@ -634,6 +640,28 @@ export async function getBestStylesLeaderboard(
                 media: poll.media || [],
                 creator: poll.creator,
             }));
+    } else {
+        // Calculate on-demand if not cached
+        logger.warn(`Best Styles leaderboard cache miss: ${cacheKey}`);
+        await calculateBestStyles(period, start, end);
+
+        const recached = await redis.get(cacheKey);
+        if (recached) {
+            const parsed = JSON.parse(recached);
+            // Also filter by minimum votes threshold for this period
+            leaderboard = (parsed as any[])
+                .filter(poll => (poll.voteCount || 0) >= minimumVotes)
+                .map((poll, index) => ({
+                    id: poll.id,
+                    creatorId: poll.creatorId,
+                    ratingAverage: poll.ratingAverage || 0,
+                    voteCount: poll.voteCount || 0,
+                    rank: index + 1,
+                    title: poll.title,
+                    commentCount: poll.commentCount || 0,
+                    media: poll.media || [],
+                    creator: poll.creator,
+                }));
         }
     }
 
@@ -645,20 +673,78 @@ export async function getBestStylesLeaderboard(
 }
 
 /**
- * Get top 3 RateIt polls from last 2 months for favorites page preview
- * Uses highest ratingAverage with minimum 50 votes
+ * Get top 2 RateIt polls for favorites page preview
+ * Uses fallback logic: monthly threshold first, then weekly, then daily
+ * to ensure we always show data if available
  */
 export async function getTopStylesPreview(): Promise<BestStyleEntry[]> {
-    // Last 2 months for preview
-    const twoMonthsAgo = new Date();
-    twoMonthsAgo.setMonth(twoMonthsAgo.getMonth() - 2);
+    // Try thresholds in order: monthly -> weekly -> daily
+    const thresholds: { period: BadgePeriod; threshold: number; daysBack: number }[] = [
+        { period: 'MONTHLY', threshold: MINIMUM_VOTES_STYLES.MONTHLY, daysBack: 60 },
+        { period: 'WEEKLY', threshold: MINIMUM_VOTES_STYLES.WEEKLY, daysBack: 30 },
+        { period: 'DAILY', threshold: MINIMUM_VOTES_STYLES.DAILY, daysBack: 14 },
+    ];
+
+    for (const { threshold, daysBack } of thresholds) {
+        const startDate = new Date();
+        startDate.setDate(startDate.getDate() - daysBack);
+
+        const topPolls = await prisma.poll.findMany({
+            where: {
+                type: 'RATE_IT',
+                status: 'ACTIVE',
+                voteCount: { gte: threshold },
+                createdAt: { gte: startDate },
+            },
+            orderBy: { ratingAverage: 'desc' },
+            take: 2,
+            include: {
+                media: {
+                    select: {
+                        id: true,
+                        url: true,
+                        type: true,
+                        order: true,
+                    },
+                    orderBy: { order: 'asc' },
+                    take: 1, // Only need first media for preview
+                },
+                creator: {
+                    select: {
+                        id: true,
+                        username: true,
+                        avatarUrl: true,
+                    },
+                },
+            },
+        });
+
+        // If we found 2 polls with this threshold, return them
+        if (topPolls.length >= 2) {
+            return topPolls.map((poll, index) => ({
+                id: poll.id,
+                creatorId: poll.creatorId,
+                ratingAverage: poll.ratingAverage || 0,
+                voteCount: poll.voteCount,
+                rank: index + 1,
+                title: poll.title,
+                commentCount: poll.commentCount,
+                media: poll.media,
+                creator: poll.creator,
+            }));
+        }
+    }
+
+    // Last resort: return whatever we can find with lowest threshold
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - 60);
 
     const topPolls = await prisma.poll.findMany({
         where: {
             type: 'RATE_IT',
             status: 'ACTIVE',
-            voteCount: { gte: MINIMUM_VOTES_STYLES },
-            createdAt: { gte: twoMonthsAgo },
+            voteCount: { gte: MINIMUM_VOTES_STYLES.DAILY },
+            createdAt: { gte: startDate },
         },
         orderBy: { ratingAverage: 'desc' },
         take: 2,
@@ -671,7 +757,7 @@ export async function getTopStylesPreview(): Promise<BestStyleEntry[]> {
                     order: true,
                 },
                 orderBy: { order: 'asc' },
-                take: 1, // Only need first media for preview
+                take: 1,
             },
             creator: {
                 select: {

@@ -331,7 +331,8 @@
     "secondShort": "s"
   },
   "leaderboard": {
-    "remainingTime": "Time Remaining"
+    "remainingTime": "Time Remaining",
+    "minimumVotesNotReached": "The minimum vote threshold has not been reached yet."
   },
   "toast": {
     "passwordResetSent": "Password reset email sent. Check your inbox.",

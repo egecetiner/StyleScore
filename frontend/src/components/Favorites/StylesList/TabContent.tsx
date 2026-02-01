@@ -202,8 +202,8 @@ const TabContent = ({ type, isActive }: { type: "daily" | "weekly" | "monthly"; 
         </View>}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={[styles.emptyText, { color: textColor }]}>
-              {t("common.noData")}
+            <Text style={[styles.emptyText, { color: textColor, textAlign: 'center' }]}>
+              {t("leaderboard.minimumVotesNotReached")}
             </Text>
           </View>
         }
@@ -272,11 +272,12 @@ export const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    paddingTop: 100,
+    height: SCREEN_HEIGHT * 0.6,
   },
   emptyText: {
     fontSize: 14,
     fontFamily: "sen-regular",
     opacity: 0.5,
+    paddingHorizontal: 40,
   },
 });

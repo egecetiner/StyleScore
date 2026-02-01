@@ -331,7 +331,8 @@
     "secondShort": "sn"
   },
   "leaderboard": {
-    "remainingTime": "Kalan Zaman"
+    "remainingTime": "Kalan Zaman",
+    "minimumVotesNotReached": "Minimum oy eşiği henüz aşılmadı."
   },
   "toast": {
     "passwordResetSent": "Şifre sıfırlama e-postası gönderildi. Gelen kutunuzu kontrol edin.",
