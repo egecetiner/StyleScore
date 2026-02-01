@@ -1276,6 +1276,8 @@ export interface BestStyleEntry {
         username: string;
         avatarUrl: string | null;
     };
+    commentsAllowed?: boolean;
+    goProfileAllowed?: boolean;
 }
 
 export interface BestStylesLeaderboardResponse {

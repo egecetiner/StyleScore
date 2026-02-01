@@ -652,6 +652,8 @@ interface BestStyleEntry {
         username: string;
         avatarUrl: string | null;
     };
+    commentsAllowed?: boolean;
+    goProfileAllowed?: boolean;
 }
 
 interface BestStylesLeaderboardResponse {
@@ -697,6 +699,8 @@ export async function getBestStylesLeaderboard(
                 commentCount: poll.commentCount || 0,
                 media: poll.media || [],
                 creator: poll.creator,
+                commentsAllowed: poll.commentsAllowed ?? true,
+                goProfileAllowed: poll.goProfileAllowed ?? true,
             }));
     } else {
         // Calculate on-demand if not cached
@@ -719,6 +723,8 @@ export async function getBestStylesLeaderboard(
                     commentCount: poll.commentCount || 0,
                     media: poll.media || [],
                     creator: poll.creator,
+                    commentsAllowed: poll.commentsAllowed ?? true,
+                    goProfileAllowed: poll.goProfileAllowed ?? true,
                 }));
         }
     }
@@ -789,6 +795,8 @@ export async function getTopStylesPreview(): Promise<BestStyleEntry[]> {
                 commentCount: poll.commentCount,
                 media: poll.media,
                 creator: poll.creator,
+                commentsAllowed: poll.commentsAllowed ?? true,
+                goProfileAllowed: poll.goProfileAllowed ?? true,
             }));
         }
     }
