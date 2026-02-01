@@ -517,6 +517,7 @@ export async function getPollById(pollId: string): Promise<PollWithMedia | null>
 /**
  * Get polls by user (includes competitions they're participating in)
  * If viewerId is provided and blocked, only shows COMPETITION polls (exempt from block)
+ * Competition polls are sorted by user's join date, not poll creation date
  */
 export async function getPollsByUser(
     userId: string,
@@ -527,36 +528,66 @@ export async function getPollsByUser(
     // Check if blocked (either direction)
     const isBlockedStatus = viewerId ? await isBlocked(viewerId, userId) : false;
 
-    // First, get competition poll IDs where user is a participant
+    // Get competition entries with their join dates
     const competitionEntries = await prisma.competitionEntry.findMany({
         where: { userId, hasLeft: false },
-        select: { pollId: true },
+        select: { pollId: true, joinedAt: true },
     });
     const competitionPollIds = competitionEntries.map(e => e.pollId);
+    const competitionJoinDates = new Map(competitionEntries.map(e => [e.pollId, e.joinedAt]));
 
-    // Build where clause based on block status
-    let whereClause: any;
+    // For blocked users, only show competition polls
     if (isBlockedStatus) {
-        // If blocked, only show competition polls (exempt from block)
-        whereClause = {
-            type: 'COMPETITION',
-            id: { in: competitionPollIds },
-        };
-    } else {
-        whereClause = {
-            OR: [
-                { creatorId: userId },
-                // Also include competitions where user is a participant
-                {
-                    type: 'COMPETITION',
-                    id: { in: competitionPollIds },
+        const competitionPolls = await prisma.poll.findMany({
+            where: {
+                type: 'COMPETITION',
+                id: { in: competitionPollIds },
+            },
+            include: {
+                media: { orderBy: { order: 'asc' } },
+                creator: {
+                    select: { id: true, username: true, avatarUrl: true },
                 },
-            ],
+                votes: {
+                    select: { choice: true, voterGender: true, weight: true },
+                },
+            },
+        });
+
+        // Sort by user's join date (desc)
+        const sortedPolls = competitionPolls.sort((a, b) => {
+            const aDate = competitionJoinDates.get(a.id) || a.createdAt;
+            const bDate = competitionJoinDates.get(b.id) || b.createdAt;
+            return bDate.getTime() - aDate.getTime();
+        });
+
+        // Apply pagination
+        const startIndex = cursor ? sortedPolls.findIndex(p => p.id === cursor) + 1 : 0;
+        const paginatedPolls = sortedPolls.slice(startIndex, startIndex + limit + 1);
+        const hasMore = paginatedPolls.length > limit;
+        const items = hasMore ? paginatedPolls.slice(0, -1) : paginatedPolls;
+
+        const pollsWithStats = items.map(poll => {
+            const voteStats = calculateVotes(poll.type, poll.votes);
+            const { votes: _rawVotes, ...pollWithoutRawVotes } = poll;
+            return {
+                ...pollWithoutRawVotes,
+                votes: voteStats,
+            };
+        });
+
+        return {
+            polls: pollsWithStats as any,
+            nextCursor: hasMore ? items[items.length - 1].id : null,
         };
     }
 
-    const polls = await prisma.poll.findMany({
-        where: whereClause,
+    // Get user's own non-competition polls
+    const ownPolls = await prisma.poll.findMany({
+        where: {
+            creatorId: userId,
+            type: { not: 'COMPETITION' },
+        },
         include: {
             media: { orderBy: { order: 'asc' } },
             creator: {
@@ -566,21 +597,49 @@ export async function getPollsByUser(
                 select: { choice: true, voterGender: true, weight: true },
             },
         },
-        orderBy: { createdAt: 'desc' },
-        take: limit + 1,
-        ...(cursor && {
-            cursor: { id: cursor },
-            skip: 1,
-        }),
     });
 
-    const hasMore = polls.length > limit;
-    const items = hasMore ? polls.slice(0, -1) : polls;
+    // Get competition polls where user is a participant
+    const competitionPolls = await prisma.poll.findMany({
+        where: {
+            type: 'COMPETITION',
+            id: { in: competitionPollIds },
+        },
+        include: {
+            media: { orderBy: { order: 'asc' } },
+            creator: {
+                select: { id: true, username: true, avatarUrl: true },
+            },
+            votes: {
+                select: { choice: true, voterGender: true, weight: true },
+            },
+        },
+    });
+
+    // Combine and sort: own polls by createdAt, competition polls by join date
+    type PollWithSortDate = (typeof ownPolls[number] | typeof competitionPolls[number]) & { _sortDate: Date };
+
+    const allPolls: PollWithSortDate[] = [
+        ...ownPolls.map(p => ({ ...p, _sortDate: p.createdAt })),
+        ...competitionPolls.map(p => ({
+            ...p,
+            _sortDate: competitionJoinDates.get(p.id) || p.createdAt,
+        })),
+    ];
+
+    // Sort by _sortDate descending
+    allPolls.sort((a, b) => b._sortDate.getTime() - a._sortDate.getTime());
+
+    // Apply cursor-based pagination
+    const startIndex = cursor ? allPolls.findIndex(p => p.id === cursor) + 1 : 0;
+    const paginatedPolls = allPolls.slice(startIndex, startIndex + limit + 1);
+    const hasMore = paginatedPolls.length > limit;
+    const items = hasMore ? paginatedPolls.slice(0, -1) : paginatedPolls;
 
     // Calculate vote statistics for each poll
     const pollsWithStats = items.map(poll => {
         const voteStats = calculateVotes(poll.type, poll.votes);
-        const { votes: _rawVotes, ...pollWithoutRawVotes } = poll;
+        const { votes: _rawVotes, _sortDate: _ignore, ...pollWithoutRawVotes } = poll as any;
         return {
             ...pollWithoutRawVotes,
             votes: voteStats,

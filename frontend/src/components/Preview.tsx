@@ -51,7 +51,7 @@ export default function PreviewComponent({ params }: any) {
   const { t } = useTranslation();
   const navigation = useNavigation();
   const { showToast, updateToast, hideToast } = useToast();
-  const { reloadUser } = useAuthContext();
+  const { reloadUser, userData } = useAuthContext();
   const queryClient = useQueryClient();
 
   // TanStack Query mutations
@@ -157,6 +157,12 @@ export default function PreviewComponent({ params }: any) {
         // Force refetch profile polls to ensure new poll is visible
         // Use refetchQueries instead of invalidateQueries for guaranteed refetch
         await queryClient.refetchQueries({ queryKey: queryKeys.polls.byUser(newPoll.creatorId) });
+
+        // For competition polls, the creatorId is the original creator, not the joining user
+        // So we also need to refetch the current user's polls if they differ
+        if (userData?.id && userData.id !== newPoll.creatorId) {
+          await queryClient.refetchQueries({ queryKey: queryKeys.polls.byUser(userData.id) });
+        }
 
         // Reload user in background
         reloadUser();
