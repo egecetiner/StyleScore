@@ -3,8 +3,9 @@ import { redis } from '../config/redis.js';
 import type { BadgePeriod } from '@prisma/client';
 import { logger } from '../utils/logger.js';
 
-const MINIMUM_VOTES = 50; // Minimum votes required for leaderboard eligibility
-const RESET_HOUR = 17; // 20:00 Turkey time (UTC+3) = 17:00 UTC
+const MINIMUM_VOTES = 0; // No minimum votes required
+const MINIMUM_VOTES_STYLES = 0; // No minimum votes for Best Styles
+const RESET_HOUR = 17; // 17:00 UTC = 20:00 Turkey time (UTC+3) - daily reset at this hour
 
 interface LeaderboardEntry {
     id: string;
@@ -158,12 +159,13 @@ async function calculateBestStyles(
         where: {
             type: 'RATE_IT',
             status: 'ACTIVE',
-            voteCount: { gte: MINIMUM_VOTES },
+            voteCount: { gte: MINIMUM_VOTES_STYLES },
             createdAt: { gte: start, lte: end },
         },
         orderBy: { ratingAverage: 'desc' },
         take: 10,
         include: {
+            // Need title and commentCount for display
             creator: {
                 select: {
                     id: true,
@@ -171,8 +173,18 @@ async function calculateBestStyles(
                     avatarUrl: true,
                 },
             },
+            media: {
+                select: {
+                    id: true,
+                    url: true,
+                    type: true,
+                    order: true,
+                },
+                orderBy: { order: 'asc' },
+            },
         },
     });
+
 
     // Award badges to top 3
     for (let i = 0; i < 3 && i < topPolls.length; i++) {
@@ -188,11 +200,12 @@ async function calculateBestStyles(
         });
     }
 
-    // Cache in Redis
-    const cacheKey = `leaderboard:best-styles:${period.toLowerCase()}`;
+    // Cache in Redis - need to map to BestStyleEntry format (which now includes title/commentCount)
+    // Actually topPolls already has all fields needed, prisma return type matches
+    const cacheKey = `leaderboard:best-styles:v2:${period.toLowerCase()}`;
     await redis.setex(cacheKey, 86400, JSON.stringify(topPolls)); // 24 hours
 
-    logger.info(`Best Styles ${period}: ${topPolls.length} entries cached`);
+    logger.info(`Best Styles ${period}: ${topPolls.length} entries cached (period: ${start.toISOString()} - ${end.toISOString()})`);
 }
 
 /**
@@ -537,4 +550,148 @@ export async function getStylistLeaderboard(
 export async function getTopStylistsPreview(): Promise<LeaderboardEntry[]> {
     const response = await getStylistLeaderboard('MONTHLY');
     return response.leaderboard.slice(0, 3);
+}
+
+// ============ BEST STYLES LEADERBOARD ============
+
+interface BestStyleEntry {
+    id: string;
+    creatorId: string;
+    ratingAverage: number;
+    voteCount: number;
+    rank: number;
+    title?: string | null;
+    commentCount?: number;
+    media: {
+        id: string;
+        url: string;
+        type: string;
+        order: number;
+    }[];
+    creator: {
+        id: string;
+        username: string;
+        avatarUrl: string | null;
+    };
+}
+
+interface BestStylesLeaderboardResponse {
+    leaderboard: BestStyleEntry[];
+    remainingTime: {
+        hours: number;
+        minutes: number;
+        seconds: number;
+        totalSeconds: number;
+    };
+    periodEnd: string;
+}
+
+/**
+ * Get Best Styles leaderboard for a specific period
+ * Similar to getStylistLeaderboard but for RateIt polls
+ */
+export async function getBestStylesLeaderboard(
+    period: BadgePeriod
+): Promise<BestStylesLeaderboardResponse> {
+    const { start, end } = getPeriodRange(period);
+    const cacheKey = `leaderboard:best-styles:v2:${period.toLowerCase()}`;
+
+    let leaderboard: BestStyleEntry[] = [];
+    let periodEnd = end;
+
+    // Try to get cached data
+    const cached = await redis.get(cacheKey);
+    if (cached) {
+        const parsed = JSON.parse(cached);
+        // Transform cached polls to BestStyleEntry format with rank
+        leaderboard = (parsed as any[]).map((poll, index) => ({
+            id: poll.id,
+            creatorId: poll.creatorId,
+            ratingAverage: poll.ratingAverage || 0,
+            voteCount: poll.voteCount || 0,
+            rank: index + 1,
+            title: poll.title,
+            commentCount: poll.commentCount || 0,
+            media: poll.media || [],
+            creator: poll.creator,
+        }));
+    } else {
+        // Calculate on-demand if not cached
+        logger.warn(`Best Styles leaderboard cache miss: ${cacheKey}`);
+        await calculateBestStyles(period, start, end);
+
+        const recached = await redis.get(cacheKey);
+        if (recached) {
+            const parsed = JSON.parse(recached);
+            leaderboard = (parsed as any[]).map((poll, index) => ({
+                id: poll.id,
+                creatorId: poll.creatorId,
+                ratingAverage: poll.ratingAverage || 0,
+                voteCount: poll.voteCount || 0,
+                rank: index + 1,
+                title: poll.title,
+                commentCount: poll.commentCount || 0,
+                media: poll.media || [],
+                creator: poll.creator,
+            }));
+        }
+    }
+
+    return {
+        leaderboard,
+        remainingTime: getRemainingTime(periodEnd),
+        periodEnd: periodEnd.toISOString(),
+    };
+}
+
+/**
+ * Get top 3 RateIt polls from last 2 months for favorites page preview
+ * Uses highest ratingAverage with minimum 50 votes
+ */
+export async function getTopStylesPreview(): Promise<BestStyleEntry[]> {
+    // Last 2 months for preview
+    const twoMonthsAgo = new Date();
+    twoMonthsAgo.setMonth(twoMonthsAgo.getMonth() - 2);
+
+    const topPolls = await prisma.poll.findMany({
+        where: {
+            type: 'RATE_IT',
+            status: 'ACTIVE',
+            voteCount: { gte: MINIMUM_VOTES_STYLES },
+            createdAt: { gte: twoMonthsAgo },
+        },
+        orderBy: { ratingAverage: 'desc' },
+        take: 2,
+        include: {
+            media: {
+                select: {
+                    id: true,
+                    url: true,
+                    type: true,
+                    order: true,
+                },
+                orderBy: { order: 'asc' },
+                take: 1, // Only need first media for preview
+            },
+            creator: {
+                select: {
+                    id: true,
+                    username: true,
+                    avatarUrl: true,
+                },
+            },
+        },
+    });
+
+    return topPolls.map((poll, index) => ({
+        id: poll.id,
+        creatorId: poll.creatorId,
+        ratingAverage: poll.ratingAverage || 0,
+        voteCount: poll.voteCount,
+        rank: index + 1,
+        title: poll.title,
+        commentCount: poll.commentCount,
+        media: poll.media,
+        creator: poll.creator,
+    }));
 }

@@ -108,6 +108,41 @@ export function useCreateComment(pollId: string) {
                     commentCount: (oldPoll.commentCount || 0) + 1,
                 };
             });
+
+            // 5. Best Styles Leaderboard (all periods)
+            const updateLeaderboardCache = (oldData: any) => {
+                if (!oldData?.data) return oldData;
+                return {
+                    ...oldData,
+                    data: oldData.data.map((entry: any) => {
+                        if (entry.id?.toString() === pollId.toString()) {
+                            return {
+                                ...entry,
+                                commentCount: (entry.commentCount || 0) + 1,
+                            };
+                        }
+                        return entry;
+                    }),
+                };
+            };
+
+            // Update all periods (DAILY, WEEKLY, MONTHLY)
+            ['DAILY', 'WEEKLY', 'MONTHLY'].forEach(period => {
+                queryClient.setQueryData(queryKeys.leaderboards.bestStyles(period), updateLeaderboardCache);
+            });
+            // Also update preview
+            queryClient.setQueryData(queryKeys.leaderboards.bestStylesPreview(), (oldData: any) => {
+                if (!oldData) return oldData;
+                return oldData.map((entry: any) => {
+                    if (entry.id?.toString() === pollId.toString()) {
+                        return {
+                            ...entry,
+                            commentCount: (entry.commentCount || 0) + 1,
+                        };
+                    }
+                    return entry;
+                });
+            });
         },
     });
 }
@@ -156,6 +191,41 @@ export function useDeleteComment(pollId: string) {
                     ...oldPoll,
                     commentCount: Math.max((oldPoll.commentCount || 0) - 1, 0),
                 };
+            });
+
+            // Best Styles Leaderboard (all periods)
+            const updateLeaderboardCache = (oldData: any) => {
+                if (!oldData?.data) return oldData;
+                return {
+                    ...oldData,
+                    data: oldData.data.map((entry: any) => {
+                        if (entry.id?.toString() === pollId.toString()) {
+                            return {
+                                ...entry,
+                                commentCount: Math.max((entry.commentCount || 0) - 1, 0),
+                            };
+                        }
+                        return entry;
+                    }),
+                };
+            };
+
+            // Update all periods (DAILY, WEEKLY, MONTHLY)
+            ['DAILY', 'WEEKLY', 'MONTHLY'].forEach(period => {
+                queryClient.setQueryData(queryKeys.leaderboards.bestStyles(period), updateLeaderboardCache);
+            });
+            // Also update preview
+            queryClient.setQueryData(queryKeys.leaderboards.bestStylesPreview(), (oldData: any) => {
+                if (!oldData) return oldData;
+                return oldData.map((entry: any) => {
+                    if (entry.id?.toString() === pollId.toString()) {
+                        return {
+                            ...entry,
+                            commentCount: Math.max((entry.commentCount || 0) - 1, 0),
+                        };
+                    }
+                    return entry;
+                });
             });
         },
     });

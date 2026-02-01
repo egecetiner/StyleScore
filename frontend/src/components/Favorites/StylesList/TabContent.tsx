@@ -1,10 +1,9 @@
-import { View, Text, StyleSheet, ViewToken, Dimensions } from "react-native";
+import { View, Text, StyleSheet, ViewToken, Dimensions, ActivityIndicator } from "react-native";
 import { AnimatedFlashList } from "@shopify/flash-list";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import React, { useState, useCallback, useRef } from "react";
+import React, { useState, useCallback, useRef, useEffect, useMemo } from "react";
 
-import { bestStylesData } from "@/utils/mockData";
-import { BottomSheetType, Poll } from "@/utils/types";
+import { BottomSheetType, Poll, PollType, RateItPoll } from "@/utils/types";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import CustomBottomSheet from "@/components/CustomBottomSheet";
 import { usePathname } from "expo-router";
@@ -12,24 +11,89 @@ import { genderTypes } from "@/utils/constants/basicConstants";
 import PollItem from "@/components/Polls/PollItem";
 import { PollsBottomSheetContent } from "@/components/Polls/BottomSheetContents";
 import { useTranslation } from "react-i18next";
-
+import { useBestStylesLeaderboard } from "@/api/queries";
+import type { LeaderboardPeriod, BestStyleEntry } from "@/api/client";
+import { formatTimeRemaining } from "@/utils/formatTimeRemaining";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
-const TabContent = ({ type, isActive }: { type: any; isActive: boolean }) => {
+const PERIOD_MAP: Record<string, LeaderboardPeriod> = {
+  daily: "DAILY",
+  weekly: "WEEKLY",
+  monthly: "MONTHLY",
+};
+
+// Transform BestStyleEntry to RateItPoll format for PollItem
+// Since leaderboard data only has total counts (no gender breakdown),
+// we distribute the total votes equally to each gender so voteNumberRateIt calculates correctly
+const transformToPoll = (entry: BestStyleEntry): RateItPoll => {
+  const totalVotes = entry.voteCount || 0;
+  const totalScore = (entry.ratingAverage || 0) * totalVotes;
+  // Divide by 4 so when voteNumberRateIt sums all genders, we get the correct total
+  const perGenderVotes = totalVotes / 4;
+  const perGenderScore = totalScore / 4;
+
+  return {
+    id: entry.id,
+    pollType: PollType.RateIt,
+    title: entry.title || "",
+    commentsAllowed: true,
+    goProfileAllowed: true,
+    createdAt: new Date().toISOString(),
+    comments: [],
+    commentCount: entry.commentCount || 0,
+    creatorId: entry.creatorId,
+    hasVoted: true,
+    // votedChoice: undefined, // Intentionally undefined to hide Stars component in RateIt
+    creator: entry.creator,
+    medias: entry.media.map((m) => ({
+      uri: m.url,
+      type: m.type.toLowerCase() as "image" | "video",
+      goProfileAllowed: true,
+    })),
+    votes: {
+      all: { totalVotes, totalScore },
+      // Distribute equally so voteNumberRateIt (which sums by gender) shows correct total
+      men: { totalVotes: perGenderVotes, totalScore: perGenderScore },
+      women: { totalVotes: perGenderVotes, totalScore: perGenderScore },
+      nonbinary: { totalVotes: perGenderVotes, totalScore: perGenderScore },
+      others: { totalVotes: perGenderVotes, totalScore: perGenderScore },
+    },
+  };
+};
+
+const TabContent = ({ type, isActive }: { type: "daily" | "weekly" | "monthly"; isActive: boolean }) => {
   const pathname = usePathname();
   const textColor = useThemeColor("text");
   const backgroundColor = useThemeColor("background");
   const borderColor = useThemeColor("borderColor");
   const { t } = useTranslation();
 
+  const period = PERIOD_MAP[type];
+  const { data, isLoading, error } = useBestStylesLeaderboard(period);
+
   const colors = React.useMemo(() => ({
     borderColor,
     text: textColor
   }), [borderColor, textColor]);
 
-  const [fetchedPollData] = useState<Poll[]>(bestStylesData as any);
-  const [visibleItemIds, setVisibleItemIds] = useState<number[]>([]);
+  // Remaining time from API (display once, no live countdown)
+  const remainingTime = useMemo(() => {
+    if (!data?.remainingTime) return { hours: 0, minutes: 0, seconds: 0 };
+    return {
+      hours: data.remainingTime.hours,
+      minutes: data.remainingTime.minutes,
+      seconds: data.remainingTime.seconds,
+    };
+  }, [data?.remainingTime]);
+
+  // Transform API data to Poll format
+  const pollData = useMemo(() => {
+    if (!data?.data) return [];
+    return data.data.map(transformToPoll);
+  }, [data?.data]);
+
+  const [visibleItemIds, setVisibleItemIds] = useState<string[]>([]);
   const [bottomSheetType, setBottomSheetType] = useState<BottomSheetType | "">("");
   const [bottomSheetPollItem, setBottomSheetPollItem] = useState<Poll | undefined>(undefined);
   const [bottomSheetPollItemIsVoted, setBottomSheetPollItemIsVoted] = useState(false);
@@ -56,7 +120,7 @@ const TabContent = ({ type, isActive }: { type: any; isActive: boolean }) => {
     isVoted: boolean
   ) => {
     if (isSheetOpenRef.current) {
-      pendingOpenRef.current = { type }; // sadece type beklemede
+      pendingOpenRef.current = { type };
       bottomSheetModalRef.current?.dismiss();
       return;
     }
@@ -106,18 +170,43 @@ const TabContent = ({ type, isActive }: { type: any; isActive: boolean }) => {
     bottomSheetModalRef.current?.dismiss();
   };
 
+  if (isLoading) {
+    return (
+      <View style={[styles.container, styles.loadingContainer, { backgroundColor }]}>
+        <ActivityIndicator size="large" color={textColor} />
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View style={[styles.container, styles.loadingContainer, { backgroundColor }]}>
+        <Text style={[styles.errorText, { color: textColor }]}>
+          {t("common.errorLoading")}
+        </Text>
+      </View>
+    );
+  }
+
   return (
     <View style={[styles.container, { backgroundColor }]}>
 
       <AnimatedFlashList
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
-        data={fetchedPollData}
+        data={pollData}
         ListHeaderComponent={<View style={styles.timer}>
           <Text style={[styles.timerText, { color: textColor }]}>
-            {t("common.remainingTime", { time: "3h" })}
+            {t("leaderboard.remainingTime")}: {formatTimeRemaining(remainingTime, t)}
           </Text>
         </View>}
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <Text style={[styles.emptyText, { color: textColor }]}>
+              {t("common.noData")}
+            </Text>
+          </View>
+        }
         renderItem={renderPollItem}
         keyExtractor={(item) => item.id.toString()}
         disableScrollViewPanResponder={true}
@@ -151,8 +240,6 @@ const TabContent = ({ type, isActive }: { type: any; isActive: boolean }) => {
 
 export default TabContent;
 
-
-
 export const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -172,5 +259,24 @@ export const styles = StyleSheet.create({
     fontSize: 10,
     fontFamily: "sen-regular",
   },
+  loadingContainer: {
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  errorText: {
+    fontSize: 14,
+    fontFamily: "sen-regular",
+    opacity: 0.5,
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingTop: 100,
+  },
+  emptyText: {
+    fontSize: 14,
+    fontFamily: "sen-regular",
+    opacity: 0.5,
+  },
 });
-

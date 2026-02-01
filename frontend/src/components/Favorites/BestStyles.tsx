@@ -1,17 +1,16 @@
-import { View, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable, Text, ActivityIndicator } from 'react-native';
 import FavoriteStyleBox from './FavoriteStyleBox';
-import Person2 from "@/assets/images/person2.webp";
 import SectionHeader from './SectionHeader';
 import { router } from 'expo-router';
 import { routerPathnames } from '@/utils/constants/routes';
 import { useTranslation } from 'react-i18next';
-
-const STYLES = [
-  { image: Person2, score: '7.6' },
-];
+import { useBestStylesPreview } from '@/api/queries';
+import { useThemeColor } from '@/hooks/useThemeColor';
 
 const BestStyles = () => {
   const { t } = useTranslation();
+  const textColor = useThemeColor('text');
+  const { data: styles, isLoading, error } = useBestStylesPreview();
 
   return (
     <Pressable onPress={() => {
@@ -19,22 +18,40 @@ const BestStyles = () => {
         pathname: routerPathnames.bestStyles,
         params: { title: t("bestStylesTitle") },
       });
-    }} style={styles.sectionContainer}>
+    }} style={componentStyles.sectionContainer}>
       <SectionHeader title={t("bestStylesTitle")} />
-      <View style={styles.rowBetween}>
-        {STYLES.map((style, idx) => (
-          <FavoriteStyleBox
-            key={idx}
-            image={style.image}
-            score={style.score}
-          />
-        ))}
+      <View style={componentStyles.rowBetween}>
+        {isLoading ? (
+          <View style={componentStyles.loadingContainer}>
+            <ActivityIndicator size="small" color={textColor} />
+          </View>
+        ) : error ? (
+          <View style={componentStyles.loadingContainer}>
+            <Text style={[componentStyles.errorText, { color: textColor }]}>
+              {t("common.errorLoading")}
+            </Text>
+          </View>
+        ) : styles && styles.length > 0 ? (
+          styles.map((style) => (
+            <FavoriteStyleBox
+              key={style.id}
+              image={style.media[0]?.url}
+              score={style.ratingAverage.toFixed(1)}
+            />
+          ))
+        ) : (
+          <View style={componentStyles.loadingContainer}>
+            <Text style={[componentStyles.emptyText, { color: textColor }]}>
+              {t("common.noData")}
+            </Text>
+          </View>
+        )}
       </View>
     </Pressable>
   )
 };
 
-const styles = StyleSheet.create({
+const componentStyles = StyleSheet.create({
   sectionContainer: {
     marginBottom: 20,
   },
@@ -44,7 +61,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     marginHorizontal: 24,
     marginTop: 16,
+    minHeight: 200,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    minHeight: 200,
+  },
+  errorText: {
+    fontSize: 12,
+    fontFamily: 'sen-regular',
+    opacity: 0.5,
+  },
+  emptyText: {
+    fontSize: 12,
+    fontFamily: 'sen-regular',
+    opacity: 0.5,
   },
 });
 
-export default BestStyles; 
+export default BestStyles;

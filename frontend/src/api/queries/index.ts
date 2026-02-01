@@ -68,4 +68,6 @@ export {
 export {
     useBestStylistsPreview,
     useStylistLeaderboard,
+    useBestStylesPreview,
+    useBestStylesLeaderboard,
 } from './useLeaderboardQueries';

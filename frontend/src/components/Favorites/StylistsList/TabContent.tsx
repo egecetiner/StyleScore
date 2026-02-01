@@ -1,11 +1,12 @@
 import { View, Text, StyleSheet, Dimensions, ActivityIndicator } from "react-native";
-import { useMemo, useEffect, useState } from "react";
+import { useMemo } from "react";
 import { ScrollView } from "react-native-gesture-handler";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import ListComponent from "./ListComponent";
 import { useStylistLeaderboard } from "@/api/queries";
 import type { LeaderboardPeriod, LeaderboardEntry } from "@/api/client";
 import { useTranslation } from "react-i18next";
+import { formatTimeRemaining } from "@/utils/formatTimeRemaining";
 
 const PERIOD_MAP: Record<string, LeaderboardPeriod> = {
   daily: "DAILY",
@@ -33,64 +34,15 @@ const TabContent = ({ type }: { type: "daily" | "weekly" | "monthly" }) => {
   const period = PERIOD_MAP[type];
   const { data, isLoading, error } = useStylistLeaderboard(period);
 
-  // Countdown state
-  const [remainingTime, setRemainingTime] = useState({
-    hours: 0,
-    minutes: 0,
-    seconds: 0,
-  });
-
-  // Update countdown timer
-  useEffect(() => {
-    if (data?.remainingTime) {
-      setRemainingTime({
-        hours: data.remainingTime.hours,
-        minutes: data.remainingTime.minutes,
-        seconds: data.remainingTime.seconds,
-      });
-    }
+  // Remaining time from API (display once, no live countdown)
+  const remainingTime = useMemo(() => {
+    if (!data?.remainingTime) return { hours: 0, minutes: 0, seconds: 0 };
+    return {
+      hours: data.remainingTime.hours,
+      minutes: data.remainingTime.minutes,
+      seconds: data.remainingTime.seconds,
+    };
   }, [data?.remainingTime]);
-
-  // Local countdown every second
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setRemainingTime((prev) => {
-        let { hours, minutes, seconds } = prev;
-
-        if (seconds > 0) {
-          seconds -= 1;
-        } else if (minutes > 0) {
-          minutes -= 1;
-          seconds = 59;
-        } else if (hours > 0) {
-          hours -= 1;
-          minutes = 59;
-          seconds = 59;
-        }
-
-        return { hours, minutes, seconds };
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  // Format remaining time string
-  const formatTimeRemaining = () => {
-    const { hours, minutes, seconds } = remainingTime;
-
-    if (hours > 24) {
-      const days = Math.floor(hours / 24);
-      const remainingHours = hours % 24;
-      return `${days}${t("common.dayShort")} ${remainingHours}${t("common.hourShort")}`;
-    }
-
-    if (hours > 0) {
-      return `${hours}${t("common.hourShort")} ${minutes}${t("common.minuteShort")}`;
-    }
-
-    return `${minutes}${t("common.minuteShort")} ${seconds}${t("common.secondShort")}`;
-  };
 
   // Calculate width based on score
   const stylists = useMemo(() => {
@@ -172,7 +124,7 @@ const TabContent = ({ type }: { type: "daily" | "weekly" | "monthly" }) => {
     >
       <View style={styles.timer}>
         <Text style={[styles.timerText, { color: textColor }]}>
-          {t("leaderboard.remainingTime")}: {formatTimeRemaining()}
+          {t("leaderboard.remainingTime")}: {formatTimeRemaining(remainingTime, t)}
         </Text>
       </View>
 

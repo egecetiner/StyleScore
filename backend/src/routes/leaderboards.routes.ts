@@ -1,5 +1,5 @@
 import { FastifyInstance } from 'fastify';
-import { getLeaderboard, getStylistLeaderboard, getTopStylistsPreview } from '../services/leaderboard.service.js';
+import { getLeaderboard, getStylistLeaderboard, getTopStylistsPreview, getBestStylesLeaderboard, getTopStylesPreview } from '../services/leaderboard.service.js';
 import type { BadgePeriod } from '@prisma/client';
 import { z } from 'zod';
 import { validateQuery } from '../middleware/validate.js';
@@ -17,12 +17,27 @@ export async function leaderboardRoutes(fastify: FastifyInstance): Promise<void>
         async (request, reply) => {
             const { period } = request.query as { period: BadgePeriod };
 
-            const leaderboard = await getLeaderboard('best-styles', period);
+            const result = await getBestStylesLeaderboard(period);
 
             return reply.send({
                 success: true,
-                data: leaderboard,
+                data: result.leaderboard,
+                remainingTime: result.remainingTime,
+                periodEnd: result.periodEnd,
                 period,
+            });
+        }
+    );
+
+    // Get top 3 best styles preview for favorites page (last 2 months)
+    fastify.get(
+        '/best-styles/preview',
+        async (request, reply) => {
+            const topStyles = await getTopStylesPreview();
+
+            return reply.send({
+                success: true,
+                data: topStyles,
             });
         }
     );

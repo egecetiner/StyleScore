@@ -5,17 +5,22 @@ import { BlurView } from 'expo-blur';
 const ITEM_WIDTH = (Dimensions.get('window').width - 63) / 2;
 
 interface FavoriteStyleBoxProps {
-  image: any;
+  image: string | number; // URL string or require() result
   score: string;
 }
 
 const FavoriteStyleBox = ({ image, score }: FavoriteStyleBoxProps) => {
+  // Handle both URL strings and require() images
+  const imageSource = typeof image === 'string' ? { uri: image } : image;
+
   return (
     <View style={styles.container}>
       <Image
         contentFit="cover"
         style={styles.image}
-        source={image}
+        source={imageSource}
+        placeholder={require('@/assets/images/blank-profile.webp')}
+        transition={200}
       />
       <BlurView
         intensity={100}
@@ -59,3 +64,4 @@ const styles = StyleSheet.create({
     color: 'black',
   },
 });
+

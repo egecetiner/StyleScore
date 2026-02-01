@@ -1255,3 +1255,78 @@ export const getTopStylistsPreview = async (): Promise<LeaderboardEntry[]> => {
     return json.data;
 };
 
+// ============ BEST STYLES LEADERBOARD API ============
+
+export interface BestStyleEntry {
+    id: string;
+    creatorId: string;
+    ratingAverage: number;
+    voteCount: number;
+    rank: number;
+    title?: string | null;
+    commentCount?: number;
+    media: {
+        id: string;
+        url: string;
+        type: string;
+        order: number;
+    }[];
+    creator: {
+        id: string;
+        username: string;
+        avatarUrl: string | null;
+    };
+}
+
+export interface BestStylesLeaderboardResponse {
+    success: boolean;
+    data: BestStyleEntry[];
+    remainingTime: {
+        hours: number;
+        minutes: number;
+        seconds: number;
+        totalSeconds: number;
+    };
+    periodEnd: string;
+    period: LeaderboardPeriod;
+}
+
+/**
+ * Get best styles leaderboard for a specific period
+ */
+export const getBestStylesLeaderboard = async (
+    period: LeaderboardPeriod = 'DAILY'
+): Promise<BestStylesLeaderboardResponse> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/leaderboards/best-styles?period=${period}`, {
+        method: 'GET',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to fetch best styles leaderboard');
+    }
+
+    const json = await response.json();
+    return json;
+};
+
+/**
+ * Get top 3 RateIt polls preview for favorites page (last 2 months)
+ */
+export const getTopStylesPreview = async (): Promise<BestStyleEntry[]> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/leaderboards/best-styles/preview`, {
+        method: 'GET',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to fetch top styles preview');
+    }
+
+    const json = await response.json();
+    return json.data;
+};
