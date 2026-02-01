@@ -97,7 +97,8 @@
         }
       ],
       "@react-native-firebase/app",
-      "./plugins/withPodfileConfig"
+      "./plugins/withPodfileConfig",
+      "@sentry/react-native"
     ],
     "experiments": {
       "typedRoutes": true
