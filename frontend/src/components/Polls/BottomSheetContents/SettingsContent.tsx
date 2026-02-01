@@ -19,7 +19,7 @@ import * as Clipboard from "expo-clipboard";
 import { Entypo, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useAuthContext } from "@/context/AuthContext";
 import { useDeletePoll, useUpdatePoll } from "@/api/queries/usePollQueries";
-import { useBlockUser, useUnblockUser } from "@/api/queries/useBlockQueries";
+import { useBlockUser, useUnblockUser, useBlockStatus } from "@/api/queries/useBlockQueries";
 import { useSubmitReport } from "@/api/queries/useReportQueries";
 import { ReportTargetType } from "@/api/client";
 import { router } from "expo-router";
@@ -80,6 +80,10 @@ const SettingsContent = ({
   const blockMutation = useBlockUser();
   const unblockMutation = useUnblockUser();
   const reportMutation = useSubmitReport();
+
+  // Check if the poll creator is blocked (for Poll type settings)
+  const pollCreatorId = type === BottomSheetSettingsType.Poll ? pollItem?.creatorId : undefined;
+  const { data: isPollCreatorBlocked } = useBlockStatus(pollCreatorId);
 
   // Store target user ID for block confirmation
   const [blockTargetUserId, setBlockTargetUserId] = useState<string | undefined>(undefined);
@@ -425,10 +429,10 @@ const SettingsContent = ({
           onPress: () => setStep(SettingsStep.Report),
         },
         {
-          label: t("blockUser"),
+          label: isPollCreatorBlocked ? t("unblock") : t("blockUser"),
           icon: BlockUserIcon,
-          iconColor: "#C02F2F",
-          onPress: () => handleBlockUser(pollItem.creatorId),
+          iconColor: isPollCreatorBlocked ? textColor : "#C02F2F",
+          onPress: () => isPollCreatorBlocked ? handleUnblockUser(pollItem.creatorId) : handleBlockUser(pollItem.creatorId),
         },
       ];
     }
