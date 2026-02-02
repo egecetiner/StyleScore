@@ -8,8 +8,8 @@ const RESET_HOUR = 17; // 17:00 UTC = 20:00 Turkey time (UTC+3) - daily reset at
 // Minimum vote thresholds for Best Styles leaderboard by period
 const MINIMUM_VOTES_STYLES: Record<BadgePeriod, number> = {
     DAILY: 10,
-    WEEKLY: 100,
-    MONTHLY: 500,
+    WEEKLY: 25,
+    MONTHLY: 50,
 };
 
 interface LeaderboardEntry {
@@ -149,6 +149,23 @@ export async function calculateLeaderboards(period: BadgePeriod): Promise<void> 
     ]);
 
     logger.info(`Completed ${period} leaderboards calculation`);
+}
+
+/**
+ * Calculate and cache ALL leaderboards for ALL periods
+ * Used by the 15-minute refresh job to keep all caches in sync
+ */
+export async function calculateAllLeaderboards(): Promise<void> {
+    logger.info('Starting refresh of all leaderboards for all periods');
+
+    const periods: BadgePeriod[] = ['DAILY', 'WEEKLY', 'MONTHLY'];
+
+    // Calculate each period sequentially to avoid overloading the database
+    for (const period of periods) {
+        await calculateLeaderboards(period);
+    }
+
+    logger.info('Completed refresh of all leaderboards for all periods');
 }
 
 /**
@@ -547,21 +564,26 @@ export async function getStylistLeaderboard(
         redis.get(ranksKey),
     ]);
 
+    let cacheValid = false;
     if (cached) {
         const parsed = JSON.parse(cached);
-        leaderboard = parsed.leaderboard || [];
-        if (parsed.periodEnd) {
-            periodEnd = new Date(parsed.periodEnd);
+        const cachedPeriodEnd = parsed.periodEnd ? new Date(parsed.periodEnd) : null;
+
+        // Cache is only valid if periodEnd is in the future (current period)
+        if (cachedPeriodEnd && cachedPeriodEnd.getTime() > Date.now()) {
+            leaderboard = parsed.leaderboard || [];
+            periodEnd = cachedPeriodEnd;
+            cacheValid = true;
         }
     }
 
-    if (ranksCached) {
+    if (cacheValid && ranksCached) {
         allRanks = JSON.parse(ranksCached);
     }
 
-    // If cache miss, recalculate
-    if (!cached || !ranksCached) {
-        logger.warn(`Stylist leaderboard cache miss: ${cacheKey}`);
+    // If cache miss or stale, recalculate
+    if (!cacheValid || !ranksCached) {
+        logger.warn(`Stylist leaderboard cache miss or stale: ${cacheKey}`);
         await calculateBestStylist(period, start, end);
 
         const [recached, ranksRecached] = await Promise.all([
@@ -579,6 +601,40 @@ export async function getStylistLeaderboard(
         if (ranksRecached) {
             allRanks = JSON.parse(ranksRecached);
         }
+    }
+
+    // If leaderboard is empty or less than 10, fill with random users at score 0
+    const LEADERBOARD_SIZE = 10;
+    if (leaderboard.length < LEADERBOARD_SIZE) {
+        const existingIds = leaderboard.map(s => s.id);
+        if (userId) existingIds.push(userId); // Don't include current user in random fill
+
+        const neededCount = LEADERBOARD_SIZE - leaderboard.length;
+        const randomUsers = await prisma.user.findMany({
+            where: {
+                id: { notIn: existingIds },
+            },
+            select: {
+                id: true,
+                username: true,
+                avatarUrl: true,
+            },
+            take: neededCount,
+            orderBy: {
+                createdAt: 'desc',
+            },
+        });
+
+        // Add random users with rank 0 (displayed as "-") and score 0
+        const fillerEntries: LeaderboardEntry[] = randomUsers.map((user) => ({
+            id: user.id,
+            username: user.username,
+            avatarUrl: user.avatarUrl,
+            score: 0,
+            rank: 0, // Will display as "-" in frontend
+        }));
+
+        leaderboard = [...leaderboard, ...fillerEntries];
     }
 
     // Get user's own rank from cache (O(1) lookup!)
@@ -624,10 +680,46 @@ export async function getStylistLeaderboard(
 
 /**
  * Get top 3 stylists for the month (preview for favorites page)
+ * If leaderboard is empty, returns 3 random users with 0 score
  */
 export async function getTopStylistsPreview(): Promise<LeaderboardEntry[]> {
     const response = await getStylistLeaderboard('MONTHLY');
-    return response.leaderboard.slice(0, 3);
+    const topStylists = response.leaderboard.slice(0, 3);
+
+    // If we have enough stylists, return them
+    if (topStylists.length >= 3) {
+        return topStylists;
+    }
+
+    // Fetch random users to fill the gaps
+    const existingIds = topStylists.map(s => s.id);
+    const neededCount = 3 - topStylists.length;
+
+    const randomUsers = await prisma.user.findMany({
+        where: {
+            id: { notIn: existingIds },
+        },
+        select: {
+            id: true,
+            username: true,
+            avatarUrl: true,
+        },
+        take: neededCount,
+        orderBy: {
+            createdAt: 'desc', // Show newer users first
+        },
+    });
+
+    // Add random users with rank continuing from existing and score = 0
+    const fillerEntries: LeaderboardEntry[] = randomUsers.map((user, index) => ({
+        id: user.id,
+        username: user.username,
+        avatarUrl: user.avatarUrl,
+        score: 0,
+        rank: topStylists.length + index + 1,
+    }));
+
+    return [...topStylists, ...fillerEntries];
 }
 
 // ============ BEST STYLES LEADERBOARD ============
@@ -737,79 +829,31 @@ export async function getBestStylesLeaderboard(
 
 /**
  * Get top 2 RateIt polls for favorites page preview
- * Uses fallback logic: monthly threshold first, then weekly, then daily
+ * Uses fallback logic: monthly -> weekly -> daily -> previous month
  * to ensure we always show data if available
  */
 export async function getTopStylesPreview(): Promise<BestStyleEntry[]> {
-    // Try thresholds in order: monthly -> weekly -> daily
-    const thresholds: { period: BadgePeriod; threshold: number; daysBack: number }[] = [
-        { period: 'MONTHLY', threshold: MINIMUM_VOTES_STYLES.MONTHLY, daysBack: 60 },
-        { period: 'WEEKLY', threshold: MINIMUM_VOTES_STYLES.WEEKLY, daysBack: 30 },
-        { period: 'DAILY', threshold: MINIMUM_VOTES_STYLES.DAILY, daysBack: 14 },
-    ];
+    // Try periods in order: MONTHLY -> WEEKLY -> DAILY
+    const periods: BadgePeriod[] = ['MONTHLY', 'WEEKLY', 'DAILY'];
 
-    for (const { threshold, daysBack } of thresholds) {
-        const startDate = new Date();
-        startDate.setDate(startDate.getDate() - daysBack);
-
-        const topPolls = await prisma.poll.findMany({
-            where: {
-                type: 'RATE_IT',
-                status: 'ACTIVE',
-                voteCount: { gte: threshold },
-                createdAt: { gte: startDate },
-            },
-            orderBy: { ratingAverage: 'desc' },
-            take: 2,
-            include: {
-                media: {
-                    select: {
-                        id: true,
-                        url: true,
-                        type: true,
-                        order: true,
-                    },
-                    orderBy: { order: 'asc' },
-                    take: 1, // Only need first media for preview
-                },
-                creator: {
-                    select: {
-                        id: true,
-                        username: true,
-                        avatarUrl: true,
-                    },
-                },
-            },
-        });
-
-        // If we found 2 polls with this threshold, return them
-        if (topPolls.length >= 2) {
-            return topPolls.map((poll, index) => ({
-                id: poll.id,
-                creatorId: poll.creatorId,
-                ratingAverage: poll.ratingAverage || 0,
-                voteCount: poll.voteCount,
-                rank: index + 1,
-                title: poll.title,
-                commentCount: poll.commentCount,
-                media: poll.media,
-                creator: poll.creator,
-                commentsAllowed: poll.commentsAllowed ?? true,
-                goProfileAllowed: poll.goProfileAllowed ?? true,
-            }));
+    for (const period of periods) {
+        const response = await getBestStylesLeaderboard(period);
+        if (response.leaderboard.length >= 2) {
+            return response.leaderboard.slice(0, 2);
         }
     }
 
-    // Last resort: return whatever we can find with lowest threshold
-    const startDate = new Date();
-    startDate.setDate(startDate.getDate() - 60);
+    // Last resort: try previous month's data
+    const now = new Date();
+    const previousMonthStart = new Date(now.getUTCFullYear(), now.getUTCMonth() - 1, 1, 17, 0, 0);
+    const previousMonthEnd = new Date(now.getUTCFullYear(), now.getUTCMonth(), 1, 17, 0, 0);
 
     const topPolls = await prisma.poll.findMany({
         where: {
             type: 'RATE_IT',
             status: 'ACTIVE',
-            voteCount: { gte: MINIMUM_VOTES_STYLES.DAILY },
-            createdAt: { gte: startDate },
+            voteCount: { gte: MINIMUM_VOTES_STYLES.MONTHLY },
+            createdAt: { gte: previousMonthStart, lt: previousMonthEnd },
         },
         orderBy: { ratingAverage: 'desc' },
         take: 2,
@@ -844,6 +888,8 @@ export async function getTopStylesPreview(): Promise<BestStyleEntry[]> {
         commentCount: poll.commentCount,
         media: poll.media,
         creator: poll.creator,
+        commentsAllowed: poll.commentsAllowed ?? true,
+        goProfileAllowed: poll.goProfileAllowed ?? true,
     }));
 }
 
@@ -889,21 +935,26 @@ export async function getCompetitionChampionshipLeaderboard(
         redis.get(ranksKey),
     ]);
 
+    let cacheValid = false;
     if (cached) {
         const parsed = JSON.parse(cached);
-        leaderboard = parsed.leaderboard || [];
-        if (parsed.periodEnd) {
-            periodEnd = new Date(parsed.periodEnd);
+        const cachedPeriodEnd = parsed.periodEnd ? new Date(parsed.periodEnd) : null;
+
+        // Cache is only valid if periodEnd is in the future (current period)
+        if (cachedPeriodEnd && cachedPeriodEnd.getTime() > Date.now()) {
+            leaderboard = parsed.leaderboard || [];
+            periodEnd = cachedPeriodEnd;
+            cacheValid = true;
         }
     }
 
-    if (ranksCached) {
+    if (cacheValid && ranksCached) {
         allRanks = JSON.parse(ranksCached);
     }
 
-    // If cache miss, recalculate
-    if (!cached || !ranksCached) {
-        logger.warn(`Competition Championship leaderboard cache miss: ${cacheKey}`);
+    // If cache miss or stale, recalculate
+    if (!cacheValid || !ranksCached) {
+        logger.warn(`Competition Championship leaderboard cache miss or stale: ${cacheKey}`);
         await calculateCompetitionChampionship(period, start, end);
 
         const [recached, ranksRecached] = await Promise.all([
@@ -921,6 +972,40 @@ export async function getCompetitionChampionshipLeaderboard(
         if (ranksRecached) {
             allRanks = JSON.parse(ranksRecached);
         }
+    }
+
+    // If leaderboard is empty or less than 10, fill with random users at score 0
+    const LEADERBOARD_SIZE = 10;
+    if (leaderboard.length < LEADERBOARD_SIZE) {
+        const existingIds = leaderboard.map(s => s.id);
+        if (userId) existingIds.push(userId); // Don't include current user in random fill
+
+        const neededCount = LEADERBOARD_SIZE - leaderboard.length;
+        const randomUsers = await prisma.user.findMany({
+            where: {
+                id: { notIn: existingIds },
+            },
+            select: {
+                id: true,
+                username: true,
+                avatarUrl: true,
+            },
+            take: neededCount,
+            orderBy: {
+                createdAt: 'desc',
+            },
+        });
+
+        // Add random users with rank 0 (displayed as "-") and score 0
+        const fillerEntries: LeaderboardEntry[] = randomUsers.map((user) => ({
+            id: user.id,
+            username: user.username,
+            avatarUrl: user.avatarUrl,
+            score: 0,
+            rank: 0, // Will display as "-" in frontend
+        }));
+
+        leaderboard = [...leaderboard, ...fillerEntries];
     }
 
     // Get user's own rank from cache (O(1) lookup!)
@@ -966,8 +1051,44 @@ export async function getCompetitionChampionshipLeaderboard(
 
 /**
  * Get top 3 champions for the month (preview for favorites page)
+ * If leaderboard is empty, returns 3 random users with 0 score
  */
 export async function getTopChampionsPreview(): Promise<LeaderboardEntry[]> {
     const response = await getCompetitionChampionshipLeaderboard('MONTHLY');
-    return response.leaderboard.slice(0, 3);
+    const topChampions = response.leaderboard.slice(0, 3);
+
+    // If we have enough champions, return them
+    if (topChampions.length >= 3) {
+        return topChampions;
+    }
+
+    // Fetch random users to fill the gaps
+    const existingIds = topChampions.map(c => c.id);
+    const neededCount = 3 - topChampions.length;
+
+    const randomUsers = await prisma.user.findMany({
+        where: {
+            id: { notIn: existingIds },
+        },
+        select: {
+            id: true,
+            username: true,
+            avatarUrl: true,
+        },
+        take: neededCount,
+        orderBy: {
+            createdAt: 'desc', // Show newer users first
+        },
+    });
+
+    // Add random users with rank continuing from existing and score = 0
+    const fillerEntries: LeaderboardEntry[] = randomUsers.map((user, index) => ({
+        id: user.id,
+        username: user.username,
+        avatarUrl: user.avatarUrl,
+        score: 0,
+        rank: topChampions.length + index + 1,
+    }));
+
+    return [...topChampions, ...fillerEntries];
 }

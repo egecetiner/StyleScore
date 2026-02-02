@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
+import { View, Text, StyleSheet, ActivityIndicator, ScrollView } from "react-native";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import ListComponent from "./ListComponent";
 import { useChampionshipLeaderboard } from "@/api/queries";
@@ -100,7 +100,11 @@ const TabContent = ({ type }: { type: "daily" | "weekly" | "monthly" }) => {
   }
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.scrollContent}
+      showsVerticalScrollIndicator={false}
+    >
       <View style={styles.timer}>
         <Text style={[styles.timerText, { color: textColor }]}>
           {t("leaderboard.remainingTime")}: {formatTimeRemaining(remainingTime, t)}
@@ -143,7 +147,7 @@ const TabContent = ({ type }: { type: "daily" | "weekly" | "monthly" }) => {
           </View>
         )}
       </View>
-    </View>
+    </ScrollView>
   );
 };
 
@@ -153,21 +157,25 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  scrollContent: {
+    flexGrow: 1,
+  },
   contentContainer: {
     flex: 1,
-    marginTop: 10,
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
     paddingVertical: 16,
     paddingHorizontal: 16,
   },
   listContainer: {
+    flex: 1,
     gap: 6,
   },
   timer: {
     justifyContent: "center",
     alignItems: "center",
-    marginTop: 8,
+    marginTop: 16,
+    marginBottom: 8,
   },
   timerText: {
     opacity: 0.3,

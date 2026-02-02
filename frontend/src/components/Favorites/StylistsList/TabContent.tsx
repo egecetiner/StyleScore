@@ -62,13 +62,15 @@ const TabContent = ({ type }: { type: "daily" | "weekly" | "monthly" }) => {
       name: stylist.username,
       point: stylist.score,
       width: getBoxWidth(stylist.score, maxScore),
-      color: stylist.rank <= 3
-        ? stylist.rank === 1
-          ? "rgba(237,190,26,0.6)"
-          : stylist.rank === 2
-            ? "rgba(184,184,184,0.6)"
-            : "rgba(230,138,0,0.6)"
-        : undefined,
+      color: stylist.score === 0 || stylist.rank === 0
+        ? "rgba(128,128,128,0.3)"
+        : stylist.rank <= 3
+          ? stylist.rank === 1
+            ? "rgba(237,190,26,0.6)"
+            : stylist.rank === 2
+              ? "rgba(184,184,184,0.6)"
+              : "rgba(230,138,0,0.6)"
+          : undefined,
     }));
   }, [data?.data]);
 
@@ -131,7 +133,10 @@ const TabContent = ({ type }: { type: "daily" | "weekly" | "monthly" }) => {
       <View
         style={[
           styles.stylistList,
-          { backgroundColor: viewBackground },
+          {
+            backgroundColor: viewBackground,
+            alignItems: stylists.length === 0 ? "center" : "flex-end"
+          },
         ]}
       >
         {stylists.length === 0 ? (
@@ -203,7 +208,6 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 20,
     borderBottomLeftRadius: 20,
     marginLeft: 24,
-    alignItems: "flex-end",
     paddingLeft: 20,
   },
   loadingContainer: {

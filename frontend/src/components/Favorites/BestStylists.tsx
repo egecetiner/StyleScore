@@ -57,7 +57,7 @@ const BestStylists = () => {
               style={[
                 styles.stylistBox,
                 {
-                  backgroundColor: RANK_COLORS[index] || '#888',
+                  backgroundColor: stylist.score === 0 ? 'rgba(128,128,128,0.5)' : (RANK_COLORS[index] || '#888'),
                   height: STYLIST_BOX_HEIGHT,
                   width: getBoxWidth(stylist.score, maxScore)
                 },

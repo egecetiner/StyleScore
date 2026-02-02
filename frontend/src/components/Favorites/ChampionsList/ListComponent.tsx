@@ -78,6 +78,7 @@ export default memo(ListComponent, areEqual);
 
 const styles = StyleSheet.create({
   listItem: {
+    flex: 1,
     minHeight: 48,
     borderRadius: 16,
     flexDirection: "row",

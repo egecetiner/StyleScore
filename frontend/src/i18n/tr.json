@@ -334,6 +334,21 @@
     "remainingTime": "Kalan Zaman",
     "minimumVotesNotReached": "Minimum oy eşiği henüz aşılmadı."
   },
+  "leaderboardRules": {
+    "title": "Liderlik Tablosu Kuralları",
+    "profileVotes": "Profil üzerinden verilen oylar stilist puanı kazandırmaz ve anket sonuçlarını etkilemez. Profil üzerinden verilen oylar geçersiz sayılmaktadır.",
+    "rule1": "Her anketin ilk 10 oyunda stilist puanı kazanılamamaktadır. Toplumsal beğeni algısının yeterince oluşmadığı değerlendirilmektedir.",
+    "rule2": "Oyunuz, topluluk tarafından verilen oylarla uyumlu olduğunda stilist puanı kazanırsınız. Toplumsal beğeni algısına yakın veya uygun oylar puanlandırılmaktadır.",
+    "hotOrNotRule": "Çoğunluk seçeneğini seçmek 2 puan kazandırır.",
+    "bestChoiceRule": "Çoğunluk seçeneğini seçmek, anketteki şık sayısı kadar puan kazandırır.",
+    "rateItRule": "Ortalama puana 0.5 veya daha yakın olunması durumunda 5 puan, 0.5 ile 1 puan arasında yakınlık durumunda 2 puan kazanılır.",
+    "competitionRule": "Doğru tahmin edilen her sıralama için 2 puan kazanılır.",
+    "competitionFairness": "Adil bir değerlendirme sağlamak amacıyla, medya sıralaması her kullanıcıya farklı şekilde gösterilmektedir.",
+    "minimumThresholdsInfo": "En İyi Stiller listesine girebilmek için günlük - haftalık - aylık minimum oy eşikleri bulunmaktadır.",
+    "championshipScoring": "Katıldığınız yarışma anketlerindeki sıralamalarınıza göre puanlarınız hesaplanır. 1. sırada yer aldığınız her anketten 10 puan, 2. sıradan 6 puan ve 3. sıradan 3 puan kazanırsınız.",
+    "resetTimes": "Günlük sıralamalar her gün yerel saat diliminde 20:00'de sıfırlanır. Haftalık sıralamalar Pazar günü aynı saatte, aylık sıralamalar ise ayın 1'inde aynı saatte sıfırlanır.",
+    "badgeDistribution": "Rozetler, ilgili dönemin sıfırlanmasının ardından dağıtılır."
+  },
   "toast": {
     "passwordResetSent": "Şifre sıfırlama e-postası gönderildi. Gelen kutunuzu kontrol edin.",
     "success": "Başarılı",

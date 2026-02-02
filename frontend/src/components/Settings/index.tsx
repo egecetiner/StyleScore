@@ -25,6 +25,8 @@ import { SelectableList } from "@/components/SelectableList";
 import { ChangePasswordSheet } from "@/components/ChangePasswordSheet";
 import { DeleteAccountSheet } from "@/components/DeleteAccountSheet";
 import BlockedUsersContent from "@/components/Polls/BottomSheetContents/BlockedUsersContent";
+import LeaderboardRulesContent from "@/components/Settings/LeaderboardRulesContent";
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
 import { languages } from "@/utils/scripts/localization";
 import i18n from "@/i18n";
@@ -39,6 +41,7 @@ export enum SheetStep {
   deleteAccount,
   deleteAccountReauth,
   blockedUsers,
+  leaderboardRules,
 }
 
 const SettingsComponent = () => {
@@ -139,35 +142,45 @@ const SettingsComponent = () => {
       case SheetStep.blockedUsers:
         return <BlockedUsersContent handleDismiss={handleDismiss} />;
 
+      case SheetStep.leaderboardRules:
+        return <LeaderboardRulesContent handleDismiss={handleDismiss} />;
+
       default:
         return null;
     }
   };
 
+  const ICON_SIZE = 20;
+
   const items = [
     {
       title: t("changePassword"),
-      icon: <ChangePasswordIcon color={textColor} />,
+      icon: <ChangePasswordIcon width={ICON_SIZE} height={ICON_SIZE} color={textColor} />,
       onPress: () => openSheet(SheetStep.changePassword),
     },
     {
       title: t("changeLanguage"),
-      icon: <LanguageIcon color={textColor} />,
+      icon: <LanguageIcon width={ICON_SIZE} height={ICON_SIZE} color={textColor} />,
       onPress: () => openSheet(SheetStep.changeLanguage),
     },
     {
       title: t("termsPolicy"),
-      icon: isDarkMode ? <TermsPolicyDark /> : <TermsPolicy />,
+      icon: isDarkMode ? <TermsPolicyDark width={ICON_SIZE} height={ICON_SIZE} /> : <TermsPolicy width={ICON_SIZE} height={ICON_SIZE} />,
       onPress: () => { },
     },
     {
+      title: t("leaderboardRules.title"),
+      icon: <MaterialIcons name="leaderboard" size={ICON_SIZE} color={textColor} />,
+      onPress: () => openSheet(SheetStep.leaderboardRules),
+    },
+    {
       title: t("blockedUsers"),
-      icon: <BlockIcon color={textColor} />,
+      icon: <BlockIcon width={ICON_SIZE} height={ICON_SIZE} color={textColor} />,
       onPress: () => openSheet(SheetStep.blockedUsers),
     },
     {
       title: t("logout"),
-      icon: <LogOutIcon color={textColor} />,
+      icon: <LogOutIcon width={ICON_SIZE} height={ICON_SIZE} color={textColor} />,
       onPress: async () => {
         await logout();
         resetToPath(navigation, routerPathnames.login);
@@ -175,7 +188,7 @@ const SettingsComponent = () => {
     },
     {
       title: t("deleteAccount"),
-      icon: <DeleteAccountIcon color={textColor} />,
+      icon: <DeleteAccountIcon width={ICON_SIZE} height={ICON_SIZE} color={textColor} />,
       onPress: () => openSheet(SheetStep.deleteAccount),
       containerStyle: { paddingLeft: 48, marginLeft: 0 },
     },
@@ -195,7 +208,9 @@ const SettingsComponent = () => {
           <Text style={[styles.containerTitle, { color: textColor }]}>
             {title}
           </Text>
-          {icon}
+          <View style={{ width: ICON_SIZE, height: ICON_SIZE, alignItems: 'center', justifyContent: 'center' }}>
+            {icon}
+          </View>
         </TouchableOpacity>
       ))}
 
@@ -211,3 +226,4 @@ const SettingsComponent = () => {
 };
 
 export default SettingsComponent;
+

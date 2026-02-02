@@ -334,6 +334,21 @@
     "remainingTime": "Time Remaining",
     "minimumVotesNotReached": "The minimum vote threshold has not been reached yet."
   },
+  "leaderboardRules": {
+    "title": "Leaderboard Rules",
+    "profileVotes": "Votes cast from profiles do not earn stylist points and have no effect on poll results. Votes made through profiles are considered invalid.",
+    "rule1": "Stylist points cannot be earned during the first 10 votes of any poll. This period allows for adequate establishment of community preference patterns.",
+    "rule2": "You earn stylist points when your vote aligns with the votes cast by the community. Votes that match or closely align with the collective preference are rewarded.",
+    "hotOrNotRule": "Selecting the majority option earns 2 points.",
+    "bestChoiceRule": "Selecting the majority option earns points equal to the number of choices in the poll.",
+    "rateItRule": "Being within 0.5 points of the average score earns 5 points. Being within 0.5 to 1 point of the average earns 2 points.",
+    "competitionRule": "2 points are earned for each correctly predicted ranking.",
+    "competitionFairness": "To ensure fair evaluation, media rankings are displayed in a different order for each user.",
+    "minimumThresholdsInfo": "There are minimum vote thresholds for daily - weekly - monthly periods to be listed in Best Styles.",
+    "championshipScoring": "Your championship points are calculated based on your rankings in competition polls. You earn 10 points for each 1st place finish, 6 points for each 2nd place, and 3 points for each 3rd place.",
+    "resetTimes": "Daily rankings reset at 20:00 local time each day. Weekly rankings reset at the same time on Sundays, and monthly rankings reset at the same time on the 1st of each month.",
+    "badgeDistribution": "Badges are distributed following the reset of the respective period."
+  },
   "toast": {
     "passwordResetSent": "Password reset email sent. Check your inbox.",
     "success": "Success",

@@ -24,6 +24,7 @@ export const useBestStylistsPreview = () => {
         queryKey: queryKeys.leaderboards.bestStylistsPreview(),
         queryFn: getTopStylistsPreview,
         staleTime: 5 * 60 * 1000, // 5 minutes cache
+        refetchInterval: 5 * 60 * 1000, // Refetch every 5 minutes
     });
 };
 
@@ -35,8 +36,8 @@ export const useStylistLeaderboard = (period: LeaderboardPeriod) => {
     return useQuery<StylistLeaderboardResponse, Error>({
         queryKey: queryKeys.leaderboards.stylist(period),
         queryFn: () => getStylistLeaderboard(period),
-        staleTime: 60 * 1000, // 1 minute cache (updates frequently)
-        refetchInterval: 60 * 1000, // Refetch every minute for countdown
+        staleTime: 5 * 60 * 1000, // 5 minutes cache
+        refetchInterval: 5 * 60 * 1000, // Refetch every 5 minutes
     });
 };
 
@@ -49,6 +50,7 @@ export const useBestStylesPreview = () => {
         queryKey: queryKeys.leaderboards.bestStylesPreview(),
         queryFn: getTopStylesPreview,
         staleTime: 5 * 60 * 1000, // 5 minutes cache
+        refetchInterval: 5 * 60 * 1000, // Refetch every 5 minutes
     });
 };
 
@@ -60,8 +62,8 @@ export const useBestStylesLeaderboard = (period: LeaderboardPeriod) => {
     return useQuery<BestStylesLeaderboardResponse, Error>({
         queryKey: queryKeys.leaderboards.bestStyles(period),
         queryFn: () => getBestStylesLeaderboard(period),
-        staleTime: 60 * 1000, // 1 minute cache
-        refetchInterval: 60 * 1000, // Refetch every minute for countdown
+        staleTime: 5 * 60 * 1000, // 5 minutes cache
+        refetchInterval: 5 * 60 * 1000, // Refetch every 5 minutes
     });
 };
 
@@ -74,6 +76,7 @@ export const useChampionsPreview = () => {
         queryKey: queryKeys.leaderboards.championsPreview(),
         queryFn: getTopChampionsPreview,
         staleTime: 5 * 60 * 1000, // 5 minutes cache
+        refetchInterval: 5 * 60 * 1000, // Refetch every 5 minutes
     });
 };
 
@@ -85,8 +88,8 @@ export const useChampionshipLeaderboard = (period: LeaderboardPeriod) => {
     return useQuery<ChampionshipLeaderboardResponse, Error>({
         queryKey: queryKeys.leaderboards.championship(period),
         queryFn: () => getCompetitionChampionshipLeaderboard(period),
-        staleTime: 60 * 1000, // 1 minute cache (updates frequently)
-        refetchInterval: 60 * 1000, // Refetch every minute for countdown
+        staleTime: 5 * 60 * 1000, // 5 minutes cache
+        refetchInterval: 5 * 60 * 1000, // Refetch every 5 minutes
     });
 };
 
