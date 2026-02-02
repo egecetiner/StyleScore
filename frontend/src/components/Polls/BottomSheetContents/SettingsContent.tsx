@@ -16,7 +16,7 @@ import BackIcon from "@/assets/icons/back.svg";
 import CopyIcon from "@/assets/icons/copy.svg";
 import { useReportItems } from "@/utils/constants/basicConstants";
 import * as Clipboard from "expo-clipboard";
-import { Entypo, MaterialCommunityIcons } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useAuthContext } from "@/context/AuthContext";
 import { useDeletePoll, useUpdatePoll } from "@/api/queries/usePollQueries";
 import { useBlockUser, useUnblockUser, useBlockStatus } from "@/api/queries/useBlockQueries";
