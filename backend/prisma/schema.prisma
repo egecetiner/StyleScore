@@ -306,7 +306,7 @@ model Badge {
   periodStart DateTime    // Start of the period
   periodEnd   DateTime    // End of the period
   
-  @@unique([userId, category, period, periodStart]) // One badge per period
+  @@unique([userId, category, period, periodStart, placement, pollId]) // Multiple badges per period allowed (different polls/placements)
   @@index([userId])
   @@index([awardedAt(sort: Desc)])
   @@index([category, period])

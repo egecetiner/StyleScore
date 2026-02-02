@@ -459,20 +459,20 @@ async function awardBadge(params: {
                 ? 'SECOND_PLACE'
                 : 'THIRD_PLACE';
 
-    // Check if badge already exists
-    const existing = await prisma.badge.findUnique({
+    // Check if badge already exists (with same placement and pollId)
+    const existing = await prisma.badge.findFirst({
         where: {
-            userId_category_period_periodStart: {
-                userId: params.userId,
-                category: params.category,
-                period: params.period,
-                periodStart: params.periodStart,
-            },
+            userId: params.userId,
+            category: params.category,
+            period: params.period,
+            periodStart: params.periodStart,
+            placement: params.placement,
+            pollId: params.pollId ?? null,
         },
     });
 
     if (existing) {
-        logger.info(`Badge already exists for user ${params.userId}`);
+        logger.info(`Badge already exists for user ${params.userId} with placement ${params.placement} and pollId ${params.pollId || 'N/A'}`);
         return;
     }
 
