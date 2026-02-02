@@ -9,7 +9,7 @@ import { BottomSheetSettingsType, Poll, PollType } from "@/utils/types";
 import { useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import GenericButton from "../../GenericButton";
-import ThanksIcon from "@/assets/icons/thanks-staff.svg";
+
 import { useTranslation } from "react-i18next";
 import { BottomSheetView } from "@gorhom/bottom-sheet";
 import BackIcon from "@/assets/icons/back.svg";
@@ -31,7 +31,6 @@ import { useSocket } from "@/context/SocketContext";
 enum SettingsStep {
   Main,
   Report,
-  Thanks,
   BlockConfirm,
 }
 
@@ -111,7 +110,8 @@ const SettingsContent = ({
   const handleSubmitReport = () => {
     const target = getReportTarget();
     if (!target || selectedReasons.length === 0) {
-      setStep(SettingsStep.Thanks);
+      showToast(t("reportSubmitted"), { variant: "info" });
+      handleDismiss?.();
       return;
     }
 
@@ -125,12 +125,14 @@ const SettingsContent = ({
       },
       {
         onSuccess: () => {
-          setStep(SettingsStep.Thanks);
+          showToast(t("reportSubmitted"), { variant: "info" });
+          handleDismiss?.();
         },
         onError: (error) => {
           console.error('Failed to submit report:', error);
-          // Still show thanks screen even if submission fails
-          setStep(SettingsStep.Thanks);
+          // Still show toast even if submission fails
+          showToast(t("reportSubmitted"), { variant: "info" });
+          handleDismiss?.();
         },
       }
     );
@@ -524,24 +526,7 @@ const SettingsContent = ({
         </>
       )}
 
-      {step === SettingsStep.Thanks && (
-        <>
-          <Text style={[styles.headerText, { color: textColor }]}>
-            {t("thanksTitle")}
-          </Text>
-          <View style={styles.iconContainer}>
-            <ThanksIcon width={150} height={150} />
-          </View>
-          <Text style={[styles.infoText, { color: textColor }]}>
-            {t("thanksMessage")}
-          </Text>
-          <GenericButton
-            containerStyle={styles.buttonContainer}
-            handlePress={handleDismiss}
-            text={t("okay")}
-          />
-        </>
-      )}
+
       {step === SettingsStep.BlockConfirm && (
         <>
           <View style={styles.headerContainer}>

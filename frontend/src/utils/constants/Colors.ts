@@ -45,8 +45,8 @@ export const Colors = {
     toastSuccessText: "#155724",
     toastErrorBackground: "#F8D7DA",
     toastErrorText: "#721C24",
-    toastInfoBackground: "#D1ECF1",
-    toastInfoText: "#0C5460",
+    toastInfoBackground: "#FFF3CD",
+    toastInfoText: "#856404",
   },
   dark: {
     placeholderColor: "rgba(235, 235, 245, 0.3)",
@@ -94,8 +94,8 @@ export const Colors = {
     toastSuccessText: "#A3D9A5",
     toastErrorBackground: "#5A1D24",
     toastErrorText: "#F5C6CB",
-    toastInfoBackground: "#1A3A40",
-    toastInfoText: "#9ECFD9",
+    toastInfoBackground: "#4A3F1A",
+    toastInfoText: "#F5DFA3",
   },
 };
 
