@@ -99,7 +99,7 @@ export default function ProfileFeedList({
             // Small delay to ensure scroll completes before showing
             setTimeout(() => {
                 setIsReady(true);
-            }, 250);
+            }, 200);
         }
     }, [initialScrollIndex, data.length]);
 

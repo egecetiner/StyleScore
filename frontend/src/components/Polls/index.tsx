@@ -81,7 +81,7 @@ export default function PollsComponent() {
   // Track filter loading state to show loading indicator during filter fetch
   const [isFilterLoading, setIsFilterLoading] = useState(false);
   const filterLoadingStartTimeRef = useRef<number>(0);
-  const MIN_LOADING_DURATION = 250; // Minimum loading display time in ms
+  const MIN_LOADING_DURATION = 200; // Minimum loading display time in ms
 
   // When filter loading ends (new data arrives), reset scroll position
   useEffect(() => {
