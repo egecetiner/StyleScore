@@ -60,7 +60,6 @@ ALTER TABLE "Poll" DROP COLUMN "participants",
 ADD COLUMN     "archivedAt" TIMESTAMP(3),
 ADD COLUMN     "lastVoteAt" TIMESTAMP(3),
 ADD COLUMN     "pollData" JSONB,
-ADD COLUMN     "popularityScore" DOUBLE PRECISION NOT NULL DEFAULT 0,
 ADD COLUMN     "ratingAverage" DOUBLE PRECISION,
 ADD COLUMN     "ratingSum" INTEGER,
 ADD COLUMN     "resultsByGender" JSONB;
@@ -107,9 +106,6 @@ CREATE INDEX "Badge_category_period_idx" ON "Badge"("category", "period");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Badge_userId_category_period_periodStart_key" ON "Badge"("userId", "category", "period", "periodStart");
-
--- CreateIndex
-CREATE INDEX "Poll_popularityScore_idx" ON "Poll"("popularityScore" DESC);
 
 -- CreateIndex
 CREATE INDEX "Poll_voteCount_idx" ON "Poll"("voteCount" DESC);

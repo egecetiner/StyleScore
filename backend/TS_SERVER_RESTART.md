@@ -32,7 +32,7 @@ await prisma.user.update({
 })
 
 await prisma.poll.update({
-  data: { popularityScore: 10.5, lastVoteAt: new Date() }
+  data: { lastVoteAt: new Date() }
 })
 
 await prisma.vote.create({

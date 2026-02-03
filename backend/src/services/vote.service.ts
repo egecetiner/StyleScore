@@ -154,9 +154,6 @@ export async function castVote(
         // Update results by gender
         await updateResultsByGender(pollId, poll.type, choice, voterGender, tx, voteWeight);
 
-        // Update popularity score
-        await updatePopularityScore(pollId, tx);
-
         // Create notification for poll creator (if not self-vote)
         // Check for notification milestones
         const previousVoteCount = poll.voteCount;
@@ -652,32 +649,6 @@ async function updateResultsByGender(
     await tx.poll.update({
         where: { id: pollId },
         data: { resultsByGender: results },
-    });
-}
-
-/**
- * Update popularity score based on votes and time decay
- */
-async function updatePopularityScore(pollId: string, tx: any): Promise<void> {
-    const poll = await tx.poll.findUnique({
-        where: { id: pollId },
-        select: {
-            createdAt: true,
-            voteCount: true,
-            commentCount: true,
-        },
-    });
-
-    if (!poll) return;
-
-    const ageInHours = (Date.now() - poll.createdAt.getTime()) / (1000 * 60 * 60);
-    const decayFactor = Math.pow(ageInHours + 2, 1.5);
-
-    const score = (poll.voteCount * 2 + poll.commentCount) / decayFactor;
-
-    await tx.poll.update({
-        where: { id: pollId },
-        data: { popularityScore: score },
     });
 }
 

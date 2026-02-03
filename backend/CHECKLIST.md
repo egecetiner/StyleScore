@@ -7,7 +7,6 @@
 - [x] Add `User.votesCount` field
 - [x] Add `User.isBlocked`, `User.blockedAt`
 - [x] Add `User.lastActiveAt`
-- [x] Add `Poll.popularityScore`
 - [x] Add `Poll.lastVoteAt`
 - [x] Add `Poll.ratingAverage`, `Poll.ratingSum`
 - [x] Add `Poll.resultsByGender` (JSONB)

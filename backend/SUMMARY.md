@@ -18,7 +18,6 @@
 - ✅ Added `CompetitionEntry` relation
 
 **Poll Model:**
-- ✅ Added `popularityScore` (FLOAT) - time-decay feed ranking
 - ✅ Added `lastVoteAt` (DateTime) - archive system support
 - ✅ Added `ratingAverage`, `ratingSum` - Rate It poll analytics
 - ✅ Added `resultsByGender` (JSONB) - aggregated results by gender
@@ -51,7 +50,6 @@
 **Indexes Added:**
 - ✅ `User.stylistPoints DESC` - Best Stylist leaderboard queries
 - ✅ `User.lastActiveAt` - activity-based queries
-- ✅ `Poll.popularityScore DESC` - feed ranking (CRITICAL)
 - ✅ `Poll.voteCount DESC` - top polls
 - ✅ `Poll.ratingAverage DESC` - Best Styles leaderboard
 - ✅ `Poll.lastVoteAt` - archive job efficiency

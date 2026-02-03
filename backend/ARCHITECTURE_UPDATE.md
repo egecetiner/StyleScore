@@ -248,7 +248,6 @@ Critical indexes for performance:
 - `lastActiveAt` - Activity tracking
 
 **Poll Table:**
-- `popularityScore DESC` - Feed ranking (CRITICAL)
 - `voteCount DESC` - Top polls
 - `ratingAverage DESC` - Best Styles leaderboard
 - `lastVoteAt` - Archive job
@@ -391,13 +390,6 @@ UPDATE users SET
   "stylistPoints" = 0,
   "votesCount" = 0,
   "lastActiveAt" = CURRENT_TIMESTAMP;
-
--- Recalculate popularity scores
-UPDATE polls SET 
-  "popularityScore" = (
-    ("voteCount" * 2 + "commentCount") / 
-    POWER(EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - "createdAt")) / 3600 + 2, 1.5)
-  );
 
 -- Initialize resultsByGender
 UPDATE polls SET 

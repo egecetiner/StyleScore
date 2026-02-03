@@ -22,7 +22,7 @@
 - **Popularity Scoring** - Time-decay algorithm for intelligent feed ranking
 
 ### Database Changes ✅
-- Added 15+ new fields (stylistPoints, votesCount, popularityScore, etc.)
+- Added 15+ new fields (stylistPoints, votesCount, etc.)
 - Created CompetitionEntry model for proper competition tracking
 - Restructured Badge system with new categories and types
 - Added 10+ performance indexes
@@ -141,7 +141,7 @@ Top 3 receive badges automatically!
 
 ### Enhanced Models
 - **User:** + stylistPoints, votesCount, lastActiveAt, isBlocked
-- **Poll:** + popularityScore, lastVoteAt, ratingAverage, resultsByGender (JSONB)
+- **Poll:** + lastVoteAt, ratingAverage, resultsByGender (JSONB)
 - **Vote:** + source, pointsEarned
 - **Badge:** Restructured with type, category, period, score
 
@@ -303,7 +303,6 @@ docker-compose up -d
 ## 📈 Performance
 
 ### Critical Indexes
-- `Poll.popularityScore DESC` - Feed ranking ⚡
 - `User.stylistPoints DESC` - Best Stylist leaderboard
 - `CompetitionEntry.totalPoints DESC` - Competition Championship
 - `Poll.ratingAverage DESC` - Best Styles leaderboard

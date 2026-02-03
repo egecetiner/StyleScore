@@ -54,7 +54,6 @@ CREATE TABLE "Poll" (
     "voteCount" INTEGER NOT NULL DEFAULT 0,
     "commentCount" INTEGER NOT NULL DEFAULT 0,
     "messageCount" INTEGER NOT NULL DEFAULT 0,
-    "popularityScore" DOUBLE PRECISION NOT NULL DEFAULT 0,
     "isReady" BOOLEAN NOT NULL DEFAULT true,
     "participants" TEXT[] DEFAULT ARRAY[]::TEXT[],
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -199,9 +198,6 @@ CREATE INDEX "Poll_type_idx" ON "Poll"("type");
 
 -- CreateIndex
 CREATE INDEX "Poll_status_idx" ON "Poll"("status");
-
--- CreateIndex
-CREATE INDEX "Poll_popularityScore_idx" ON "Poll"("popularityScore" DESC);
 
 -- CreateIndex
 CREATE INDEX "Poll_createdAt_idx" ON "Poll"("createdAt" DESC);
