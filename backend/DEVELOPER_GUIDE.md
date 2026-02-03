@@ -90,7 +90,6 @@ backend/
 ```typescript
 {
   id: string
-  popularityScore: number     // NEW - feed ranking
   lastVoteAt: DateTime        // NEW - for archive
   ratingAverage: number       // NEW - for Rate It
   resultsByGender: JSON       // NEW - aggregated results

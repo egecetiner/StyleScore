@@ -111,7 +111,6 @@ function TabContentInner({ type, isActive }: { type: "daily" | "weekly" | "month
   const pendingOpenRef = useRef<null | { type: BottomSheetType }>(null);
 
   // Direct player control for scroll changes (not initial load)
-  // Direct player control for scroll changes (not initial load)
   const handleVideoChange = useCallback((newIndex: number) => {
     if (newIndex === currentVisibleIndexRef.current) return;
     if (newIndex < 0 || newIndex >= pollDataRef.current.length) return;
@@ -143,7 +142,6 @@ function TabContentInner({ type, isActive }: { type: "daily" | "weekly" | "month
     minimumViewTime: 0,
   }).current;
 
-  // Initial load - play first video (index 0) immediately when data is available
   // Initial load - play first video (index 0) immediately when data is available
   useEffect(() => {
     if (pollData.length > 0 && isReallyActive && !hasInitializedRef.current) {

@@ -95,7 +95,6 @@ model Poll {
   commentCount    Int       @default(0)
   
   // Popularity scoring for feed ranking
-  popularityScore Float     @default(0)
   lastVoteAt      DateTime?
   
   // Rate It specific
@@ -124,7 +123,6 @@ model Poll {
   @@index([type])
   @@index([status])
   @@index([createdAt(sort: Desc)])
-  @@index([popularityScore(sort: Desc)]) // Critical for feed performance
   @@index([voteCount(sort: Desc)])
   @@index([ratingAverage(sort: Desc)]) // For Rate It leaderboard
   @@index([lastVoteAt]) // For archive job
