@@ -6,33 +6,31 @@ import {
   PollType,
   RateItPoll,
 } from "@/utils/types";
-import { FC, memo, useMemo } from "react";
+import { FC, memo } from "react";
 import HotOrNot from "../HotOrNot";
 import BestPiece from "../BestPiece";
 import RateIt from "../RateIt";
 import Competition from "../Competition";
 
+// PollItem no longer manages visibility - VideoPlayerRegistry handles video control directly
+// This eliminates all visibility-related re-renders
 const PollItem: FC<PollItemProps> =
   ({
     item,
-    visibleItemIds,
+    visibleItemIds, // Legacy prop, ignored - registry controls video visibility
     isVoteRequired,
     openBottomSheet,
     resultGender,
     rank,
-    isTabActive = true, // Default true for non-tab contexts (main Polls screen)
+    isTabActive = true,
     colors,
     isHomeFeed,
     isOtherProfile,
   }: PollItemProps) => {
-    // Use useMemo to avoid recalculating isVisible on every render
-    // isVisible requires BOTH:
-    // 1. Item is in viewable items list
-    // 2. Tab is active (for TabView contexts)
-    const isVisible = useMemo(
-      () => (visibleItemIds?.includes(item.id) ?? false) && isTabActive,
-      [visibleItemIds, item.id, isTabActive]
-    );
+    // Registry-based visibility: videos register themselves and registry controls play/pause
+    // No visibility prop needed - isVisible is always true for mounting decision
+    // We keep components mounted even when tab is inactive to allow resuming playback
+    const isVisible = true;
 
     switch (item.pollType) {
       case PollType.HotOrNot:
@@ -93,23 +91,19 @@ const PollItem: FC<PollItemProps> =
     }
   };
 
-// OPTIMIZED: Only re-render if THIS specific item's visibility changed
-// Visibility depends on: item in viewable list AND tab is active
-function areEqual(prevProps: any, nextProps: any) {
-  const wasVisible = (prevProps.visibleItemIds?.includes(prevProps.item.id) ?? false) && (prevProps.isTabActive ?? true);
-  const isVisibleNow = (nextProps.visibleItemIds?.includes(nextProps.item.id) ?? false) && (nextProps.isTabActive ?? true);
-
-  // resultGender is an array, needs JSON comparison
+// Ultra-optimized comparator - no visibility checks needed
+// Registry controls videos directly, PollItem only re-renders on actual prop changes
+function areEqual(prevProps: PollItemProps, nextProps: PollItemProps) {
   const sameResultGender = JSON.stringify(prevProps.resultGender) === JSON.stringify(nextProps.resultGender);
 
   return (
     prevProps.item === nextProps.item &&
-    wasVisible === isVisibleNow &&
     prevProps.isVoteRequired === nextProps.isVoteRequired &&
     prevProps.rank === nextProps.rank &&
     prevProps.colors === nextProps.colors &&
     prevProps.isHomeFeed === nextProps.isHomeFeed &&
     prevProps.isOtherProfile === nextProps.isOtherProfile &&
+    prevProps.isTabActive === nextProps.isTabActive &&
     sameResultGender
   );
 }

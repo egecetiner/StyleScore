@@ -102,13 +102,13 @@ export async function uploadMedia(
     if (isVideo) {
         // Video-specific transformations
         // Eager transformation with EXACT same parameters as frontend expects:
-        // q_auto, f_mp4, w_800, c_limit, ac_none
+        // q_auto, f_mp4, w_800, c_limit
         // This ensures Cloudinary cache is used instead of creating new transformations
         uploadOptions.eager = [
             {
                 format: 'mp4',
                 transformation: [
-                    { quality: 'auto', width: 800, crop: 'limit', audio_codec: 'none' }
+                    { quality: 'auto', width: 800, crop: 'limit' }
                 ]
             },
         ];
@@ -116,7 +116,7 @@ export async function uploadMedia(
         // This ensures the optimized URL is ready immediately
         uploadOptions.eager_async = false;
         // Also remove audio from the original uploaded video
-        uploadOptions.transformation = [{ audio_codec: 'none' }];
+        // uploadOptions.transformation = [{ audio_codec: 'none' }];
     } else {
         // Image transformations
         uploadOptions.transformation = [

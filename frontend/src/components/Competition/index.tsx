@@ -571,6 +571,7 @@ const Competition = memo(
           selectMedia={handleSelectMedia}
           orderIndex={orderIndex}
           rateMedias={rateMedias}
+          pollId={item.id}
         />
         {showPointsAnimation && (
           <StylistPointsAnimation

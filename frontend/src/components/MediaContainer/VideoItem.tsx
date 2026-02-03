@@ -7,65 +7,122 @@ import { useIsFocused } from "@react-navigation/native";
 import { Image } from "expo-image";
 import { optimizeVideoUrl, getVideoThumbnailUrl } from "@/utils/optimizeVideoUrl";
 import { BLURHASH } from "@/utils/constants/basicConstants";
+import { useVideoPlayerRefsOptional } from "@/context/VideoVisibilityContext";
 
 const { width } = Dimensions.get("window");
 
-
-
-// Sub-component to handle active player lifecycle
-// This only mounts (and creates a player) when the video is actually visible
+/**
+ * TikTok-Level VideoPlayer Component
+ * 
+ * Key differences from before:
+ * - NO useState for visibility
+ * - Player registered with refs context
+ * - Parent controls play/pause directly via refs
+ * - Result: ZERO re-renders on scroll = 60 FPS
+ */
 const ActiveVideoPlayer = memo(({
   uri,
-  shouldPlay,
-  style
+  videoId,
+  style,
+  isPlaying,
+  isFocused, // Add isFocused prop
 }: {
   uri: string | number;
-  shouldPlay: boolean;
+  videoId: string | number;
   style: any;
+  isPlaying: boolean;
+  isFocused: boolean;
 }) => {
   const isPlayerReleased = useRef(false);
+  const playerRefs = useVideoPlayerRefsOptional();
 
   const player = useVideoPlayer(uri, (player) => {
     try {
       player.loop = true;
-      player.muted = true
+      player.muted = false; // TESTING: Sound enabled
+      player.pause(); // Start paused - parent will control
     } catch (error) {
       console.warn('Player initialization error:', error);
     }
   });
 
+  // Register player with refs - only when screen is focused
   useEffect(() => {
-    if (isPlayerReleased.current) return;
+    if (!playerRefs || isPlayerReleased.current) return;
 
-    try {
-      if (shouldPlay) {
-        player.play();
-      } else {
+    // Only register if screen is focused
+    if (!isFocused) {
+      // Make sure player is paused when not focused
+      try {
         player.pause();
+      } catch (e) {
+        // Player might not be ready
       }
-    } catch (error) {
-      isPlayerReleased.current = true;
+      return;
     }
-  }, [shouldPlay, player]);
 
+    playerRefs.registerPlayer(videoId, player);
+
+    // Auto-play if this is the current playing video
+    if (isPlaying && playerRefs.getCurrentPlayingId() === videoId) {
+      try {
+        player.play();
+      } catch (e) {
+        // Player might not be ready
+      }
+    }
+
+    return () => {
+      playerRefs.unregisterPlayer(videoId);
+    };
+  }, [playerRefs, videoId, player, isPlaying, isFocused]);
+
+  // Handle focus changes - pause when screen loses focus
   useEffect(() => {
     if (isPlayerReleased.current) return;
 
-    try {
-      player.muted = true;
-    } catch (error) {
-      isPlayerReleased.current = true;
+    if (!isFocused) {
+      try {
+        player.pause();
+      } catch (e) {
+        // Player might be released
+      }
     }
-  }, [player]);
+  }, [isFocused, player]);
+
+  // Handle Play/Pause based on isPlaying prop
+  // Tab focus is handled at parent level (Polls/index.tsx)
+  // This effect handles carousel changes within a poll
+  useEffect(() => {
+    if (isPlayerReleased.current) return;
+
+    if (!isPlaying || !isFocused) {
+      try {
+        player.pause();
+      } catch (e) {
+        // Player might be released
+      }
+    }
+    // Note: play is handled by parent via playVideo/setCurrentPlaying
+  }, [isPlaying, isFocused, player]);
 
   // Cleanup player on unmount
-  useEffect(() => {
+useEffect(() => {
     return () => {
       if (isPlayerReleased.current) return;
       try {
         player.pause();
-        player.release();
-        isPlayerReleased.current = true;
+        // Use replaceAsync for iOS to avoid UI freeze
+        if (typeof player.replaceAsync === 'function') {
+          player.replaceAsync(null).finally(() => {
+            player.release();
+            isPlayerReleased.current = true;
+          });
+        } else {
+          player.replace(null);
+          player.release();
+          isPlayerReleased.current = true;
+        }
       } catch {
         isPlayerReleased.current = true;
       }
@@ -80,8 +137,6 @@ const ActiveVideoPlayer = memo(({
       contentFit="cover"
       allowsPictureInPicture={false}
       startsPictureInPictureAutomatically={false}
-      // Hibrit yaklaşım: Small itemlarda textureView (z-ordering fix)
-      // Büyük itemlarda surfaceView (daha performanslı, power efficient)
       {...(Platform.OS === 'android' && {
         surfaceType: 'textureView',
         useExoShutter: false,
@@ -100,13 +155,15 @@ function VideoItem({
   isSmall,
   size,
   isStop,
-  smallStyle
-}: VideoItemProps) {
+  smallStyle,
+  videoId, // Poll/item ID for registry
+}: VideoItemProps & { videoId?: string | number }) {
   const isFocused = useIsFocused();
   const [isAppActive, setIsAppActive] = useState(AppState.currentState === 'active');
 
-  // CRITICAL FIX: Track if player should be mounted (once visible, stays mounted)
-  // This prevents player recreation on scroll which was causing 7000+ requests
+  // Track if this video was ever mounted (for quick re-mount decision)
+  const wasMountedRef = useRef(false);
+  // Track if player should be mounted
   const [shouldMount, setShouldMount] = useState(false);
 
   useEffect(() => {
@@ -119,23 +176,41 @@ function VideoItem({
     };
   }, []);
 
-  // shouldPlay controls playback state (play/pause)
-  const shouldPlay = isFocused && !isStop && isVisible && itemIndex === currentIndex && isAppActive;
+  // Carousel active: this video is the currently visible one in carousel
+  const isCarouselActive = itemIndex === currentIndex;
 
-  // Once shouldPlay becomes true, keep player mounted to avoid re-fetching
-  // Player will pause when not visible but won't be destroyed
+  // Base condition: Video MUST be unmounted if these are false (app background, stopped, or not visible in list)
+  const baseMountCondition = !isStop && isVisible && isAppActive;
+
+  // Determine if video SHOULD PLAY (immediate pause/play)
+  const shouldPlay = isFocused && baseMountCondition && isCarouselActive;
+
+  // Mount/unmount logic - Keep mounted when tab loses focus (only pause)
   useEffect(() => {
-    if (shouldPlay && !shouldMount) {
-      setShouldMount(true);
+    // 1. If base condition fails (app background etc), unmount immediately
+    if (!baseMountCondition) {
+      if (shouldMount) setShouldMount(false);
+      return;
     }
-  }, [shouldPlay, shouldMount]);
+
+    // 2. Mount if base condition is met (don't unmount on tab change)
+    if (!shouldMount) {
+      setShouldMount(true);
+      wasMountedRef.current = true;
+    }
+  }, [baseMountCondition, shouldMount]);
 
   // Optimize Cloudinary video URLs for mobile playback
   const optimizedVideoUri = useMemo(() => optimizeVideoUrl(uri), [uri]);
   const thumbnailUri = useMemo(() => getVideoThumbnailUrl(uri), [uri]);
 
-  // Pre-calculate and MEMOIZE styles to avoid creating new objects on every render
-  // This prevents ActiveVideoPlayer from re-mounting unnecessarily
+  // Generate video ID if not provided - use media ID for scroll-based control
+  // Each carousel item has its own unique videoId (media.id) for independent control
+  const effectiveVideoId = useMemo(() => {
+    return videoId ?? `video_${itemIndex}`;
+  }, [videoId, itemIndex]);
+
+  // Pre-calculate and MEMOIZE styles
   const styleCondition = useMemo(() => isSmall
     ? smallStyle ? smallStyle : { width: size, borderRadius: 10, height: size }
     : { width, borderRadius: 0, height: "100%" as DimensionValue },
@@ -148,7 +223,6 @@ function VideoItem({
     [isSmall, size]
   );
 
-  // Memoize video player style to prevent recreation
   const videoPlayerStyle = useMemo(
     () => [styles.video, styleCondition, { backgroundColor: 'transparent' }],
     [styleCondition]
@@ -159,7 +233,7 @@ function VideoItem({
       styles.video,
       styleCondition,
       { position: 'absolute' }
-    ] as any, // Cast to any to avoid ViewStyle/ImageStyle mismatch (overflow property)
+    ] as any,
     [styleCondition]
   );
 
@@ -172,13 +246,14 @@ function VideoItem({
         placeholder={{ blurhash: BLURHASH }}
         transition={200}
       />
-      {/* CRITICAL: Use shouldMount (stable) for mounting, shouldPlay for playback control */}
-      {/* Player stays mounted once visible, only play/pause changes - NO MORE RE-FETCHING */}
+      {/* Player stays mounted once visible, parent controls play/pause via refs */}
       {shouldMount && (
         <ActiveVideoPlayer
           uri={optimizedVideoUri}
-          shouldPlay={shouldPlay}
+          videoId={effectiveVideoId}
           style={videoPlayerStyle}
+          isPlaying={shouldPlay}
+          isFocused={isFocused}
         />
       )}
       {(selectedStars as number) > 0 && (

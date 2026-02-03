@@ -326,6 +326,7 @@ const RateIt = memo(
           selectedStars={selectedStars}
           setSelectedStars={setSelectedStars}
           overlayOpacity={overlayOpacity}
+          pollId={item.id}
         />
         {showPointsAnimation && (
           <StylistPointsAnimation

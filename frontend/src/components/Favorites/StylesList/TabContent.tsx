@@ -1,7 +1,8 @@
-import { View, Text, StyleSheet, ViewToken, Dimensions, ActivityIndicator } from "react-native";
-import { AnimatedFlashList } from "@shopify/flash-list";
+import { View, Text, StyleSheet, Dimensions, ActivityIndicator, NativeSyntheticEvent, NativeScrollEvent } from "react-native";
+import { FlashList } from "@shopify/flash-list";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import React, { useState, useCallback, useRef, useEffect, useMemo } from "react";
+import React, { useState, useCallback, useRef, useMemo, useEffect } from "react";
+import { useIsFocused } from "@react-navigation/native";
 
 import { BottomSheetType, Poll, PollType, RateItPoll } from "@/utils/types";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
@@ -14,8 +15,10 @@ import { useTranslation } from "react-i18next";
 import { useBestStylesLeaderboard } from "@/api/queries";
 import type { LeaderboardPeriod, BestStyleEntry } from "@/api/client";
 import { formatTimeRemaining } from "@/utils/formatTimeRemaining";
+import { VideoPlayerRefsProvider, useVideoPlayerRefs } from "@/context/VideoVisibilityContext";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
+const ESTIMATED_ITEM_HEIGHT = 600;
 
 const PERIOD_MAP: Record<string, LeaderboardPeriod> = {
   daily: "DAILY",
@@ -23,13 +26,9 @@ const PERIOD_MAP: Record<string, LeaderboardPeriod> = {
   monthly: "MONTHLY",
 };
 
-// Transform BestStyleEntry to RateItPoll format for PollItem
-// Since leaderboard data only has total counts (no gender breakdown),
-// we distribute the total votes equally to each gender so voteNumberRateIt calculates correctly
 const transformToPoll = (entry: BestStyleEntry): RateItPoll => {
   const totalVotes = entry.voteCount || 0;
   const totalScore = (entry.ratingAverage || 0) * totalVotes;
-  // Divide by 4 so when voteNumberRateIt sums all genders, we get the correct total
   const perGenderVotes = totalVotes / 4;
   const perGenderScore = totalScore / 4;
 
@@ -44,16 +43,15 @@ const transformToPoll = (entry: BestStyleEntry): RateItPoll => {
     commentCount: entry.commentCount || 0,
     creatorId: entry.creatorId,
     hasVoted: true,
-    // votedChoice: undefined, // Intentionally undefined to hide Stars component in RateIt
     creator: entry.creator,
-    medias: entry.media.map((m) => ({
+    medias: entry.media.map((m, index) => ({
+      id: m.id ?? `${entry.id}_media_${index}`, // Add media ID for video tracking
       uri: m.url,
       type: m.type.toLowerCase() as "image" | "video",
       goProfileAllowed: true,
     })),
     votes: {
       all: { totalVotes, totalScore },
-      // Distribute equally so voteNumberRateIt (which sums by gender) shows correct total
       men: { totalVotes: perGenderVotes, totalScore: perGenderScore },
       women: { totalVotes: perGenderVotes, totalScore: perGenderScore },
       nonbinary: { totalVotes: perGenderVotes, totalScore: perGenderScore },
@@ -62,12 +60,17 @@ const transformToPoll = (entry: BestStyleEntry): RateItPoll => {
   };
 };
 
-const TabContent = ({ type, isActive }: { type: "daily" | "weekly" | "monthly"; isActive: boolean }) => {
+function TabContentInner({ type, isActive }: { type: "daily" | "weekly" | "monthly"; isActive: boolean }) {
   const pathname = usePathname();
   const textColor = useThemeColor("text");
   const backgroundColor = useThemeColor("background");
   const borderColor = useThemeColor("borderColor");
   const { t } = useTranslation();
+  const { setCurrentPlaying, pauseAll } = useVideoPlayerRefs();
+  const isFocused = useIsFocused();
+
+  // Combined active state: both TabView tab must be active AND screen must be focused
+  const isReallyActive = isActive && isFocused;
 
   const period = PERIOD_MAP[type];
   const { data, isLoading, error } = useBestStylesLeaderboard(period);
@@ -77,7 +80,19 @@ const TabContent = ({ type, isActive }: { type: "daily" | "weekly" | "monthly"; 
     text: textColor
   }), [borderColor, textColor]);
 
-  // Remaining time from API (display once, no live countdown)
+  const currentVisibleIndexRef = useRef<number>(0);
+  // Flag to prevent onViewableItemsChanged from overriding initial video
+  const hasInitializedRef = useRef<boolean>(false);
+
+  const pollData = useMemo(() => {
+    if (!data?.data) return [];
+    return data.data.map(transformToPoll);
+  }, [data?.data]);
+
+  // Store pollData in ref for callback access without stale closures
+  const pollDataRef = useRef<Poll[]>([]);
+  pollDataRef.current = pollData;
+
   const remainingTime = useMemo(() => {
     if (!data?.remainingTime) return { hours: 0, minutes: 0, seconds: 0 };
     return {
@@ -87,13 +102,6 @@ const TabContent = ({ type, isActive }: { type: "daily" | "weekly" | "monthly"; 
     };
   }, [data?.remainingTime]);
 
-  // Transform API data to Poll format
-  const pollData = useMemo(() => {
-    if (!data?.data) return [];
-    return data.data.map(transformToPoll);
-  }, [data?.data]);
-
-  const [visibleItemIds, setVisibleItemIds] = useState<string[]>([]);
   const [bottomSheetType, setBottomSheetType] = useState<BottomSheetType | "">("");
   const [bottomSheetPollItem, setBottomSheetPollItem] = useState<Poll | undefined>(undefined);
   const [bottomSheetPollItemIsVoted, setBottomSheetPollItemIsVoted] = useState(false);
@@ -102,17 +110,62 @@ const TabContent = ({ type, isActive }: { type: "daily" | "weekly" | "monthly"; 
   const isSheetOpenRef = useRef(false);
   const pendingOpenRef = useRef<null | { type: BottomSheetType }>(null);
 
-  const viewabilityConfig = useRef({
-    itemVisiblePercentThreshold: 50,
-    minimumViewTime: 100,
+  // Direct player control for scroll changes (not initial load)
+  // Direct player control for scroll changes (not initial load)
+  const handleVideoChange = useCallback((newIndex: number) => {
+    if (newIndex === currentVisibleIndexRef.current) return;
+    if (newIndex < 0 || newIndex >= pollDataRef.current.length) return;
+
+    currentVisibleIndexRef.current = newIndex;
+
+    const poll = pollDataRef.current[newIndex];
+    const firstMediaId = poll?.medias?.[0]?.id ?? `${poll?.id}_0`;
+    setCurrentPlaying(firstMediaId);
+  }, [setCurrentPlaying]);
+
+  // onViewableItemsChanged - SKIP during initial render, only for scroll
+  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: any[] }) => {
+    // Skip until initial video is set
+    if (!hasInitializedRef.current) return;
+
+    if (viewableItems && viewableItems.length > 0) {
+      const visibleItem = viewableItems[0];
+      if (visibleItem && typeof visibleItem.index === 'number') {
+        handleVideoChange(visibleItem.index);
+      }
+    }
   }).current;
 
-  const onViewableItemsChanged = useCallback(
-    ({ viewableItems }: { viewableItems: ViewToken[] }) => {
-      setVisibleItemIds(viewableItems.map((item) => item.item.id));
-    },
-    []
-  );
+  // Viewability config: Trigger when item is 60% visible
+  const viewabilityConfig = useRef({
+    itemVisiblePercentThreshold: 60,
+    waitForInteraction: false,
+    minimumViewTime: 0,
+  }).current;
+
+  // Initial load - play first video (index 0) immediately when data is available
+  // Initial load - play first video (index 0) immediately when data is available
+  useEffect(() => {
+    if (pollData.length > 0 && isReallyActive && !hasInitializedRef.current) {
+      const firstPoll = pollData[0];
+      if (firstPoll) {
+        const firstMediaId = firstPoll.medias?.[0]?.id ?? `${firstPoll.id}_0`;
+        currentVisibleIndexRef.current = 0;
+        setCurrentPlaying(firstMediaId);
+        // Enable onViewableItemsChanged after initial video is set
+        hasInitializedRef.current = true;
+      }
+    }
+  }, [pollData.length, isReallyActive, setCurrentPlaying]);
+
+  // Handle tab active changes - pause when leaving
+  useEffect(() => {
+    if (!isReallyActive) {
+      // Tab lost focus - pause all videos and reset initialization flag
+      pauseAll();
+      hasInitializedRef.current = false;
+    }
+  }, [isReallyActive, pauseAll]);
 
   const openBottomSheet = useCallback((
     pollItem: Poll,
@@ -137,18 +190,17 @@ const TabContent = ({ type, isActive }: { type: "daily" | "weekly" | "monthly"; 
     ({ item, index }: { item: Poll, index: number }) => {
       return (
         <PollItem
-          visibleItemIds={visibleItemIds}
           item={item as any}
           isVoteRequired={false}
           openBottomSheet={openBottomSheet}
           resultGender={genderTypes}
           rank={index + 1}
-          isTabActive={isActive}
+          isTabActive={isReallyActive}
           colors={colors}
         />
       );
     },
-    [visibleItemIds, openBottomSheet, isActive, colors]
+    [openBottomSheet, isReallyActive, colors]
   );
 
   const onSheetDismiss = () => {
@@ -172,7 +224,7 @@ const TabContent = ({ type, isActive }: { type: "daily" | "weekly" | "monthly"; 
 
   if (isLoading) {
     return (
-      <View style={[styles.container, styles.loadingContainer, { backgroundColor }]}>
+      <View style={[localStyles.container, localStyles.loadingContainer, { backgroundColor }]}>
         <ActivityIndicator size="large" color={textColor} />
       </View>
     );
@@ -180,8 +232,8 @@ const TabContent = ({ type, isActive }: { type: "daily" | "weekly" | "monthly"; 
 
   if (error) {
     return (
-      <View style={[styles.container, styles.loadingContainer, { backgroundColor }]}>
-        <Text style={[styles.errorText, { color: textColor }]}>
+      <View style={[localStyles.container, localStyles.loadingContainer, { backgroundColor }]}>
+        <Text style={[localStyles.errorText, { color: textColor }]}>
           {t("common.errorLoading")}
         </Text>
       </View>
@@ -189,32 +241,33 @@ const TabContent = ({ type, isActive }: { type: "daily" | "weekly" | "monthly"; 
   }
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
+    <View style={[localStyles.container, { backgroundColor }]}>
 
-      <AnimatedFlashList
+      <FlashList
+        onViewableItemsChanged={onViewableItemsChanged}
+        viewabilityConfig={viewabilityConfig}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         data={pollData}
-        ListHeaderComponent={<View style={styles.timer}>
-          <Text style={[styles.timerText, { color: textColor }]}>
+        ListHeaderComponent={<View style={localStyles.timer}>
+          <Text style={[localStyles.timerText, { color: textColor }]}>
             {t("leaderboard.remainingTime")}: {formatTimeRemaining(remainingTime, t)}
           </Text>
         </View>}
         ListEmptyComponent={
-          <View style={styles.emptyContainer}>
-            <Text style={[styles.emptyText, { color: textColor, textAlign: 'center' }]}>
+          <View style={localStyles.emptyContainer}>
+            <Text style={[localStyles.emptyText, { color: textColor, textAlign: 'center' }]}>
               {t("leaderboard.minimumVotesNotReached")}
             </Text>
           </View>
         }
         renderItem={renderPollItem}
-        keyExtractor={(item) => item.id.toString()}
+        keyExtractor={(item) => item.medias?.[0]?.id ?? item.id.toString()}
         disableScrollViewPanResponder={true}
-        onViewableItemsChanged={onViewableItemsChanged}
-        viewabilityConfig={viewabilityConfig}
-        // @ts-ignore
-        estimatedItemSize={400}
-        drawDistance={400}
+        // @ts-ignore - FlashList specific prop
+        estimatedItemSize={ESTIMATED_ITEM_HEIGHT}
+        drawDistance={2500}
+        removeClippedSubviews={false}
         estimatedListSize={{
           height: SCREEN_HEIGHT,
           width: SCREEN_WIDTH
@@ -223,7 +276,7 @@ const TabContent = ({ type, isActive }: { type: "daily" | "weekly" | "monthly"; 
 
       <CustomBottomSheet
         ref={bottomSheetModalRef}
-        containerStyle={styles.contentContainer}
+        containerStyle={localStyles.contentContainer}
         onDismiss={onSheetDismiss}
       >
         <PollsBottomSheetContent
@@ -236,11 +289,20 @@ const TabContent = ({ type, isActive }: { type: "daily" | "weekly" | "monthly"; 
       </CustomBottomSheet>
     </View>
   );
+}
+
+// Wrap with VideoPlayerRegistryProvider
+const TabContent = ({ type, isActive }: { type: "daily" | "weekly" | "monthly"; isActive: boolean }) => {
+  return (
+    <VideoPlayerRefsProvider>
+      <TabContentInner type={type} isActive={isActive} />
+    </VideoPlayerRefsProvider>
+  );
 };
 
 export default TabContent;
 
-export const styles = StyleSheet.create({
+const localStyles = StyleSheet.create({
   container: {
     flex: 1,
   },
@@ -281,3 +343,6 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 40,
   },
 });
+
+// Re-export styles for backward compatibility
+export const styles = localStyles;

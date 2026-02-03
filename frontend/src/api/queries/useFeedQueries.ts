@@ -11,6 +11,7 @@ import { useMemo } from 'react';
 // Transform feed item to frontend Poll type
 export const transformFeedItemToPoll = (item: FeedItem): Poll => {
     const medias = item.media.map(m => ({
+        id: m.id, // Unique media ID for video player control
         uri: m.url,
         type: m.type.toLowerCase() as 'image' | 'video',
         userId: m.userId || undefined,

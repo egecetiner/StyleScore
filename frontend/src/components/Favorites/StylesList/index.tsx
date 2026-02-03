@@ -1,7 +1,7 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { useWindowDimensions } from "react-native";
-import { TabView, SceneMap } from "react-native-tab-view";
+import { TabView, SceneRendererProps, NavigationState, Route } from "react-native-tab-view";
 import TabContent from "./TabContent";
 import FavTabBar from "../FavTabBar";
 import { useTranslation } from "react-i18next";
@@ -18,10 +18,18 @@ const StylesList = () => {
         { key: "monthly", title: t("common.monthly") },
     ], [t]);
 
-    // eslint-disable-next-line react/display-name
-    const renderTab = (type: "daily" | "weekly" | "monthly", tabIndex: number) => () => (
-        <TabContent type={type} isActive={index === tabIndex} />
-    );
+    // Custom renderScene that completely unmounts inactive tabs
+    // This fixes video playback issues where multiple tabs have active videos
+    const renderScene = useCallback(({ route }: SceneRendererProps & { route: Route }) => {
+        const tabIndex = routes.findIndex(r => r.key === route.key);
+
+        // Only render the active tab - others are completely unmounted
+        if (tabIndex !== index) {
+            return null;
+        }
+
+        return <TabContent type={route.key as "daily" | "weekly" | "monthly"} isActive={true} />;
+    }, [index, routes]);
 
     return (
         <TabView
@@ -30,11 +38,7 @@ const StylesList = () => {
             swipeEnabled={false}
             removeClippedSubviews
             navigationState={{ index, routes }}
-            renderScene={SceneMap({
-                daily: renderTab("daily", 0),
-                weekly: renderTab("weekly", 1),
-                monthly: renderTab("monthly", 2),
-            })}
+            renderScene={renderScene}
             onIndexChange={setIndex}
             initialLayout={{ width: layout.width }}
 

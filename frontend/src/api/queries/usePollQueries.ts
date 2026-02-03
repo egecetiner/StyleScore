@@ -17,6 +17,7 @@ import { Poll, PollType } from '@/utils/types';
 // Transform API response to frontend Poll type
 export const transformPollResponse = (poll: PollResponse): Poll => {
     const medias = poll.media.map(m => ({
+        id: m.id, // Unique media ID for video player control
         uri: m.url,
         type: m.type.toLowerCase() as 'image' | 'video',
         userId: m.userId || undefined,

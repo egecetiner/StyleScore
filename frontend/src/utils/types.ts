@@ -93,6 +93,7 @@ export interface CommentItem {
 }
 
 export interface MediaItemType {
+  id?: string; // Unique media ID from backend for video player control
   uri: string;
   type: "image" | "video";
   userId?: string | number
@@ -166,7 +167,8 @@ export type MediaContainerProps = {
   isVisible?: boolean;
   selectMedia?: (selectedMedia: MediaItemType) => void;
   orderIndex?: number;
-  rateMedias?: any[]
+  rateMedias?: any[];
+  pollId?: string | number; // For video registry matching
 };
 
 export interface MediaItemProps {
@@ -359,7 +361,7 @@ export interface FilterContentProps {
 }
 export interface PollItemProps {
   item: any;
-  visibleItemIds: (string | number)[];
+  visibleItemIds?: (string | number)[];
   isVoteRequired?: boolean;
   openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
   resultGender: Genders[];

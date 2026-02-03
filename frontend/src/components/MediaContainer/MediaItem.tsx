@@ -17,7 +17,8 @@ function MediaItem({
   itemIndex,
   isVisible,
   isStop,
-}: MediaItemProps) {
+  videoId, // Poll/item ID for video registry
+}: MediaItemProps & { videoId?: string | number }) {
   const { t } = useTranslation();
   const textColor = useThemeColor("text");
   const competitionLayoutColor = useThemeColor("progressBarBackground");
@@ -54,6 +55,7 @@ function MediaItem({
         currentIndex={currentIndex}
         itemIndex={itemIndex}
         isVisible={isVisible}
+        videoId={media.id ?? videoId}
       />
     );
   }

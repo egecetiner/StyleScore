@@ -1,0 +1,181 @@
+import React, { createContext, useContext, useRef, useCallback, useMemo } from 'react';
+import type { VideoPlayer } from 'expo-video';
+
+/**
+ * TikTok-Level Video Player Control
+ * 
+ * Architecture:
+ * - Parent stores all player refs
+ * - Scroll handler directly calls play()/pause() on refs
+ * - ZERO setState = ZERO re-renders = 60 FPS
+ */
+
+interface VideoPlayerRefsType {
+    // Store player reference
+    registerPlayer: (id: string | number, player: VideoPlayer) => void;
+    // Remove player reference
+    unregisterPlayer: (id: string | number) => void;
+    // Direct play/pause control - NO setState
+    playVideo: (id: string | number) => void;
+    pauseVideo: (id: string | number) => void;
+    pauseAll: () => void;
+    // Get current playing video ID
+    getCurrentPlayingId: () => string | number | null;
+    // Set current playing ID and control playback
+    setCurrentPlaying: (id: string | number | null) => void;
+    // Register carousel index for a poll (for correct media selection on vertical scroll)
+    setCarouselIndex: (pollFirstMediaId: string | number, currentIndex: number, mediaIds: (string | number)[]) => void;
+    // Get the active media ID for a poll based on its carousel index
+    getActiveMediaForPoll: (pollFirstMediaId: string | number) => string | number | null;
+}
+
+const VideoPlayerRefsContext = createContext<VideoPlayerRefsType | null>(null);
+
+export const VideoPlayerRefsProvider = ({ children }: { children: React.ReactNode }) => {
+    // Store all player references - NO STATE
+    const playersRef = useRef<Map<string | number, VideoPlayer>>(new Map());
+    // Track current playing video - NO STATE
+    const currentPlayingIdRef = useRef<string | number | null>(null);
+    // Track carousel state for each poll: pollFirstMediaId -> { currentIndex, mediaIds }
+    const carouselStateRef = useRef<Map<string | number, { currentIndex: number; mediaIds: (string | number)[] }>>(new Map());
+    // Track if playback is paused globally (e.g., tab lost focus)
+    const isPausedRef = useRef<boolean>(false);
+
+    const registerPlayer = useCallback((id: string | number, player: VideoPlayer) => {
+        playersRef.current.set(id, player);
+
+        // If this is the current playing video AND we're not globally paused, start it
+        if (currentPlayingIdRef.current === id && !isPausedRef.current) {
+            try {
+                player.play();
+            } catch (e) {
+                // Player initialization error
+            }
+        }
+    }, []);
+
+    const unregisterPlayer = useCallback((id: string | number) => {
+        playersRef.current.delete(id);
+    }, []);
+
+    // Direct play - NO setState, NO re-render
+    const playVideo = useCallback((id: string | number) => {
+        const player = playersRef.current.get(id);
+        if (player) {
+            try {
+                player.play();
+            } catch (e) {
+                // Player error
+            }
+        }
+    }, []);
+
+    // Direct pause - NO setState, NO re-render
+    const pauseVideo = useCallback((id: string | number) => {
+        const player = playersRef.current.get(id);
+        if (player) {
+            try {
+                player.pause();
+            } catch (e) {
+                // Player might be released
+            }
+        }
+    }, []);
+
+    // Pause all videos
+    const pauseAll = useCallback(() => {
+        isPausedRef.current = true; // Set global pause flag
+        playersRef.current.forEach((player) => {
+            try {
+                player.pause();
+            } catch (e) {
+                // Player might be released
+            }
+        });
+        // Don't reset currentPlayingIdRef - allows resuming on tab return
+    }, []);
+
+    const getCurrentPlayingId = useCallback(() => {
+        return currentPlayingIdRef.current;
+    }, []);
+
+    // Main control function - called from scroll handler
+    const setCurrentPlaying = useCallback((newId: string | number | null) => {
+        const previousId = currentPlayingIdRef.current;
+
+        // Clear the global pause flag when explicitly setting a video to play
+        isPausedRef.current = false;
+
+        // Skip if same video
+        if (previousId === newId) return;
+
+        // Pause previous video
+        if (previousId !== null) {
+            const previousPlayer = playersRef.current.get(previousId);
+            if (previousPlayer) {
+                try {
+                    previousPlayer.pause();
+                } catch (e) {
+                    // Player might be released
+                }
+            }
+        }
+
+        // Play new video
+        if (newId !== null) {
+            const newPlayer = playersRef.current.get(newId);
+            if (newPlayer) {
+                try {
+                    newPlayer.play();
+                } catch (e) {
+                    // Player might not be ready
+                }
+            }
+        }
+
+        // Update ref (NOT state - no re-render!)
+        currentPlayingIdRef.current = newId;
+    }, []);
+
+    // Register carousel state for a poll - called when carousel index changes
+    const setCarouselIndex = useCallback((pollFirstMediaId: string | number, currentIndex: number, mediaIds: (string | number)[]) => {
+        carouselStateRef.current.set(pollFirstMediaId, { currentIndex, mediaIds });
+    }, []);
+
+    // Get the active media ID for a poll based on its carousel index
+    const getActiveMediaForPoll = useCallback((pollFirstMediaId: string | number): string | number | null => {
+        const state = carouselStateRef.current.get(pollFirstMediaId);
+        if (!state) return pollFirstMediaId; // Default to first media if no carousel state
+        return state.mediaIds[state.currentIndex] ?? pollFirstMediaId;
+    }, []);
+
+    const value = useMemo(() => ({
+        registerPlayer,
+        unregisterPlayer,
+        playVideo,
+        pauseVideo,
+        pauseAll,
+        getCurrentPlayingId,
+        setCurrentPlaying,
+        setCarouselIndex,
+        getActiveMediaForPoll,
+    }), [registerPlayer, unregisterPlayer, playVideo, pauseVideo, pauseAll, getCurrentPlayingId, setCurrentPlaying, setCarouselIndex, getActiveMediaForPoll]);
+
+    return (
+        <VideoPlayerRefsContext.Provider value={value}>
+            {children}
+        </VideoPlayerRefsContext.Provider>
+    );
+};
+
+export const useVideoPlayerRefs = () => {
+    const context = useContext(VideoPlayerRefsContext);
+    if (!context) {
+        throw new Error('useVideoPlayerRefs must be used within VideoPlayerRefsProvider');
+    }
+    return context;
+};
+
+export const useVideoPlayerRefsOptional = () => {
+    return useContext(VideoPlayerRefsContext);
+};

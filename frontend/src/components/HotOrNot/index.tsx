@@ -406,7 +406,7 @@ const HotOrNot = memo(
             openPollSettings(posthog, openBottomSheet, item, isVoted)
           }
         />
-        <MediaContainer isVisible={isVisible} medias={item.medias} />
+        <MediaContainer isVisible={isVisible} medias={item.medias} pollId={item.id} />
         {showPointsAnimation && (
           <StylistPointsAnimation
             points={pointsEarned}

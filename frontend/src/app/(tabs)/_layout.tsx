@@ -54,8 +54,6 @@ export default function TabLayout() {
     tabBarStyle,
     tabBarShowLabel: false,
     lazy: true,          // ekran açılana kadar yükleme
-    unmountOnBlur: true, // eski ekranı unmount et
-    freezeOnBlur: true,
   };
 
   return (

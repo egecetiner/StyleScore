@@ -87,7 +87,8 @@ export default function AddContentComponent() {
       mediaTypes: ["images", "videos"],
       allowsEditing: true,
       aspect: [1, 1],
-      quality: 1,
+      quality: 1, // affects images only
+      videoExportPreset: ImagePicker.VideoExportPreset.H264_1280x720, // Forces new file creation + compression
     });
 
     if (result.canceled) return;

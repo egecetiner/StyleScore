@@ -3,13 +3,12 @@ import {
   Animated,
   RefreshControl,
   View,
-  ViewToken,
   Platform,
   Dimensions,
   ActivityIndicator,
   Text,
 } from "react-native";
-import { AnimatedFlashList } from "@shopify/flash-list";
+import { FlashList } from "@shopify/flash-list";
 import ProgressBar from "@/components/ProgressBar";
 
 import { BottomSheetType, Poll } from "@/utils/types";
@@ -27,11 +26,14 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import StickyProgressLine from "@/components/ProgressBar/StickyProgressLine";
 import { useDiscoverFeed, getAllFeedItemsFromInfiniteData, useRefreshFeed } from "@/api/queries/useFeedQueries";
 import { useTranslation } from "react-i18next";
+import { VideoPlayerRefsProvider, useVideoPlayerRefs } from "@/context/VideoVisibilityContext";
+import { useIsFocused } from "@react-navigation/native";
 
 const HEADER_HEIGHT = 45;
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
+const ESTIMATED_ITEM_HEIGHT = 600;
 
-export default function PollsComponent() {
+function PollsComponentInner() {
   const { t } = useTranslation();
   const pathname = usePathname();
   const { flatListRef } = useAppContext();
@@ -39,36 +41,35 @@ export default function PollsComponent() {
   const borderColor = useThemeColor("borderColor");
   const text = useThemeColor("text");
   const insets = useSafeAreaInsets();
+  const { setCurrentPlaying, getActiveMediaForPoll, getCurrentPlayingId, playVideo, pauseAll } = useVideoPlayerRefs();
+  const isFocused = useIsFocused();
 
   const colors = useMemo(() => ({
     borderColor,
     text
   }), [borderColor, text]);
 
-  // Filters state - must be declared before useDiscoverFeed
   const [filters, setFilters] = useState({
     pollTypes: pollTypes,
     pollGender: genderTypes,
     resultGender: genderTypes,
   });
 
-  // Backend data fetching with infinite scroll
-  // pollTypes and pollGender filters trigger new API requests
-  // resultGender is used locally for vote display (no API request)
   const {
     data,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
     isLoading,
-    refetch,
-    isRefetching,
   } = useDiscoverFeed(filters.pollTypes, filters.pollGender);
 
-  // Transform backend data to Poll[] format
+  // Use real API data
   const feedData = useMemo(() => getAllFeedItemsFromInfiniteData(data), [data]);
 
-  // Proper refresh hook that resets to first page
+  // Store feedData in ref for worklet access
+  const feedDataRef = useRef<Poll[]>([]);
+  feedDataRef.current = feedData;
+
   const resetFeed = useRefreshFeed();
   const [isManualRefreshing, setIsManualRefreshing] = useState(false);
 
@@ -78,20 +79,16 @@ export default function PollsComponent() {
     setIsManualRefreshing(false);
   }, [resetFeed]);
 
-  // Track filter loading state to show loading indicator during filter fetch
   const [isFilterLoading, setIsFilterLoading] = useState(false);
   const filterLoadingStartTimeRef = useRef<number>(0);
-  const MIN_LOADING_DURATION = 200; // Minimum loading display time in ms
+  const MIN_LOADING_DURATION = 200;
 
-  // When filter loading ends (new data arrives), reset scroll position
   useEffect(() => {
     if (isFilterLoading && !isLoading) {
-      // Calculate remaining time to meet minimum loading duration
       const elapsedTime = Date.now() - filterLoadingStartTimeRef.current;
       const remainingTime = Math.max(0, MIN_LOADING_DURATION - elapsedTime);
 
       setTimeout(() => {
-        // Data has loaded, reset scroll position
         flatListRef.current?.scrollToOffset({
           offset: 0,
           animated: false,
@@ -101,8 +98,6 @@ export default function PollsComponent() {
     }
   }, [isLoading, isFilterLoading, flatListRef]);
 
-  const [visibleItemIds, setVisibleItemIds] = useState<(string | number)[]>([]);
-  const visibleItemIdsRef = useRef<(string | number)[]>([]);
   const [bottomSheetType, setBottomSheetType] = useState<BottomSheetType | "">("");
   const [bottomSheetPollItem, setBottomSheetPollItem] = useState<Poll | undefined>(undefined);
   const [bottomSheetPollItemIsVoted, setBottomSheetPollItemIsVoted] = useState(false);
@@ -111,7 +106,15 @@ export default function PollsComponent() {
   const isSheetOpenRef = useRef(false);
   const pendingOpenRef = useRef<null | { type: BottomSheetType }>(null);
 
+  // Animated scroll value for header animations (RN Animated)
   const scrollY = useRef(new Animated.Value(0)).current;
+
+  // Ref to track current visible video index (no state = no re-render)
+  const currentVisibleIndexRef = useRef<number>(0);
+
+  // NOTE: unmountOnBlur: true in tab layout handles component lifecycle
+  // When tab changes, component unmounts (videos stop), when coming back it remounts
+  // Initial video is started by the "Set first video as active on initial load" effect below
 
   const SCROLL_UP_THRESHOLD = 300;
   const clampedScrollY = useMemo(
@@ -160,19 +163,49 @@ export default function PollsComponent() {
     [scrollY, PROGRESS_BAR_SCROLL_THRESHOLD]
   );
 
-  const viewabilityConfig = useRef({
-    itemVisiblePercentThreshold: 50,
-    minimumViewTime: 100,
+  // TIKTOK-LEVEL: Direct player control, called from UI thread via runOnJS
+  // Uses getActiveMediaForPoll to get the correct carousel media (not always first)
+  const handleVideoChange = useCallback((newIndex: number) => {
+    if (newIndex === currentVisibleIndexRef.current) return;
+    if (newIndex < 0 || newIndex >= feedDataRef.current.length) return;
+
+    currentVisibleIndexRef.current = newIndex;
+    
+    const poll = feedDataRef.current[newIndex];
+    const firstMedia = poll?.medias?.[0];
+    const firstMediaId = firstMedia?.id ?? poll?.id ?? null;
+    
+    // Get the active media for this poll (respects carousel index)
+    const activeMediaId = firstMediaId ? getActiveMediaForPoll(firstMediaId) : firstMediaId;
+    setCurrentPlaying(activeMediaId);
+  }, [setCurrentPlaying, getActiveMediaForPoll]);
+
+  // TIKTOK-LEVEL: Direct player control via ViewableItemsChanged
+  // Using native viewability guarantees accurate index tracking regardless of item height or offset
+  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: any[] }) => {
+    if (viewableItems && viewableItems.length > 0) {
+      // Find the item closest to being fully visible (or just take the first viewable one if paging)
+      // Since we want strict focus, taking the first viewable item with >50% visibility is safest.
+      const visibleItem = viewableItems[0];
+      if (visibleItem && typeof visibleItem.index === 'number') {
+        handleVideoChange(visibleItem.index);
+      }
+    }
   }).current;
 
-  const onViewableItemsChanged = useCallback(
-    ({ viewableItems }: { viewableItems: ViewToken[] }) => {
-      const newVisibleIds = viewableItems.map((item) => item.item.id);
-      visibleItemIdsRef.current = newVisibleIds;
-      setVisibleItemIds(newVisibleIds);
-    },
-    []
-  );
+  // Viewability config: Trigger when item is 60% visible
+  const viewabilityConfig = useRef({
+    itemVisiblePercentThreshold: 60,
+    waitForInteraction: false,
+    minimumViewTime: 0,
+  }).current;
+
+  // Animation handler only - Video control moved to onViewableItemsChanged
+  const handleScroll = useCallback((event: any) => {
+    const offsetY = event.nativeEvent.contentOffset.y;
+    // Update RN Animated value for header animations
+    scrollY.setValue(offsetY);
+  }, [scrollY]);
 
   const openBottomSheet = useCallback((
     pollItem: Poll,
@@ -196,7 +229,6 @@ export default function PollsComponent() {
     ({ item }: { item: Poll }) => {
       return (
         <PollItem
-          visibleItemIds={visibleItemIdsRef.current}
           item={item}
           isVoteRequired={true}
           openBottomSheet={openBottomSheet}
@@ -209,12 +241,6 @@ export default function PollsComponent() {
     [openBottomSheet, filters.resultGender, colors]
   );
 
-  const onScroll = Animated.event(
-    [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-    { useNativeDriver: true }
-  );
-
-  // Load more when reaching end
   const onEndReached = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
@@ -252,26 +278,21 @@ export default function PollsComponent() {
     bottomSheetModalRef.current?.dismiss();
   }, []);
 
-  // Handle poll update from settings (e.g., goProfileAllowed toggle)
   const handlePollUpdate = useCallback((updatedPoll: Poll) => {
     setBottomSheetPollItem(updatedPoll);
   }, []);
 
-  // Handle filter change: normalize empty arrays to full arrays and scroll to top
   const handleFilterChange = useCallback((newFilters: typeof filters) => {
-    // Normalize empty arrays to "all" (empty means all selected in backend, so UI should match)
     const normalizedFilters = {
       pollTypes: newFilters.pollTypes.length === 0 ? pollTypes : newFilters.pollTypes,
       pollGender: newFilters.pollGender.length === 0 ? genderTypes : newFilters.pollGender,
       resultGender: newFilters.resultGender.length === 0 ? genderTypes : newFilters.resultGender,
     };
 
-    // Check if pollTypes or pollGender changed (triggers new API request)
     const pollTypesChanged = JSON.stringify(normalizedFilters.pollTypes) !== JSON.stringify(filters.pollTypes);
     const pollGenderChanged = JSON.stringify(normalizedFilters.pollGender) !== JSON.stringify(filters.pollGender);
 
     if (pollTypesChanged || pollGenderChanged) {
-      // Set filter loading state to show loading indicator
       filterLoadingStartTimeRef.current = Date.now();
       setIsFilterLoading(true);
     }
@@ -279,7 +300,6 @@ export default function PollsComponent() {
     setFilters(normalizedFilters);
   }, [filters.pollTypes, filters.pollGender]);
 
-  // Footer component for loading indicator
   const ListFooterComponent = useCallback(() => {
     if (!isFetchingNextPage) return null;
     return (
@@ -288,6 +308,52 @@ export default function PollsComponent() {
       </View>
     );
   }, [isFetchingNextPage, text]);
+
+  // Handle tab focus changes and initial load - pause when leaving, play when returning
+  useEffect(() => {
+    console.log('[Polls] Tab focus changed:', isFocused, 'feedData length:', feedDataRef.current.length);
+    if (isFocused) {
+      // Tab gained focus - resume current video
+      if (feedDataRef.current.length > 0) {
+        // Small delay to ensure players are registered after remount
+        const timer = setTimeout(() => {
+          const visibleIndex = currentVisibleIndexRef.current;
+          const poll = feedDataRef.current[visibleIndex];
+          if (poll) {
+            const firstMediaId = poll.medias?.[0]?.id ?? poll.id;
+            const activeMediaId = getActiveMediaForPoll(firstMediaId);
+            console.log('[Polls] Setting current playing to:', activeMediaId);
+            setCurrentPlaying(activeMediaId);
+          }
+        }, 150);
+        return () => clearTimeout(timer);
+      }
+    } else {
+      // Tab lost focus - pause all videos
+      console.log('[Polls] Tab lost focus, calling pauseAll');
+      pauseAll();
+    }
+  }, [isFocused, pauseAll, getActiveMediaForPoll, setCurrentPlaying]);
+
+  // Set first video as active on initial data load
+  useEffect(() => {
+    if (feedData.length > 0 && isFocused) {
+      // Check if no video is currently playing - this means it's initial load
+      const currentPlayingId = getCurrentPlayingId();
+      if (currentPlayingId === null) {
+        const firstPoll = feedData[0];
+        if (firstPoll) {
+          const firstMediaId = firstPoll.medias?.[0]?.id ?? firstPoll.id;
+          console.log('[Polls] Initial load - setting first video as active:', firstMediaId);
+          // Small delay to ensure player is registered
+          const timer = setTimeout(() => {
+            setCurrentPlaying(firstMediaId);
+          }, 200);
+          return () => clearTimeout(timer);
+        }
+      }
+    }
+  }, [feedData.length, isFocused, getCurrentPlayingId, setCurrentPlaying]);
 
   return (
     <View style={[styles.container, { backgroundColor }]}>
@@ -312,33 +378,35 @@ export default function PollsComponent() {
           <ActivityIndicator style={{ transform: [{ scale: 1.5 }] }} size="small" color={text} />
         </View>
       )}
-      {/* Show loading indicator during filter fetch */}
       {isFilterLoading ? (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
           <ActivityIndicator size="large" color={text} />
         </View>
       ) : (
-        <AnimatedFlashList
+        <FlashList
           ref={flatListRef}
-          onScroll={onScroll}
+          onScroll={handleScroll}
+          onViewableItemsChanged={onViewableItemsChanged}
+          viewabilityConfig={viewabilityConfig}
           scrollEventThrottle={16}
           ListHeaderComponent={<ProgressBar />}
           ListFooterComponent={ListFooterComponent}
           showsVerticalScrollIndicator={false}
           data={feedData}
           renderItem={renderPollItem}
-          keyExtractor={(item) => item.id.toString()}
-          onViewableItemsChanged={onViewableItemsChanged}
-          viewabilityConfig={viewabilityConfig}
-          extraData={visibleItemIds}
+          keyExtractor={(item) => item.medias?.[0]?.id ?? item.id.toString()}
           contentContainerStyle={styles.listStyle}
           // @ts-ignore - FlashList specific prop
-          estimatedItemSize={400}
-          drawDistance={2500} // Memory optimization: Keep more items rendered
+          estimatedItemSize={ESTIMATED_ITEM_HEIGHT}
+          drawDistance={2500}
           estimatedListSize={{
             height: SCREEN_HEIGHT,
             width: SCREEN_WIDTH
           }}
+           removeClippedSubviews={Platform.OS === 'android'}
+          maxToRenderPerBatch={1}
+          windowSize={3}
+          initialNumToRender={2}
           onEndReached={onEndReached}
           onEndReachedThreshold={0.5}
           ListEmptyComponent={
@@ -374,5 +442,14 @@ export default function PollsComponent() {
         />
       </CustomBottomSheet>
     </View>
+  );
+}
+
+// Wrap with VideoPlayerRefsProvider
+export default function PollsComponent() {
+  return (
+    <VideoPlayerRefsProvider>
+      <PollsComponentInner />
+    </VideoPlayerRefsProvider>
   );
 }

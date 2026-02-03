@@ -133,7 +133,7 @@ export default function GridPoll({ onItemPress, onPollsLoaded, refreshTrigger, u
             <FlashList
                 showsVerticalScrollIndicator={false}
                 data={fetchedPollData}
-                keyExtractor={(item) => item.id.toString()}
+                keyExtractor={(item) => item.medias?.[0]?.id ?? item.id.toString()}
                 renderItem={renderGridItem}
                 numColumns={3}
                 // @ts-ignore

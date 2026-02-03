@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useMemo, memo } from "react";
+import { useState, useCallback, useRef, useMemo, memo, useEffect } from "react";
 import {
   View,
   Text,
@@ -13,6 +13,7 @@ import MediaItem from "./MediaItem";
 import { styles } from "./MediaContainer.styles";
 import { MediaContainerProps } from "@/utils/types";
 import { useTranslation } from "react-i18next";
+import { useVideoPlayerRefsOptional } from "@/context/VideoVisibilityContext";
 
 function MediaContainer({
   medias,
@@ -24,16 +25,51 @@ function MediaContainer({
   selectMedia,
   orderIndex,
   rateMedias,
+  pollId,
 }: MediaContainerProps) {
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const [currentIndex, setCurrentIndex] = useState(0);
   const scrollViewRef = useRef<ScrollView>(null);
+  const playerRefs = useVideoPlayerRefsOptional();
 
+  // Get all media IDs for this poll - generate fallback IDs if not present
+  const mediaIds = useMemo(() =>
+    medias.map((m, index) => m.id ?? `${pollId}_${index}`) as (string | number)[],
+    [medias, pollId]
+  );
+  const firstMediaId = mediaIds[0];
+
+  // Register initial carousel state and update on index change
+  // This allows parent (Polls/index.tsx) to know which media to play
+  useEffect(() => {
+    if (playerRefs && firstMediaId && mediaIds.length > 0) {
+      playerRefs.setCarouselIndex(firstMediaId, currentIndex, mediaIds);
+    }
+  }, [playerRefs, firstMediaId, currentIndex, mediaIds]);
+
+  // Handle horizontal carousel scroll
+  // Updates local state and global context with the active media id
+  // IMPORTANT: Only update if index actually changed (avoid initial render triggering this)
+  // Handle horizontal carousel scroll
+  // Updates local state and global context with the active media id
+  // IMPORTANT: Only update if index actually changed (avoid initial render triggering this)
   const handleMomentumScrollEnd = useCallback((event: any) => {
     const newIndex = Math.round(event.nativeEvent.contentOffset.x / width);
+
+    // Only update if index actually changed (skip initial render triggers)
+    if (newIndex === currentIndex) {
+      return;
+    }
+
     setCurrentIndex(newIndex);
-  }, [width]);
+
+    // Update global context with the new active media id
+    const newMedia = medias[newIndex];
+    if (newMedia?.id && playerRefs) {
+      playerRefs.setCurrentPlaying(newMedia.id);
+    }
+  }, [width, medias, playerRefs, pollId, currentIndex]);
 
   const overlayStyle = useMemo(
     () => [styles.overlay, { opacity: overlayOpacity }],
@@ -123,10 +159,11 @@ function MediaContainer({
           currentIndex={currentIndex}
           itemIndex={index}
           isVisible={isVisible}
+          videoId={media.id ?? `${pollId}_${index}`}
         />
       </TouchableOpacity>
     ),
-    [overlayStyle, selectedStars, currentIndex, isVisible, width]
+    [overlayStyle, selectedStars, currentIndex, isVisible, width, pollId]
   );
 
   return (
@@ -191,6 +228,7 @@ function MediaContainer({
             currentIndex={0}
             itemIndex={0}
             isVisible={isVisible}
+            videoId={pollId}
           />
         </TouchableOpacity>
       ) : (
@@ -200,11 +238,12 @@ function MediaContainer({
           pagingEnabled
           showsHorizontalScrollIndicator={false}
           onMomentumScrollEnd={handleMomentumScrollEnd}
-          scrollEventThrottle={16}
+          scrollEventThrottle={32} // Reduced from 16 for better performance
           nestedScrollEnabled={Platform.OS === "android"}
-          removeClippedSubviews={false}
+          removeClippedSubviews={false} // Enable for memory optimization
           style={{ width }}
           contentContainerStyle={{ width: width * medias.length }}
+          decelerationRate="fast" // Faster deceleration for snappier feel
         >
           {medias.map((media, index) => renderMediaItem(media, index))}
         </ScrollView>
@@ -222,7 +261,8 @@ function areEqual(prevProps: MediaContainerProps, nextProps: MediaContainerProps
     prevProps.isVoted === nextProps.isVoted &&
     prevProps.isVisible === nextProps.isVisible &&
     prevProps.orderIndex === nextProps.orderIndex &&
-    prevProps.rateMedias === nextProps.rateMedias
+    prevProps.rateMedias === nextProps.rateMedias &&
+    prevProps.pollId === nextProps.pollId
   );
 }
 
