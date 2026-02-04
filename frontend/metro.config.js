@@ -30,11 +30,12 @@ config.resolver = {
   sourceExts: [...config.resolver.sourceExts, "svg"],
 };
 
-// Cache size limit
+// Cache size limit - tüm metodları implement ediyoruz
 config.cacheStores = [
   {
     get: () => null,
     set: () => { },
+    clear: () => { }, // Eksik olan metod
   }
 ];
 
