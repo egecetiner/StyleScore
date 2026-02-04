@@ -1,23 +1,10 @@
 // Re-export from split contexts for backwards compatibility
 // This file maintains the old API while delegating to new focused contexts
 
-import React, { ReactNode, useMemo } from "react";
-import { VoteProvider, useVoteContext } from "./VoteContext";
-import { FlatListRefProvider, useFlatListRef } from "./FlatListRefContext";
-import { ProfileProvider, useProfileContext } from "./ProfileContext";
-
-// Combined provider that wraps all three contexts
-export const AppProvider = ({ children }: { children: ReactNode }) => {
-  return (
-    <FlatListRefProvider>
-      <VoteProvider>
-        <ProfileProvider>
-          {children}
-        </ProfileProvider>
-      </VoteProvider>
-    </FlatListRefProvider>
-  );
-};
+import React, { useMemo } from "react";
+import { useVoteContext } from "./VoteContext";
+import { useFlatListRef } from "./FlatListRefContext";
+import { useProfileContext } from "./ProfileContext";
 
 // Backwards-compatible hook - DEPRECATED, use specific hooks instead
 export const useAppContext = () => {
@@ -52,5 +39,3 @@ export const useAppContext = () => {
 export { useVoteContext } from "./VoteContext";
 export { useFlatListRef } from "./FlatListRefContext";
 export { useProfileContext } from "./ProfileContext";
-
-AppProvider.displayName = "AppProvider";

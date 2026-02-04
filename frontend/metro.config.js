@@ -7,6 +7,12 @@ const config = getSentryExpoConfig(__dirname);
 config.transformer = {
   ...config.transformer,
   babelTransformerPath: require.resolve("react-native-svg-transformer"),
+  getTransformOptions: async () => ({
+    transform: {
+      experimentalImportSupport: false,
+      inlineRequires: true, // Lazy loading için kritik
+    },
+  }),
 };
 
 config.resolver = {

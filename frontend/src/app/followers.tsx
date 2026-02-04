@@ -1,140 +1,14 @@
-import React, { useEffect } from "react";
-import { View, StyleSheet, Dimensions, ActivityIndicator, Text } from "react-native";
-import { FlashList } from "@shopify/flash-list";
-import { useLocalSearchParams, Stack } from "expo-router";
+import React, { Suspense, lazy } from "react";
+import { LoadingFallback } from "@/components/LoadingFallback";
 
-import { useThemeColor } from "@/hooks/useThemeColor";
-import FollowUserItem from "@/components/Profiles/FollowUserItem";
-import { useFollowers, getAllUsersFromInfiniteData, FollowUser, useInvalidateFollows } from "@/api/queries/useFollowQueries";
-import { useTranslation } from "react-i18next";
-import DetailsHeader from "@/components/Headers/DetailsHeader";
+const FollowersComponent = lazy(() => import("@/components/FollowersComponent"));
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
-
-export default function Followers() {
-    const { t } = useTranslation();
-    const { userId } = useLocalSearchParams<{ userId: string }>();
-
-    const backgroundColor = useThemeColor("background");
-    const textColor = useThemeColor("text");
-    const buttonBg = useThemeColor("buttonDisabledBackground");
-    const followBg = useThemeColor("rateColor");
-
-    const {
-        data,
-        fetchNextPage,
-        hasNextPage,
-        isFetchingNextPage,
-        isLoading,
-        isError,
-    } = useFollowers(userId);
-
-    const followers = getAllUsersFromInfiniteData(data);
-    const { refetchUserProfile } = useInvalidateFollows();
-
-    // Refresh user profile when entering list (handles deleted user scenario)
-    useEffect(() => {
-        if (userId) {
-            refetchUserProfile(userId);
-        }
-    }, [userId]);
-
-    const colors = React.useMemo(() => ({
-        textColor,
-        buttonBg,
-        backgroundColor,
-        followBg
-    }), [textColor, buttonBg, backgroundColor, followBg]);
-
-    const renderItem = React.useCallback(({ item }: { item: FollowUser }) => (
-        <FollowUserItem
-            user={item}
-            showFollowButton={true}
-            colors={colors}
-        />
-    ), [colors]);
-
-    const handleEndReached = () => {
-        if (hasNextPage && !isFetchingNextPage) {
-            fetchNextPage();
-        }
-    };
-
-    const renderFooter = () => {
-        if (!isFetchingNextPage) return null;
-        return (
-            <View style={styles.footer}>
-                <ActivityIndicator size="small" color={textColor} />
-            </View>
-        );
-    };
-
-    if (isLoading) {
-        return (
-            <View style={[styles.container, styles.centered, { backgroundColor }]}>
-                <ActivityIndicator size="large" color={textColor} />
-            </View>
-        );
-    }
-
-    if (isError) {
-        return (
-            <View style={[styles.container, styles.centered, { backgroundColor }]}>
-                <Text style={{ color: textColor }}>{t("error.generic")}</Text>
-            </View>
-        );
-    }
-
-    if (followers.length === 0) {
-        return (
-            <View style={[styles.container, styles.centered, { backgroundColor }]}>
-                <Text style={{ color: textColor, opacity: 0.6 }}>{t("profilePage.noFollowers")}</Text>
-            </View>
-        );
-    }
-
+const Followers = () => {
     return (
-        <View style={[styles.container, { backgroundColor }]}>
-            <Stack.Screen
-                options={{
-                    header: () => <DetailsHeader title={t("detailsFollowers")} />,
-                }}
-            />
-            <FlashList
-                data={followers}
-                keyExtractor={(item) => item.id.toString()}
-                renderItem={renderItem}
-                contentContainerStyle={styles.listContent}
-                estimatedItemSize={70}
-                drawDistance={400}
-                estimatedListSize={{
-                    height: SCREEN_HEIGHT,
-                    width: SCREEN_WIDTH
-                }}
-                onEndReached={handleEndReached}
-                onEndReachedThreshold={0.5}
-                ListFooterComponent={renderFooter}
-            />
-        </View>
+        <Suspense fallback={<LoadingFallback />}>
+            <FollowersComponent />
+        </Suspense>
     );
-}
+};
 
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-    },
-
-    centered: {
-        justifyContent: "center",
-        alignItems: "center",
-    },
-
-    listContent: {
-        paddingVertical: 8,
-    },
-
-    footer: {
-        paddingVertical: 16,
-        alignItems: "center",
-    },
-});
+export default Followers;

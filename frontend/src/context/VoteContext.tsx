@@ -16,10 +16,23 @@ export const VoteProvider = ({ children }: { children: ReactNode }) => {
     const [voteCount, setVoteCount] = useState(() => userData?.votesCount || 0);
 
     // Only sync if userData changes AND voteCount is out of sync (e.g., after login)
+    // We check against the current state value to prevent unnecessary re-renders
     const lastSyncedUserIdRef = React.useRef<string | null>(null);
     useEffect(() => {
-        if (userData && userData.id !== lastSyncedUserIdRef.current) {
+        if (!userData) {
+            // Optional: reset votes on logout? Or keep them?
+            // Current logic keeps them, which is fine as they will be overwritten on login
+            return;
+        }
+
+        // If user changed or if votes count differs significantly (e.g. backend update vs local optimistic)
+        if (userData.id !== lastSyncedUserIdRef.current) {
             lastSyncedUserIdRef.current = userData.id;
+            // Only update if different
+            setVoteCount(prev => prev !== userData.votesCount ? (userData.votesCount || 0) : prev);
+        } else if (userData.votesCount !== undefined && Math.abs((userData.votesCount || 0) - voteCount) > 5) {
+            // Safety sync: if local drifts too much from server (e.g. missed updates), sync it.
+            // But don't sync on every small change to avoid overwriting optimistic updates
             setVoteCount(userData.votesCount || 0);
         }
     }, [userData?.id, userData?.votesCount]);

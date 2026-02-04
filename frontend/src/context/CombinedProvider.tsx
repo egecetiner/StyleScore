@@ -3,7 +3,9 @@ import { ThemeProvider } from "@/context/ThemeContext";
 import { ToastProvider } from "@/context/ToastContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { SocketProvider } from "@/context/SocketContext";
-import { AppProvider } from "@/context/AppContext";
+import { VoteProvider } from "@/context/VoteContext";
+import { FlatListRefProvider } from "@/context/FlatListRefContext";
+import { ProfileProvider } from "@/context/ProfileContext";
 import { useCheckNetwork } from "@/utils/hooks/useCheckNetwork";
 
 // Network checker - only once on mount
@@ -24,9 +26,13 @@ export function CombinedProvider({ children }: { children: React.ReactNode }) {
                 <NetworkChecker />
                 <AuthProvider>
                     <SocketProvider>
-                        <AppProvider>
-                            {children}
-                        </AppProvider>
+                        <FlatListRefProvider>
+                            <VoteProvider>
+                                <ProfileProvider>
+                                    {children}
+                                </ProfileProvider>
+                            </VoteProvider>
+                        </FlatListRefProvider>
                     </SocketProvider>
                 </AuthProvider>
             </ToastProvider>
