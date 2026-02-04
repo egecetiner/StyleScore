@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback, memo } from "react";
+import { useState, useEffect, useMemo, useCallback, memo, useRef } from "react";
 import {
   Animated,
   View,
@@ -16,14 +16,11 @@ import {
   PollType,
 } from "../../utils/types";
 import { styles } from "./HotOrNot.styles";
-import TitleContainer from "@/components/TitleContainer";
-import PollChoice from "./PollChoice";
 import { updatePosition } from "@/utils/scripts/updatePosition";
 import * as Haptics from "expo-haptics";
-import MediaContainer from "@/components/MediaContainer";
 import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 
-import { useAppContext } from "@/context/AppContext";
+import { useVoteContext } from "@/context/AppContext";
 import { useAuthContext } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { castVote } from "@/api/client";
@@ -45,12 +42,16 @@ import { routerPathnames } from "@/utils/constants/routes";
 import { truncateName } from "@/utils/scripts/basicScripts";
 import { usePostHog } from "posthog-react-native";
 
+import TitleContainer from "@/components/TitleContainer";
+import MediaContainer from "@/components/MediaContainer";
+import PollChoice from "./PollChoice";
+
 const { width } = Dimensions.get("window");
+const COMPONENT_WIDTH = width - 32;
 
 const HotOrNot = memo(
   ({
     item,
-    isVisible,
     isVoteRequired,
     openBottomSheet,
     resultGender,
@@ -59,11 +60,10 @@ const HotOrNot = memo(
     isOtherProfile,
   }: HotOrNotProps) => {
     const { borderColor, text } = colors;
-    const componentWidth = useMemo(() => width - 32, []);
     const [isVoted, setIsVoted] = useState(false);
     const [showPointsAnimation, setShowPointsAnimation] = useState(false);
-    const [pointsEarned, setPointsEarned] = useState(0); // State for dynamic points
-    const { incrementVoteCount, decrementVoteCount, voteCount } = useAppContext();
+    const [pointsEarned, setPointsEarned] = useState(0);
+    const { incrementVoteCount, decrementVoteCount, voteCount } = useVoteContext();
     const [localVotes, setLocalVotes] = useState(item.votes);
     const [votedChoice, setVotedChoiceState] = useState<HotOrNotEnums | undefined>(
       item.votedChoice as HotOrNotEnums | undefined
@@ -74,8 +74,19 @@ const HotOrNot = memo(
     const { t } = useTranslation();
     const [voteData, setVoteData] = useState({
       percentages: ["0", "0"],
-      positions: [width - 32, width - 32], // componentWidth initial value
+      positions: [COMPONENT_WIDTH, COMPONENT_WIDTH],
     });
+
+
+    // Stable position anims - use ref to prevent recreation
+    const positionAnimsRef = useRef([
+      new Animated.Value(COMPONENT_WIDTH),
+      new Animated.Value(COMPONENT_WIDTH),
+    ]);
+    const positionAnims = positionAnimsRef.current;
+
+    // Track item ID to detect recycling
+    const prevItemIdRef = useRef(item.id);
 
     useEffect(() => {
       setLocalVotes(item.votes);
@@ -83,19 +94,25 @@ const HotOrNot = memo(
 
     // Reset state when item.id changes (FlashList recycling fix)
     useEffect(() => {
-      // Reset all vote-related state when component is recycled for a different item
-      const isHot = item.votedChoice === 'HOT' || item.votedChoice === HotOrNotEnums.HOT;
-      const isNot = item.votedChoice === 'NOT' || item.votedChoice === HotOrNotEnums.NOT;
+      if (prevItemIdRef.current !== item.id) {
+        prevItemIdRef.current = item.id;
 
-      setIsVoted(!!item.hasVoted && (isHot || isNot));
-      setVotedChoiceState(item.votedChoice as HotOrNotEnums | undefined);
-      setShowPointsAnimation(false);
-      setPointsEarned(0);
-    }, [item.id]);
+        const isHot = item.votedChoice === 'HOT' || item.votedChoice === HotOrNotEnums.HOT;
+        const isNot = item.votedChoice === 'NOT' || item.votedChoice === HotOrNotEnums.NOT;
+
+        setIsVoted(!!item.hasVoted && (isHot || isNot));
+        setVotedChoiceState(item.votedChoice as HotOrNotEnums | undefined);
+        setShowPointsAnimation(false);
+        setPointsEarned(0);
+
+        // Reset position anims
+        positionAnims[0].setValue(COMPONENT_WIDTH);
+        positionAnims[1].setValue(COMPONENT_WIDTH);
+      }
+    }, [item.id, item.hasVoted, item.votedChoice, positionAnims]);
 
     // Sync votedChoice from item when component remounts with cached data
     useEffect(() => {
-      // Only sync if hasVoted is true AND votedChoice is a valid HotOrNot enum
       const isHot = item.votedChoice === 'HOT' || item.votedChoice === HotOrNotEnums.HOT;
       const isNot = item.votedChoice === 'NOT' || item.votedChoice === HotOrNotEnums.NOT;
 
@@ -103,9 +120,7 @@ const HotOrNot = memo(
         setVotedChoiceState(item.votedChoice as HotOrNotEnums);
         setIsVoted(true);
       }
-    }, [item.hasVoted, item.votedChoice, item.id]);
-
-
+    }, [item.hasVoted, item.votedChoice, item.id, votedChoice]);
 
     const getVoteGenderKey = useCallback((): Genders => {
       const gender = userData?.gender?.toLowerCase();
@@ -117,14 +132,6 @@ const HotOrNot = memo(
 
     const posthog = usePostHog();
     const updateVoteCache = useUpdateVoteCache();
-
-    const positionAnims = useMemo(
-      () => [
-        new Animated.Value(componentWidth), // hot
-        new Animated.Value(componentWidth), // not
-      ],
-      [componentWidth]
-    );
 
     useEffect(() => {
       if (!isVoteRequired) {
@@ -138,31 +145,7 @@ const HotOrNot = memo(
       return () => {
         positionAnims.forEach(anim => anim.stopAnimation());
       };
-    }, [voteData.positions, positionAnims]);
-
-    useEffect(() => {
-      // Only set isVoted if hasVoted is true AND votedChoice is a valid HotOrNot enum
-      const isHot = item.votedChoice === 'HOT' || item.votedChoice === HotOrNotEnums.HOT;
-      const isNot = item.votedChoice === 'NOT' || item.votedChoice === HotOrNotEnums.NOT;
-
-      if (item.hasVoted && (isHot || isNot)) {
-        // Daha önce oy verilmişse
-        setIsVoted(true);
-        setVotedChoiceState(item.votedChoice as HotOrNotEnums);
-        calculateVotes(resultGender);
-      } else if (!isVoteRequired) {
-        if (!isOtherProfile) {
-          setIsVoted(true);
-        }
-        // Oy zorunlu değilse - sadece sonuçları göster, isVoted değiştirme
-        // isVoted true yaparsak oylanmış gibi görünür
-        calculateVotes(resultGender);
-      } else if (isVoted) {
-        // Yeni oy verildi
-        calculateVotes(resultGender);
-      }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [item.hasVoted, item.votedChoice, isVoteRequired, resultGender, localVotes, isVoted]);
+    }, [voteData.positions, positionAnims, isVoteRequired]);
 
     const calculateVotes = useCallback(
       (gender: Genders[]) => {
@@ -177,7 +160,7 @@ const HotOrNot = memo(
         if (totalGenderVotes === 0) {
           setVoteData({
             percentages: ["0", "0"],
-            positions: [componentWidth, componentWidth],
+            positions: [COMPONENT_WIDTH, COMPONENT_WIDTH],
           });
           return;
         }
@@ -195,20 +178,35 @@ const HotOrNot = memo(
         setVoteData({
           percentages: totalVotes.map((vote) => (vote * 100).toFixed(0)),
           positions: totalVotes.map(
-            (vote) => componentWidth - componentWidth * vote
+            (vote) => COMPONENT_WIDTH - COMPONENT_WIDTH * vote
           ),
         });
       },
-      [localVotes, componentWidth, resultGender]
+      [localVotes]
     );
 
+    useEffect(() => {
+      const isHot = item.votedChoice === 'HOT' || item.votedChoice === HotOrNotEnums.HOT;
+      const isNot = item.votedChoice === 'NOT' || item.votedChoice === HotOrNotEnums.NOT;
+
+      if (item.hasVoted && (isHot || isNot)) {
+        setIsVoted(true);
+        setVotedChoiceState(item.votedChoice as HotOrNotEnums);
+        calculateVotes(resultGender);
+      } else if (!isVoteRequired) {
+        if (!isOtherProfile) {
+          setIsVoted(true);
+        }
+        calculateVotes(resultGender);
+      } else if (isVoted) {
+        calculateVotes(resultGender);
+      }
+    }, [item.hasVoted, item.votedChoice, isVoteRequired, resultGender, localVotes, isVoted, isOtherProfile, calculateVotes]);
+
     const checkMajorityAndShowAnimation = useCallback((votedType: HotOrNotEnums) => {
-      // We need to simulate the state AFTER our vote is added
-      // Weight is 0 for other_profile votes (they don't count)
       const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
       const genderKey = getVoteGenderKey();
 
-      // Helper to sum votes for selected genders, adding current vote if applicable
       const getSimulatedVotes = (type: 'hot' | 'not') => {
         let baseCount = resultGender.reduce(
           (sum, genderItem) => sum + (localVotes[type][genderItem] ?? 0),
@@ -217,8 +215,6 @@ const HotOrNot = memo(
 
         if ((votedType === HotOrNotEnums.HOT && type === 'hot') ||
           (votedType === HotOrNotEnums.NOT && type === 'not')) {
-          // Add our vote if we are viewing a filter that includes us
-          // Using naive check: if filter includes our gender
           if (resultGender.includes(genderKey) || resultGender.length === 4) {
             return baseCount + voteWeight;
           }
@@ -235,13 +231,11 @@ const HotOrNot = memo(
       const isMajorityHot = hotVotes > notVotes;
       const isMajorityNot = notVotes > hotVotes;
 
-      // Show animation if user voted on the majority choice AND is Home Feed AND total votes >= 10
       if (
         ((votedType === HotOrNotEnums.HOT && isMajorityHot) ||
           (votedType === HotOrNotEnums.NOT && isMajorityNot)) && isHomeFeed && totalGenderVotes >= 10
       ) {
         let points = 2;
-        // Double points if user is on their 10th vote
         if (voteCount === 10) {
           points *= 2;
         }
@@ -250,13 +244,19 @@ const HotOrNot = memo(
       }
     }, [localVotes, resultGender, voteCount, isHomeFeed, isOtherProfile, getVoteGenderKey]);
 
-
+    const handleCommonEvents = useCallback(() => {
+      if (Platform.OS === "ios" && !isVoted) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+      if (!isVoted && !isOtherProfile) {
+        incrementVoteCount();
+      }
+      setIsVoted(true);
+    }, [isVoted, isOtherProfile, incrementVoteCount]);
 
     const handleVoteHot = useCallback(async () => {
-      // Store voted choice in local state
       setVotedChoiceState(HotOrNotEnums.HOT);
 
-      // Optimistic update
       const genderKey = getVoteGenderKey();
       const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
 
@@ -277,38 +277,30 @@ const HotOrNot = memo(
       });
       handleCommonEvents();
 
-      // Update query cache for persistence across remounts
-      // Pass updated votes and isOtherProfile to properly cache the optimistic update
-      updateVoteCache(item.id, HotOrNotEnums.HOT, newVotes, isOtherProfile);
+      updateVoteCache(item.id.toString(), HotOrNotEnums.HOT, newVotes, isOtherProfile);
 
-      // Send vote to backend
       try {
         await castVote({
-          pollId: item.id,
+          pollId: item.id.toString(),
           choice: { choice: 'HOT' },
           source: isOtherProfile ? 'other_profile' : (isHomeFeed ? 'home_feed' : undefined),
         });
       } catch (error) {
         const errorMessage = (error instanceof Error ? error.message : String(error)).toLowerCase();
-        console.log('Vote error:', errorMessage);
         if (errorMessage.includes('not found') || errorMessage.includes('not active')) {
           showToast(t('pollRemoved'), { variant: 'error' });
-          // Remove this poll from feed instead of refreshing entire list
           removePollFromFeed(item.id);
-          // Rollback voteCount since vote failed
           if (!isOtherProfile) {
             decrementVoteCount();
           }
         }
         console.error('Failed to submit HOT vote:', error);
       }
-    }, [checkMajorityAndShowAnimation, getVoteGenderKey, item.id, showToast, t, decrementVoteCount, isOtherProfile]);
+    }, [checkMajorityAndShowAnimation, getVoteGenderKey, item.id, showToast, t, decrementVoteCount, isOtherProfile, localVotes, voteCount, posthog, handleCommonEvents, updateVoteCache, isHomeFeed, removePollFromFeed]);
 
     const handleVoteNot = useCallback(async () => {
-      // Store voted choice in local state
       setVotedChoiceState(HotOrNotEnums.NOT);
 
-      // Optimistic update
       const genderKey = getVoteGenderKey();
       const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
 
@@ -329,11 +321,8 @@ const HotOrNot = memo(
       });
       handleCommonEvents();
 
-      // Update query cache for persistence across remounts
-      // Pass updated votes and isOtherProfile to properly cache the optimistic update
       updateVoteCache(item.id.toString(), HotOrNotEnums.NOT, newVotes, isOtherProfile);
 
-      // Send vote to backend
       try {
         await castVote({
           pollId: item.id.toString(),
@@ -342,33 +331,68 @@ const HotOrNot = memo(
         });
       } catch (error) {
         const errorMessage = (error instanceof Error ? error.message : String(error)).toLowerCase();
-        console.log('Vote error:', errorMessage);
         if (errorMessage.includes('not found') || errorMessage.includes('not active')) {
           showToast(t('pollRemoved'), { variant: 'error' });
-          // Remove this poll from feed instead of refreshing entire list
           removePollFromFeed(item.id);
-          // Rollback voteCount since vote failed
           if (!isOtherProfile) {
             decrementVoteCount();
           }
         }
         console.error('Failed to submit NOT vote:', error);
       }
-    }, [checkMajorityAndShowAnimation, getVoteGenderKey, item.id, showToast, t, decrementVoteCount, isOtherProfile]);
+    }, [checkMajorityAndShowAnimation, getVoteGenderKey, item.id, showToast, t, decrementVoteCount, isOtherProfile, localVotes, voteCount, posthog, handleCommonEvents, updateVoteCache, isHomeFeed, removePollFromFeed]);
 
-    const handleCommonEvents = () => {
-      if (Platform.OS === "ios" && !isVoted) {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      }
-      if (!isVoted && !isOtherProfile) {
-        incrementVoteCount();
-      }
-      setIsVoted(true);
-      // calculateVotes will be triggered by localVotes effect
-    };
+    // Memoize action buttons handlers
+    const openResultsHandler = useCallback(() =>
+      openResults(posthog, openBottomSheet, { ...item, votes: localVotes }, isVoted),
+      [posthog, openBottomSheet, item, localVotes, isVoted]
+    );
 
-    const memoizedPollChoiceHot = useMemo(
-      () => (
+    const openCommentHandler = useCallback(() =>
+      openComment(posthog, openBottomSheet, item, isVoted),
+      [posthog, openBottomSheet, item, isVoted]
+    );
+
+    const openProfileHandler = useCallback(() =>
+      router.navigate({
+        pathname: routerPathnames.otherProfile,
+        params: { id: item.creator?.id || item.creatorId }
+      }),
+      [item.creator?.id, item.creatorId]
+    );
+
+    const openPollSettingsHandler = useCallback(() =>
+      openPollSettings(posthog, openBottomSheet, item, isVoted),
+      [posthog, openBottomSheet, item, isVoted]
+    );
+
+    const voteNumber = useMemo(() =>
+      voteNumberHotorNot({ ...item, votes: localVotes }, resultGender),
+      [item, localVotes, resultGender]
+    );
+
+    const truncatedUsername = useMemo(() =>
+      truncateName(item.creator?.username || "", 7),
+      [item.creator?.username]
+    );
+
+    return (
+      <View style={[styles.container, { borderColor }]}>
+        <TitleContainer
+          title={item.title}
+          pollType={PollType.HotOrNot}
+          openPollSettings={openPollSettingsHandler}
+        />
+
+        <MediaContainer medias={item.medias} pollId={item.id} />
+
+        {showPointsAnimation && (
+          <StylistPointsAnimation
+            points={pointsEarned}
+            onComplete={() => setShowPointsAnimation(false)}
+          />
+        )}
+
         <PollChoice
           type={HotOrNotEnums.HOT}
           icon={Hot}
@@ -378,12 +402,6 @@ const HotOrNot = memo(
           handleVote={handleVoteHot}
           votedChoice={votedChoice}
         />
-      ),
-      [positionAnims, voteData.percentages, isVoted, handleVoteHot, votedChoice]
-    );
-
-    const memoizedPollChoiceNot = useMemo(
-      () => (
         <PollChoice
           type={HotOrNotEnums.NOT}
           icon={Not}
@@ -393,68 +411,57 @@ const HotOrNot = memo(
           handleVote={handleVoteNot}
           votedChoice={votedChoice}
         />
-      ),
-      [positionAnims, voteData.percentages, isVoted, handleVoteNot, votedChoice]
-    );
 
-    return (
-      <View style={[styles.container, { borderColor }]}>
-        <TitleContainer
-          title={item.title}
-          pollType={PollType.HotOrNot}
-          openPollSettings={() =>
-            openPollSettings(posthog, openBottomSheet, item, isVoted)
-          }
-        />
-        <MediaContainer isVisible={isVisible} medias={item.medias} pollId={item.id} />
-        {showPointsAnimation && (
-          <StylistPointsAnimation
-            points={pointsEarned}
-            onComplete={() => setShowPointsAnimation(false)}
-          />
-        )}
-        {memoizedPollChoiceHot}
-        {memoizedPollChoiceNot}
         <View style={styles.actionContainer}>
           <TouchableOpacity
             activeOpacity={1}
             style={styles.iconButton}
-            onPress={() => openResults(posthog, openBottomSheet, { ...item, votes: localVotes }, isVoted)}
+            onPress={openResultsHandler}
           >
             <ResponsesIcon width={20} height={20} color={text} />
             <Text style={[styles.voteNumber, { color: text }]}>
-              {voteNumberHotorNot({ ...item, votes: localVotes }, resultGender)}
+              {voteNumber}
             </Text>
           </TouchableOpacity>
-          {item.commentsAllowed && <TouchableOpacity
-            activeOpacity={1}
-            style={styles.iconButtonWithMargin}
-            onPress={() => openComment(posthog, openBottomSheet, item, isVoted)}
-          >
-            <CommentIcon width={20} height={20} color={text} />
-            <Text style={[styles.voteNumber, { color: text }]}>
-              {item.commentCount ?? 0}
-            </Text>
-          </TouchableOpacity>}
-
-          {item.goProfileAllowed && <TouchableOpacity
-            activeOpacity={1}
-            style={styles.iconButtonWithMargin}
-            onPress={() => router.navigate({
-              pathname: routerPathnames.otherProfile,
-              params: {
-                id: item.creator?.id || item.creatorId
-              }
-            })}
-          >
-            <GoProfileIcon height={20} color={text} />
-            <Text style={[styles.voteNumber, { color: text }]}>
-              {truncateName(item.creator?.username || "", 7)}
-            </Text>
-          </TouchableOpacity>}
-
+          {item.commentsAllowed && (
+            <TouchableOpacity
+              activeOpacity={1}
+              style={styles.iconButtonWithMargin}
+              onPress={openCommentHandler}
+            >
+              <CommentIcon width={20} height={20} color={text} />
+              <Text style={[styles.voteNumber, { color: text }]}>
+                {item.commentCount ?? 0}
+              </Text>
+            </TouchableOpacity>
+          )}
+          {item.goProfileAllowed && (
+            <TouchableOpacity
+              activeOpacity={1}
+              style={styles.iconButtonWithMargin}
+              onPress={openProfileHandler}
+            >
+              <GoProfileIcon height={20} color={text} />
+              <Text style={[styles.voteNumber, { color: text }]}>
+                {truncatedUsername}
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
       </View>
+    );
+  },
+  // Custom comparison function for memo
+  (prevProps, nextProps) => {
+    return (
+      prevProps.item.id === nextProps.item.id &&
+      prevProps.item.hasVoted === nextProps.item.hasVoted &&
+      prevProps.item.votedChoice === nextProps.item.votedChoice &&
+      prevProps.isVoteRequired === nextProps.isVoteRequired &&
+      prevProps.colors === nextProps.colors &&
+      prevProps.isHomeFeed === nextProps.isHomeFeed &&
+      prevProps.isOtherProfile === nextProps.isOtherProfile &&
+      JSON.stringify(prevProps.resultGender) === JSON.stringify(nextProps.resultGender)
     );
   }
 );

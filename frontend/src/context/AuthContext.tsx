@@ -14,13 +14,15 @@ import {
   deleteUser as deleteFirebaseUser,
 } from "@react-native-firebase/auth";
 import { getApps } from "@react-native-firebase/app";
-import {
+import React, {
   createContext,
   useContext,
   useState,
   useEffect,
   useRef,
   ReactNode,
+  useCallback,
+  useMemo,
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../api/queries/queryKeys";
@@ -142,12 +144,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return unsubscribe; // unsubscribe on unmount
   }, []); // Only run once on mount
 
-  const login = async (email: string, password: string) => {
+  const login = useCallback(async (email: string, password: string) => {
     const auth = getAuth();
     await signInWithEmailAndPassword(auth, email, password);
-  };
+  }, []);
 
-  const signup = async (email: string, password: string) => {
+  const signup = useCallback(async (email: string, password: string) => {
     // 1. Check backend connectivity first
     const client = await import("../api/client");
     const isBackendAlive = await client.checkBackendHealth();
@@ -180,18 +182,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
 
     await sendEmailVerification(userCredential.user);
-  };
+  }, []);
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     const auth = getAuth();
     await signOut(auth);
     setUserData(null);
     lastFetchedUserId.current = null;
     // Clear ALL query cache to prevent old user's data from appearing for new user
     queryClient.clear();
-  };
+  }, [queryClient]);
 
-  const reloadUser = async () => {
+  const reloadUser = useCallback(async () => {
     const auth = getAuth();
     if (auth.currentUser) {
       await reload(auth.currentUser);
@@ -200,16 +202,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const profile = await getUserProfile();
       setUserData(profile);
     }
-  };
+  }, []);
 
-  const resendVerificationEmail = async () => {
+  const resendVerificationEmail = useCallback(async () => {
     const auth = getAuth();
     if (auth.currentUser) {
       await sendEmailVerification(auth.currentUser);
     }
-  };
+  }, []);
 
-  const deleteAccount = async (password?: string) => {
+  const deleteAccount = useCallback(async (password?: string) => {
     const auth = getAuth();
     if (auth.currentUser) {
       try {
@@ -250,21 +252,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         throw error;
       }
     }
-  };
+  }, []);
 
-  const sendPasswordReset = async (email: string) => {
+  const sendPasswordReset = useCallback(async (email: string) => {
     const auth = getAuth();
     await sendPasswordResetEmail(auth, email);
-  };
+  }, []);
 
-  const changePassword = async (password: string) => {
+  const changePassword = useCallback(async (password: string) => {
     const auth = getAuth();
     if (auth.currentUser) {
       await updatePassword(auth.currentUser, password);
     }
-  };
+  }, []);
 
-  const updateUserStatus = async (data: {
+  const updateUserStatus = useCallback(async (data: {
     lastStepDone?: boolean;
     welcomeDone?: boolean;
     displayName?: string;
@@ -283,23 +285,26 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       console.error("Failed to update user status", error);
       throw error;
     }
-  };
+  }, [userData, queryClient]);
+
+  // Memoize context value
+  const value = useMemo(() => ({
+    login,
+    signup,
+    logout,
+    reloadUser,
+    resendVerificationEmail,
+    updateUserStatus,
+    deleteAccount,
+    sendPasswordReset,
+    changePassword,
+    authLoading,
+    user,
+    userData
+  }), [login, signup, logout, reloadUser, resendVerificationEmail, updateUserStatus, deleteAccount, sendPasswordReset, changePassword, authLoading, user, userData]);
 
   return (
-    <AuthContext.Provider value={{
-      login,
-      signup,
-      logout,
-      reloadUser,
-      resendVerificationEmail,
-      updateUserStatus,
-      deleteAccount,
-      sendPasswordReset,
-      changePassword,
-      authLoading,
-      user,
-      userData
-    }}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );

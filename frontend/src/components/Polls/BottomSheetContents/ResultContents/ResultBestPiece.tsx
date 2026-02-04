@@ -159,7 +159,6 @@ const ResultBestPiece = ({
             <SmallMediaItem
               key={index}
               media={media}
-              isVisible={true}
               size={75}
             />
           ))}

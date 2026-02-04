@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import React, { useMemo } from "react";
 import { BottomSheetSettingsType, BottomSheetType, Poll, PollType } from "@/utils/types";
 import FilterContent from "./FilterContent";
 import SettingsContent from "./SettingsContent";
@@ -21,18 +21,15 @@ interface Props {
   onPollUpdate?: (updatedPoll: Poll) => void;
 }
 
-export const PollsBottomSheetContent = ({
+const PollsBottomSheetContentInner = ({
   bottomSheetType,
   bottomSheetPollItem,
   bottomSheetPollItemIsVoted,
   handleDismiss,
-  pathname,
   setFilters,
   filters,
   onPollUpdate,
 }: Props) => {
-
-
   return useMemo(() => {
     switch (bottomSheetType) {
       case BottomSheetType.Filter:
@@ -123,3 +120,18 @@ export const PollsBottomSheetContent = ({
     setFilters,
   ]);
 };
+
+// Custom comparator for memo
+const arePropsEqual = (prevProps: Props, nextProps: Props) => {
+  return (
+    prevProps.bottomSheetType === nextProps.bottomSheetType &&
+    prevProps.bottomSheetPollItem?.id === nextProps.bottomSheetPollItem?.id &&
+    prevProps.bottomSheetPollItemIsVoted === nextProps.bottomSheetPollItemIsVoted &&
+    prevProps.handleDismiss === nextProps.handleDismiss &&
+    prevProps.setFilters === nextProps.setFilters &&
+    prevProps.onPollUpdate === nextProps.onPollUpdate &&
+    prevProps.filters === nextProps.filters
+  );
+};
+
+export const PollsBottomSheetContent = React.memo(PollsBottomSheetContentInner, arePropsEqual);

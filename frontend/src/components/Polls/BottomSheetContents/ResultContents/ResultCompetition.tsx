@@ -83,7 +83,6 @@ const ResultCompetition = ({
                 index={index}
                 isVoted={isVoted}
                 percentage={voteData[index]}
-                isVisible={true}
                 rateMedias={item.medias}
                 isVoteRequired={true}
               />

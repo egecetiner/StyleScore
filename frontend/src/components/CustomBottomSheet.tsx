@@ -1,19 +1,21 @@
-import { forwardRef, useCallback } from "react";
+import React, { forwardRef, useCallback, useMemo } from "react";
 import {
   BottomSheetModal,
   BottomSheetView,
   BottomSheetScrollView,
   BottomSheetBackdrop,
 } from "@gorhom/bottom-sheet";
-import { useThemeColor } from "@/hooks/useThemeColor";
+import { useThemeContext } from "@/context/ThemeContext";
 import { CustomBottomSheetProps } from "@/utils/types";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Platform } from "react-native";
 
 const CustomBottomSheet = forwardRef<BottomSheetModal, CustomBottomSheetProps>(
   ({ children, onDismiss, scrollable = false, containerStyle }, ref) => {
-    const bottomSheetBackground = useThemeColor("bottomSheetBackground");
+    const { colors } = useThemeContext();
+    const bottomSheetBackground = colors.bottomSheetBackground;
     const insets = useSafeAreaInsets();
+    
     const renderBackdrop = useCallback(
       (props: any) => (
         <BottomSheetBackdrop
@@ -26,7 +28,27 @@ const CustomBottomSheet = forwardRef<BottomSheetModal, CustomBottomSheetProps>(
       []
     );
 
-    const buttonContainerPadding = Platform.OS === 'android' && insets.bottom >= 30 ? insets.bottom : 0;
+    const buttonContainerPadding = useMemo(() => 
+      Platform.OS === 'android' && insets.bottom >= 30 ? insets.bottom : 0,
+      [insets.bottom]
+    );
+
+    const backgroundStyle = useMemo(() => 
+      ({ backgroundColor: bottomSheetBackground }),
+      [bottomSheetBackground]
+    );
+
+    const content = useMemo(() => {
+      if (scrollable) {
+        return (
+          <BottomSheetScrollView contentContainerStyle={containerStyle}>
+            {children}
+          </BottomSheetScrollView>
+        );
+      }
+      return <BottomSheetView style={containerStyle}>{children}</BottomSheetView>;
+    }, [scrollable, containerStyle, children]);
+
     return (
       <BottomSheetModal
         topInset={insets.top}
@@ -38,20 +60,14 @@ const CustomBottomSheet = forwardRef<BottomSheetModal, CustomBottomSheetProps>(
         ref={ref}
         index={0}
         enableDynamicSizing={true}
-        backgroundStyle={{ backgroundColor: bottomSheetBackground }}
+        backgroundStyle={backgroundStyle}
         enableContentPanningGesture={false}
         enablePanDownToClose={true}
         onDismiss={onDismiss}
         enableOverDrag={true}
         stackBehavior="push"
       >
-        {scrollable ? (
-          <BottomSheetScrollView contentContainerStyle={containerStyle}>
-            {children}
-          </BottomSheetScrollView>
-        ) : (
-          <BottomSheetView style={containerStyle}>{children}</BottomSheetView>
-        )}
+        {content}
       </BottomSheetModal>
     );
   }
@@ -59,4 +75,4 @@ const CustomBottomSheet = forwardRef<BottomSheetModal, CustomBottomSheetProps>(
 
 CustomBottomSheet.displayName = "CustomBottomSheet";
 
-export default CustomBottomSheet;
+export default React.memo(CustomBottomSheet);

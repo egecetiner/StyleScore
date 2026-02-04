@@ -1,9 +1,14 @@
-import ChampionsList from '@/components/Favorites/ChampionsList';
+import React, { Suspense, lazy } from "react";
+import { LoadingFallback } from "@/components/LoadingFallback";
+
+const ChampionsList = lazy(() => import("@/components/Favorites/ChampionsList"));
 
 const Champs = () => {
     return (
-       <ChampionsList />
-    )
+        <Suspense fallback={<LoadingFallback />}>
+            <ChampionsList />
+        </Suspense>
+    );
 };
 
 export default Champs;

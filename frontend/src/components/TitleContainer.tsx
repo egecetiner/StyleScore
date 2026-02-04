@@ -1,9 +1,18 @@
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import ThreeDot from "@/assets/icons/three-dot.svg";
 import { TitleContainerProps } from "@/utils/types";
-import { useThemeColor } from "@/hooks/useThemeColor";
+import { useThemeContext } from "@/context/ThemeContext";
 import PollIcon from "./Polls/PollIcon";
-import { memo } from "react";
+import { memo, useMemo } from "react";
+
+const getRankEmoji = (rank: number) => {
+  if (rank === 1) return "🥇";
+  if (rank === 2) return "🥈";
+  if (rank === 3) return "🥉";
+  return rank;
+};
+
+const isTop3 = (rank: number) => rank >= 1 && rank <= 3;
 
 const TitleContainer = memo(({
   title,
@@ -11,26 +20,38 @@ const TitleContainer = memo(({
   openPollSettings,
   rank
 }: TitleContainerProps) => {
-  const text = useThemeColor("text");
-  const titleBackground = useThemeColor("titleBackground");
+  const { colors } = useThemeContext();
+  const text = colors.text;
+  const titleBackground = colors.titleBackground;
 
-  const isTop3 = (rank: number) => rank >= 1 && rank <= 3;
-  const getMargin = (rank: number) => (isTop3(rank) ? -5 : 0);
-  const getMarginRight = (rank: number) => (isTop3(rank) ? 1 : 6);
+  const rankStyle = useMemo(() => {
+    if (!rank) return null;
+    return { 
+      fontSize: 24, 
+      color: text, 
+      marginRight: isTop3(rank) ? 1 : 6, 
+      marginLeft: isTop3(rank) ? -5 : 0 
+    };
+  }, [rank, text]);
 
-  const getRankEmoji = (rank: number) => {
-    if (rank === 1) return "🥇";
-    if (rank === 2) return "🥈";
-    if (rank === 3) return "🥉";
-    return rank
-  };
+  const containerStyle = useMemo(() => 
+    [styles.titleContainer, { backgroundColor: titleBackground }],
+    [titleBackground]
+  );
+
+  const titleStyle = useMemo(() => 
+    [styles.title, { color: text }],
+    [text]
+  );
+
   return (
-    <View style={[styles.titleContainer, { backgroundColor: titleBackground }]}>
-      {
-        rank ? <Text style={{ fontSize: 24, color: text, marginRight: getMarginRight(rank), marginLeft: getMargin(rank) }}>{getRankEmoji(rank)}</Text> : <PollIcon pollType={pollType} size={24} />
-      }
-
-      <Text style={[styles.title, { color: text }]}>{title}</Text>
+    <View style={containerStyle}>
+      {rank ? (
+        <Text style={rankStyle}>{getRankEmoji(rank)}</Text>
+      ) : (
+        <PollIcon pollType={pollType} size={24} />
+      )}
+      <Text style={titleStyle}>{title}</Text>
       <TouchableOpacity
         activeOpacity={1}
         disabled={!openPollSettings}
@@ -40,6 +61,13 @@ const TitleContainer = memo(({
         <ThreeDot color={text} />
       </TouchableOpacity>
     </View>
+  );
+}, (prevProps, nextProps) => {
+  return (
+    prevProps.title === nextProps.title &&
+    prevProps.pollType === nextProps.pollType &&
+    prevProps.rank === nextProps.rank &&
+    prevProps.openPollSettings === nextProps.openPollSettings
   );
 });
 

@@ -23,7 +23,6 @@ const PollChoice = ({
   index,
   isVoted,
   percentage,
-  isVisible,
   rateMedias,
   removeMedia,
   orderIndex,
@@ -130,7 +129,6 @@ const PollChoice = ({
           {rateMedias[index] && (
             <SmallMediaItem
               media={rateMedias[index]}
-              isVisible={isVisible}
               size={75}
             />
           )}
@@ -174,13 +172,13 @@ function areEqual(prevProps: CompetitionPollChoiceProps, nextProps: CompetitionP
     prevProps.index === nextProps.index &&
     prevProps.isVoted === nextProps.isVoted &&
     prevProps.percentage === nextProps.percentage &&
-    prevProps.isVisible === nextProps.isVisible &&
     prevProps.orderIndex === nextProps.orderIndex &&
     prevProps.isVoteRequired === nextProps.isVoteRequired &&
     prevProps.rateMedias[prevProps.index] === nextProps.rateMedias[nextProps.index]
   );
 }
 
-PollChoice.displayName = "PollChoice";
+const MemoizedPollChoice = React.memo(PollChoice, areEqual);
+MemoizedPollChoice.displayName = "PollChoice";
 
-export default React.memo(PollChoice, areEqual);
+export default MemoizedPollChoice;

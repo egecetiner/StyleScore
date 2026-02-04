@@ -1,42 +1,11 @@
 import { memo, useCallback, useEffect, useState, useMemo, useRef } from "react";
-import { View, Platform, Text, TouchableOpacity } from "react-native";
-import TitleContainer from "../TitleContainer";
+import { View, Platform, Text, TouchableOpacity, Dimensions } from "react-native";
 import { styles } from "./Competition.styles";
 import { CompetitionProps, MediaItemType, PollType } from "@/utils/types";
-
-/**
- * Generate a deterministic shuffle based on a seed string
- * This ensures the same user sees the same order for a poll, but different users see different orders
- */
-const seededShuffle = <T,>(array: T[], seed: string): T[] => {
-  const result = [...array];
-
-  // Simple hash function to convert seed to number
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++) {
-    const char = seed.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
-    hash = hash & hash; // Convert to 32bit integer
-  }
-
-  // Fisher-Yates shuffle with seeded random
-  const seededRandom = () => {
-    hash = (hash * 1103515245 + 12345) & 0x7fffffff;
-    return hash / 0x7fffffff;
-  };
-
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(seededRandom() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-
-  return result;
-};
 import * as Haptics from "expo-haptics";
-import MediaContainer from "../MediaContainer";
 import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 
-import { useAppContext } from "@/context/AppContext";
+import { useVoteContext } from "@/context/AppContext";
 import { useAuthContext } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { Genders } from "@/utils/types";
@@ -58,6 +27,11 @@ import {
   openResults,
 } from "@/utils/scripts/openBottomSheet";
 import { usePostHog } from "posthog-react-native";
+
+import TitleContainer from "../TitleContainer";
+import MediaContainer from "../MediaContainer";
+
+const { width } = Dimensions.get("window");
 
 /**
  * Convert votedChoice from backend (indices array) to media objects array
@@ -88,7 +62,6 @@ const convertVotedChoiceToMedias = (votedChoice: any, medias: MediaItemType[]): 
 const Competition = memo(
   ({
     item,
-    isVisible,
     openBottomSheet,
     resultGender,
     isVoteRequired,
@@ -98,7 +71,7 @@ const Competition = memo(
   }: CompetitionProps) => {
     const { borderColor, text } = colors;
     const { t } = useTranslation();
-    const { incrementVoteCount, decrementVoteCount, voteCount } = useAppContext();
+    const { incrementVoteCount, decrementVoteCount, voteCount } = useVoteContext();
     const [isVoted, setIsVoted] = useState(false);
     const [showPointsAnimation, setShowPointsAnimation] = useState(false);
     const [voteData, setVoteData] = useState(Array(4).fill("0"));
@@ -358,8 +331,13 @@ const Competition = memo(
         });
 
         // Convert rateMedias to rankings array (indices of medias in original order)
+        // Backend provides originalIndex for shuffled media, use it if available
         const rankings = rateMedias.map((media: any) => {
           if (!media || media === 0) return -1;
+          // Use originalIndex if available (from backend shuffle), otherwise find by URI
+          if (typeof media.originalIndex === 'number') {
+            return media.originalIndex;
+          }
           const mediaIndex = item.medias.findIndex((m: any) =>
             m.uri === media.uri || (m.userId && media.userId && m.userId === media.userId)
           );
@@ -401,10 +379,16 @@ const Competition = memo(
         // Add points to each choice based on user's ranking
         rateMedias.forEach((media: any, rankIndex: number) => {
           if (media && media !== 0 && rankIndex < 4) {
-            // Find which choice index this media corresponds to
-            const mediaIndex = item.medias.findIndex((m: any) =>
-              m.uri === media.uri || (m.userId && media.userId && m.userId === media.userId)
-            );
+            // Get which choice index this media corresponds to
+            // Use originalIndex if available (from backend shuffle), otherwise find by URI
+            let mediaIndex: number;
+            if (typeof media.originalIndex === 'number') {
+              mediaIndex = media.originalIndex;
+            } else {
+              mediaIndex = item.medias.findIndex((m: any) =>
+                m.uri === media.uri || (m.userId && media.userId && m.userId === media.userId)
+              );
+            }
 
             if (mediaIndex >= 0 && mediaIndex <= 3) {
               const choiceKey = `choice${mediaIndex}`;
@@ -545,17 +529,10 @@ const Competition = memo(
         return padded;
       }
 
-      // Shuffle medias for fair voting - each user sees a different order
-      // Uses poll ID + user ID as seed for deterministic shuffle per user
-      // This prevents position bias (first media getting more votes)
-      // Vote counting uses original media indices, so shuffling display order doesn't affect results
-      if (item.pollType === PollType.Competition && item.isReady) {
-        const seed = `${item.id}-${userData?.id || 'anonymous'}`;
-        return seededShuffle(item.medias, seed);
-      }
-
+      // Media is now shuffled by backend per-user for fair voting
+      // Backend adds originalIndex to each media item for vote counting
       return item.medias;
-    }, [item.medias, item.pollType, item.isReady, item.id, userData?.id]);
+    }, [item.medias, item.pollType, item.isReady, item.id]);
 
     return (
       <View style={[styles.container, { borderColor, marginBottom: isVoted ? 0 : 16 }]}>
@@ -566,7 +543,6 @@ const Competition = memo(
         />
         <MediaContainer
           isVoted={isVoted}
-          isVisible={isVisible}
           medias={displayMedias}
           selectMedia={handleSelectMedia}
           orderIndex={orderIndex}
@@ -593,7 +569,6 @@ const Competition = memo(
               isVoted={isVoted}
               percentage={voteData[index]}
               isVoteRequired={isVoteRequired}
-              isVisible={isVisible}
               rateMedias={
                 isVoted && rateMedias.every((val) => val === 0 || !val)
                   ? displayMedias
@@ -656,6 +631,19 @@ const Competition = memo(
           />
         )}
       </View>
+    );
+  },
+  // Optimized memo comparison
+  (prevProps, nextProps) => {
+    return (
+      prevProps.item.id === nextProps.item.id &&
+      prevProps.item.hasVoted === nextProps.item.hasVoted &&
+      JSON.stringify(prevProps.item.votedChoice) === JSON.stringify(nextProps.item.votedChoice) &&
+      prevProps.isVoteRequired === nextProps.isVoteRequired &&
+      prevProps.colors === nextProps.colors &&
+      prevProps.isHomeFeed === nextProps.isHomeFeed &&
+      prevProps.isOtherProfile === nextProps.isOtherProfile &&
+      JSON.stringify(prevProps.resultGender) === JSON.stringify(nextProps.resultGender)
     );
   }
 );

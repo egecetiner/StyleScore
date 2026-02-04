@@ -19,7 +19,7 @@ import PollItem from "./PollItem";
 import { styles } from "./Polls.styles";
 import { genderTypes, pollTypes } from "@/utils/constants/basicConstants";
 import AnimatedHeader from "../Headers/AnimatedHeader";
-import { useAppContext } from "@/context/AppContext";
+import { useFlatListRef } from "@/context/AppContext";
 import { usePathname } from "expo-router";
 import { PollsBottomSheetContent } from "./BottomSheetContents";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -36,7 +36,7 @@ const ESTIMATED_ITEM_HEIGHT = 600;
 function PollsComponentInner() {
   const { t } = useTranslation();
   const pathname = usePathname();
-  const { flatListRef } = useAppContext();
+  const flatListRef = useFlatListRef();
   const backgroundColor = useThemeColor("background");
   const borderColor = useThemeColor("borderColor");
   const text = useThemeColor("text");
@@ -170,11 +170,11 @@ function PollsComponentInner() {
     if (newIndex < 0 || newIndex >= feedDataRef.current.length) return;
 
     currentVisibleIndexRef.current = newIndex;
-    
+
     const poll = feedDataRef.current[newIndex];
     const firstMedia = poll?.medias?.[0];
     const firstMediaId = firstMedia?.id ?? poll?.id ?? null;
-    
+
     // Get the active media for this poll (respects carousel index)
     const activeMediaId = firstMediaId ? getActiveMediaForPoll(firstMediaId) : firstMediaId;
     setCurrentPlaying(activeMediaId);
@@ -403,7 +403,7 @@ function PollsComponentInner() {
             height: SCREEN_HEIGHT,
             width: SCREEN_WIDTH
           }}
-           removeClippedSubviews={Platform.OS === 'android'}
+          removeClippedSubviews={Platform.OS === 'android'}
           maxToRenderPerBatch={1}
           windowSize={3}
           initialNumToRender={2}
@@ -453,3 +453,6 @@ export default function PollsComponent() {
     </VideoPlayerRefsProvider>
   );
 }
+
+PollsComponentInner.displayName = "PollsComponentInner";
+PollsComponent.displayName = "PollsComponent";

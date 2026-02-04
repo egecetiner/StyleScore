@@ -41,7 +41,6 @@ function SmallGridItem({ item, size }: any) {
       return (
         <VideoItem
           uri={media.uri}
-          isVisible={false}
           isSmall={true}
           smallStyle={containerStyle}
           size={size}

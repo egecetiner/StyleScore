@@ -92,6 +92,7 @@ const PollChoice = ({
   );
 };
 
-PollChoice.displayName = "PollChoice";
+const MemoizedPollChoice = React.memo(PollChoice);
+MemoizedPollChoice.displayName = "PollChoice";
 
-export default React.memo(PollChoice);
+export default MemoizedPollChoice;

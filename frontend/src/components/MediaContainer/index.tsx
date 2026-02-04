@@ -21,7 +21,6 @@ function MediaContainer({
   setSelectedStars,
   overlayOpacity,
   isVoted,
-  isVisible = true,
   selectMedia,
   orderIndex,
   rateMedias,
@@ -33,44 +32,48 @@ function MediaContainer({
   const scrollViewRef = useRef<ScrollView>(null);
   const playerRefs = useVideoPlayerRefsOptional();
 
-  // Get all media IDs for this poll - generate fallback IDs if not present
+  // Track pollId to detect recycling
+  const prevPollIdRef = useRef(pollId);
+
+  // Reset state when pollId changes (recycling detection)
+  useEffect(() => {
+    if (prevPollIdRef.current !== pollId) {
+      prevPollIdRef.current = pollId;
+      setCurrentIndex(0);
+    }
+  }, [pollId]);
+
+  // Get all media IDs for this poll - memoize properly
   const mediaIds = useMemo(() =>
     medias.map((m, index) => m.id ?? `${pollId}_${index}`) as (string | number)[],
     [medias, pollId]
   );
   const firstMediaId = mediaIds[0];
 
-  // Register initial carousel state and update on index change
-  // This allows parent (Polls/index.tsx) to know which media to play
+  // Register initial carousel state - run once per pollId
   useEffect(() => {
     if (playerRefs && firstMediaId && mediaIds.length > 0) {
       playerRefs.setCarouselIndex(firstMediaId, currentIndex, mediaIds);
     }
   }, [playerRefs, firstMediaId, currentIndex, mediaIds]);
 
-  // Handle horizontal carousel scroll
-  // Updates local state and global context with the active media id
-  // IMPORTANT: Only update if index actually changed (avoid initial render triggering this)
-  // Handle horizontal carousel scroll
-  // Updates local state and global context with the active media id
-  // IMPORTANT: Only update if index actually changed (avoid initial render triggering this)
+  // Handle horizontal carousel scroll - optimized
   const handleMomentumScrollEnd = useCallback((event: any) => {
     const newIndex = Math.round(event.nativeEvent.contentOffset.x / width);
 
-    // Only update if index actually changed (skip initial render triggers)
     if (newIndex === currentIndex) {
       return;
     }
 
     setCurrentIndex(newIndex);
 
-    // Update global context with the new active media id
     const newMedia = medias[newIndex];
     if (newMedia?.id && playerRefs) {
       playerRefs.setCurrentPlaying(newMedia.id);
     }
-  }, [width, medias, playerRefs, pollId, currentIndex]);
+  }, [width, medias, playerRefs, currentIndex]);
 
+  // Memoize static values
   const overlayStyle = useMemo(
     () => [styles.overlay, { opacity: overlayOpacity }],
     [overlayOpacity]
@@ -81,7 +84,7 @@ function MediaContainer({
     [setSelectedStars, isVoted, selectedStars]
   );
 
-  const isSingleMedia = useMemo(() => medias.length === 1, [medias.length]);
+  const isSingleMedia = medias.length === 1;
 
   const tintCondition = useMemo(
     () => (selectedStars && !isVoted ? "light" : "systemChromeMaterialDark"),
@@ -98,7 +101,6 @@ function MediaContainer({
   const onSelectMedia = useCallback(() => {
     if (!selectCondition || !selectMedia) return;
 
-    // Prevent rapid selections
     if (isSelectingRef.current) return;
     isSelectingRef.current = true;
 
@@ -116,7 +118,6 @@ function MediaContainer({
       });
     };
 
-    // Prioritize finding next unrated item AFTER the current one
     let nextUnratedIndex = -1;
     for (let i = currentIndex + 1; i < medias.length; i++) {
       if (!isRated(medias[i])) {
@@ -125,7 +126,6 @@ function MediaContainer({
       }
     }
 
-    // Fallback: search from the beginning if no future items found
     if (nextUnratedIndex === -1) {
       nextUnratedIndex = medias.findIndex((item) => !isRated(item));
     }
@@ -138,18 +138,18 @@ function MediaContainer({
       });
     }
 
-    // Allow next selection after 500ms
     setTimeout(() => {
       isSelectingRef.current = false;
     }, 500);
   }, [selectCondition, selectMedia, medias, currentIndex, rateMedias, width]);
 
-  const renderMediaItem = useCallback(
-    (media: any, index: number) => (
+  // Memoize renderMediaItem - avoid recreating on every render
+  const renderMediaItems = useMemo(() => {
+    return medias.map((media, index) => (
       <TouchableOpacity
         activeOpacity={1}
         delayLongPress={200}
-        key={index}
+        key={media.id ?? `${pollId}_${index}`}
         style={[styles.imageWrapper, { width }]}
       >
         <MediaItem
@@ -158,18 +158,20 @@ function MediaContainer({
           selectedStars={selectedStars || 0}
           currentIndex={currentIndex}
           itemIndex={index}
-          isVisible={isVisible}
           videoId={media.id ?? `${pollId}_${index}`}
         />
       </TouchableOpacity>
-    ),
-    [overlayStyle, selectedStars, currentIndex, isVisible, width, pollId]
-  );
+    ));
+  }, [medias, width, overlayStyle, selectedStars, currentIndex, pollId]);
+
+  // Memoize clear stars handler
+  const clearStars = useCallback(() => setSelectedStars?.(0), [setSelectedStars]);
+
+  // Memoize scroll view content style
+  const scrollContentStyle = useMemo(() => ({ width: width * medias.length }), [width, medias.length]);
 
   return (
-    <View
-      style={styles.carouselContainer}
-    >
+    <View style={styles.carouselContainer}>
       {medias.length > 1 && (
         <BlurView
           intensity={100}
@@ -206,7 +208,7 @@ function MediaContainer({
             <TouchableOpacity
               activeOpacity={1}
               disabled={isVoted}
-              onPress={() => setSelectedStars?.(0)}
+              onPress={clearStars}
               style={styles.removePressable}
             >
               <Cross color={"white"} />
@@ -227,8 +229,7 @@ function MediaContainer({
             selectedStars={selectedStars || 0}
             currentIndex={0}
             itemIndex={0}
-            isVisible={isVisible}
-            videoId={pollId}
+            videoId={medias[0].id ?? pollId}
           />
         </TouchableOpacity>
       ) : (
@@ -238,32 +239,37 @@ function MediaContainer({
           pagingEnabled
           showsHorizontalScrollIndicator={false}
           onMomentumScrollEnd={handleMomentumScrollEnd}
-          scrollEventThrottle={32} // Reduced from 16 for better performance
+          scrollEventThrottle={32}
           nestedScrollEnabled={Platform.OS === "android"}
-          removeClippedSubviews={false} // Enable for memory optimization
+          removeClippedSubviews={false}
           style={{ width }}
-          contentContainerStyle={{ width: width * medias.length }}
-          decelerationRate="fast" // Faster deceleration for snappier feel
+          contentContainerStyle={scrollContentStyle}
+          decelerationRate="fast"
         >
-          {medias.map((media, index) => renderMediaItem(media, index))}
+          {renderMediaItems}
         </ScrollView>
       )}
     </View>
   );
 }
 
-// Custom comparison function for React.memo
+// Optimized comparison function
 function areEqual(prevProps: MediaContainerProps, nextProps: MediaContainerProps) {
+  // Quick reference check first
+  if (prevProps === nextProps) return true;
+
   return (
+    prevProps.pollId === nextProps.pollId &&
     prevProps.medias === nextProps.medias &&
     prevProps.selectedStars === nextProps.selectedStars &&
     prevProps.overlayOpacity === nextProps.overlayOpacity &&
     prevProps.isVoted === nextProps.isVoted &&
-    prevProps.isVisible === nextProps.isVisible &&
     prevProps.orderIndex === nextProps.orderIndex &&
-    prevProps.rateMedias === nextProps.rateMedias &&
-    prevProps.pollId === nextProps.pollId
+    prevProps.rateMedias === nextProps.rateMedias
   );
 }
 
-export default memo(MediaContainer, areEqual);
+const MemoizedMediaContainer = memo(MediaContainer, areEqual);
+MemoizedMediaContainer.displayName = "MediaContainer";
+
+export default MemoizedMediaContainer;

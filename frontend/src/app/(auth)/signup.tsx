@@ -1,5 +1,12 @@
-import SignUpComponent from "@/components/Form/SignUp";
+import React, { Suspense, lazy } from "react";
+import { LoadingFallback } from "@/components/LoadingFallback";
+
+const SignUpComponent = lazy(() => import("@/components/Form/SignUp"));
 
 export default function SignUp() {
-  return <SignUpComponent />;
+  return (
+    <Suspense fallback={<LoadingFallback />}>
+      <SignUpComponent />
+    </Suspense>
+  );
 }

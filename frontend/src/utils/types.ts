@@ -164,7 +164,6 @@ export type MediaContainerProps = {
   overlayOpacity?: Animated.Value;
   setSelectedStars?: Dispatch<SetStateAction<number>>;
   isVoted?: boolean;
-  isVisible?: boolean;
   selectMedia?: (selectedMedia: MediaItemType) => void;
   orderIndex?: number;
   rateMedias?: any[];
@@ -178,7 +177,6 @@ export interface MediaItemProps {
   selectedStars?: number;
   currentIndex?: number;
   itemIndex?: number;
-  isVisible?: boolean;
   size?: number;
 }
 
@@ -235,14 +233,12 @@ export interface BestPiecePollChoiceProps {
 
 export interface FavCompetitionProps {
   item: CompetitionPoll;
-  isVisible: boolean;
   openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
   resultGender: Genders[]
 }
 
 export interface BestPieceProps {
   item: BestPiecePoll;
-  isVisible: boolean;
   isVoteRequired?: boolean;
   openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
   resultGender: Genders[]
@@ -253,7 +249,6 @@ export interface BestPieceProps {
 
 export interface HotOrNotProps {
   item: HotOrNotPoll;
-  isVisible: boolean;
   isVoteRequired?: boolean;
   openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
   resultGender: Genders[];
@@ -264,7 +259,6 @@ export interface HotOrNotProps {
 
 export interface CompetitionProps {
   item: CompetitionPoll;
-  isVisible: boolean;
   openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
   resultGender: Genders[]
   isVoteRequired?: boolean
@@ -283,7 +277,6 @@ export interface CompetitionPollChoiceProps {
   index: number;
   isVoted: boolean;
   percentage: number;
-  isVisible: boolean;
   rateMedias: any[];
   removeMedia?: (selectedMedia: MediaItemType) => void;
   orderIndex?: number;
@@ -315,14 +308,12 @@ export interface CloseProgressBarProps {
 
 export interface FavRateItProps {
   item: RateItPoll;
-  isVisible: boolean;
   openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
   resultGender: Genders[]
 }
 
 export interface RateItProps {
   item: RateItPoll;
-  isVisible: boolean;
   openBottomSheet: (pollItem: Poll, bottomSheetType: BottomSheetType, isVoted: boolean) => void
   resultGender: Genders[];
   isVoteRequired?: boolean;

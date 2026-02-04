@@ -6,7 +6,7 @@ import {
   Easing,
 } from 'react-native';
 import { useThemeColor } from '@/hooks/useThemeColor';
-import { useAppContext } from '@/context/AppContext';
+import { useVoteContext } from '@/context/AppContext';
 
 interface StickyProgressLineProps {
   top: number;
@@ -21,7 +21,7 @@ const StickyProgressLine: React.FC<StickyProgressLineProps> = ({
 }) => {
   const text = useThemeColor('text');
   const progressBar = useThemeColor('progressBar');
-  const { voteCount } = useAppContext();
+  const { voteCount } = useVoteContext();
 
   const targetProgress = 10;
 
@@ -87,5 +87,7 @@ const styles = StyleSheet.create({
     transformOrigin: 'left',
   },
 });
+
+StickyProgressLine.displayName = "StickyProgressLine";
 
 export default React.memo(StickyProgressLine);

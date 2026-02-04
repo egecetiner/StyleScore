@@ -1,74 +1,56 @@
-import { createContext, useContext, useState, ReactNode, useRef, RefObject, useEffect, useCallback } from "react";
+// Re-export from split contexts for backwards compatibility
+// This file maintains the old API while delegating to new focused contexts
 
-interface AppContextType {
-  flatListRef: RefObject<any | null>;
-  voteCount: number;
-  incrementVoteCount: () => void;
-  decrementVoteCount: () => void;
-  setVoteCount: (count: number) => void;
-  // Profile view mode
-  profileViewMode: "grid" | "feed";
-  setProfileViewMode: (mode: "grid" | "feed") => void;
-  resetProfileToGrid: () => void;
-}
+import React, { ReactNode, useMemo } from "react";
+import { VoteProvider, useVoteContext } from "./VoteContext";
+import { FlatListRefProvider, useFlatListRef } from "./FlatListRefContext";
+import { ProfileProvider, useProfileContext } from "./ProfileContext";
 
-const AppContext = createContext<AppContextType | undefined>(undefined);
-
-import { useAuthContext } from "./AuthContext";
-
+// Combined provider that wraps all three contexts
 export const AppProvider = ({ children }: { children: ReactNode }) => {
-  const flatListRef = useRef<any | null>(null);
-  const [voteCount, setVoteCount] = useState(0);
-  const [profileViewMode, setProfileViewMode] = useState<"grid" | "feed">("grid");
-  const { userData } = useAuthContext();
-
-  // Sync with backend user data when it loads
-  useEffect(() => {
-    if (userData) {
-      setVoteCount(userData.votesCount || 0);
-    }
-  }, [userData]);
-
-  const incrementVoteCount = () => {
-    setVoteCount(prev => {
-      const next = prev >= 10 ? 1 : prev + 1;
-      return next;
-    });
-  };
-
-  const decrementVoteCount = () => {
-    setVoteCount(prev => {
-      // Reverse of increment: if we're at 1 after coming from 10, go back to 10
-      // Otherwise just decrement, but don't go below 0
-      const next = prev <= 0 ? 0 : prev - 1;
-      return next;
-    });
-  };
-
-  const resetProfileToGrid = useCallback(() => {
-    setProfileViewMode("grid");
-  }, []);
-
   return (
-    <AppContext.Provider value={{
-      flatListRef,
-      voteCount,
-      incrementVoteCount,
-      decrementVoteCount,
-      setVoteCount,
-      profileViewMode,
-      setProfileViewMode,
-      resetProfileToGrid,
-    }}>
-      {children}
-    </AppContext.Provider>
+    <FlatListRefProvider>
+      <VoteProvider>
+        <ProfileProvider>
+          {children}
+        </ProfileProvider>
+      </VoteProvider>
+    </FlatListRefProvider>
   );
 };
 
+// Backwards-compatible hook - DEPRECATED, use specific hooks instead
 export const useAppContext = () => {
-  const context = useContext(AppContext);
-  if (!context) {
-    throw new Error("useAppContext must be used within a AppProvider");
-  }
-  return context;
+  const flatListRef = useFlatListRef();
+  const { voteCount, incrementVoteCount, decrementVoteCount, setVoteCount } = useVoteContext();
+  const { profileViewMode, setProfileViewMode, resetProfileToGrid } = useProfileContext();
+
+  // Combine all values - this will still cause re-renders on any change
+  // Consumers should migrate to specific hooks for better performance
+  return useMemo(() => ({
+    flatListRef,
+    voteCount,
+    incrementVoteCount,
+    decrementVoteCount,
+    setVoteCount,
+    profileViewMode,
+    setProfileViewMode,
+    resetProfileToGrid,
+  }), [
+    flatListRef,
+    voteCount,
+    incrementVoteCount,
+    decrementVoteCount,
+    setVoteCount,
+    profileViewMode,
+    setProfileViewMode,
+    resetProfileToGrid,
+  ]);
 };
+
+// Re-export new hooks for direct usage
+export { useVoteContext } from "./VoteContext";
+export { useFlatListRef } from "./FlatListRefContext";
+export { useProfileContext } from "./ProfileContext";
+
+AppProvider.displayName = "AppProvider";

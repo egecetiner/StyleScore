@@ -1,8 +1,15 @@
+import React, { Suspense, lazy } from "react";
 import { useLocalSearchParams } from "expo-router";
-import PreviewComponent from "@/components/Preview";
+import { LoadingFallback } from "@/components/LoadingFallback";
+
+const PreviewComponent = lazy(() => import("@/components/Preview"));
 
 export default function Preview() {
   const params = useLocalSearchParams();
 
-  return <PreviewComponent params={params} />;
+  return (
+    <Suspense fallback={<LoadingFallback />}>
+      <PreviewComponent params={params} />
+    </Suspense>
+  );
 }

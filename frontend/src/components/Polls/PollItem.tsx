@@ -6,106 +6,99 @@ import {
   PollType,
   RateItPoll,
 } from "@/utils/types";
-import { FC, memo } from "react";
-import HotOrNot from "../HotOrNot";
-import BestPiece from "../BestPiece";
-import RateIt from "../RateIt";
-import Competition from "../Competition";
+import { FC, memo, Suspense, lazy, useMemo } from "react";
+
+// Lazy load each poll type separately for code splitting
+const HotOrNot = lazy(() => import("../HotOrNot"));
+const BestPiece = lazy(() => import("../BestPiece"));
+const RateIt = lazy(() => import("../RateIt"));
+const Competition = lazy(() => import("../Competition"));
+import { SkeletonItem } from "./PollsSkeleton";
 
 // PollItem no longer manages visibility - VideoPlayerRegistry handles video control directly
 // This eliminates all visibility-related re-renders
-const PollItem: FC<PollItemProps> =
-  ({
-    item,
-    visibleItemIds, // Legacy prop, ignored - registry controls video visibility
+const PollItem: FC<PollItemProps> = ({
+  item,
+  isVoteRequired,
+  openBottomSheet,
+  resultGender,
+  rank,
+  colors,
+  isHomeFeed,
+  isOtherProfile,
+}: PollItemProps) => {
+
+  // Memoize common props
+  const commonProps = useMemo(() => ({
     isVoteRequired,
     openBottomSheet,
     resultGender,
-    rank,
-    isTabActive = true,
     colors,
     isHomeFeed,
     isOtherProfile,
-  }: PollItemProps) => {
-    // Registry-based visibility: videos register themselves and registry controls play/pause
-    // No visibility prop needed - isVisible is always true for mounting decision
-    // We keep components mounted even when tab is inactive to allow resuming playback
-    const isVisible = true;
+  }), [isVoteRequired, openBottomSheet, resultGender, colors, isHomeFeed, isOtherProfile]);
 
-    switch (item.pollType) {
-      case PollType.HotOrNot:
-        return (
-          <HotOrNot
-            item={item as HotOrNotPoll}
-            isVisible={isVisible}
-            isVoteRequired={isVoteRequired}
-            openBottomSheet={openBottomSheet}
-            resultGender={resultGender}
-            colors={colors}
-            isHomeFeed={isHomeFeed}
-            isOtherProfile={isOtherProfile}
-          />
-        );
-      case PollType.BestPiece:
-        return (
-          <BestPiece
-            item={item as BestPiecePoll}
-            isVisible={isVisible}
-            isVoteRequired={isVoteRequired}
-            openBottomSheet={openBottomSheet}
-            resultGender={resultGender}
-            colors={colors}
-            isHomeFeed={isHomeFeed}
-            isOtherProfile={isOtherProfile}
-          />
-        );
-      case PollType.RateIt:
-        return (
-          <RateIt
-            item={item as RateItPoll}
-            isVisible={isVisible}
-            openBottomSheet={openBottomSheet}
-            resultGender={resultGender}
-            isVoteRequired={isVoteRequired}
-            rank={rank}
-            colors={colors}
-            isHomeFeed={isHomeFeed}
-            isOtherProfile={isOtherProfile}
-          />
-        );
-      case PollType.Competition:
-        return (
-          <Competition
-            item={item as CompetitionPoll}
-            isVisible={isVisible}
-            openBottomSheet={openBottomSheet}
-            resultGender={resultGender}
-            isVoteRequired={isVoteRequired}
-            colors={colors}
-            isHomeFeed={isHomeFeed}
-            isOtherProfile={isOtherProfile}
-          />
-        );
-      default:
-        return null;
-    }
-  };
+  // Memoize fallback with colors
+  const fallback = useMemo(() => (
+    <SkeletonItem bgColor={colors?.borderColor || '#E5E5E5'} />
+  ), [colors?.borderColor]);
 
-// Ultra-optimized comparator - no visibility checks needed
-// Registry controls videos directly, PollItem only re-renders on actual prop changes
+  // Render poll component based on type with lazy loading
+  switch (item.pollType) {
+    case PollType.HotOrNot:
+      return (
+        <Suspense fallback={fallback}>
+          <HotOrNot item={item as HotOrNotPoll} {...commonProps} />
+        </Suspense>
+      );
+    case PollType.BestPiece:
+      return (
+        <Suspense fallback={fallback}>
+          <BestPiece item={item as BestPiecePoll} {...commonProps} />
+        </Suspense>
+      );
+    case PollType.RateIt:
+      return (
+        <Suspense fallback={fallback}>
+          <RateIt item={item as RateItPoll} {...commonProps} rank={rank} />
+        </Suspense>
+      );
+    case PollType.Competition:
+      return (
+        <Suspense fallback={fallback}>
+          <Competition item={item as CompetitionPoll} {...commonProps} />
+        </Suspense>
+      );
+    default:
+      return null;
+  }
+};
+
+// Ultra-optimized comparator - compares only what matters
 function areEqual(prevProps: PollItemProps, nextProps: PollItemProps) {
-  const sameResultGender = JSON.stringify(prevProps.resultGender) === JSON.stringify(nextProps.resultGender);
+  // Fast path: reference equality
+  if (prevProps === nextProps) return true;
 
+  // Compare item by id and vote state for stability
+  const sameItem = prevProps.item.id === nextProps.item.id &&
+    prevProps.item.hasVoted === nextProps.item.hasVoted &&
+    prevProps.item.votedChoice === nextProps.item.votedChoice;
+
+  if (!sameItem) return false;
+
+  // Compare other props
   return (
-    prevProps.item === nextProps.item &&
     prevProps.isVoteRequired === nextProps.isVoteRequired &&
     prevProps.rank === nextProps.rank &&
     prevProps.colors === nextProps.colors &&
     prevProps.isHomeFeed === nextProps.isHomeFeed &&
     prevProps.isOtherProfile === nextProps.isOtherProfile &&
     prevProps.isTabActive === nextProps.isTabActive &&
-    sameResultGender
+    prevProps.resultGender === nextProps.resultGender // Reference equality since it's memoized in parent
   );
 }
 
-export default memo(PollItem, areEqual);
+const MemoizedPollItem = memo(PollItem, areEqual);
+MemoizedPollItem.displayName = "PollItem";
+
+export default MemoizedPollItem;

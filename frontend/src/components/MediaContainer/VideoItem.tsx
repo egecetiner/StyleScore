@@ -1,5 +1,5 @@
-import { useEffect, memo, useRef, useState, useMemo } from "react";
-import { View, Text, Dimensions, DimensionValue, Animated, AppState, Platform } from "react-native";
+import { useEffect, memo, useRef, useState, useMemo, useCallback } from "react";
+import { View, Text, Dimensions, DimensionValue, AppState, Platform } from "react-native";
 import { styles } from "./MediaContainer.styles";
 import { VideoItemProps } from "@/utils/types";
 import { useVideoPlayer, VideoView } from "expo-video";
@@ -12,205 +12,179 @@ import { useVideoPlayerRefsOptional } from "@/context/VideoVisibilityContext";
 const { width } = Dimensions.get("window");
 
 /**
- * TikTok-Level VideoPlayer Component
+ * TikTok-Level VideoPlayer Component - Optimized
  * 
- * Key differences from before:
- * - NO useState for visibility
- * - Player registered with refs context
- * - Parent controls play/pause directly via refs
- * - Result: ZERO re-renders on scroll = 60 FPS
+ * Key optimizations:
+ * - NO unnecessary state updates
+ * - Stable refs for player management
+ * - Minimal effect dependencies
  */
-const ActiveVideoPlayer = memo(({
-  uri,
-  videoId,
-  style,
-  isPlaying,
-  isFocused, // Add isFocused prop
-}: {
-  uri: string | number;
-  videoId: string | number;
-  style: any;
-  isPlaying: boolean;
-  isFocused: boolean;
-}) => {
-  const isPlayerReleased = useRef(false);
-  const playerRefs = useVideoPlayerRefsOptional();
+const ActiveVideoPlayer = memo(
+  function ActiveVideoPlayer({
+    uri,
+    videoId,
+    style,
+    isPlaying,
+    isFocused,
+  }: {
+    uri: string | number;
+    videoId: string | number;
+    style: any;
+    isPlaying: boolean;
+    isFocused: boolean;
+  }) {
+    const isPlayerReleased = useRef(false);
+    const playerRefs = useVideoPlayerRefsOptional();
+    const isRegistered = useRef(false);
 
-  const player = useVideoPlayer(uri, (player) => {
-    try {
-      player.loop = true;
-      player.muted = false; // TESTING: Sound enabled
-      player.pause(); // Start paused - parent will control
-    } catch (error) {
-      console.warn('Player initialization error:', error);
-    }
-  });
-
-  // Register player with refs - only when screen is focused
-  useEffect(() => {
-    if (!playerRefs || isPlayerReleased.current) return;
-
-    // Only register if screen is focused
-    if (!isFocused) {
-      // Make sure player is paused when not focused
+    const player = useVideoPlayer(uri, (player) => {
       try {
+        player.loop = true;
+        player.muted = false;
         player.pause();
-      } catch (e) {
-        // Player might not be ready
+      } catch (error) {
+        console.warn('Player initialization error:', error);
       }
-      return;
-    }
+    });
 
-    playerRefs.registerPlayer(videoId, player);
-
-    // Auto-play if this is the current playing video
-    if (isPlaying && playerRefs.getCurrentPlayingId() === videoId) {
-      try {
-        player.play();
-      } catch (e) {
-        // Player might not be ready
+    // Register player with refs - only once per mount
+    useEffect(() => {
+      if (!playerRefs || isPlayerReleased.current || !isFocused) {
+        if (!isFocused && player) {
+          try {
+            player.pause();
+          } catch (e) { }
+        }
+        return;
       }
-    }
 
-    return () => {
-      playerRefs.unregisterPlayer(videoId);
-    };
-  }, [playerRefs, videoId, player, isPlaying, isFocused]);
+      if (!isRegistered.current) {
+        playerRefs.registerPlayer(videoId, player);
+        isRegistered.current = true;
 
-  // Handle focus changes - pause when screen loses focus
-  useEffect(() => {
-    if (isPlayerReleased.current) return;
-
-    if (!isFocused) {
-      try {
-        player.pause();
-      } catch (e) {
-        // Player might be released
+        if (isPlaying && playerRefs.getCurrentPlayingId() === videoId) {
+          try {
+            player.play();
+          } catch (e) { }
+        }
       }
-    }
-  }, [isFocused, player]);
 
-  // Handle Play/Pause based on isPlaying prop
-  // Tab focus is handled at parent level (Polls/index.tsx)
-  // This effect handles carousel changes within a poll
-  useEffect(() => {
-    if (isPlayerReleased.current) return;
+      return () => {
+        if (isRegistered.current) {
+          playerRefs.unregisterPlayer(videoId);
+          isRegistered.current = false;
+        }
+      };
+    }, [playerRefs, videoId, player, isFocused]);
 
-    if (!isPlaying || !isFocused) {
-      try {
-        player.pause();
-      } catch (e) {
-        // Player might be released
+    // Handle Play/Pause - separate effect to minimize re-runs
+    useEffect(() => {
+      if (isPlayerReleased.current || !player) return;
+
+      if (!isPlaying || !isFocused) {
+        try {
+          player.pause();
+        } catch (e) { }
       }
-    }
-    // Note: play is handled by parent via playVideo/setCurrentPlaying
-  }, [isPlaying, isFocused, player]);
+    }, [isPlaying, isFocused, player]);
 
-  // Cleanup player on unmount
-useEffect(() => {
-    return () => {
-      if (isPlayerReleased.current) return;
-      try {
-        player.pause();
-        // Use replaceAsync for iOS to avoid UI freeze
-        if (typeof player.replaceAsync === 'function') {
-          player.replaceAsync(null).finally(() => {
+    // Cleanup player on unmount
+    useEffect(() => {
+      return () => {
+        if (isPlayerReleased.current) return;
+        try {
+          player.pause();
+          if (typeof player.replaceAsync === 'function') {
+            player.replaceAsync(null).finally(() => {
+              player.release();
+              isPlayerReleased.current = true;
+            });
+          } else {
+            player.replace(null);
             player.release();
             isPlayerReleased.current = true;
-          });
-        } else {
-          player.replace(null);
-          player.release();
+          }
+        } catch {
           isPlayerReleased.current = true;
         }
-      } catch {
-        isPlayerReleased.current = true;
-      }
-    };
-  }, [player]);
+      };
+    }, [player]);
 
-  return (
-    <VideoView
-      player={player}
-      style={style}
-      nativeControls={false}
-      contentFit="cover"
-      allowsPictureInPicture={false}
-      startsPictureInPictureAutomatically={false}
-      {...(Platform.OS === 'android' && {
-        surfaceType: 'textureView',
-        useExoShutter: false,
-      })}
-    />
-  );
-});
+    return (
+      <VideoView
+        player={player}
+        style={style}
+        nativeControls={false}
+        contentFit="cover"
+        allowsPictureInPicture={false}
+        startsPictureInPictureAutomatically={false}
+        {...(Platform.OS === 'android' && {
+          surfaceType: 'textureView',
+          useExoShutter: false,
+        })}
+      />
+    );
+  }, (prevProps, nextProps) => {
+    return (
+      prevProps.uri === nextProps.uri &&
+      prevProps.videoId === nextProps.videoId &&
+      prevProps.isPlaying === nextProps.isPlaying &&
+      prevProps.isFocused === nextProps.isFocused
+    );
+  });
+ActiveVideoPlayer.displayName = 'ActiveVideoPlayer';
 
-function VideoItem({
+function VideoItemComponent({
   uri,
   overlayStyle,
   selectedStars,
   currentIndex,
   itemIndex,
-  isVisible = true,
   isSmall,
   size,
   isStop,
   smallStyle,
-  videoId, // Poll/item ID for registry
+  videoId,
 }: VideoItemProps & { videoId?: string | number }) {
   const isFocused = useIsFocused();
-  const [isAppActive, setIsAppActive] = useState(AppState.currentState === 'active');
-
-  // Track if this video was ever mounted (for quick re-mount decision)
-  const wasMountedRef = useRef(false);
-  // Track if player should be mounted
+  const [isAppActive, setIsAppActive] = useState(true);
   const [shouldMount, setShouldMount] = useState(false);
+  const wasMountedRef = useRef(false);
 
+  // AppState listener - optimized with ref to avoid state updates when unchanged
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextAppState) => {
-      setIsAppActive(nextAppState === 'active');
+      const isActive = nextAppState === 'active';
+      setIsAppActive(prev => prev !== isActive ? isActive : prev);
     });
 
-    return () => {
-      subscription.remove();
-    };
+    return () => subscription.remove();
   }, []);
 
-  // Carousel active: this video is the currently visible one in carousel
+  // Derived values - no state needed
   const isCarouselActive = itemIndex === currentIndex;
+  const baseMountCondition = !isStop && isAppActive;
+  const shouldPlay = isFocused && baseMountCondition && isCarouselActive && !isSmall;
 
-  // Base condition: Video MUST be unmounted if these are false (app background, stopped, or not visible in list)
-  const baseMountCondition = !isStop && isVisible && isAppActive;
-
-  // Determine if video SHOULD PLAY (immediate pause/play)
-  const shouldPlay = isFocused && baseMountCondition && isCarouselActive;
-
-  // Mount/unmount logic - Keep mounted when tab loses focus (only pause)
+  // Mount/unmount logic - optimized to minimize state updates
   useEffect(() => {
-    // 1. If base condition fails (app background etc), unmount immediately
     if (!baseMountCondition) {
       if (shouldMount) setShouldMount(false);
       return;
     }
 
-    // 2. Mount if base condition is met (don't unmount on tab change)
     if (!shouldMount) {
       setShouldMount(true);
       wasMountedRef.current = true;
     }
   }, [baseMountCondition, shouldMount]);
 
-  // Optimize Cloudinary video URLs for mobile playback
+  // Memoize expensive computations
   const optimizedVideoUri = useMemo(() => optimizeVideoUrl(uri), [uri]);
   const thumbnailUri = useMemo(() => getVideoThumbnailUrl(uri), [uri]);
+  const effectiveVideoId = useMemo(() => videoId ?? `video_${itemIndex}`, [videoId, itemIndex]);
 
-  // Generate video ID if not provided - use media ID for scroll-based control
-  // Each carousel item has its own unique videoId (media.id) for independent control
-  const effectiveVideoId = useMemo(() => {
-    return videoId ?? `video_${itemIndex}`;
-  }, [videoId, itemIndex]);
-
-  // Pre-calculate and MEMOIZE styles
+  // Memoize styles - these should be stable
   const styleCondition = useMemo(() => isSmall
     ? smallStyle ? smallStyle : { width: size, borderRadius: 10, height: size }
     : { width, borderRadius: 0, height: "100%" as DimensionValue },
@@ -229,13 +203,19 @@ function VideoItem({
   );
 
   const thumbnailStyle = useMemo(
-    () => [
-      styles.video,
-      styleCondition,
-      { position: 'absolute' }
-    ] as any,
+    () => [styles.video, styleCondition, { position: 'absolute' }] as any,
     [styleCondition]
   );
+
+  // Memoize overlay render - using plain View since no animation needed
+  const overlayComponent = useMemo(() => {
+    if ((selectedStars as number) <= 0) return null;
+    return (
+      <View style={overlayStyle}>
+        <Text style={styles.text}>{String(selectedStars)}</Text>
+      </View>
+    );
+  }, [selectedStars, overlayStyle]);
 
   return (
     <View style={containerStyle}>
@@ -245,8 +225,8 @@ function VideoItem({
         contentFit="cover"
         placeholder={{ blurhash: BLURHASH }}
         transition={200}
+        cachePolicy="memory-disk"
       />
-      {/* Player stays mounted once visible, parent controls play/pause via refs */}
       {shouldMount && (
         <ActiveVideoPlayer
           uri={optimizedVideoUri}
@@ -256,13 +236,22 @@ function VideoItem({
           isFocused={isFocused}
         />
       )}
-      {(selectedStars as number) > 0 && (
-        <Animated.View style={overlayStyle}>
-          <Text style={styles.text}>{String(selectedStars)}</Text>
-        </Animated.View>
-      )}
+      {overlayComponent}
     </View>
   );
 }
 
-export default memo(VideoItem);
+// Optimized memo comparison - named function for profiler
+const VideoItem = memo(VideoItemComponent, (prevProps, nextProps) => {
+  return (
+    prevProps.uri === nextProps.uri &&
+    prevProps.currentIndex === nextProps.currentIndex &&
+    prevProps.itemIndex === nextProps.itemIndex &&
+    prevProps.isStop === nextProps.isStop &&
+    prevProps.selectedStars === nextProps.selectedStars &&
+    prevProps.videoId === nextProps.videoId
+  );
+});
+VideoItem.displayName = 'VideoItem';
+
+export default VideoItem;

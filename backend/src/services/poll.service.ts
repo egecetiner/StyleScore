@@ -570,8 +570,26 @@ export async function getPollsByUser(
         const pollsWithStats = items.map(poll => {
             const voteStats = calculateVotes(poll.type, poll.votes);
             const { votes: _rawVotes, ...pollWithoutRawVotes } = poll;
+
+            // For COMPETITION polls, shuffle media order randomly for fair voting
+            let processedMedia = poll.media;
+            if (viewerId) {
+                // Add originalIndex to each media item before shuffling
+                const mediaWithIndices = poll.media.map((m: any, idx: number) => ({
+                    ...m,
+                    originalIndex: idx,
+                }));
+                // Simple Fisher-Yates shuffle
+                for (let i = mediaWithIndices.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [mediaWithIndices[i], mediaWithIndices[j]] = [mediaWithIndices[j], mediaWithIndices[i]];
+                }
+                processedMedia = mediaWithIndices;
+            }
+
             return {
                 ...pollWithoutRawVotes,
+                media: processedMedia,
                 votes: voteStats,
             };
         });
@@ -636,12 +654,30 @@ export async function getPollsByUser(
     const hasMore = paginatedPolls.length > limit;
     const items = hasMore ? paginatedPolls.slice(0, -1) : paginatedPolls;
 
-    // Calculate vote statistics for each poll
+    // Calculate vote statistics for each poll and shuffle competition media per-viewer
     const pollsWithStats = items.map(poll => {
         const voteStats = calculateVotes(poll.type, poll.votes);
         const { votes: _rawVotes, _sortDate: _ignore, ...pollWithoutRawVotes } = poll as any;
+
+        // For COMPETITION polls, shuffle media order randomly for fair voting
+        let processedMedia = poll.media;
+        if (poll.type === 'COMPETITION') {
+            // Add originalIndex to each media item before shuffling
+            const mediaWithIndices = poll.media.map((m: any, idx: number) => ({
+                ...m,
+                originalIndex: idx,
+            }));
+            // Simple Fisher-Yates shuffle
+            for (let i = mediaWithIndices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [mediaWithIndices[i], mediaWithIndices[j]] = [mediaWithIndices[j], mediaWithIndices[i]];
+            }
+            processedMedia = mediaWithIndices;
+        }
+
         return {
             ...pollWithoutRawVotes,
+            media: processedMedia,
             votes: voteStats,
         };
     });

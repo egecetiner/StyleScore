@@ -441,8 +441,27 @@ export async function getDiscoverFeed(
         const votes = calculateVotes(poll.type, poll.votes);
         // Remove raw votes array from response to reduce payload size
         const { votes: _rawVotes, ...pollWithoutRawVotes } = poll;
+
+        // For COMPETITION polls, shuffle media order randomly for fair voting
+        // Vote counting uses original media indices via originalIndex field
+        let processedMedia = poll.media;
+        if (poll.type === 'COMPETITION') {
+            // Add originalIndex to each media item before shuffling
+            const mediaWithIndices = poll.media.map((m, idx) => ({
+                ...m,
+                originalIndex: idx,
+            }));
+            // Simple Fisher-Yates shuffle
+            for (let i = mediaWithIndices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [mediaWithIndices[i], mediaWithIndices[j]] = [mediaWithIndices[j], mediaWithIndices[i]];
+            }
+            processedMedia = mediaWithIndices;
+        }
+
         return {
             ...pollWithoutRawVotes,
+            media: processedMedia,
             hasVoted: false,
             votes,
         };

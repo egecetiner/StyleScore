@@ -1,4 +1,3 @@
-import TitleContainer from "@/components/TitleContainer";
 import { BestPieceProps, PollType } from "@/utils/types";
 import { useState, useEffect, useMemo, useCallback, memo } from "react";
 import {
@@ -13,10 +12,9 @@ import { styles } from "./BestPiece.styles";
 import PollChoice from "./PollChoice";
 import { updatePosition } from "@/utils/scripts/updatePosition";
 import * as Haptics from "expo-haptics";
-import MediaContainer from "@/components/MediaContainer";
 import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 
-import { useAppContext } from "@/context/AppContext";
+import { useVoteContext } from "@/context/AppContext";
 import { useAuthContext } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { Genders } from "@/utils/types";
@@ -39,12 +37,14 @@ import { routerPathnames } from "@/utils/constants/routes";
 import { truncateName } from "@/utils/scripts/basicScripts";
 import { usePostHog } from "posthog-react-native";
 
+import TitleContainer from "@/components/TitleContainer";
+import MediaContainer from "@/components/MediaContainer";
+
 const { width } = Dimensions.get("window");
 
 const BestPiece = memo(
   ({
     item,
-    isVisible,
     isVoteRequired,
     openBottomSheet,
     resultGender,
@@ -54,7 +54,7 @@ const BestPiece = memo(
   }: BestPieceProps) => {
     const { borderColor, text } = colors;
     const { t } = useTranslation();
-    const { incrementVoteCount, decrementVoteCount, voteCount } = useAppContext();
+    const { incrementVoteCount, decrementVoteCount, voteCount } = useVoteContext();
     const [pointsEarned, setPointsEarned] = useState(0); // State for dynamic points
     const componentWidth = useMemo(() => (width - 48) / 2, []);
     const pollChoiceCount = item.medias.length;
@@ -285,12 +285,12 @@ const BestPiece = memo(
 
           // Update query cache for persistence across remounts
           // Pass updated votes and isOtherProfile to properly cache the optimistic update
-          updateVoteCache(item.id, index, newVotes, isOtherProfile);
+          updateVoteCache(item.id.toString(), index, newVotes, isOtherProfile);
 
           // Send vote to backend
           try {
             await castVote({
-              pollId: item.id,
+              pollId: item.id.toString(),
               choice: { choiceIndex: index },
               source: isOtherProfile ? 'other_profile' : (isHomeFeed ? 'home_feed' : undefined),
             });
@@ -361,7 +361,7 @@ const BestPiece = memo(
             openPollSettings(posthog, openBottomSheet, item, isVoted)
           }
         />
-        <MediaContainer isVisible={isVisible} medias={item.medias} pollId={item.id} />
+        <MediaContainer medias={item.medias} pollId={item.id} />
         {showPointsAnimation && (
           <StylistPointsAnimation
             points={pointsEarned}
@@ -422,6 +422,19 @@ const BestPiece = memo(
 
         </View>
       </View>
+    );
+  },
+  // Optimized memo comparison
+  (prevProps, nextProps) => {
+    return (
+      prevProps.item.id === nextProps.item.id &&
+      prevProps.item.hasVoted === nextProps.item.hasVoted &&
+      prevProps.item.votedChoice === nextProps.item.votedChoice &&
+      prevProps.isVoteRequired === nextProps.isVoteRequired &&
+      prevProps.colors === nextProps.colors &&
+      prevProps.isHomeFeed === nextProps.isHomeFeed &&
+      prevProps.isOtherProfile === nextProps.isOtherProfile &&
+      JSON.stringify(prevProps.resultGender) === JSON.stringify(nextProps.resultGender)
     );
   }
 );

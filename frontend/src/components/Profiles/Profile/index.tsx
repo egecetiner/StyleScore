@@ -24,7 +24,7 @@ import ProfileTabBar from "./ProfileTabBar";
 import BadgesList from "../Badges/BadgesList";
 import ProfileFeedList from "../ProfileFeedList";
 import { useAuthContext } from "@/context/AuthContext";
-import { useAppContext } from "@/context/AppContext";
+import { useProfileContext } from "@/context/AppContext";
 import { usePostHog } from "posthog-react-native";
 
 export default function ProfileComponent() {
@@ -42,7 +42,7 @@ export default function ProfileComponent() {
   ]);
 
   const { user, userData } = useAuthContext();
-  const { profileViewMode, setProfileViewMode } = useAppContext();
+  const { profileViewMode, setProfileViewMode } = useProfileContext();
   const posthog = usePostHog();
 
   // Use context viewMode

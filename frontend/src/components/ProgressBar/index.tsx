@@ -5,13 +5,13 @@ import CloseProgressBar from './CloseProgressBar';
 import OpenProgressBar from './OpenProgressBar';
 import { useThemeColor } from '@/hooks/useThemeColor';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useAppContext } from '@/context/AppContext';
+import { useVoteContext } from '@/context/AppContext';
 
 const ProgressBar = () => {
     const [isOpenProgressBar, setIsOpenProgressBar] = useState(true);
     const animatedHeight = useRef(new Animated.Value(100)).current;
     const progressBarBackground = useThemeColor('progressBarBackground');
-    const { voteCount } = useAppContext();
+    const { voteCount } = useVoteContext();
     const targetProgress = 10;
     const insets = useSafeAreaInsets();
 
@@ -56,4 +56,8 @@ const ProgressBar = () => {
     );
 };
 
-export default React.memo(ProgressBar);
+ProgressBar.displayName = "ProgressBar";
+
+const MemoizedProgressBar = React.memo(ProgressBar);
+MemoizedProgressBar.displayName = "MemoizedProgressBar";
+export default MemoizedProgressBar;

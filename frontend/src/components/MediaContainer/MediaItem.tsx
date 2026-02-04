@@ -15,7 +15,6 @@ function MediaItem({
   selectedStars,
   currentIndex,
   itemIndex,
-  isVisible,
   isStop,
   videoId, // Poll/item ID for video registry
 }: MediaItemProps & { videoId?: string | number }) {
@@ -54,7 +53,6 @@ function MediaItem({
         selectedStars={selectedStars}
         currentIndex={currentIndex}
         itemIndex={itemIndex}
-        isVisible={isVisible}
         videoId={media.id ?? videoId}
       />
     );
@@ -92,5 +90,8 @@ const localStyles = StyleSheet.create({
   },
 });
 
-export default memo(MediaItem);
+const MemoizedMediaItem = memo(MediaItem);
+MemoizedMediaItem.displayName = "MediaItem";
+
+export default MemoizedMediaItem;
 

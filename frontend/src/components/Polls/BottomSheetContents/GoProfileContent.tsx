@@ -59,7 +59,6 @@ const GoProfileContent = ({
                                 >
                                     <SmallMediaItem
                                         media={media}
-                                        isVisible={true}
                                         size={75}
                                     />
                                 </TouchableOpacity>

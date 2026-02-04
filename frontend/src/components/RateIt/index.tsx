@@ -1,4 +1,4 @@
-import { View, Text, Animated, Platform, TouchableOpacity } from "react-native";
+import { View, Text, Animated, Platform, TouchableOpacity, Dimensions } from "react-native";
 import {
   useState,
   useRef,
@@ -11,13 +11,11 @@ import {
 import ProgressChart from "../ProgressChart";
 import { PollType, RateItProps } from "@/utils/types";
 import { styles } from "./RateIt.styles";
-import TitleContainer from "@/components/TitleContainer";
 import Stars from "./Stars";
 import * as Haptics from "expo-haptics";
-import MediaContainer from "@/components/MediaContainer";
 import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 
-import { useAppContext } from "@/context/AppContext";
+import { useVoteContext } from "@/context/AppContext";
 import { useAuthContext } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { Genders } from "@/utils/types";
@@ -41,10 +39,12 @@ import { routerPathnames } from "@/utils/constants/routes";
 import { truncateName } from "@/utils/scripts/basicScripts";
 import { usePostHog } from "posthog-react-native";
 
+import TitleContainer from "@/components/TitleContainer";
+import MediaContainer from "@/components/MediaContainer";
+
 const RateIt = memo(
   ({
     item,
-    isVisible,
     openBottomSheet,
     resultGender,
     isVoteRequired,
@@ -60,7 +60,7 @@ const RateIt = memo(
     const [pointsEarned, setPointsEarned] = useState(0); // State for dynamic points
     const [score, setScore] = useState(0);
     const { t } = useTranslation();
-    const { incrementVoteCount, decrementVoteCount, voteCount } = useAppContext();
+    const { incrementVoteCount, decrementVoteCount, voteCount } = useVoteContext();
     const overlayOpacity = useRef(new Animated.Value(0)).current;
 
     const [localVotes, setLocalVotes] = useState(item.votes);
@@ -321,7 +321,6 @@ const RateIt = memo(
         />
         <MediaContainer
           isVoted={isVoted}
-          isVisible={isVisible}
           medias={item.medias}
           selectedStars={selectedStars}
           setSelectedStars={setSelectedStars}
@@ -408,6 +407,20 @@ const RateIt = memo(
           </View>
         </View>
       </View>
+    );
+  },
+  // Optimized memo comparison
+  (prevProps, nextProps) => {
+    return (
+      prevProps.item.id === nextProps.item.id &&
+      prevProps.item.hasVoted === nextProps.item.hasVoted &&
+      prevProps.item.votedChoice === nextProps.item.votedChoice &&
+      prevProps.isVoteRequired === nextProps.isVoteRequired &&
+      prevProps.colors === nextProps.colors &&
+      prevProps.isHomeFeed === nextProps.isHomeFeed &&
+      prevProps.isOtherProfile === nextProps.isOtherProfile &&
+      prevProps.rank === nextProps.rank &&
+      JSON.stringify(prevProps.resultGender) === JSON.stringify(nextProps.resultGender)
     );
   }
 );

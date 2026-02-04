@@ -153,6 +153,8 @@ const AnimatedHeader = ({
 
 export default AnimatedHeader;
 
+AnimatedHeader.displayName = "AnimatedHeader";
+
 const styles = StyleSheet.create({
   animatedHeader: {
     position: "absolute",
