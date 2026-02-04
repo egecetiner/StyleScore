@@ -32,35 +32,20 @@ import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { lazy, Suspense, useEffect, useMemo, useState, useCallback, memo } from "react";
-import { useColorScheme, StyleSheet, ActivityIndicator, View } from "react-native";
+import { useEffect, useMemo, useState, useCallback, memo } from "react";
+import { useColorScheme, StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { PostHogProvider } from "posthog-react-native";
 import { CombinedProvider } from "@/context/CombinedProvider";
-
-// Lazy loaded components
-const DetailsHeader = lazy(() => import("@/components/Headers/DetailsHeader"));
 import PostHogTracker from "@/components/PostHogTracker";
+import DetailsHeader from "@/components/Headers/DetailsHeader";
 
 SplashScreen.preventAutoHideAsync().catch((e) => {
   console.warn('Error preventing auto hide splash screen', e);
 });
 
-// MEMOIZE: Loading fallback'i dışarı çıkar
-const LoadingFallback = memo(() => (
-  <ActivityIndicator size="small" />
-));
-LoadingFallback.displayName = 'LoadingFallback';
-
-// MEMOIZE: Loading screen
-const LoadingScreen = memo(() => (
-  <View style={styles.loadingContainer}>
-    <ActivityIndicator size="large" />
-  </View>
-));
-LoadingScreen.displayName = 'LoadingScreen';
 
 // Inner component that uses hooks requiring i18n to be initialized
 function RootLayoutContent() {
@@ -83,9 +68,7 @@ function RootLayoutContent() {
   // MEMOIZE: Header render function
   const renderLazyHeader = useCallback((titleKey: string) => {
     return () => (
-      <Suspense fallback={<LoadingFallback />}>
-        <DetailsHeader title={t(titleKey)} />
-      </Suspense>
+      <DetailsHeader title={t(titleKey)} />
     );
   }, [t]);
 
@@ -202,9 +185,7 @@ export default function RootLayout() {
       options={POSTHOG_CONFIG.options}
     >
       <QueryClientProvider client={queryClient}>
-        <Suspense fallback={<LoadingScreen />}>
-          <RootLayoutContent />
-        </Suspense>
+        <RootLayoutContent />
       </QueryClientProvider>
     </PostHogProvider>
   );

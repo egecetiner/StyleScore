@@ -1,13 +1,8 @@
-import React, { Suspense, lazy } from "react";
-import { LoadingFallback } from "@/components/LoadingFallback";
-
-const ChatComponent = lazy(() => import("@/components/ChatComponent"));
+import ChatComponent from "@/components/ChatComponent";
 
 const Chat = () => {
   return (
-    <Suspense fallback={<LoadingFallback />}>
-      <ChatComponent />
-    </Suspense>
+    <ChatComponent />
   );
 };
 

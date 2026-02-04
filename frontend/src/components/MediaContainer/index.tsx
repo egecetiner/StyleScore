@@ -2,7 +2,7 @@ import { useState, useCallback, useRef, useMemo, memo, useEffect } from "react";
 import {
   View,
   Text,
-  ScrollView,
+  FlatList,
   TouchableOpacity,
   Platform,
   useWindowDimensions,
@@ -29,7 +29,7 @@ function MediaContainer({
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const [currentIndex, setCurrentIndex] = useState(0);
-  const scrollViewRef = useRef<ScrollView>(null);
+  const flatListRef = useRef<FlatList>(null);
   const playerRefs = useVideoPlayerRefsOptional();
 
   // Track pollId to detect recycling
@@ -132,8 +132,8 @@ function MediaContainer({
 
     if (nextUnratedIndex !== -1 && nextUnratedIndex !== currentIndex) {
       setCurrentIndex(nextUnratedIndex);
-      scrollViewRef.current?.scrollTo({
-        x: nextUnratedIndex * width,
+      flatListRef.current?.scrollToIndex({
+        index: nextUnratedIndex,
         animated: true,
       });
     }
@@ -143,13 +143,12 @@ function MediaContainer({
     }, 500);
   }, [selectCondition, selectMedia, medias, currentIndex, rateMedias, width]);
 
-  // Memoize renderMediaItem - avoid recreating on every render
-  const renderMediaItems = useMemo(() => {
-    return medias.map((media, index) => (
+  // Render item for FlatList
+  const renderItem = useCallback(({ item: media, index }: { item: any; index: number }) => {
+    return (
       <TouchableOpacity
         activeOpacity={1}
         delayLongPress={200}
-        key={media.id ?? `${pollId}_${index}`}
         style={[styles.imageWrapper, { width }]}
       >
         <MediaItem
@@ -161,14 +160,24 @@ function MediaContainer({
           videoId={media.id ?? `${pollId}_${index}`}
         />
       </TouchableOpacity>
-    ));
-  }, [medias, width, overlayStyle, selectedStars, currentIndex, pollId]);
+    );
+  }, [width, overlayStyle, selectedStars, currentIndex, pollId]);
+
+  // Key extractor for FlatList
+  const keyExtractor = useCallback((item: any, index: number) =>
+    String(item.id ?? `${pollId}_${index}`), [pollId]);
+
+  // Get item layout for FlatList
+  const getItemLayout = useCallback((_: any, index: number) => ({
+    length: width,
+    offset: width * index,
+    index,
+  }), [width]);
 
   // Memoize clear stars handler
   const clearStars = useCallback(() => setSelectedStars?.(0), [setSelectedStars]);
 
-  // Memoize scroll view content style
-  const scrollContentStyle = useMemo(() => ({ width: width * medias.length }), [width, medias.length]);
+
 
   return (
     <View style={styles.carouselContainer}>
@@ -233,8 +242,12 @@ function MediaContainer({
           />
         </TouchableOpacity>
       ) : (
-        <ScrollView
-          ref={scrollViewRef}
+        <FlatList
+          ref={flatListRef}
+          data={medias}
+          renderItem={renderItem}
+          keyExtractor={keyExtractor}
+          getItemLayout={getItemLayout}
           horizontal
           pagingEnabled
           showsHorizontalScrollIndicator={false}
@@ -243,11 +256,11 @@ function MediaContainer({
           nestedScrollEnabled={Platform.OS === "android"}
           removeClippedSubviews={false}
           style={{ width }}
-          contentContainerStyle={scrollContentStyle}
           decelerationRate="fast"
-        >
-          {renderMediaItems}
-        </ScrollView>
+          initialNumToRender={1}
+          maxToRenderPerBatch={2}
+          windowSize={3}
+        />
       )}
     </View>
   );

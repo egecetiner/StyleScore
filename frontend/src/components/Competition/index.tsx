@@ -5,7 +5,7 @@ import { CompetitionProps, MediaItemType, PollType } from "@/utils/types";
 import * as Haptics from "expo-haptics";
 import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 
-import { useVoteContext } from "@/context/AppContext";
+import { useVoteActions } from "@/context/AppContext";
 import { useAuthContext } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { Genders } from "@/utils/types";
@@ -71,7 +71,7 @@ const Competition = memo(
   }: CompetitionProps) => {
     const { borderColor, text } = colors;
     const { t } = useTranslation();
-    const { incrementVoteCount, decrementVoteCount, voteCount } = useVoteContext();
+    const { incrementVoteCount, decrementVoteCount, getVoteCount } = useVoteActions();
     const [isVoted, setIsVoted] = useState(false);
     const [showPointsAnimation, setShowPointsAnimation] = useState(false);
     const [voteData, setVoteData] = useState(Array(4).fill("0"));
@@ -241,7 +241,7 @@ const Competition = memo(
 
     const checkMajorityAndShowAnimation = useCallback((userRateMedias: any[]) => {
       // Weight is 0 for other_profile votes (they don't count)
-      const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
+      const voteWeight = isOtherProfile ? 0 : (getVoteCount() >= 10 ? 2 : 1);
       const genderKey = getVoteGenderKey();
 
       // Calculate current community standing for each media
@@ -297,7 +297,7 @@ const Competition = memo(
       });
 
       // Double points if user is on their 10th vote
-      if (voteCount === 10) {
+      if (getVoteCount() === 10) {
         points *= 2;
       }
 
@@ -308,7 +308,7 @@ const Competition = memo(
         setPointsEarned(points);
         setShowPointsAnimation(true);
       }
-    }, [localVotes, item.medias, voteCount, isHomeFeed, isOtherProfile, getVoteGenderKey]);
+    }, [localVotes, item.medias, getVoteCount, isHomeFeed, isOtherProfile, getVoteGenderKey]);
 
 
 
@@ -348,7 +348,7 @@ const Competition = memo(
         // Points: 1st=10, 2nd=6, 3rd=3, 4th=0
         const RANK_POINTS = [10, 6, 3, 0];
         const genderKey = getVoteGenderKey();
-        const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
+        const voteWeight = isOtherProfile ? 0 : (getVoteCount() >= 10 ? 2 : 1);
 
         // Create updated votes object for cache
         const defaultChoice = { all: 0, men: 0, women: 0, nonbinary: 0, others: 0 };

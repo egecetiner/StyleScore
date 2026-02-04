@@ -20,7 +20,7 @@ import { updatePosition } from "@/utils/scripts/updatePosition";
 import * as Haptics from "expo-haptics";
 import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 
-import { useVoteContext } from "@/context/AppContext";
+import { useVoteActions } from "@/context/AppContext";
 import { useAuthContext } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { castVote } from "@/api/client";
@@ -69,7 +69,7 @@ const HotOrNot = memo(
     const [isVoted, setIsVoted] = useState(initialIsVoted);
     const [showPointsAnimation, setShowPointsAnimation] = useState(false);
     const [pointsEarned, setPointsEarned] = useState(0);
-    const { incrementVoteCount, decrementVoteCount, voteCount } = useVoteContext();
+    const { incrementVoteCount, decrementVoteCount, getVoteCount } = useVoteActions();
     const [localVotes, setLocalVotes] = useState(item.votes);
     const [votedChoice, setVotedChoiceState] = useState<HotOrNotEnums | undefined>(
       item.votedChoice as HotOrNotEnums | undefined
@@ -210,7 +210,7 @@ const HotOrNot = memo(
     }, [item.hasVoted, item.votedChoice, isVoteRequired, resultGender, localVotes, isVoted, isOtherProfile, calculateVotes]);
 
     const checkMajorityAndShowAnimation = useCallback((votedType: HotOrNotEnums) => {
-      const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
+      const voteWeight = isOtherProfile ? 0 : (getVoteCount() >= 10 ? 2 : 1);
       const genderKey = getVoteGenderKey();
 
       const getSimulatedVotes = (type: 'hot' | 'not') => {
@@ -242,13 +242,13 @@ const HotOrNot = memo(
           (votedType === HotOrNotEnums.NOT && isMajorityNot)) && isHomeFeed && totalGenderVotes >= 10
       ) {
         let points = 2;
-        if (voteCount === 10) {
+        if (getVoteCount() === 10) {
           points *= 2;
         }
         setPointsEarned(points);
         setShowPointsAnimation(true);
       }
-    }, [localVotes, resultGender, voteCount, isHomeFeed, isOtherProfile, getVoteGenderKey]);
+    }, [localVotes, resultGender, getVoteCount, isHomeFeed, isOtherProfile, getVoteGenderKey]);
 
     const handleCommonEvents = useCallback(() => {
       if (Platform.OS === "ios" && !isVoted) {
@@ -264,7 +264,7 @@ const HotOrNot = memo(
       setVotedChoiceState(HotOrNotEnums.HOT);
 
       const genderKey = getVoteGenderKey();
-      const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
+      const voteWeight = isOtherProfile ? 0 : (getVoteCount() >= 10 ? 2 : 1);
 
       const newVotes = {
         ...localVotes,
@@ -302,13 +302,13 @@ const HotOrNot = memo(
         }
         console.error('Failed to submit HOT vote:', error);
       }
-    }, [checkMajorityAndShowAnimation, getVoteGenderKey, item.id, showToast, t, decrementVoteCount, isOtherProfile, localVotes, voteCount, posthog, handleCommonEvents, updateVoteCache, isHomeFeed, removePollFromFeed]);
+    }, [checkMajorityAndShowAnimation, getVoteGenderKey, item.id, showToast, t, decrementVoteCount, isOtherProfile, localVotes, getVoteCount, posthog, handleCommonEvents, updateVoteCache, isHomeFeed, removePollFromFeed]);
 
     const handleVoteNot = useCallback(async () => {
       setVotedChoiceState(HotOrNotEnums.NOT);
 
       const genderKey = getVoteGenderKey();
-      const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
+      const voteWeight = isOtherProfile ? 0 : (getVoteCount() >= 10 ? 2 : 1);
 
       const newVotes = {
         ...localVotes,
@@ -346,7 +346,7 @@ const HotOrNot = memo(
         }
         console.error('Failed to submit NOT vote:', error);
       }
-    }, [checkMajorityAndShowAnimation, getVoteGenderKey, item.id, showToast, t, decrementVoteCount, isOtherProfile, localVotes, voteCount, posthog, handleCommonEvents, updateVoteCache, isHomeFeed, removePollFromFeed]);
+    }, [checkMajorityAndShowAnimation, getVoteGenderKey, item.id, showToast, t, decrementVoteCount, isOtherProfile, localVotes, getVoteCount, posthog, handleCommonEvents, updateVoteCache, isHomeFeed, removePollFromFeed]);
 
     // Memoize action buttons handlers
     const openResultsHandler = useCallback(() =>

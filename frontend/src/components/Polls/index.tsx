@@ -28,6 +28,7 @@ import { useDiscoverFeed, getAllFeedItemsFromInfiniteData, useRefreshFeed } from
 import { useTranslation } from "react-i18next";
 import { VideoPlayerRefsProvider, useVideoPlayerRefs } from "@/context/VideoVisibilityContext";
 import { useIsFocused } from "@react-navigation/native";
+import { SkeletonItem } from "./PollsSkeleton";
 
 const HEADER_HEIGHT = 45;
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
@@ -203,7 +204,7 @@ function PollsComponentInner() {
   const viewabilityConfig = useRef({
     itemVisiblePercentThreshold: 60,
     waitForInteraction: false,
-    minimumViewTime: 0,
+    minimumViewTime: 100,
   }).current;
 
   // Animation handler only - Video control moved to onViewableItemsChanged
@@ -389,7 +390,7 @@ function PollsComponentInner() {
           contentContainerStyle={styles.listStyle}
           // @ts-ignore - FlashList specific prop
           estimatedItemSize={ESTIMATED_ITEM_HEIGHT}
-          drawDistance={2500}
+          drawDistance={600}
           estimatedListSize={{
             height: SCREEN_HEIGHT,
             width: SCREEN_WIDTH
@@ -399,7 +400,7 @@ function PollsComponentInner() {
           windowSize={3}
           initialNumToRender={2}
           onEndReached={onEndReached}
-          onEndReachedThreshold={0.5}
+          onEndReachedThreshold={0.3}
           ListEmptyComponent={
             !isLoading ? (
               <View style={styles.emptyContainer}>
@@ -436,11 +437,23 @@ function PollsComponentInner() {
   );
 }
 
-// Wrap with VideoPlayerRefsProvider
+// Wrap with VideoPlayerRefsProvider and lazy loading
+const LazyPollsComponentInner = React.lazy(() =>
+  Promise.resolve({ default: PollsComponentInner })
+);
+
 export default function PollsComponent() {
+  const borderColor = useThemeColor("borderColor");
+
+  const fallback = useMemo(() => (
+    <SkeletonItem bgColor={borderColor || '#E5E5E5'} />
+  ), [borderColor]);
+
   return (
     <VideoPlayerRefsProvider>
-      <PollsComponentInner />
+      <React.Suspense fallback={fallback}>
+        <LazyPollsComponentInner />
+      </React.Suspense>
     </VideoPlayerRefsProvider>
   );
 }

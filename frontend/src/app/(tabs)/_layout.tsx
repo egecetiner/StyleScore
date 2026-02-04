@@ -66,7 +66,6 @@ export default function TabLayout() {
     tabBarActiveTintColor: "black",
     tabBarStyle,
     tabBarShowLabel: false,
-    lazy: true,          // ekran açılana kadar yükleme
   };
 
   return (

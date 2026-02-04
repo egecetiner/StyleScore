@@ -1,13 +1,8 @@
-import React, { Suspense, lazy } from "react";
-import { LoadingFallback } from "@/components/LoadingFallback";
-
-const AddContentComponent = lazy(() => import("@/components/AddContent"));
+import AddContentComponent from "@/components/AddContent";
 
 const AddContent = () => {
   return (
-    <Suspense fallback={<LoadingFallback />}>
-      <AddContentComponent />
-    </Suspense>
+    <AddContentComponent />
   );
 };
 

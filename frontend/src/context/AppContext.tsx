@@ -2,7 +2,7 @@
 // This file maintains the old API while delegating to new focused contexts
 
 import React, { useMemo } from "react";
-import { useVoteContext } from "./VoteContext";
+import { useVoteContext, useVoteActions, useVoteCount } from "./VoteContext";
 import { useFlatListRef } from "./FlatListRefContext";
 import { useProfileContext } from "./ProfileContext";
 
@@ -36,6 +36,6 @@ export const useAppContext = () => {
 };
 
 // Re-export new hooks for direct usage
-export { useVoteContext } from "./VoteContext";
+export { useVoteContext, useVoteActions, useVoteCount } from "./VoteContext";
 export { useFlatListRef } from "./FlatListRefContext";
 export { useProfileContext } from "./ProfileContext";

@@ -6,14 +6,11 @@ import {
   PollType,
   RateItPoll,
 } from "@/utils/types";
-import { FC, memo, Suspense, lazy, useMemo } from "react";
-
-// Lazy load each poll type separately for code splitting
-const HotOrNot = lazy(() => import("../HotOrNot"));
-const BestPiece = lazy(() => import("../BestPiece"));
-const RateIt = lazy(() => import("../RateIt"));
-const Competition = lazy(() => import("../Competition"));
-import { SkeletonItem } from "./PollsSkeleton";
+import { FC, memo, useMemo } from "react";
+import HotOrNot from "../HotOrNot";
+import BestPiece from "../BestPiece";
+import RateIt from "../RateIt";
+import Competition from "../Competition";
 
 // PollItem no longer manages visibility - VideoPlayerRegistry handles video control directly
 // This eliminates all visibility-related re-renders
@@ -38,36 +35,23 @@ const PollItem: FC<PollItemProps> = ({
     isOtherProfile,
   }), [isVoteRequired, openBottomSheet, resultGender, colors, isHomeFeed, isOtherProfile]);
 
-  // Memoize fallback with colors
-  const fallback = useMemo(() => (
-    <SkeletonItem bgColor={colors?.borderColor || '#E5E5E5'} />
-  ), [colors?.borderColor]);
-
   // Render poll component based on type with lazy loading
   switch (item.pollType) {
     case PollType.HotOrNot:
       return (
-        <Suspense fallback={fallback}>
-          <HotOrNot item={item as HotOrNotPoll} {...commonProps} />
-        </Suspense>
+        <HotOrNot item={item as HotOrNotPoll} {...commonProps} />
       );
     case PollType.BestPiece:
       return (
-        <Suspense fallback={fallback}>
-          <BestPiece item={item as BestPiecePoll} {...commonProps} />
-        </Suspense>
+        <BestPiece item={item as BestPiecePoll} {...commonProps} />
       );
     case PollType.RateIt:
       return (
-        <Suspense fallback={fallback}>
-          <RateIt item={item as RateItPoll} {...commonProps} rank={rank} />
-        </Suspense>
+        <RateIt item={item as RateItPoll} {...commonProps} rank={rank} />
       );
     case PollType.Competition:
       return (
-        <Suspense fallback={fallback}>
-          <Competition item={item as CompetitionPoll} {...commonProps} />
-        </Suspense>
+        <Competition item={item as CompetitionPoll} {...commonProps} />
       );
     default:
       return null;

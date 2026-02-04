@@ -19,7 +19,6 @@ const PollChoice = ({
   const [isSelected, setIsSelected] = useState(() =>
     typeof votedChoice === 'number' ? votedChoice === index : false
   );
-  const [isPressing, setIsPressing] = useState(false);
   const currentLanguage = i18n.language;
 
   // Sync isSelected with votedChoice prop when it changes (FlashList recycling fix)
@@ -51,17 +50,15 @@ const PollChoice = ({
 
   const containerStyleCondition = useMemo(
     () => ({
-      borderWidth: isSelected || isPressing ? 1 : 0,
+      borderWidth: isSelected ? 1 : 0,
       borderColor: textColor,
     }),
-    [isSelected, isPressing, textColor]
+    [isSelected, textColor]
   );
 
   return (
     <TouchableOpacity
       activeOpacity={1}
-      onPressIn={() => setIsPressing(true)}
-      onPressOut={() => setIsPressing(false)}
       onPress={handleVoteAgain}
       disabled={isVoted}
       style={[

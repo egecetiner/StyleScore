@@ -1,13 +1,8 @@
-import React, { Suspense, lazy } from "react";
-import { LoadingFallback } from "@/components/LoadingFallback";
-
-const LastStepComponent = lazy(() => import("@/components/LastStepComponent"));
+import LastStepComponent from "@/components/LastStepComponent";
 
 const LastStep = () => {
   return (
-    <Suspense fallback={<LoadingFallback />}>
-      <LastStepComponent />
-    </Suspense>
+    <LastStepComponent />
   );
 };
 

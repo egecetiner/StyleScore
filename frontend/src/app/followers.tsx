@@ -1,13 +1,8 @@
-import React, { Suspense, lazy } from "react";
-import { LoadingFallback } from "@/components/LoadingFallback";
-
-const FollowersComponent = lazy(() => import("@/components/FollowersComponent"));
+import FollowersComponent from "@/components/FollowersComponent";
 
 const Followers = () => {
     return (
-        <Suspense fallback={<LoadingFallback />}>
-            <FollowersComponent />
-        </Suspense>
+        <FollowersComponent />
     );
 };
 

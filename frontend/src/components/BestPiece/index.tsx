@@ -14,7 +14,7 @@ import { updatePosition } from "@/utils/scripts/updatePosition";
 import * as Haptics from "expo-haptics";
 import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 
-import { useVoteContext } from "@/context/AppContext";
+import { useVoteActions } from "@/context/AppContext";
 import { useAuthContext } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { Genders } from "@/utils/types";
@@ -54,7 +54,7 @@ const BestPiece = memo(
   }: BestPieceProps) => {
     const { borderColor, text } = colors;
     const { t } = useTranslation();
-    const { incrementVoteCount, decrementVoteCount, voteCount } = useVoteContext();
+    const { incrementVoteCount, decrementVoteCount, getVoteCount } = useVoteActions();
     const [pointsEarned, setPointsEarned] = useState(0); // State for dynamic points
     const componentWidth = useMemo(() => (width - 48) / 2, []);
     const pollChoiceCount = item.medias.length;
@@ -204,7 +204,7 @@ const BestPiece = memo(
 
       // We need to simulate the state AFTER our vote is added
       // Weight is 0 for other_profile votes (they don't count)
-      const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
+      const voteWeight = isOtherProfile ? 0 : (getVoteCount() >= 10 ? 2 : 1);
       const genderKey = getVoteGenderKey();
 
 
@@ -235,13 +235,13 @@ const BestPiece = memo(
       if (votedIndex === majorityIndex && maxVotes > 0 && isHomeFeed && total >= 10) {
         let points = item.medias.length;
         // Double points if user is on their 10th vote
-        if (voteCount === 10) {
+        if (getVoteCount() === 10) {
           points *= 2;
         }
         setPointsEarned(points);
         setShowPointsAnimation(true);
       }
-    }, [localVotes, item.medias.length, resultGender, voteCount, isHomeFeed, isOtherProfile, getVoteGenderKey]);
+    }, [localVotes, item.medias.length, resultGender, getVoteCount, isHomeFeed, isOtherProfile, getVoteGenderKey]);
 
 
 
@@ -267,7 +267,7 @@ const BestPiece = memo(
 
           // Optimistic update
           const genderKey = getVoteGenderKey();
-          const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
+          const voteWeight = isOtherProfile ? 0 : (getVoteCount() >= 10 ? 2 : 1);
           const choiceKey = `choice${index}` as keyof typeof localVotes;
 
           // Create updated votes object for cache

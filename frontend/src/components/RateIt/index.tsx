@@ -15,7 +15,7 @@ import Stars from "./Stars";
 import * as Haptics from "expo-haptics";
 import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
 
-import { useVoteContext } from "@/context/AppContext";
+import { useVoteActions } from "@/context/AppContext";
 import { useAuthContext } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { Genders } from "@/utils/types";
@@ -60,8 +60,23 @@ const RateIt = memo(
     const [pointsEarned, setPointsEarned] = useState(0); // State for dynamic points
     const [score, setScore] = useState(0);
     const { t } = useTranslation();
-    const { incrementVoteCount, decrementVoteCount, voteCount } = useVoteContext();
-    const overlayOpacity = useRef(new Animated.Value(0)).current;
+    const { incrementVoteCount, decrementVoteCount, getVoteCount } = useVoteActions();
+
+    // Use ref with item.id tracking to recreate Animated.Value on recycling
+    const overlayOpacityRef = useRef<{ value: Animated.Value; itemId: string | number }>({
+      value: new Animated.Value(0),
+      itemId: item.id
+    });
+
+    // Reset Animated.Value when item.id changes (FlashList recycling)
+    if (overlayOpacityRef.current.itemId !== item.id) {
+      overlayOpacityRef.current = {
+        value: new Animated.Value(0),
+        itemId: item.id
+      };
+    }
+
+    const overlayOpacity = overlayOpacityRef.current.value;
 
     const [localVotes, setLocalVotes] = useState(item.votes);
     const { userData } = useAuthContext();
@@ -178,7 +193,7 @@ const RateIt = memo(
     const checkMajorityAndShowAnimation = useCallback((userRating: number) => {
       // Simulate state after vote
       // Weight is 0 for other_profile votes (they don't count)
-      const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
+      const voteWeight = isOtherProfile ? 0 : (getVoteCount() >= 10 ? 2 : 1);
       const genderKey = getVoteGenderKey();
 
       // Calculate stats based on resultGender (simulating backend 'all' if all selected, else filtered)
@@ -216,13 +231,13 @@ const RateIt = memo(
       if ((userRating === lowerBound || userRating === upperBound) && isHomeFeed && finalTotalVotes >= 10) {
         let points = 5;
         // Double points if user is on their 10th vote
-        if (voteCount === 10) {
+        if (getVoteCount() === 10) {
           points *= 2;
         }
         setPointsEarned(points);
         setShowPointsAnimation(true);
       }
-    }, [localVotes, resultGender, voteCount, isHomeFeed, isOtherProfile, getVoteGenderKey]);
+    }, [localVotes, resultGender, getVoteCount, isHomeFeed, isOtherProfile, getVoteGenderKey]);
 
 
 
@@ -246,7 +261,7 @@ const RateIt = memo(
 
         // Optimistic update
         const genderKey = getVoteGenderKey();
-        const voteWeight = isOtherProfile ? 0 : (voteCount >= 10 ? 2 : 1);
+        const voteWeight = isOtherProfile ? 0 : (getVoteCount() >= 10 ? 2 : 1);
 
         // Create updated votes object for cache
         const newVotes = { ...localVotes };

@@ -1,14 +1,7 @@
-import React, { Suspense, lazy } from "react";
-import { LoadingFallback } from "@/components/LoadingFallback";
+import FavoritesComponent from "@/components/Favorites";
 
-const FavoritesComponent = lazy(() => import("@/components/Favorites"));
-
-const Favorites = () => {
-    return (
-        <Suspense fallback={<LoadingFallback />}>
-            <FavoritesComponent />
-        </Suspense>
-    );
-};
+const Favorites = () => (
+    <FavoritesComponent />
+);
 
 export default Favorites;
