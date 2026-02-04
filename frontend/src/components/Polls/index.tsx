@@ -9,6 +9,7 @@ import {
   Text,
 } from "react-native";
 import { FlashList } from "@shopify/flash-list";
+import { Image } from "expo-image";
 import ProgressBar from "@/components/ProgressBar";
 
 import { BottomSheetType, Poll } from "@/utils/types";
@@ -249,6 +250,8 @@ function PollsComponentInner() {
   const onEndReached = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
+      // Clear old images from memory when loading new pages
+      Image.clearMemoryCache();
     }
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
@@ -317,7 +320,6 @@ function PollsComponentInner() {
   // Single effect instead of two - reduces re-render triggers
   useEffect(() => {
     if (!isFocused) {
-      // Tab lost focus - pause all videos
       pauseAll();
       return;
     }

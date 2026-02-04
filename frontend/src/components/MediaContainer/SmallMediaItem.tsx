@@ -75,7 +75,7 @@ function SmallMediaItem({ media, size }: MediaItemProps) {
           style={[styles.smallImage, { width: size, height: size }]}
           source={typeof thumbnailUri === 'string' ? { uri: thumbnailUri } : thumbnailUri}
           placeholder={{ blurhash: BLURHASH }}
-          cachePolicy="memory-disk"
+          cachePolicy="disk"
           recyclingKey={typeof media.uri === 'string' ? media.uri : undefined}
         />
       );
@@ -91,7 +91,7 @@ function SmallMediaItem({ media, size }: MediaItemProps) {
       style={[styles.smallImage, { width: size, height: size }]}
       source={typeof media.uri === "number" ? media.uri : { uri: optimizePollImageUrl(media.uri) }}
       placeholder={{ blurhash: BLURHASH }}
-      cachePolicy="memory-disk"
+      cachePolicy="disk"
       recyclingKey={media.uri}
     />
   );

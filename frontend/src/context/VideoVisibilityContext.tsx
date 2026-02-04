@@ -8,7 +8,11 @@ import type { VideoPlayer } from 'expo-video';
  * - Parent stores all player refs
  * - Scroll handler directly calls play()/pause() on refs
  * - ZERO setState = ZERO re-renders = 60 FPS
+ * - MAX_PLAYERS limit to reduce RAM usage
  */
+
+// Maximum number of video players to keep in memory
+const MAX_PLAYERS = 3;
 
 interface VideoPlayerRefsType {
     // Store player reference
@@ -34,6 +38,8 @@ const VideoPlayerRefsContext = createContext<VideoPlayerRefsType | null>(null);
 export const VideoPlayerRefsProvider = ({ children }: { children: React.ReactNode }) => {
     // Store all player references - NO STATE
     const playersRef = useRef<Map<string | number, VideoPlayer>>(new Map());
+    // Track player registration order for LRU eviction
+    const playerOrderRef = useRef<(string | number)[]>([]);
     // Track current playing video - NO STATE
     const currentPlayingIdRef = useRef<string | number | null>(null);
     // Track carousel state for each poll: pollFirstMediaId -> { currentIndex, mediaIds }
@@ -42,7 +48,47 @@ export const VideoPlayerRefsProvider = ({ children }: { children: React.ReactNod
     const isPausedRef = useRef<boolean>(false);
 
     const registerPlayer = useCallback((id: string | number, player: VideoPlayer) => {
+        // If already registered, just update the player reference
+        if (playersRef.current.has(id)) {
+            playersRef.current.set(id, player);
+            return;
+        }
+
+        // Check if we need to evict old players
+        while (playersRef.current.size >= MAX_PLAYERS && playerOrderRef.current.length > 0) {
+            // Find oldest player that is not currently playing
+            let evictedId: string | number | null = null;
+            for (const oldId of playerOrderRef.current) {
+                if (oldId !== currentPlayingIdRef.current) {
+                    evictedId = oldId;
+                    break;
+                }
+            }
+
+            if (evictedId === null) break; // All players are current, can't evict
+
+            // Release the old player
+            const oldPlayer = playersRef.current.get(evictedId);
+            if (oldPlayer) {
+                try {
+                    oldPlayer.pause();
+                    if (typeof oldPlayer.replaceAsync === 'function') {
+                        oldPlayer.replaceAsync(null).catch(() => { });
+                    } else {
+                        oldPlayer.replace(null);
+                    }
+                    oldPlayer.release();
+                } catch (e) {
+                    // Player might already be released
+                }
+            }
+            playersRef.current.delete(evictedId);
+            playerOrderRef.current = playerOrderRef.current.filter(i => i !== evictedId);
+        }
+
+        // Register new player
         playersRef.current.set(id, player);
+        playerOrderRef.current.push(id);
 
         // If this is the current playing video AND we're not globally paused, start it
         if (currentPlayingIdRef.current === id && !isPausedRef.current) {
@@ -56,6 +102,7 @@ export const VideoPlayerRefsProvider = ({ children }: { children: React.ReactNod
 
     const unregisterPlayer = useCallback((id: string | number) => {
         playersRef.current.delete(id);
+        playerOrderRef.current = playerOrderRef.current.filter(i => i !== id);
     }, []);
 
     // Direct play - NO setState, NO re-render

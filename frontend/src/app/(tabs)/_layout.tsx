@@ -67,6 +67,7 @@ export default function TabLayout() {
     tabBarStyle,
     tabBarShowLabel: false,
     freezeOnBlur: true,
+    unmountOnBlur: true,
   };
 
   return (

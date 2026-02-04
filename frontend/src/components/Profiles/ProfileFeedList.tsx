@@ -8,6 +8,7 @@ import {
     Dimensions,
 } from "react-native";
 import { FlashList, FlashListRef } from "@shopify/flash-list";
+import { Image } from "expo-image";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { useTranslation } from "react-i18next";
 import { useIsFocused } from "@react-navigation/native";
@@ -62,6 +63,13 @@ function ProfileFeedListInner({
     // Store data in ref for callback access without stale closures
     const dataRef = useRef<Poll[]>([]);
     dataRef.current = data;
+
+    // Clear memory cache when data length changes (pagination)
+    useEffect(() => {
+        if (data.length > 0) {
+            Image.clearMemoryCache();
+        }
+    }, [data.length]);
 
     const colors = useMemo(
         () => ({
@@ -157,8 +165,9 @@ function ProfileFeedListInner({
                 }
             }
         } else {
-            // Screen lost focus - pause all videos
+            // Screen lost focus - pause all videos and clear image cache
             pauseAll();
+            Image.clearMemoryCache();
         }
     }, [isFocused, getActiveMediaForPoll, setCurrentPlaying, pauseAll]);
 

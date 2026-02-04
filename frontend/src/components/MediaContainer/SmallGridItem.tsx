@@ -54,7 +54,7 @@ function SmallGridItem({ item, size }: any) {
         style={containerStyle}
         source={typeof media.uri === "number" ? media.uri : { uri: optimizePollImageUrl(media.uri) }}
         placeholder={{ blurhash: BLURHASH }}
-        cachePolicy="memory-disk"
+        cachePolicy="disk"
         recyclingKey={media.uri}
       />
     );

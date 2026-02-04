@@ -1,6 +1,7 @@
 import { initI18n } from "@/i18n";
 import { initExternalServices, POSTHOG_CONFIG } from "@/utils/helpers/initServices";
 import { QueryClient, QueryClientProvider, QueryCache, MutationCache } from "@tanstack/react-query";
+import { Image } from "expo-image";
 
 initExternalServices();
 
@@ -59,6 +60,8 @@ function RootLayoutContent() {
       if (cacheSize > 50) {
         console.warn('⚠️ Query cache too large, clearing:', cacheSize);
         queryClient.clear();
+        // Also clear image memory cache to reduce RAM
+        Image.clearMemoryCache();
       }
     }, 60000); // Her 1 dakikada kontrol et
 

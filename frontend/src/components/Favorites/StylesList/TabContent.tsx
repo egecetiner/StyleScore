@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet, Dimensions, ActivityIndicator, NativeSyntheticEvent, NativeScrollEvent, Platform } from "react-native";
 import { FlashList } from "@shopify/flash-list";
+import { Image } from "expo-image";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import React, { useState, useCallback, useRef, useMemo, useEffect } from "react";
 import { useIsFocused } from "@react-navigation/native";
@@ -159,9 +160,10 @@ function TabContentInner({ type, isActive }: { type: "daily" | "weekly" | "month
   // Handle tab active changes - pause when leaving
   useEffect(() => {
     if (!isReallyActive) {
-      // Tab lost focus - pause all videos and reset initialization flag
+      // Tab lost focus - pause all videos, reset initialization flag, and clear image cache
       pauseAll();
       hasInitializedRef.current = false;
+      Image.clearMemoryCache();
     }
   }, [isReallyActive, pauseAll]);
 
