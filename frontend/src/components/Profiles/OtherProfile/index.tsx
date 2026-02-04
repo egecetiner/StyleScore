@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, useWindowDimensions, ActivityIndicator, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, useWindowDimensions, ActivityIndicator, TouchableOpacity, Platform } from "react-native";
 import Hamburger from "@/assets/icons/hamburger.svg";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { router } from "expo-router";
@@ -247,7 +247,7 @@ export default function OtherProfileComponent({ userId }: Props) {
                 <TabView
                     lazy
                     swipeEnabled
-                    removeClippedSubviews
+                    removeClippedSubviews={Platform.OS === 'ios'}
                     navigationState={{ index, routes: routes as any }}
                     renderScene={renderScene}
                     onIndexChange={handleIndexChange}

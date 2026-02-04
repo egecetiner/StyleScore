@@ -12,7 +12,7 @@ import type { VideoPlayer } from 'expo-video';
  */
 
 // Maximum number of video players to keep in memory
-const MAX_PLAYERS = 3;
+const MAX_PLAYERS = 3
 
 interface VideoPlayerRefsType {
     // Store player reference
@@ -54,7 +54,9 @@ export const VideoPlayerRefsProvider = ({ children }: { children: React.ReactNod
             return;
         }
 
-        // Check if we need to evict old players
+        // Check if we need to evict old players from registry
+        // Note: We only remove from registry, NOT release the player
+        // The component owns the player and will release it on unmount
         while (playersRef.current.size >= MAX_PLAYERS && playerOrderRef.current.length > 0) {
             // Find oldest player that is not currently playing
             let evictedId: string | number | null = null;
@@ -67,17 +69,12 @@ export const VideoPlayerRefsProvider = ({ children }: { children: React.ReactNod
 
             if (evictedId === null) break; // All players are current, can't evict
 
-            // Release the old player
+            // Just pause and remove from registry - don't release!
+            // The VideoItem component still owns this player and will release on unmount
             const oldPlayer = playersRef.current.get(evictedId);
             if (oldPlayer) {
                 try {
                     oldPlayer.pause();
-                    if (typeof oldPlayer.replaceAsync === 'function') {
-                        oldPlayer.replaceAsync(null).catch(() => { });
-                    } else {
-                        oldPlayer.replace(null);
-                    }
-                    oldPlayer.release();
                 } catch (e) {
                     // Player might already be released
                 }
@@ -95,7 +92,6 @@ export const VideoPlayerRefsProvider = ({ children }: { children: React.ReactNod
             try {
                 player.play();
             } catch (e) {
-                // Player initialization error
             }
         }
     }, []);
@@ -154,7 +150,9 @@ export const VideoPlayerRefsProvider = ({ children }: { children: React.ReactNod
         isPausedRef.current = false;
 
         // Skip if same video
-        if (previousId === newId) return;
+        if (previousId === newId) {
+            return;
+        }
 
         // Pause previous video
         if (previousId !== null) {
@@ -163,7 +161,6 @@ export const VideoPlayerRefsProvider = ({ children }: { children: React.ReactNod
                 try {
                     previousPlayer.pause();
                 } catch (e) {
-                    // Player might be released
                 }
             }
         }
@@ -175,8 +172,8 @@ export const VideoPlayerRefsProvider = ({ children }: { children: React.ReactNod
                 try {
                     newPlayer.play();
                 } catch (e) {
-                    // Player might not be ready
                 }
+            } else {
             }
         }
 

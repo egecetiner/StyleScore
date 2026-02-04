@@ -1,6 +1,6 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useState, useMemo, useCallback } from "react";
-import { useWindowDimensions } from "react-native";
+import { Platform, useWindowDimensions } from "react-native";
 import { TabView, SceneRendererProps, NavigationState, Route } from "react-native-tab-view";
 import TabContent from "./TabContent";
 import FavTabBar from "../FavTabBar";
@@ -36,7 +36,7 @@ const StylesList = () => {
             style={{ backgroundColor, paddingTop: 18 }}
             lazy
             swipeEnabled={false}
-            removeClippedSubviews
+            removeClippedSubviews={Platform.OS === 'ios'}
             navigationState={{ index, routes }}
             renderScene={renderScene}
             onIndexChange={setIndex}

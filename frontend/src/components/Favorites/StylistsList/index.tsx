@@ -1,6 +1,6 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useState, useMemo } from "react";
-import { useWindowDimensions } from "react-native";
+import { Platform, useWindowDimensions } from "react-native";
 import { TabView, SceneMap } from "react-native-tab-view";
 import FavTabBar from "../FavTabBar";
 import TabContent from "./TabContent";
@@ -28,7 +28,7 @@ const StylistsList = () => {
             style={{ backgroundColor, paddingTop: 18 }}
             lazy
             swipeEnabled={false}
-            removeClippedSubviews
+            removeClippedSubviews={Platform.OS === 'ios'}
             navigationState={{ index, routes }}
             renderScene={SceneMap({
                 daily: renderTab("daily"),

@@ -48,7 +48,7 @@ const ActiveVideoPlayer = memo(
       }
     });
 
-    // Register player with refs - only once per mount
+    // Register player with refs - re-register if was evicted
     useEffect(() => {
       if (!playerRefs || isPlayerReleased.current || !isFocused) {
         if (!isFocused && player) {
@@ -59,15 +59,14 @@ const ActiveVideoPlayer = memo(
         return;
       }
 
-      if (!isRegistered.current) {
-        playerRefs.registerPlayer(videoId, player);
-        isRegistered.current = true;
+      // Always try to register - registerPlayer handles duplicates
+      playerRefs.registerPlayer(videoId, player);
+      isRegistered.current = true;
 
-        if (isPlaying && playerRefs.getCurrentPlayingId() === videoId) {
-          try {
-            player.play();
-          } catch (e) { }
-        }
+      if (isPlaying && playerRefs.getCurrentPlayingId() === videoId) {
+        try {
+          player.play();
+        } catch (e) { }
       }
 
       return () => {
@@ -78,36 +77,39 @@ const ActiveVideoPlayer = memo(
       };
     }, [playerRefs, videoId, player, isFocused]);
 
-    // Handle Play/Pause - separate effect to minimize re-runs
+    // Handle Play/Pause - also re-register if player was evicted
     useEffect(() => {
-      if (isPlayerReleased.current || !player) return;
+      if (isPlayerReleased.current || !player || !playerRefs) return;
 
-      if (!isPlaying || !isFocused) {
+      const isCurrentVideo = playerRefs.getCurrentPlayingId() === videoId;
+
+      if (isPlaying && isFocused && isCurrentVideo) {
+        // Re-register in case player was evicted while offscreen
+        playerRefs.registerPlayer(videoId, player);
+        try {
+          player.play();
+        } catch (e) { }
+      } else {
         try {
           player.pause();
         } catch (e) { }
       }
-    }, [isPlaying, isFocused, player]);
+    }, [isPlaying, isFocused, player, playerRefs, videoId]);
 
     // Cleanup player on unmount
+    // Note: expo-video often cleans up the native object before this runs,
+    // which is fine - we just catch the error and mark as released
     useEffect(() => {
       return () => {
         if (isPlayerReleased.current) return;
         try {
           player.pause();
-          if (typeof player.replaceAsync === 'function') {
-            player.replaceAsync(null).finally(() => {
-              player.release();
-              isPlayerReleased.current = true;
-            });
-          } else {
-            player.replace(null);
-            player.release();
-            isPlayerReleased.current = true;
-          }
+          player.replace(null);
+          player.release();
         } catch {
-          isPlayerReleased.current = true;
+          // Native object already cleaned up by expo-video - this is expected
         }
+        isPlayerReleased.current = true;
       };
     }, [player]);
 
@@ -168,8 +170,9 @@ function VideoItemComponent({
   const shouldPlay = isFocused && baseMountCondition && isCarouselActive && !isSmall;
 
   // Mount/unmount logic - optimized to minimize state updates
+  // Small items should never mount video player - only show thumbnail
   useEffect(() => {
-    if (!baseMountCondition) {
+    if (isSmall || !baseMountCondition) {
       if (shouldMount) setShouldMount(false);
       return;
     }
@@ -178,7 +181,7 @@ function VideoItemComponent({
       setShouldMount(true);
       wasMountedRef.current = true;
     }
-  }, [baseMountCondition, shouldMount]);
+  }, [isSmall, baseMountCondition, shouldMount]);
 
   // Memoize expensive computations
   const optimizedVideoUri = useMemo(() => optimizeVideoUrl(uri), [uri]);

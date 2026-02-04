@@ -258,7 +258,7 @@ function ProfileFeedListInner({
                         // @ts-ignore - FlashList specific prop
                         estimatedItemSize={ESTIMATED_ITEM_HEIGHT}
                         drawDistance={600}
-                        removeClippedSubviews={Platform.OS === 'android'}
+                        removeClippedSubviews={Platform.OS === 'ios'}
                         maxToRenderPerBatch={1}
                         windowSize={3}
                         initialNumToRender={2}

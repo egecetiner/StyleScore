@@ -1,4 +1,4 @@
-import { Text, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Text, StyleSheet, useWindowDimensions, View, Platform } from "react-native";
 import { TabView } from "react-native-tab-view";
 import { useCallback, useState, useMemo } from "react";
 import { router, useFocusEffect } from "expo-router";
@@ -159,7 +159,7 @@ export default function ProfileComponent() {
           key={tabKey}
           lazy
           swipeEnabled
-          removeClippedSubviews
+          removeClippedSubviews={Platform.OS === 'ios'}
           navigationState={{ index, routes }}
           renderScene={renderScene}
           onIndexChange={handleIndexChange}

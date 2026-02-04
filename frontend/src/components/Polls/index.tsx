@@ -397,7 +397,7 @@ function PollsComponentInner() {
             height: SCREEN_HEIGHT,
             width: SCREEN_WIDTH
           }}
-          removeClippedSubviews={Platform.OS === 'android'}
+          removeClippedSubviews={Platform.OS === 'ios'}
           maxToRenderPerBatch={1}
           windowSize={3}
           initialNumToRender={2}
