@@ -39,7 +39,7 @@ const BestStylists = () => {
       style={styles.sectionContainer}
     >
       <SectionHeader title={t("bestStylistsTitle")} />
-      <View style={[styles.stylistList, { backgroundColor: progressBarBackground }]}>
+      <View style={[styles.stylistList, { backgroundColor: progressBarBackground, alignItems: isLoading ? 'center' : 'flex-end', }]}>
         {isLoading ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="small" color={textColor} />
@@ -90,7 +90,6 @@ const styles = StyleSheet.create({
     marginLeft: 24,
     marginTop: 16,
     justifyContent: 'space-evenly',
-    alignItems: 'flex-end',
     paddingLeft: 24,
   },
   stylistBox: {
