@@ -161,7 +161,7 @@ export interface HotOrNotPoll extends PollBase {
 export type MediaContainerProps = {
   medias: MediaItemType[];
   selectedStars?: number;
-  overlayOpacity?: Animated.Value;
+  overlayAnimatedStyle?: ViewStyle;
   setSelectedStars?: Dispatch<SetStateAction<number>>;
   isVoted?: boolean;
   selectMedia?: (selectedMedia: MediaItemType) => void;

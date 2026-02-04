@@ -1,10 +1,8 @@
-import { View, Text, Animated, Platform, TouchableOpacity, Dimensions } from "react-native";
+import { View, Text, Platform, TouchableOpacity, Dimensions } from "react-native";
 import {
   useState,
-  useRef,
   useCallback,
   useMemo,
-  useLayoutEffect,
   useEffect,
   memo,
 } from "react";
@@ -14,6 +12,7 @@ import { styles } from "./RateIt.styles";
 import Stars from "./Stars";
 import * as Haptics from "expo-haptics";
 import { StylistPointsAnimation } from "@/components/StylistPointsAnimation";
+import { useSharedValue, useAnimatedStyle, withTiming } from "react-native-reanimated";
 
 import { useVoteActions } from "@/context/AppContext";
 import { useAuthContext } from "@/context/AuthContext";
@@ -62,21 +61,13 @@ const RateIt = memo(
     const { t } = useTranslation();
     const { incrementVoteCount, decrementVoteCount, getVoteCount } = useVoteActions();
 
-    // Use ref with item.id tracking to recreate Animated.Value on recycling
-    const overlayOpacityRef = useRef<{ value: Animated.Value; itemId: string | number }>({
-      value: new Animated.Value(0),
-      itemId: item.id
-    });
+    // Create Reanimated shared value - handles FlashList recycling properly
+    const overlayOpacity = useSharedValue(0);
 
-    // Reset Animated.Value when item.id changes (FlashList recycling)
-    if (overlayOpacityRef.current.itemId !== item.id) {
-      overlayOpacityRef.current = {
-        value: new Animated.Value(0),
-        itemId: item.id
-      };
-    }
-
-    const overlayOpacity = overlayOpacityRef.current.value;
+    // Animated style for overlay
+    const overlayAnimatedStyle = useAnimatedStyle(() => ({
+      opacity: overlayOpacity.value,
+    }));
 
     const [localVotes, setLocalVotes] = useState(item.votes);
     const { userData } = useAuthContext();
@@ -176,19 +167,15 @@ const RateIt = memo(
       [localVotes]
     );
 
-    useLayoutEffect(() => {
+    useEffect(() => {
       if (!isVoteRequired) {
-        overlayOpacity.setValue(0);
+        overlayOpacity.value = 0;
         return;
       }
-      const animation = Animated.timing(overlayOpacity, {
-        toValue: isVoted || !selectedStars ? 0 : 0.6,
+      overlayOpacity.value = withTiming(isVoted || !selectedStars ? 0 : 0.6, {
         duration: 600,
-        useNativeDriver: true,
       });
-      animation.start();
-      return () => animation.stop();
-    }, [isVoted, selectedStars, overlayOpacity]);
+    }, [isVoted, selectedStars, overlayOpacity, isVoteRequired]);
 
     const checkMajorityAndShowAnimation = useCallback((userRating: number) => {
       // Simulate state after vote
@@ -339,7 +326,7 @@ const RateIt = memo(
           medias={item.medias}
           selectedStars={selectedStars}
           setSelectedStars={setSelectedStars}
-          overlayOpacity={overlayOpacity}
+          overlayAnimatedStyle={overlayAnimatedStyle}
           pollId={item.id}
         />
         {showPointsAnimation && (

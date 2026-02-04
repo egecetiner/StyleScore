@@ -1,5 +1,6 @@
 import { memo } from "react";
-import { View, Text, Animated, StyleSheet } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
+import Animated from "react-native-reanimated";
 import VideoItem from "./VideoItem";
 import { styles } from "./MediaContainer.styles";
 import { MediaItemProps } from "@/utils/types";

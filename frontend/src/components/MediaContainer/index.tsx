@@ -19,7 +19,7 @@ function MediaContainer({
   medias,
   selectedStars,
   setSelectedStars,
-  overlayOpacity,
+  overlayAnimatedStyle,
   isVoted,
   selectMedia,
   orderIndex,
@@ -73,10 +73,10 @@ function MediaContainer({
     }
   }, [width, medias, playerRefs, currentIndex]);
 
-  // Memoize static values
+  // Memoize static values - combine base style with animated style from parent
   const overlayStyle = useMemo(
-    () => [styles.overlay, { opacity: overlayOpacity }],
-    [overlayOpacity]
+    () => [styles.overlay, overlayAnimatedStyle],
+    [overlayAnimatedStyle]
   );
 
   const canRemoveOverlay = useMemo(
@@ -271,11 +271,12 @@ function areEqual(prevProps: MediaContainerProps, nextProps: MediaContainerProps
   // Quick reference check first
   if (prevProps === nextProps) return true;
 
+  // Note: overlayOpacity is intentionally NOT compared here
+  // Comparing Animated.Value by reference can cause freeze issues with FlashList recycling
   return (
     prevProps.pollId === nextProps.pollId &&
     prevProps.medias === nextProps.medias &&
     prevProps.selectedStars === nextProps.selectedStars &&
-    prevProps.overlayOpacity === nextProps.overlayOpacity &&
     prevProps.isVoted === nextProps.isVoted &&
     prevProps.orderIndex === nextProps.orderIndex &&
     prevProps.rateMedias === nextProps.rateMedias

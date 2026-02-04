@@ -1,5 +1,6 @@
 import { useEffect, memo, useRef, useState, useMemo, useCallback } from "react";
 import { View, Text, Dimensions, DimensionValue, AppState, Platform } from "react-native";
+import Animated from "react-native-reanimated";
 import { styles } from "./MediaContainer.styles";
 import { VideoItemProps } from "@/utils/types";
 import { useVideoPlayer, VideoView } from "expo-video";
@@ -207,13 +208,13 @@ function VideoItemComponent({
     [styleCondition]
   );
 
-  // Memoize overlay render - using plain View since no animation needed
+  // Memoize overlay render - using Animated.View for Reanimated style support
   const overlayComponent = useMemo(() => {
     if ((selectedStars as number) <= 0) return null;
     return (
-      <View style={overlayStyle}>
+      <Animated.View style={overlayStyle}>
         <Text style={styles.text}>{String(selectedStars)}</Text>
-      </View>
+      </Animated.View>
     );
   }, [selectedStars, overlayStyle]);
 
