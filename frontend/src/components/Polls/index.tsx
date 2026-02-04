@@ -98,9 +98,15 @@ function PollsComponentInner() {
     }
   }, [isLoading, isFilterLoading, flatListRef]);
 
-  const [bottomSheetType, setBottomSheetType] = useState<BottomSheetType | "">("");
-  const [bottomSheetPollItem, setBottomSheetPollItem] = useState<Poll | undefined>(undefined);
-  const [bottomSheetPollItemIsVoted, setBottomSheetPollItemIsVoted] = useState(false);
+  const [bottomSheetState, setBottomSheetState] = useState<{
+    type: BottomSheetType | "";
+    pollItem: Poll | undefined;
+    isVoted: boolean;
+  }>({
+    type: "",
+    pollItem: undefined,
+    isVoted: false,
+  });
 
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const isSheetOpenRef = useRef(false);
@@ -219,9 +225,7 @@ function PollsComponentInner() {
     }
 
     isSheetOpenRef.current = true;
-    setBottomSheetPollItem(pollItem);
-    setBottomSheetPollItemIsVoted(isVoted);
-    setBottomSheetType(type);
+    setBottomSheetState({ type, pollItem, isVoted });
     bottomSheetModalRef.current?.present();
   }, []);
 
@@ -255,7 +259,7 @@ function PollsComponentInner() {
     }
 
     isSheetOpenRef.current = true;
-    setBottomSheetType(BottomSheetType.Filter);
+    setBottomSheetState(prev => ({ ...prev, type: BottomSheetType.Filter }));
     bottomSheetModalRef.current?.present();
   }, []);
 
@@ -264,14 +268,13 @@ function PollsComponentInner() {
       const nextType = pendingOpenRef.current.type;
       pendingOpenRef.current = null;
 
-      setBottomSheetType(nextType);
+      setBottomSheetState(prev => ({ ...prev, type: nextType }));
       bottomSheetModalRef.current?.present();
       return;
     }
 
     isSheetOpenRef.current = false;
-    setBottomSheetType("");
-    setBottomSheetPollItem(undefined);
+    setBottomSheetState({ type: "", pollItem: undefined, isVoted: false });
   }, []);
 
   const handleDismiss = useCallback(() => {
@@ -279,7 +282,7 @@ function PollsComponentInner() {
   }, []);
 
   const handlePollUpdate = useCallback((updatedPoll: Poll) => {
-    setBottomSheetPollItem(updatedPoll);
+    setBottomSheetState(prev => ({ ...prev, pollItem: updatedPoll }));
   }, []);
 
   const handleFilterChange = useCallback((newFilters: typeof filters) => {
@@ -309,51 +312,39 @@ function PollsComponentInner() {
     );
   }, [isFetchingNextPage, text]);
 
-  // Handle tab focus changes and initial load - pause when leaving, play when returning
+  // Combined: Handle tab focus changes and initial video load
+  // Single effect instead of two - reduces re-render triggers
   useEffect(() => {
-    console.log('[Polls] Tab focus changed:', isFocused, 'feedData length:', feedDataRef.current.length);
-    if (isFocused) {
-      // Tab gained focus - resume current video
-      if (feedDataRef.current.length > 0) {
-        // Small delay to ensure players are registered after remount
-        const timer = setTimeout(() => {
-          const visibleIndex = currentVisibleIndexRef.current;
-          const poll = feedDataRef.current[visibleIndex];
-          if (poll) {
-            const firstMediaId = poll.medias?.[0]?.id ?? poll.id;
-            const activeMediaId = getActiveMediaForPoll(firstMediaId);
-            console.log('[Polls] Setting current playing to:', activeMediaId);
-            setCurrentPlaying(activeMediaId);
-          }
-        }, 150);
-        return () => clearTimeout(timer);
-      }
-    } else {
+    if (!isFocused) {
       // Tab lost focus - pause all videos
-      console.log('[Polls] Tab lost focus, calling pauseAll');
       pauseAll();
+      return;
     }
-  }, [isFocused, pauseAll, getActiveMediaForPoll, setCurrentPlaying]);
 
-  // Set first video as active on initial data load
-  useEffect(() => {
-    if (feedData.length > 0 && isFocused) {
-      // Check if no video is currently playing - this means it's initial load
-      const currentPlayingId = getCurrentPlayingId();
-      if (currentPlayingId === null) {
-        const firstPoll = feedData[0];
-        if (firstPoll) {
-          const firstMediaId = firstPoll.medias?.[0]?.id ?? firstPoll.id;
-          console.log('[Polls] Initial load - setting first video as active:', firstMediaId);
-          // Small delay to ensure player is registered
-          const timer = setTimeout(() => {
-            setCurrentPlaying(firstMediaId);
-          }, 200);
-          return () => clearTimeout(timer);
-        }
-      }
+    // Tab is focused - check if we need to start/resume a video
+    const currentId = getCurrentPlayingId();
+    const dataLength = feedDataRef.current.length;
+
+    // If no data yet or already playing, skip
+    if (dataLength === 0) return;
+
+    // Determine which video should be playing
+    const visibleIndex = currentVisibleIndexRef.current;
+    const poll = feedDataRef.current[visibleIndex] || feedDataRef.current[0];
+    if (!poll) return;
+
+    const firstMediaId = poll.medias?.[0]?.id ?? poll.id;
+    const activeMediaId = getActiveMediaForPoll(firstMediaId);
+
+    // Only set if different from current (avoids unnecessary updates)
+    if (currentId !== activeMediaId) {
+      // Single timer for video setup - reduced from 150-200ms to 100ms
+      const timer = setTimeout(() => {
+        setCurrentPlaying(activeMediaId);
+      }, 100);
+      return () => clearTimeout(timer);
     }
-  }, [feedData.length, isFocused, getCurrentPlayingId, setCurrentPlaying]);
+  }, [isFocused, feedData.length, pauseAll, getCurrentPlayingId, setCurrentPlaying, getActiveMediaForPoll]);
 
   return (
     <View style={[styles.container, { backgroundColor }]}>
@@ -431,9 +422,9 @@ function PollsComponentInner() {
         onDismiss={onSheetDismiss}
       >
         <PollsBottomSheetContent
-          bottomSheetType={bottomSheetType}
-          bottomSheetPollItem={bottomSheetPollItem}
-          bottomSheetPollItemIsVoted={bottomSheetPollItemIsVoted}
+          bottomSheetType={bottomSheetState.type}
+          bottomSheetPollItem={bottomSheetState.pollItem}
+          bottomSheetPollItemIsVoted={bottomSheetState.isVoted}
           handleDismiss={handleDismiss}
           pathname={pathname}
           setFilters={handleFilterChange}

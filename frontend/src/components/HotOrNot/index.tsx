@@ -60,7 +60,13 @@ const HotOrNot = memo(
     isOtherProfile,
   }: HotOrNotProps) => {
     const { borderColor, text } = colors;
-    const [isVoted, setIsVoted] = useState(false);
+
+    // Use computed initial value to avoid extra re-render from sync useEffect
+    const initialIsVoted = !!item.hasVoted &&
+      (item.votedChoice === 'HOT' || item.votedChoice === 'NOT' ||
+        item.votedChoice === HotOrNotEnums.HOT || item.votedChoice === HotOrNotEnums.NOT);
+
+    const [isVoted, setIsVoted] = useState(initialIsVoted);
     const [showPointsAnimation, setShowPointsAnimation] = useState(false);
     const [pointsEarned, setPointsEarned] = useState(0);
     const { incrementVoteCount, decrementVoteCount, voteCount } = useVoteContext();

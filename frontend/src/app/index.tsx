@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { SplashScreen, useNavigation } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { View, ActivityIndicator } from "react-native";
+import { View } from "react-native";
 import Onboarding from "@/components/Onboarding";
 import { useAuthContext } from "@/context/AuthContext";
 import { routerPathnames } from "@/utils/constants/routes";

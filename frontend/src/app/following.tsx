@@ -1,12 +1,13 @@
 import React, { useEffect } from "react";
 import { View, StyleSheet, Dimensions, ActivityIndicator, Text } from "react-native";
 import { FlashList } from "@shopify/flash-list";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, Stack } from "expo-router";
 
 import { useThemeColor } from "@/hooks/useThemeColor";
 import FollowUserItem from "@/components/Profiles/FollowUserItem";
 import { useFollowing, getAllUsersFromInfiniteData, FollowUser, useInvalidateFollows } from "@/api/queries/useFollowQueries";
 import { useTranslation } from "react-i18next";
+import DetailsHeader from "@/components/Headers/DetailsHeader";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
@@ -95,6 +96,11 @@ export default function Following() {
 
     return (
         <View style={[styles.container, { backgroundColor }]}>
+            <Stack.Screen
+                options={{
+                    header: () => <DetailsHeader title={t("detailsFollowing")} />,
+                }}
+            />
             <FlashList
                 data={following}
                 keyExtractor={(item) => item.id.toString()}

@@ -11,15 +11,18 @@ interface VoteContextType {
 const VoteContext = createContext<VoteContextType | undefined>(undefined);
 
 export const VoteProvider = ({ children }: { children: ReactNode }) => {
-    const [voteCount, setVoteCount] = useState(0);
     const { userData } = useAuthContext();
+    // Use lazy initializer to avoid extra re-render when userData loads
+    const [voteCount, setVoteCount] = useState(() => userData?.votesCount || 0);
 
-    // Sync with backend user data when it loads
+    // Only sync if userData changes AND voteCount is out of sync (e.g., after login)
+    const lastSyncedUserIdRef = React.useRef<string | null>(null);
     useEffect(() => {
-        if (userData) {
+        if (userData && userData.id !== lastSyncedUserIdRef.current) {
+            lastSyncedUserIdRef.current = userData.id;
             setVoteCount(userData.votesCount || 0);
         }
-    }, [userData]);
+    }, [userData?.id, userData?.votesCount]);
 
     const incrementVoteCount = useCallback(() => {
         setVoteCount(prev => prev >= 10 ? 1 : prev + 1);

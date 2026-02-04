@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import * as FileSystem from "expo-file-system/legacy";
-import { router } from "expo-router";
+import { router, Stack } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { useToast } from "@/context/ToastContext";
 import BlankProfile from "@/assets/images/blank-profile.webp";
 import { uploadAvatar } from "@/api/client";
+import DetailsHeader from "@/components/Headers/DetailsHeader";
 
 export default function EditProfile() {
     const { t } = useTranslation();
@@ -99,6 +100,11 @@ export default function EditProfile() {
 
     return (
         <View style={[styles.container, { backgroundColor: bgColor }]}>
+            <Stack.Screen
+                options={{
+                    header: () => <DetailsHeader title={t("detailsEditProfile")} />,
+                }}
+            />
             <ScrollView contentContainerStyle={styles.content}>
 
                 {/* Avatar Section */}

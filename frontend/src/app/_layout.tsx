@@ -1,87 +1,31 @@
 import { initI18n } from "@/i18n";
+import { initExternalServices, POSTHOG_CONFIG } from "@/utils/helpers/initServices";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-
+initExternalServices();
 const queryClient = new QueryClient();
 
 import { useTranslation } from "react-i18next";
 import { DarkTheme } from "@/utils/constants/Colors";
 import { DefaultTheme, ThemeProvider as NavigationThemeProvider } from "@react-navigation/native";
-import { ThemeProvider } from "@/context/ThemeContext";
-import { ToastProvider } from "@/context/ToastContext";
 import { useFonts } from "expo-font";
 import { Stack, usePathname } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useState } from "react";
-import { useColorScheme, StyleSheet } from "react-native";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { useColorScheme, StyleSheet, ActivityIndicator } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
-import { AppProvider } from "@/context/AppContext";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
-import DetailsHeader from "@/components/Headers/DetailsHeader";
-import { AuthProvider } from "@/context/AuthContext";
-import { SocketProvider } from "@/context/SocketContext";
-import { useCheckNetwork } from "@/utils/hooks/useCheckNetwork";
 import { PostHogProvider, usePostHog } from "posthog-react-native";
-import * as Sentry from '@sentry/react-native';
+import { CombinedProvider } from "@/context/CombinedProvider";
 
+const DetailsHeader = lazy(() => import("@/components/Headers/DetailsHeader"));
 // Initialize Sentry
-Sentry.init({
-  dsn: 'https://2b0c1cf1815a421cf7434e9351fa301f@o4510748639690752.ingest.de.sentry.io/4510748646178896',
-  environment: __DEV__ ? 'development' : 'production',
-  tracesSampleRate: __DEV__ ? 0 : 0.1,
-  enableAutoSessionTracking: !__DEV__, // Only in production
-  beforeSend(event, hint) {
-    const error = hint.originalException;
-    if (error && typeof error === 'object') {
-      // Filter by strict error codes
-      if ('code' in error) {
-        const code = (error as any).code;
-        const ignoredCodes = [
-          'auth/wrong-password',
-          'auth/user-not-found',
-          'auth/invalid-email',
-          'auth/too-many-requests',
-          'auth/email-already-in-use',
-          'auth/weak-password',
-        ];
-        if (ignoredCodes.includes(code)) {
-          return null;
-        }
-      }
 
-      // Filter by error message content (for operational errors like 404s or blocks)
-      if ('message' in error) {
-        const message = (error as any).message || '';
-        const ignoredMessages = [
-          'Poll not found',
-          'Anket bulunamadı',
-          'blocked',
-        ];
-        // Check if the error message partially contains any of the ignored strings
-        if (ignoredMessages.some(msg => message.includes(msg))) {
-          return null;
-        }
-      }
-    }
-    return event;
-  },
-});
 
 SplashScreen.preventAutoHideAsync().catch((e) => {
   console.warn('Error preventing auto hide splash screen', e);
 });
-
-// Network checker - only once on mount
-function NetworkChecker() {
-  const { checkNetwork } = useCheckNetwork();
-
-  useEffect(() => {
-    checkNetwork();
-  }, []);
-
-  return null;
-}
 
 // Inner component that uses hooks requiring i18n to be initialized
 function RootLayoutContent() {
@@ -107,83 +51,73 @@ function RootLayoutContent() {
     }
   }, [posthog, pathname]);
 
+  const headerOptions = useMemo(() => {
+    const renderLazyHeader = (titleKey: string) => () => (
+      <Suspense fallback={<ActivityIndicator size="small" />}>
+        <DetailsHeader title={t(titleKey)} />
+      </Suspense>
+    );
+
+    return {
+      settings: { header: renderLazyHeader("detailsSettings") },
+      following: { header: renderLazyHeader("detailsFollowing") },
+      followers: { header: renderLazyHeader("detailsFollowers") },
+      editProfile: { header: renderLazyHeader("detailsEditProfile") },
+    };
+  }, [t]);
+
   return (
     <KeyboardProvider>
       <GestureHandlerRootView style={styles.container}>
-        <ThemeProvider>
-          <ToastProvider>
-            <NetworkChecker />
-            <AuthProvider>
-              <SocketProvider>
-                <AppProvider>
-                  <BottomSheetModalProvider>
-                    <NavigationThemeProvider
-                      value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
-                    >
-                      <Stack>
-                        <Stack.Screen name="index" options={{ headerShown: false }} />
-                        <Stack.Screen
-                          name="(auth)"
-                          options={{ headerShown: false }}
-                        />
-                        <Stack.Screen
-                          name="(tabs)"
-                          options={{ headerShown: false }}
-                        />
-                        <Stack.Screen
-                          name="(chats)"
-                          options={{
-                            headerShown: false
-                          }}
+        <CombinedProvider>
+          <BottomSheetModalProvider>
+            <NavigationThemeProvider
+              value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
+            >
+              <Stack>
+                <Stack.Screen name="index" options={{ headerShown: false }} />
+                <Stack.Screen
+                  name="(auth)"
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="(tabs)"
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="(chats)"
+                  options={{
+                    headerShown: false
+                  }}
 
-                        />
-                        <Stack.Screen
-                          name="otherProfile"
-                          options={{
-                            headerShown: false
-                          }}
-                        />
-                        <Stack.Screen
-                          name="settings"
-                          options={{
-                            header: () => {
-                              return <DetailsHeader title={t("detailsSettings")} />;
-                            },
-                          }}
-                        />
-                        <Stack.Screen
-                          name="following"
-                          options={{
-                            header: () => {
-                              return <DetailsHeader title={t("detailsFollowing")} />;
-                            },
-                          }}
-                        />
-                        <Stack.Screen
-                          name="followers"
-                          options={{
-                            header: () => {
-                              return <DetailsHeader title={t("detailsFollowers")} />;
-                            },
-                          }}
-                        />
-                        <Stack.Screen
-                          name="editProfile"
-                          options={{
-                            header: () => {
-                              return <DetailsHeader title={t("detailsEditProfile")} />;
-                            },
-                          }}
-                        />
-                      </Stack>
-                      <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
-                    </NavigationThemeProvider>
-                  </BottomSheetModalProvider>
-                </AppProvider>
-              </SocketProvider>
-            </AuthProvider>
-          </ToastProvider>
-        </ThemeProvider>
+                />
+                <Stack.Screen
+                  name="otherProfile"
+                  options={{
+                    headerShown: false
+                  }}
+                />
+                <Stack.Screen
+                  name="settings"
+                  options={headerOptions.settings}
+                />
+                <Stack.Screen
+                  name="following"
+                  options={headerOptions.following}
+                />
+                <Stack.Screen
+                  name="followers"
+                  options={headerOptions.followers}
+                />
+                <Stack.Screen
+                  name="editProfile"
+                  options={headerOptions.editProfile}
+                />
+              </Stack>
+              <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
+            </NavigationThemeProvider>
+          </BottomSheetModalProvider>
+        </CombinedProvider>
       </GestureHandlerRootView>
     </KeyboardProvider>
   );
@@ -223,12 +157,8 @@ export default function RootLayout() {
 
   return (
     <PostHogProvider
-      apiKey="phc_dEhk2qDUw37Fh4W791XwE8tBImHWRH9Bior0ZqzfjCQ"
-      options={{
-        host: "https://eu.i.posthog.com",
-        // ⚠️ SESSION REPLAY DISABLED - causes severe memory leaks!
-        enableSessionReplay: false,
-      }}
+      apiKey={POSTHOG_CONFIG.apiKey}
+      options={POSTHOG_CONFIG.options}
     >
       <QueryClientProvider client={queryClient}>
         <RootLayoutContent />

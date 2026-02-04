@@ -12,6 +12,7 @@ interface SocketContextType {
     sendMessage: (receiverId: string, content: string, tempId?: string) => void;
     markAsRead: (senderId: string) => void;
     deleteMessage: (messageId: string) => Promise<boolean>;
+    initSocketIfNeeded: () => Promise<void>;
 }
 
 const SocketContext = createContext<SocketContextType | undefined>(undefined);
@@ -29,188 +30,187 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
     const isConnectingRef = useRef(false);
     const reconnectAttempts = useRef(0);
     const maxReconnectAttempts = 5;
+    const isInitializedRef = useRef(false);
 
-    useEffect(() => {
-        const auth = getAuth();
-        let unsubscribeAuth: (() => void) | undefined;
+    const cleanupSocket = useCallback(() => {
+        if (socketRef.current) {
+            socketRef.current.disconnect();
+            socketRef.current = null;
+            setSocket(null);
+            setIsConnected(false);
+            isConnectingRef.current = false;
+        }
+    }, []);
 
-        const cleanupSocket = () => {
+    const initSocket = useCallback(async (user: any) => {
+        if (!user) {
+            cleanupSocket();
+            return;
+        }
+
+        // If socket already exists and is connected/connecting, don't recreate
+        if (socketRef.current?.connected || isConnectingRef.current) {
+            return;
+        }
+
+        try {
+            isConnectingRef.current = true;
+            const token = await getIdToken(user);
+            const socketUrl = getSocketUrl();
+
+            // Double check to prevent race conditions after await
             if (socketRef.current) {
                 socketRef.current.disconnect();
-                socketRef.current = null;
-                setSocket(null);
+            }
+
+            const newSocket = io(socketUrl, {
+                auth: { token },
+                transports: ['websocket'],
+                reconnection: true,
+                reconnectionAttempts: maxReconnectAttempts,
+                reconnectionDelay: 1000,
+                reconnectionDelayMax: 5000,
+                forceNew: true,
+            });
+
+            socketRef.current = newSocket;
+            setSocket(newSocket);
+
+            newSocket.on('connect', () => {
+                console.log('Socket connected');
+                setIsConnected(true);
+                isConnectingRef.current = false;
+                reconnectAttempts.current = 0;
+            });
+
+            newSocket.on('disconnect', (reason) => {
+                console.log('Socket disconnected:', reason);
                 setIsConnected(false);
                 isConnectingRef.current = false;
-            }
-        };
+            });
 
-        const initSocket = async (user: any) => {
-            if (!user) {
-                cleanupSocket();
-                return;
-            }
-
-            // If socket already exists and is connected/connecting, don't recreate
-            // Also check if we are currently in the process of connecting
-            if (socketRef.current?.connected || isConnectingRef.current) {
-                return;
-            }
-
-            try {
-                isConnectingRef.current = true;
-                const token = await getIdToken(user);
-                const socketUrl = getSocketUrl();
-
-                // Double check to prevent race conditions after await
-                if (socketRef.current) {
-                    socketRef.current.disconnect();
-                }
-
-                const newSocket = io(socketUrl, {
-                    auth: { token },
-                    transports: ['websocket'],
-                    reconnection: true,
-                    reconnectionAttempts: maxReconnectAttempts,
-                    reconnectionDelay: 1000,
-                    reconnectionDelayMax: 5000,
-                    forceNew: true, // Ensure we get a fresh connection
-                });
-
-                // Store in ref immediately
-                socketRef.current = newSocket;
-                setSocket(newSocket);
-
-                newSocket.on('connect', () => {
-                    console.log('Socket connected');
-                    setIsConnected(true);
-                    isConnectingRef.current = false;
-                    reconnectAttempts.current = 0;
-                });
-
-                newSocket.on('disconnect', (reason) => {
-                    console.log('Socket disconnected:', reason);
-                    setIsConnected(false);
-                    isConnectingRef.current = false;
-                });
-
-                newSocket.on('connect_error', (error) => {
-                    console.error('Socket connection error:', error.message);
-                    isConnectingRef.current = false;
-                    reconnectAttempts.current++;
-                });
-
-                // Handle incoming chat messages
-                newSocket.on('chat:message', (message: any) => {
-                    newSocket.emit('chat:delivered', {
-                        senderId: message.senderId,
-                        messageIds: [message.id]
-                    });
-
-                    DeviceEventEmitter.emit('chat:newMessage', { senderId: message.senderId });
-
-                    queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
-                    queryClient.invalidateQueries({ queryKey: queryKeys.chat.unreadCount() });
-                    queryClient.invalidateQueries({ queryKey: queryKeys.chat.all });
-                });
-
-                // Handle delivery confirmation
-                newSocket.on('chat:delivered', (data: { deliveredTo: string; messageIds: string[] }) => {
-                    queryClient.setQueriesData(
-                        { queryKey: queryKeys.chat.all },
-                        (old: any) => {
-                            if (!old?.pages) return old;
-                            return {
-                                ...old,
-                                pages: old.pages.map((page: any) => ({
-                                    ...page,
-                                    data: page.data?.map((msg: any) =>
-                                        data.messageIds.includes(msg.id)
-                                            ? { ...msg, isDelivered: true }
-                                            : msg
-                                    ),
-                                })),
-                            };
-                        }
-                    );
-                });
-
-                newSocket.on('chat:read', (data: { readerId: string }) => {
-                    queryClient.setQueriesData(
-                        { queryKey: queryKeys.chat.all },
-                        (old: any) => {
-                            if (!old?.pages) return old;
-                            return {
-                                ...old,
-                                pages: old.pages.map((page: any) => ({
-                                    ...page,
-                                    data: page.data?.map((msg: any) =>
-                                        msg.receiverId === data.readerId
-                                            ? { ...msg, isRead: true, isDelivered: true }
-                                            : msg
-                                    ),
-                                })),
-                            };
-                        }
-                    );
-                    // Also invalidate conversations to update unreadCount
-                    queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
-                });
-
-                // Handle blocked notification (triggered when someone blocks you)
-                newSocket.on('chat:blocked', (data: { blockerUserId: string }) => {
-                    queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
-                    queryClient.invalidateQueries({ queryKey: queryKeys.chat.unreadCount() });
-                    DeviceEventEmitter.emit('chat:blocked', data);
-                });
-
-                // Handle message deletion
-                newSocket.on('chat:deleted', (data: { messageId: string; deletedBy: string }) => {
-                    // Remove the message from cache
-                    queryClient.setQueriesData(
-                        { queryKey: queryKeys.chat.all },
-                        (old: any) => {
-                            if (!old?.pages) return old;
-                            return {
-                                ...old,
-                                pages: old.pages.map((page: any) => ({
-                                    ...page,
-                                    data: page.data?.filter((msg: any) => msg.id !== data.messageId),
-                                })),
-                            };
-                        }
-                    );
-                    // Also refresh conversations to update lastMessage
-                    queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
-                });
-
-            } catch (error) {
-                console.error('Failed to initialize socket:', error);
+            newSocket.on('connect_error', (error) => {
+                console.error('Socket connection error:', error.message);
                 isConnectingRef.current = false;
-            }
-        };
+                reconnectAttempts.current++;
+            });
 
-        // Listen for auth state changes
-        unsubscribeAuth = onAuthStateChanged(auth, (user) => {
-            if (user) {
-                // Only init if not already existing
-                if (!socketRef.current) {
-                    initSocket(user);
-                }
-            } else {
+            // Handle incoming chat messages
+            newSocket.on('chat:message', (message: any) => {
+                newSocket.emit('chat:delivered', {
+                    senderId: message.senderId,
+                    messageIds: [message.id]
+                });
+
+                DeviceEventEmitter.emit('chat:newMessage', { senderId: message.senderId });
+
+                queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
+                queryClient.invalidateQueries({ queryKey: queryKeys.chat.unreadCount() });
+                queryClient.invalidateQueries({ queryKey: queryKeys.chat.all });
+            });
+
+            // Handle delivery confirmation
+            newSocket.on('chat:delivered', (data: { deliveredTo: string; messageIds: string[] }) => {
+                queryClient.setQueriesData(
+                    { queryKey: queryKeys.chat.all },
+                    (old: any) => {
+                        if (!old?.pages) return old;
+                        return {
+                            ...old,
+                            pages: old.pages.map((page: any) => ({
+                                ...page,
+                                data: page.data?.map((msg: any) =>
+                                    data.messageIds.includes(msg.id)
+                                        ? { ...msg, isDelivered: true }
+                                        : msg
+                                ),
+                            })),
+                        };
+                    }
+                );
+            });
+
+            newSocket.on('chat:read', (data: { readerId: string }) => {
+                queryClient.setQueriesData(
+                    { queryKey: queryKeys.chat.all },
+                    (old: any) => {
+                        if (!old?.pages) return old;
+                        return {
+                            ...old,
+                            pages: old.pages.map((page: any) => ({
+                                ...page,
+                                data: page.data?.map((msg: any) =>
+                                    msg.receiverId === data.readerId
+                                        ? { ...msg, isRead: true, isDelivered: true }
+                                        : msg
+                                ),
+                            })),
+                        };
+                    }
+                );
+                queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
+            });
+
+            // Handle blocked notification
+            newSocket.on('chat:blocked', (data: { blockerUserId: string }) => {
+                queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
+                queryClient.invalidateQueries({ queryKey: queryKeys.chat.unreadCount() });
+                DeviceEventEmitter.emit('chat:blocked', data);
+            });
+
+            // Handle message deletion
+            newSocket.on('chat:deleted', (data: { messageId: string; deletedBy: string }) => {
+                queryClient.setQueriesData(
+                    { queryKey: queryKeys.chat.all },
+                    (old: any) => {
+                        if (!old?.pages) return old;
+                        return {
+                            ...old,
+                            pages: old.pages.map((page: any) => ({
+                                ...page,
+                                data: page.data?.filter((msg: any) => msg.id !== data.messageId),
+                            })),
+                        };
+                    }
+                );
+                queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
+            });
+
+        } catch (error) {
+            console.error('Failed to initialize socket:', error);
+            isConnectingRef.current = false;
+        }
+    }, [queryClient, cleanupSocket]);
+
+    // Lazy initialization function - call this when entering chat
+    const initSocketIfNeeded = useCallback(async () => {
+        if (socketRef.current?.connected || isConnectingRef.current) {
+            return; // Already connected or connecting
+        }
+        const auth = getAuth();
+        const user = auth.currentUser;
+        if (user) {
+            await initSocket(user);
+        }
+    }, [initSocket]);
+
+    // Only set up auth listener for cleanup (logout), not for initial connection
+    useEffect(() => {
+        const auth = getAuth();
+
+        const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                // User logged out - cleanup socket
                 cleanupSocket();
+                isInitializedRef.current = false;
             }
         });
 
-        // Initial check
-        if (auth.currentUser && !socketRef.current) {
-            initSocket(auth.currentUser);
-        }
-
         return () => {
-            if (unsubscribeAuth) unsubscribeAuth();
+            unsubscribeAuth();
             cleanupSocket();
         };
-    }, []); // Empty dependency array ensures this runs once
+    }, [cleanupSocket]); // Minimal effect - no socket init on mount
 
     // Send message via socket
     const sendMessage = useCallback((receiverId: string, content: string, tempId?: string) => {
@@ -263,6 +263,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
             sendMessage,
             markAsRead,
             deleteMessage,
+            initSocketIfNeeded,
         }}>
             {children}
         </SocketContext.Provider>

@@ -18,6 +18,7 @@ import { useAppContext } from "@/context/AppContext";
 import { useAuthContext } from "@/context/AuthContext";
 import { useEffect } from "react";
 import { hookPathnames, routerPathnames } from "@/utils/constants/routes";
+import { useSocket } from "@/context/SocketContext";
 import { CommonActions } from "@react-navigation/native";
 import { resetToPath } from "@/utils/helpers/navigationDispatch";
 
@@ -33,6 +34,7 @@ export default function TabLayout() {
   const navigation = useNavigation();
 
   const { user } = useAuthContext();
+  const { initSocketIfNeeded } = useSocket();
 
   const segments = useSegments();
 
@@ -42,6 +44,17 @@ export default function TabLayout() {
       resetToPath(navigation, routerPathnames.login);
     }
   }, [user, segments]);
+
+  // Deferred socket initialization for notifications (badge count)
+  // Wait for initial render and interactions to settle
+  useEffect(() => {
+    if (user) {
+      const timer = setTimeout(() => {
+        initSocketIfNeeded();
+      }, 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [user, initSocketIfNeeded]);
 
   const tabBarStyle = {
     borderColor,
