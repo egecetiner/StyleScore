@@ -8,72 +8,77 @@ import { useTranslation } from "react-i18next";
 import { DarkTheme } from "@/utils/constants/Colors";
 import { DefaultTheme, ThemeProvider as NavigationThemeProvider } from "@react-navigation/native";
 import { useFonts } from "expo-font";
-import { Stack, usePathname } from "expo-router";
+import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import { useColorScheme, StyleSheet, ActivityIndicator } from "react-native";
+import { lazy, Suspense, useEffect, useMemo, useState, useCallback, memo } from "react";
+import { useColorScheme, StyleSheet, ActivityIndicator, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
-import { PostHogProvider, usePostHog } from "posthog-react-native";
+import { PostHogProvider } from "posthog-react-native";
 import { CombinedProvider } from "@/context/CombinedProvider";
 
+// Lazy loaded components
 const DetailsHeader = lazy(() => import("@/components/Headers/DetailsHeader"));
-// Initialize Sentry
-
+import PostHogTracker from "@/components/PostHogTracker";
 
 SplashScreen.preventAutoHideAsync().catch((e) => {
   console.warn('Error preventing auto hide splash screen', e);
 });
 
+// MEMOIZE: Loading fallback'i dışarı çıkar
+const LoadingFallback = memo(() => (
+  <ActivityIndicator size="small" />
+));
+LoadingFallback.displayName = 'LoadingFallback';
+
+// MEMOIZE: Loading screen
+const LoadingScreen = memo(() => (
+  <View style={styles.loadingContainer}>
+    <ActivityIndicator size="large" />
+  </View>
+));
+LoadingScreen.displayName = 'LoadingScreen';
+
+
+
 // Inner component that uses hooks requiring i18n to be initialized
 function RootLayoutContent() {
   const colorScheme = useColorScheme();
   const { t } = useTranslation();
-  const posthog = usePostHog();
-  const pathname = usePathname();
 
-  // Track app opened event
-  useEffect(() => {
-    if (posthog) {
-      posthog.capture('app_opened', {
-        platform: 'react-native',
-        timestamp: new Date().toISOString(),
-      });
-    }
-  }, [posthog]);
-
-  // Track screen views
-  useEffect(() => {
-    if (posthog && pathname) {
-      posthog.screen(pathname);
-    }
-  }, [posthog, pathname]);
-
-  const headerOptions = useMemo(() => {
-    const renderLazyHeader = (titleKey: string) => () => (
-      <Suspense fallback={<ActivityIndicator size="small" />}>
+  // MEMOIZE: Header render function
+  const renderLazyHeader = useCallback((titleKey: string) => {
+    return () => (
+      <Suspense fallback={<LoadingFallback />}>
         <DetailsHeader title={t(titleKey)} />
       </Suspense>
     );
-
-    return {
-      settings: { header: renderLazyHeader("detailsSettings") },
-      following: { header: renderLazyHeader("detailsFollowing") },
-      followers: { header: renderLazyHeader("detailsFollowers") },
-      editProfile: { header: renderLazyHeader("detailsEditProfile") },
-    };
   }, [t]);
+
+  const headerOptions = useMemo(() => ({
+    settings: { header: renderLazyHeader("detailsSettings") },
+    following: { header: renderLazyHeader("detailsFollowing") },
+    followers: { header: renderLazyHeader("detailsFollowers") },
+    editProfile: { header: renderLazyHeader("detailsEditProfile") },
+  }), [renderLazyHeader]);
+
+  // MEMOIZE: Theme value
+  const themeValue = useMemo(
+    () => (colorScheme === "dark" ? DarkTheme : DefaultTheme),
+    [colorScheme]
+  );
 
   return (
     <KeyboardProvider>
       <GestureHandlerRootView style={styles.container}>
         <CombinedProvider>
           <BottomSheetModalProvider>
-            <NavigationThemeProvider
-              value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
-            >
+            <NavigationThemeProvider value={themeValue}>
+              {/* PostHog tracking ayrı component */}
+              <PostHogTracker />
+
               <Stack>
                 <Stack.Screen name="index" options={{ headerShown: false }} />
                 <Stack.Screen
@@ -89,7 +94,6 @@ function RootLayoutContent() {
                   options={{
                     headerShown: false
                   }}
-
                 />
                 <Stack.Screen
                   name="otherProfile"
@@ -143,13 +147,18 @@ export default function RootLayout() {
         setI18nReady(true);
       } catch (error) {
         console.error("Failed to initialize i18n:", error);
-        // Even on error, allow the app to continue
         setI18nReady(true);
       }
     };
 
     initializeI18n();
   }, []);
+
+  useEffect(() => {
+    if (loaded && i18nReady) {
+      SplashScreen.hideAsync().catch(console.warn);
+    }
+  }, [loaded, i18nReady]);
 
   if (!loaded || !i18nReady) {
     return null;
@@ -161,7 +170,9 @@ export default function RootLayout() {
       options={POSTHOG_CONFIG.options}
     >
       <QueryClientProvider client={queryClient}>
-        <RootLayoutContent />
+        <Suspense fallback={<LoadingScreen />}>
+          <RootLayoutContent />
+        </Suspense>
       </QueryClientProvider>
     </PostHogProvider>
   );
@@ -170,5 +181,10 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
