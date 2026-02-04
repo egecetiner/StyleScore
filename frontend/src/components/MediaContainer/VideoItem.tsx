@@ -210,7 +210,8 @@ function VideoItemComponent({
 
   // Memoize overlay render - using Animated.View for Reanimated style support
   const overlayComponent = useMemo(() => {
-    if ((selectedStars as number) <= 0) return null;
+    // Only render overlay if selectedStars is defined and greater than 0
+    if (!selectedStars || (selectedStars as number) <= 0) return null;
     return (
       <Animated.View style={overlayStyle}>
         <Text style={styles.text}>{String(selectedStars)}</Text>
