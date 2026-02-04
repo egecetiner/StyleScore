@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Dimensions, ActivityIndicator, NativeSyntheticEvent, NativeScrollEvent } from "react-native";
+import { View, Text, StyleSheet, Dimensions, ActivityIndicator, NativeSyntheticEvent, NativeScrollEvent, Platform } from "react-native";
 import { FlashList } from "@shopify/flash-list";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import React, { useState, useCallback, useRef, useMemo, useEffect } from "react";
@@ -264,8 +264,11 @@ function TabContentInner({ type, isActive }: { type: "daily" | "weekly" | "month
         disableScrollViewPanResponder={true}
         // @ts-ignore - FlashList specific prop
         estimatedItemSize={ESTIMATED_ITEM_HEIGHT}
-        drawDistance={2500}
-        removeClippedSubviews={false}
+        drawDistance={600}
+        removeClippedSubviews={Platform.OS === 'android'}
+        maxToRenderPerBatch={1}
+        windowSize={3}
+        initialNumToRender={2}
         estimatedListSize={{
           height: SCREEN_HEIGHT,
           width: SCREEN_WIDTH

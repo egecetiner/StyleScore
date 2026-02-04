@@ -4,6 +4,8 @@ import {
     StyleSheet,
     Text,
     ActivityIndicator,
+    Platform,
+    Dimensions,
 } from "react-native";
 import { FlashList, FlashListRef } from "@shopify/flash-list";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
@@ -22,6 +24,7 @@ import DetailsHeader from "../Headers/DetailsHeader";
 import { useAuthContext } from "@/context/AuthContext";
 import { VideoPlayerRefsProvider, useVideoPlayerRefs } from "@/context/VideoVisibilityContext";
 
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 const ESTIMATED_ITEM_HEIGHT = 600;
 
 interface ProfileFeedListProps {
@@ -88,11 +91,11 @@ function ProfileFeedListInner({
         if (newIndex < 0 || newIndex >= dataRef.current.length) return;
 
         currentVisibleIndexRef.current = newIndex;
-        
+
         const poll = dataRef.current[newIndex];
         const firstMedia = poll?.medias?.[0];
         const firstMediaId = firstMedia?.id ?? poll?.id ?? null;
-        
+
         // Get the active media for this poll (respects carousel index)
         const activeMediaId = firstMediaId ? getActiveMediaForPoll(firstMediaId) : firstMediaId;
         setCurrentPlaying(activeMediaId);
@@ -245,7 +248,15 @@ function ProfileFeedListInner({
                         scrollEventThrottle={16}
                         // @ts-ignore - FlashList specific prop
                         estimatedItemSize={ESTIMATED_ITEM_HEIGHT}
-                        drawDistance={2500}
+                        drawDistance={600}
+                        removeClippedSubviews={Platform.OS === 'android'}
+                        maxToRenderPerBatch={1}
+                        windowSize={3}
+                        initialNumToRender={2}
+                        estimatedListSize={{
+                            height: SCREEN_HEIGHT,
+                            width: SCREEN_WIDTH
+                        }}
                         onLoad={handleOnLoad}
                         contentContainerStyle={data.length === 0 ? styles.emptyContentContainer : undefined}
                         ListEmptyComponent={
