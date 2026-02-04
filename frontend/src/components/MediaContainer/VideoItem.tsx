@@ -230,7 +230,7 @@ function VideoItemComponent({
         contentFit="cover"
         placeholder={{ blurhash: BLURHASH }}
         transition={200}
-        cachePolicy="memory-disk"
+        cachePolicy="disk"
       />
       {shouldMount && (
         <ActiveVideoPlayer

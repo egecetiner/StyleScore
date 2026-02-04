@@ -84,6 +84,9 @@ function TabContentInner({ type, isActive }: { type: "daily" | "weekly" | "month
   const currentVisibleIndexRef = useRef<number>(0);
   // Flag to prevent onViewableItemsChanged from overriding initial video
   const hasInitializedRef = useRef<boolean>(false);
+  // Ref for periodic memory cleanup
+  const lastCleanupIndexRef = useRef<number>(0);
+  const MEMORY_CLEANUP_INTERVAL = 10;
 
   const pollData = useMemo(() => {
     if (!data?.data) return [];
@@ -117,6 +120,12 @@ function TabContentInner({ type, isActive }: { type: "daily" | "weekly" | "month
     if (newIndex < 0 || newIndex >= pollDataRef.current.length) return;
 
     currentVisibleIndexRef.current = newIndex;
+
+    // Periodic memory cleanup - clear image cache every N items scrolled
+    if (Math.abs(newIndex - lastCleanupIndexRef.current) >= MEMORY_CLEANUP_INTERVAL) {
+      Image.clearMemoryCache();
+      lastCleanupIndexRef.current = newIndex;
+    }
 
     const poll = pollDataRef.current[newIndex];
     const firstMediaId = poll?.medias?.[0]?.id ?? `${poll?.id}_0`;
@@ -266,10 +275,10 @@ function TabContentInner({ type, isActive }: { type: "daily" | "weekly" | "month
         disableScrollViewPanResponder={true}
         // @ts-ignore - FlashList specific prop
         estimatedItemSize={ESTIMATED_ITEM_HEIGHT}
-        drawDistance={600}
+        drawDistance={300}
         removeClippedSubviews={Platform.OS === 'ios'}
         maxToRenderPerBatch={1}
-        windowSize={3}
+        windowSize={2}
         initialNumToRender={2}
         estimatedListSize={{
           height: SCREEN_HEIGHT,

@@ -119,6 +119,9 @@ function PollsComponentInner() {
 
   // Ref to track current visible video index (no state = no re-render)
   const currentVisibleIndexRef = useRef<number>(0);
+  // Ref to track last cleanup index for periodic memory cleanup
+  const lastCleanupIndexRef = useRef<number>(0);
+  const MEMORY_CLEANUP_INTERVAL = 10; // Clear memory cache every 10 polls scrolled
 
   // NOTE: unmountOnBlur: true in tab layout handles component lifecycle
   // When tab changes, component unmounts (videos stop), when coming back it remounts
@@ -178,6 +181,12 @@ function PollsComponentInner() {
     if (newIndex < 0 || newIndex >= feedDataRef.current.length) return;
 
     currentVisibleIndexRef.current = newIndex;
+
+    // Periodic memory cleanup - clear image cache every N polls scrolled
+    if (Math.abs(newIndex - lastCleanupIndexRef.current) >= MEMORY_CLEANUP_INTERVAL) {
+      Image.clearMemoryCache();
+      lastCleanupIndexRef.current = newIndex;
+    }
 
     const poll = feedDataRef.current[newIndex];
     const firstMedia = poll?.medias?.[0];
@@ -392,14 +401,14 @@ function PollsComponentInner() {
           contentContainerStyle={styles.listStyle}
           // @ts-ignore - FlashList specific prop
           estimatedItemSize={ESTIMATED_ITEM_HEIGHT}
-          drawDistance={600}
+          drawDistance={300}
           estimatedListSize={{
             height: SCREEN_HEIGHT,
             width: SCREEN_WIDTH
           }}
           removeClippedSubviews={Platform.OS === 'ios'}
           maxToRenderPerBatch={1}
-          windowSize={3}
+          windowSize={2}
           initialNumToRender={2}
           onEndReached={onEndReached}
           onEndReachedThreshold={0.3}
