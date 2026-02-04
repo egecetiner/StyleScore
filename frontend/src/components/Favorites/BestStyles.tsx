@@ -6,6 +6,7 @@ import { routerPathnames } from '@/utils/constants/routes';
 import { useTranslation } from 'react-i18next';
 import { useBestStylesPreview } from '@/api/queries';
 import { useThemeColor } from '@/hooks/useThemeColor';
+import { getVideoThumbnailUrl } from '@/utils/optimizeVideoUrl';
 
 const BestStyles = () => {
   const { t } = useTranslation();
@@ -32,13 +33,21 @@ const BestStyles = () => {
             </Text>
           </View>
         ) : styles && styles.length > 0 ? (
-          styles.map((style) => (
-            <FavoriteStyleBox
-              key={style.id}
-              image={style.media[0]?.url}
-              score={style.ratingAverage.toFixed(1)}
-            />
-          ))
+          styles.map((style) => {
+            const firstMedia = style.media[0];
+            const isVideo = firstMedia?.type?.toLowerCase().includes('video');
+            const imageUrl = isVideo
+              ? getVideoThumbnailUrl(firstMedia.url)
+              : firstMedia?.url;
+
+            return (
+              <FavoriteStyleBox
+                key={style.id}
+                image={imageUrl}
+                score={style.ratingAverage.toFixed(1)}
+              />
+            );
+          })
         ) : (
           <View style={componentStyles.loadingContainer}>
             <Text style={[componentStyles.emptyText, { color: textColor }]}>
