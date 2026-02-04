@@ -93,6 +93,7 @@ export function useDiscoverFeed(
         getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.nextCursor : undefined,
         staleTime: 30 * 1000, // 30 seconds
         gcTime: 60 * 1000, // 1 minute - aggressively clean up
+        maxPages: 5, // Limit memory: keep only last 5 pages (~50 polls) in cache
     });
 }
 

@@ -25,6 +25,7 @@ export function useConversations(pageSize = 20) {
         staleTime: 30 * 1000, // 30 seconds
         gcTime: 5 * 60 * 1000, // 5 minutes
         refetchOnMount: 'always', // Always refetch when entering chat list to show new conversations
+        maxPages: 5, // Limit memory: keep only last 5 pages of conversations
     });
 }
 
@@ -45,6 +46,7 @@ export function useMessages(conversationId: string | undefined, pageSize = 50) {
         gcTime: 5 * 60 * 1000, // 5 minutes
         refetchOnMount: 'always', // Always refetch when entering chat to get new messages
         retry: false, // Don't retry on error - fail fast for deleted conversations
+        maxPages: 10, // Limit memory: keep only last 10 pages of messages (~500 messages)
     });
 }
 

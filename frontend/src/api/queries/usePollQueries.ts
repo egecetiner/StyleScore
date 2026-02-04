@@ -129,6 +129,7 @@ export function useUserPolls(userId: string | undefined, pageSize = 12) {
         enabled: !!userId,
         staleTime: 0, // Always refetch - ensures vote status and statistics are fresh
         gcTime: 10 * 60 * 1000, // 10 minutes - keep cache for instant display while refetching
+        maxPages: 10, // Limit memory: keep only 10 pages (~120 polls)
     });
 }
 
@@ -341,6 +342,7 @@ export function useVotedPolls(userId: string | undefined, pageSize = 12) {
         enabled: !!userId,
         staleTime: 0, // Always refetch when tab is viewed - best for frequently changing data
         gcTime: 10 * 60 * 1000, // Keep cache for 10 min for instant display
+        maxPages: 10, // Limit memory: keep only 10 pages (~120 voted polls)
     });
 }
 

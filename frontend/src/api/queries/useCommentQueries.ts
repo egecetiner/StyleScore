@@ -37,6 +37,7 @@ export function usePollComments(pollId: string | undefined, pageSize = 20) {
         initialPageParam: undefined as string | undefined,
         getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.nextCursor : undefined,
         enabled: !!pollId,
+        maxPages: 10, // Limit memory: keep only 10 pages (~200 comments)
     });
 }
 

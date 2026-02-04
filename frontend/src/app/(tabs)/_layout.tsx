@@ -66,6 +66,7 @@ export default function TabLayout() {
     tabBarActiveTintColor: "black",
     tabBarStyle,
     tabBarShowLabel: false,
+    freezeOnBlur: true,
   };
 
   return (

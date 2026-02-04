@@ -31,6 +31,7 @@ export function useFollowers(userId: string | undefined, pageSize = 20) {
         staleTime: 30 * 1000, // 30 seconds - keep fresh for better UX
         gcTime: 5 * 60 * 1000, // 5 minutes
         refetchOnMount: 'always', // Always refetch to get accurate follow status after block/unblock
+        maxPages: 10, // Limit memory: keep only 10 pages (~200 followers)
     });
 }
 
@@ -50,6 +51,7 @@ export function useFollowing(userId: string | undefined, pageSize = 20) {
         staleTime: 30 * 1000, // 30 seconds - keep fresh for better UX
         gcTime: 5 * 60 * 1000, // 5 minutes
         refetchOnMount: 'always', // Always refetch to get accurate follow status after block/unblock
+        maxPages: 10, // Limit memory: keep only 10 pages (~200 following)
     });
 }
 
