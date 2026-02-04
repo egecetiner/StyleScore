@@ -85,7 +85,8 @@
         {
           "url": "https://sentry.io/",
           "project": "react-native",
-          "organization": "stylescore"
+          "organization": "stylescore",
+          "enableInExpoDevelopment": false
         }
       ],
       [

@@ -1,8 +1,29 @@
 import { initI18n } from "@/i18n";
 import { initExternalServices, POSTHOG_CONFIG } from "@/utils/helpers/initServices";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, QueryCache, MutationCache } from "@tanstack/react-query";
+
 initExternalServices();
-const queryClient = new QueryClient();
+
+// DOĞRU YER: QueryClient oluştururken config ver
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      gcTime: 1000 * 60 * 5, // 5 dakika
+      staleTime: 1000 * 60, // 1 dakika
+      refetchOnWindowFocus: false,
+    },
+  },
+  queryCache: new QueryCache({
+    onError: (error) => {
+      console.error('Query error:', error);
+    },
+  }),
+  mutationCache: new MutationCache({
+    onError: (error) => {
+      console.error('Mutation error:', error);
+    },
+  }),
+});
 
 import { useTranslation } from "react-i18next";
 import { DarkTheme } from "@/utils/constants/Colors";
@@ -41,12 +62,23 @@ const LoadingScreen = memo(() => (
 ));
 LoadingScreen.displayName = 'LoadingScreen';
 
-
-
 // Inner component that uses hooks requiring i18n to be initialized
 function RootLayoutContent() {
   const colorScheme = useColorScheme();
   const { t } = useTranslation();
+
+  // PERIYODIK CACHE TEMIZLEME (opsiyonel)
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const cacheSize = queryClient.getQueryCache().getAll().length;
+      if (cacheSize > 50) {
+        console.warn('⚠️ Query cache too large, clearing:', cacheSize);
+        queryClient.clear();
+      }
+    }, 60000); // Her 1 dakikada kontrol et
+
+    return () => clearInterval(interval);
+  }, []);
 
   // MEMOIZE: Header render function
   const renderLazyHeader = useCallback((titleKey: string) => {

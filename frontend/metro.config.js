@@ -13,6 +13,15 @@ config.transformer = {
       inlineRequires: true, // Lazy loading için kritik
     },
   }),
+  // Memory optimization
+  minifierConfig: {
+    keep_classnames: false,
+    keep_fnames: false,
+    mangle: {
+      keep_classnames: false,
+      keep_fnames: false,
+    },
+  },
 };
 
 config.resolver = {
@@ -20,5 +29,13 @@ config.resolver = {
   assetExts: config.resolver.assetExts.filter((ext) => ext !== "svg"),
   sourceExts: [...config.resolver.sourceExts, "svg"],
 };
+
+// Cache size limit
+config.cacheStores = [
+  {
+    get: () => null,
+    set: () => { },
+  }
+];
 
 module.exports = config;

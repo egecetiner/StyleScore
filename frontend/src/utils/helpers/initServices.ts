@@ -42,5 +42,9 @@ export const POSTHOG_CONFIG = {
     options: {
         host: "https://eu.i.posthog.com",
         enableSessionReplay: false,
+        flushAt: 20, // Her 20 event'te flush et (varsayılan: 100)
+        flushInterval: 10000, // 10 saniyede bir flush (varsayılan: 30000)
+        maxBatchSize: 20, // Maximum batch size
+        maxQueueSize: 100, // Queue'da max 100 event tut
     }
 };
