@@ -13,6 +13,7 @@ import { useCreatePoll, useUploadMedia } from "@/api/queries/usePollQueries";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/api/queries/queryKeys";
 import { useAuthContext } from "@/context/AuthContext";
+import { Image } from "expo-image";
 
 // Map frontend PollType to backend PollType
 const pollTypeToBackend = (type: PollType): CreatePollParams['type'] => {
@@ -89,6 +90,9 @@ export default function PreviewComponent({ params }: any) {
   }
 
   const handlePress = () => {
+    // Clear memory cache to release local video thumbnails
+    Image.clearMemoryCache();
+
     // Navigate immediately - don't wait for upload
     resetToPath(navigation, routerPathnames.profile);
 

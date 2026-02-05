@@ -27,12 +27,14 @@ const ActiveVideoPlayer = memo(
     style,
     isPlaying,
     isFocused,
+    bypassRegistry = false,
   }: {
     uri: string | number;
     videoId: string | number;
     style: any;
     isPlaying: boolean;
     isFocused: boolean;
+    bypassRegistry?: boolean;
   }) {
     const isPlayerReleased = useRef(false);
     const playerRefs = useVideoPlayerRefsOptional();
@@ -42,14 +44,34 @@ const ActiveVideoPlayer = memo(
       try {
         player.loop = true;
         player.muted = false;
-        player.pause();
+        // For bypassed videos, start playing immediately
+        if (bypassRegistry && isPlaying) {
+          player.play();
+        } else {
+          player.pause();
+        }
       } catch (error) {
         console.warn('Player initialization error:', error);
       }
     });
 
     // Register player with refs - re-register if was evicted
+    // Skip registration for bypassed videos (local previews)
     useEffect(() => {
+      if (bypassRegistry) {
+        // Bypassed videos handle their own playback
+        if (isPlaying && isFocused && !isPlayerReleased.current) {
+          try {
+            player.play();
+          } catch (e) { }
+        } else if (!isPlaying || !isFocused) {
+          try {
+            player.pause();
+          } catch (e) { }
+        }
+        return;
+      }
+
       if (!playerRefs || isPlayerReleased.current || !isFocused) {
         if (!isFocused && player) {
           try {
@@ -75,10 +97,12 @@ const ActiveVideoPlayer = memo(
           isRegistered.current = false;
         }
       };
-    }, [playerRefs, videoId, player, isFocused]);
+    }, [playerRefs, videoId, player, isFocused, bypassRegistry, isPlaying]);
 
     // Handle Play/Pause - also re-register if player was evicted
+    // Skip for bypassed videos - they handle playback in the effect above
     useEffect(() => {
+      if (bypassRegistry) return;
       if (isPlayerReleased.current || !player || !playerRefs) return;
 
       const isCurrentVideo = playerRefs.getCurrentPlayingId() === videoId;
@@ -94,7 +118,7 @@ const ActiveVideoPlayer = memo(
           player.pause();
         } catch (e) { }
       }
-    }, [isPlaying, isFocused, player, playerRefs, videoId]);
+    }, [isPlaying, isFocused, player, playerRefs, videoId, bypassRegistry]);
 
     // Cleanup player on unmount
     // Note: expo-video often cleans up the native object before this runs,
@@ -132,7 +156,8 @@ const ActiveVideoPlayer = memo(
       prevProps.uri === nextProps.uri &&
       prevProps.videoId === nextProps.videoId &&
       prevProps.isPlaying === nextProps.isPlaying &&
-      prevProps.isFocused === nextProps.isFocused
+      prevProps.isFocused === nextProps.isFocused &&
+      prevProps.bypassRegistry === nextProps.bypassRegistry
     );
   });
 ActiveVideoPlayer.displayName = 'ActiveVideoPlayer';
@@ -149,6 +174,10 @@ function VideoItemComponent({
   smallStyle,
   videoId,
 }: VideoItemProps & { videoId?: string | number }) {
+  // Local videos (file://, content://, or expo-cache) bypass registry to avoid MAX_PLAYERS limit
+  // These are temporary preview videos in AddContent and Preview pages
+  const isLocalVideo = typeof uri === 'string' && !uri.startsWith('http');
+  const bypassRegistry = isLocalVideo;
   const isFocused = useIsFocused();
   const [isAppActive, setIsAppActive] = useState(true);
   const [shouldMount, setShouldMount] = useState(false);
@@ -167,12 +196,12 @@ function VideoItemComponent({
   // Derived values - no state needed
   const isCarouselActive = itemIndex === currentIndex;
   const baseMountCondition = !isStop && isAppActive;
-  const shouldPlay = isFocused && baseMountCondition && isCarouselActive && !isSmall;
+  const shouldPlay = isFocused && baseMountCondition && isCarouselActive
 
   // Mount/unmount logic - optimized to minimize state updates
   // Small items should never mount video player - only show thumbnail
   useEffect(() => {
-    if (isSmall || !baseMountCondition) {
+    if (!baseMountCondition) {
       if (shouldMount) setShouldMount(false);
       return;
     }
@@ -181,7 +210,7 @@ function VideoItemComponent({
       setShouldMount(true);
       wasMountedRef.current = true;
     }
-  }, [isSmall, baseMountCondition, shouldMount]);
+  }, [baseMountCondition, shouldMount]);
 
   // Memoize expensive computations
   const optimizedVideoUri = useMemo(() => optimizeVideoUrl(uri), [uri]);
@@ -239,6 +268,7 @@ function VideoItemComponent({
           style={videoPlayerStyle}
           isPlaying={shouldPlay}
           isFocused={isFocused}
+          bypassRegistry={bypassRegistry}
         />
       )}
       {overlayComponent}
@@ -254,7 +284,8 @@ const VideoItem = memo(VideoItemComponent, (prevProps, nextProps) => {
     prevProps.itemIndex === nextProps.itemIndex &&
     prevProps.isStop === nextProps.isStop &&
     prevProps.selectedStars === nextProps.selectedStars &&
-    prevProps.videoId === nextProps.videoId
+    prevProps.videoId === nextProps.videoId &&
+    prevProps.isSmall === nextProps.isSmall
   );
 });
 VideoItem.displayName = 'VideoItem';

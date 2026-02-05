@@ -81,7 +81,7 @@ function SmallMediaItem({ media, size }: MediaItemProps) {
       );
     }
 
-    // Local video (preview) - play it
+    // Local video (preview) - play it (isSmall automatically bypasses MAX_PLAYERS limit)
     return <VideoItem uri={media.uri} isSmall={true} size={size} />;
   }
 
