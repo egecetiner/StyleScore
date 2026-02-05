@@ -9,6 +9,55 @@ import { logger } from '../utils/logger.js';
 import type { Gender } from '@prisma/client';
 
 /**
+ * Generate a random avatar URL based on gender using DiceBear Avataaars
+ * Uses different styling options for male, female, and other genders
+ */
+function getRandomAvatar(gender: Gender, seed?: string): string {
+    const randomSeed = seed || Math.random().toString(36).substring(2, 15);
+
+    // DiceBear Avataaars style options based on gender
+    // Using v9 API: https://api.dicebear.com/9.x/avataaars/svg
+    const baseUrl = 'https://api.dicebear.com/9.x/avataaars/svg';
+
+    let options: string[] = [`seed=${randomSeed}`];
+
+    if (gender === 'MEN') {
+        // Masculine options
+        options.push(
+            'top=shortCurly,shortFlat,shortRound,shortWaved,theCaesar,theCaesarAndSidePart,shaggy,shaggyMullet',
+            'facialHair=beardLight,beardMedium,moustacheFancy,moustacheMagnum',
+            'facialHairProbability=40',
+            'clothing=blazerAndShirt,blazerAndSweater,collarAndSweater,hoodie,shirtCrewNeck',
+        );
+    } else if (gender === 'WOMEN') {
+        // Feminine options
+        options.push(
+            'top=bob,bun,curly,curvy,straight01,straight02,straightAndStrand,longButNotTooLong,miaWallace,bigHair',
+            'facialHairProbability=0',
+            'clothing=blazerAndShirt,blazerAndSweater,collarAndSweater,shirtCrewNeck,shirtVNeck',
+            'accessories=prescription01,prescription02,round',
+            'accessoriesProbability=20',
+        );
+    } else {
+        // Neutral options for OTHER/NONBINARY
+        options.push(
+            'top=hat,hijab,turban,winterHat1,winterHat02,winterHat03,bun,frizzle',
+            'facialHairProbability=10',
+            'clothing=hoodie,blazerAndSweater,collarAndSweater,shirtCrewNeck',
+        );
+    }
+
+    // Common options for all
+    options.push(
+        'backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf',
+        'backgroundType=gradientLinear',
+    );
+
+    return `${baseUrl}?${options.join('&')}`;
+}
+
+
+/**
  * Create a new user (sync with Firebase)
  * Uses upsert to handle cases where user already exists
  */
@@ -62,7 +111,7 @@ export async function createUser(input: CreateUserInput & { id: string; firebase
             email: input.email,
             username: normalizedUsername,
             gender: input.gender || 'OTHER',
-            avatarUrl: input.avatarUrl,
+            avatarUrl: input.avatarUrl || null,  // Avatar will be generated after gender selection
             // If returning user (DB was reset), skip onboarding
             lastStepDone: isReturningUser ? true : false,
             welcomeDone: isReturningUser ? true : false,
@@ -160,6 +209,28 @@ export async function updateUser(
         }
     }
 
+    // If gender is being updated, generate/regenerate avatar
+    if (input.gender) {
+        const currentUser = await prisma.user.findUnique({
+            where: { id: userId },
+            select: { avatarUrl: true, username: true, gender: true },
+        });
+
+        // Generate avatar if:
+        // 1. User has no avatar yet (first time setting gender after registration)
+        // 2. User has a DiceBear avatar and gender is changing
+        if (currentUser) {
+            const hasNoAvatar = !currentUser.avatarUrl;
+            const isDiceBearAvatar = currentUser.avatarUrl?.includes('dicebear.com');
+            const genderChanged = currentUser.gender !== input.gender;
+
+            if (hasNoAvatar || (isDiceBearAvatar && genderChanged)) {
+                // Generate avatar for the selected gender
+                (input as any).avatarUrl = getRandomAvatar(input.gender as Gender, currentUser.username);
+            }
+        }
+    }
+
     const user = await prisma.user.update({
         where: { id: userId },
         data: input,
@@ -168,6 +239,7 @@ export async function updateUser(
 
     return mapToUserProfile(user);
 }
+
 
 /**
  * Delete user and all associated Cloudinary media

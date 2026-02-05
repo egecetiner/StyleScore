@@ -7,69 +7,289 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ============ USERS ============
 model User {
-  id              String    @id // Firebase UID
-  email           String    @unique
-  username        String    @unique
-  bio             String?
-  avatarUrl       String?
-  gender          Gender    @default(OTHER)
-  isVerified      Boolean   @default(false)
-
-  // Onboarding Status
-  lastStepDone    Boolean   @default(false)
-  welcomeDone     Boolean   @default(false)
-  
-  // Username change tracking
-  usernameChangedAt DateTime? // Track last username change for weekly limit
-
-  // Denormalized counts for fast reads
-  followersCount  Int       @default(0)
-  followingCount  Int       @default(0)
-  pollsCount      Int       @default(0)
-  
-  // Stylist Points System
-  stylistPoints   Int       @default(0)
-  votesCount      Int       @default(0) // For 2x multiplier tracking
-  votedPolls      String[]  @default([]) // Denormalized list of voted poll IDs
-  
-  // Status
-  isBlocked       Boolean   @default(false)
-  blockedAt       DateTime?
-  lastActiveAt    DateTime  @default(now())
-
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-
-  // Relations
-  polls           Poll[]
-  votes           Vote[]
-  comments        Comment[]
-  commentLikes    CommentLike[]
-  badges          Badge[]
-  followers       Follow[]  @relation("following")
-  following       Follow[]  @relation("follower")
-  sentMessages    Message[] @relation("sender")
-  receivedMessages Message[] @relation("receiver")
-  notifications   Notification[]
+  id                 String             @id
+  email              String             @unique
+  username           String             @unique
+  bio                String?
+  avatarUrl          String?
+  gender             Gender             @default(OTHER)
+  isVerified         Boolean            @default(false)
+  lastStepDone       Boolean            @default(false)
+  welcomeDone        Boolean            @default(false)
+  usernameChangedAt  DateTime?
+  followersCount     Int                @default(0)
+  followingCount     Int                @default(0)
+  pollsCount         Int                @default(0)
+  stylistPoints      Int                @default(0)
+  votesCount         Int                @default(0)
+  votedPolls         String[]           @default([])
+  isBlocked          Boolean            @default(false)
+  blockedAt          DateTime?
+  lastActiveAt       DateTime           @default(now())
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  badges             Badge[]
+  blockedBy          Block[]            @relation("blocked")
+  blocking           Block[]            @relation("blocker")
+  comments           Comment[]
+  commentLikes       CommentLike[]
   competitionEntries CompetitionEntry[]
-  blocking        Block[]   @relation("blocker")
-  blockedBy       Block[]   @relation("blocked")
-  
-  // Report relations
-  reportsSubmitted Report[]  @relation("reporter")
-  reportsReceived  Report[]  @relation("reportedUser")
-  
-  // Conversation relations for cascade delete
-  conversationsA  Conversation[] @relation("UserA")
-  conversationsB  Conversation[] @relation("UserB")
+  conversationsA     Conversation[]     @relation("UserA")
+  conversationsB     Conversation[]     @relation("UserB")
+  following          Follow[]           @relation("follower")
+  followers          Follow[]           @relation("following")
+  receivedMessages   Message[]          @relation("receiver")
+  sentMessages       Message[]          @relation("sender")
+  notifications      Notification[]
+  polls              Poll[]
+  reportsSubmitted   Report[]           @relation("reporter")
+  reportsReceived    Report[]           @relation("reportedUser")
+  votes              Vote[]
 
   @@index([username])
   @@index([createdAt])
   @@index([isVerified])
-  @@index([stylistPoints(sort: Desc)]) // For Best Stylist leaderboard
+  @@index([stylistPoints(sort: Desc)])
   @@index([lastActiveAt])
+}
+
+model Poll {
+  id                 String             @id @default(cuid())
+  creatorId          String
+  type               PollType
+  title              String?
+  status             PollStatus         @default(ACTIVE)
+  commentsAllowed    Boolean            @default(true)
+  goProfileAllowed   Boolean            @default(true)
+  voteCount          Int                @default(0)
+  commentCount       Int                @default(0)
+  lastVoteAt         DateTime?
+  ratingAverage      Float?
+  ratingSum          Int?
+  resultsByGender    Json?
+  pollData           Json?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  expiresAt          DateTime?
+  archivedAt         DateTime?
+  comments           Comment[]
+  competitionEntries CompetitionEntry[]
+  media              Media[]
+  creator            User               @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  reports            Report[]
+  votes              Vote[]
+
+  @@index([creatorId])
+  @@index([type])
+  @@index([status])
+  @@index([createdAt(sort: Desc)])
+  @@index([voteCount(sort: Desc)])
+  @@index([ratingAverage(sort: Desc)])
+  @@index([lastVoteAt])
+}
+
+model Media {
+  id               String    @id @default(cuid())
+  pollId           String
+  url              String
+  type             MediaType
+  order            Int       @default(0)
+  userId           String?
+  goProfileAllowed Boolean   @default(true)
+  hasLeft          Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  poll             Poll      @relation(fields: [pollId], references: [id], onDelete: Cascade)
+
+  @@index([pollId])
+}
+
+model CompetitionEntry {
+  id          String   @id @default(cuid())
+  pollId      String
+  userId      String?
+  mediaUrl    String
+  totalPoints Int      @default(0)
+  placement   Int?
+  hasLeft     Boolean  @default(false)
+  joinedAt    DateTime @default(now())
+  poll        Poll     @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  user        User?    @relation(fields: [userId], references: [id])
+
+  @@unique([pollId, userId])
+  @@index([userId])
+  @@index([totalPoints(sort: Desc)])
+}
+
+model Vote {
+  id           String   @id @default(cuid())
+  pollId       String
+  voterId      String
+  choice       Json
+  voterGender  Gender
+  source       String?
+  pointsEarned Int      @default(0)
+  weight       Int      @default(1)
+  createdAt    DateTime @default(now())
+  poll         Poll     @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  voter        User     @relation(fields: [voterId], references: [id], onDelete: Cascade)
+
+  @@unique([pollId, voterId])
+  @@index([pollId])
+  @@index([voterId])
+  @@index([createdAt])
+}
+
+model Comment {
+  id          String        @id @default(cuid())
+  pollId      String
+  commentorId String
+  content     String
+  likeCount   Int           @default(0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  commentor   User          @relation(fields: [commentorId], references: [id], onDelete: Cascade)
+  poll        Poll          @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  likes       CommentLike[]
+  reports     Report[]
+
+  @@index([pollId])
+  @@index([commentorId])
+  @@index([createdAt(sort: Desc)])
+}
+
+model CommentLike {
+  id        String   @id @default(cuid())
+  commentId String
+  userId    String
+  createdAt DateTime @default(now())
+  comment   Comment  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([commentId, userId])
+  @@index([commentId])
+}
+
+model Follow {
+  id          String   @id @default(cuid())
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+  follower    User     @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+  @@index([followerId])
+  @@index([followingId])
+}
+
+model Block {
+  id        String   @id @default(cuid())
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+  blocked   User     @relation("blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+  blocker   User     @relation("blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@index([blockerId])
+  @@index([blockedId])
+}
+
+model Badge {
+  id          String        @id @default(cuid())
+  userId      String
+  type        BadgeType
+  category    BadgeCategory
+  period      BadgePeriod
+  placement   Int
+  pollId      String?
+  score       Float
+  awardedAt   DateTime      @default(now())
+  periodStart DateTime
+  periodEnd   DateTime
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, category, period, periodStart, placement, pollId])
+  @@index([userId])
+  @@index([awardedAt(sort: Desc)])
+  @@index([category, period])
+}
+
+model Message {
+  id          String   @id @default(cuid())
+  senderId    String
+  receiverId  String
+  content     String
+  isDelivered Boolean  @default(false)
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  receiver    User     @relation("receiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  sender      User     @relation("sender", fields: [senderId], references: [id], onDelete: Cascade)
+  reports     Report[]
+
+  @@index([senderId, receiverId])
+  @@index([receiverId, isRead])
+  @@index([receiverId, isDelivered])
+  @@index([createdAt(sort: Desc)])
+}
+
+model Conversation {
+  id            String    @id @default(cuid())
+  participantA  String
+  participantB  String
+  lastMessageAt DateTime  @default(now())
+  lastMessage   String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAtA    DateTime?
+  deletedAtB    DateTime?
+  userA         User      @relation("UserA", fields: [participantA], references: [id], onDelete: Cascade)
+  userB         User      @relation("UserB", fields: [participantB], references: [id], onDelete: Cascade)
+
+  @@unique([participantA, participantB])
+  @@index([participantA])
+  @@index([participantB])
+  @@index([lastMessageAt(sort: Desc)])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  body      String
+  data      Json?
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([createdAt(sort: Desc)])
+}
+
+model Report {
+  id              String           @id @default(cuid())
+  reporterId      String
+  targetType      ReportTargetType
+  targetUserId    String?
+  targetPollId    String?
+  targetCommentId String?
+  targetMessageId String?
+  reasons         String[]
+  status          ReportStatus     @default(PENDING)
+  createdAt       DateTime         @default(now())
+  resolvedAt      DateTime?
+  reporter        User             @relation("reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  targetComment   Comment?         @relation(fields: [targetCommentId], references: [id], onDelete: Cascade)
+  targetMessage   Message?         @relation(fields: [targetMessageId], references: [id], onDelete: Cascade)
+  targetPoll      Poll?            @relation(fields: [targetPollId], references: [id], onDelete: Cascade)
+  targetUser      User?            @relation("reportedUser", fields: [targetUserId], references: [id], onDelete: Cascade)
+
+  @@index([reporterId])
+  @@index([targetType])
+  @@index([status])
+  @@index([createdAt(sort: Desc)])
 }
 
 enum Gender {
@@ -77,58 +297,6 @@ enum Gender {
   WOMEN
   NONBINARY
   OTHER
-}
-
-// ============ POLLS ============
-model Poll {
-  id              String    @id @default(cuid())
-  creatorId       String
-  creator         User      @relation(fields: [creatorId], references: [id], onDelete: Cascade)
-  
-  type            PollType
-  title           String?
-  status          PollStatus @default(ACTIVE)
-  
-  // Poll settings
-  commentsAllowed   Boolean   @default(true)
-  goProfileAllowed  Boolean   @default(true)  // Show/hide profile button under poll
-  
-  // Denormalized for fast feeds
-  voteCount       Int       @default(0)
-  commentCount    Int       @default(0)
-  
-  // Popularity scoring for feed ranking
-  lastVoteAt      DateTime?
-  
-  // Rate It specific
-  ratingAverage   Float?
-  ratingSum       Int?
-  
-  // Results aggregated by gender (JSONB)
-  resultsByGender Json?     // {male: {option: count}, female: {...}, ...}
-  
-  // Poll-specific data (JSONB for flexibility)
-  pollData        Json?
-  
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  expiresAt       DateTime?
-  archivedAt      DateTime? // For soft archive (6 months no votes)
-  
-  // Relations
-  media           Media[]
-  votes           Vote[]
-  comments        Comment[]
-  competitionEntries CompetitionEntry[]
-  reports         Report[]
-  
-  @@index([creatorId])
-  @@index([type])
-  @@index([status])
-  @@index([createdAt(sort: Desc)])
-  @@index([voteCount(sort: Desc)])
-  @@index([ratingAverage(sort: Desc)]) // For Rate It leaderboard
-  @@index([lastVoteAt]) // For archive job
 }
 
 enum PollType {
@@ -139,178 +307,14 @@ enum PollType {
 }
 
 enum PollStatus {
-  ACCUMULATING  // Competition waiting for participants
+  ACCUMULATING
   ACTIVE
   ARCHIVED
-}
-
-// ============ MEDIA ============
-model Media {
-  id        String    @id @default(cuid())
-  pollId    String
-  poll      Poll      @relation(fields: [pollId], references: [id], onDelete: Cascade)
-  
-  url       String
-  type      MediaType
-  order     Int       @default(0)
-  userId    String?   // For competition: media owner
-  goProfileAllowed Boolean @default(true) // For competition: participant's profile visibility setting
-  hasLeft   Boolean   @default(false) // For competition: if participant left
-  
-  createdAt DateTime  @default(now())
-  
-  @@index([pollId])
 }
 
 enum MediaType {
   IMAGE
   VIDEO
-}
-
-// ============ COMPETITION ENTRIES ============
-model CompetitionEntry {
-  id              String    @id @default(cuid())
-  pollId          String
-  poll            Poll      @relation(fields: [pollId], references: [id], onDelete: Cascade)
-  
-  userId          String?
-  user            User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
-  
-  mediaUrl        String    // User's competition photo
-  
-  // Competition scoring
-  totalPoints     Int       @default(0) // Sum of all placement points
-  placement       Int?      // Final placement (1-4)
-  
-  hasLeft         Boolean   @default(false) // If contestant withdrew
-  
-  joinedAt        DateTime  @default(now())
-  
-  @@unique([pollId, userId]) // One entry per user per competition
-  @@index([userId])
-  @@index([totalPoints(sort: Desc)]) // For Competition Championship leaderboard
-}
-
-// ============ VOTES ============
-model Vote {
-  id        String    @id @default(cuid())
-  pollId    String
-  poll      Poll      @relation(fields: [pollId], references: [id], onDelete: Cascade)
-  voterId   String
-  voter     User      @relation(fields: [voterId], references: [id], onDelete: Cascade)
-  
-  // Vote choice stored as JSONB for flexibility
-  // HOT_OR_NOT: { choice: "HOT" | "NOT" }
-  // BEST_PIECE: { choiceIndex: 0 | 1 | 2 | 3 } - index of selected media
-  // RATE_IT: { ratings: [{ mediaIndex: 0, score: 5 }, ...] }
-  // COMPETITION: { rankings: [0, 2, 1, 3] } // order of media indices
-  choice    Json
-  
-  voterGender Gender
-  
-  // Stylist points tracking
-  source      String?   // "home_feed" for stylist points eligibility
-  pointsEarned Int      @default(0)
-  
-  // Vote Weight (for super voters)
-  weight      Int       @default(1)
-
-  createdAt DateTime  @default(now())
-  
-  @@unique([pollId, voterId]) // Prevent double voting
-  @@index([pollId])
-  @@index([voterId])
-  @@index([createdAt])
-}
-
-// ============ COMMENTS ============
-model Comment {
-  id          String    @id @default(cuid())
-  pollId      String
-  poll        Poll      @relation(fields: [pollId], references: [id], onDelete: Cascade)
-  commentorId String
-  commentor   User      @relation(fields: [commentorId], references: [id], onDelete: Cascade)
-  
-  content     String
-  likeCount   Int       @default(0)
-  
-  likes       CommentLike[]
-  reports     Report[]
-  
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  
-  @@index([pollId])
-  @@index([commentorId])
-  @@index([createdAt(sort: Desc)])
-}
-
-model CommentLike {
-  id        String   @id @default(cuid())
-  commentId String
-  comment   Comment  @relation(fields: [commentId], references: [id], onDelete: Cascade)
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  createdAt DateTime @default(now())
-  
-  @@unique([commentId, userId])
-  @@index([commentId])
-}
-
-// ============ SOCIAL GRAPH ============
-model Follow {
-  id          String    @id @default(cuid())
-  followerId  String
-  follower    User      @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
-  followingId String
-  following   User      @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
-  
-  createdAt   DateTime  @default(now())
-  
-  @@unique([followerId, followingId])
-  @@index([followerId])
-  @@index([followingId])
-}
-
-// ============ BLOCKS ============
-model Block {
-  id          String    @id @default(cuid())
-  blockerId   String    // User who blocked
-  blocker     User      @relation("blocker", fields: [blockerId], references: [id], onDelete: Cascade)
-  blockedId   String    // User who was blocked
-  blocked     User      @relation("blocked", fields: [blockedId], references: [id], onDelete: Cascade)
-  
-  createdAt   DateTime  @default(now())
-  
-  @@unique([blockerId, blockedId])
-  @@index([blockerId])
-  @@index([blockedId])
-}
-
-// ============ BADGES ============
-model Badge {
-  id        String        @id @default(cuid())
-  userId    String
-  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  type      BadgeType
-  category  BadgeCategory
-  period    BadgePeriod
-  placement Int           // 1, 2, or 3
-  
-  // Reference data
-  pollId    String?       // For Best Styles
-  score     Float         // The score/points that earned this badge
-  
-  awardedAt   DateTime    @default(now())
-  periodStart DateTime    // Start of the period
-  periodEnd   DateTime    // End of the period
-  
-  @@unique([userId, category, period, periodStart, placement, pollId]) // Multiple badges per period allowed (different polls/placements)
-  @@index([userId])
-  @@index([awardedAt(sort: Desc)])
-  @@index([category, period])
 }
 
 enum BadgeType {
@@ -320,81 +324,15 @@ enum BadgeType {
 }
 
 enum BadgeCategory {
-  BEST_STYLES              // Rate It competition
-  COMPETITION_CHAMPIONSHIP // Competition poll winners
-  BEST_STYLIST            // Best voters
+  BEST_STYLES
+  COMPETITION_CHAMPIONSHIP
+  BEST_STYLIST
 }
 
 enum BadgePeriod {
   DAILY
   WEEKLY
   MONTHLY
-}
-
-// ============ MESSAGES (CHAT) ============
-model Message {
-  id          String    @id @default(cuid())
-  senderId    String
-  sender      User      @relation("sender", fields: [senderId], references: [id], onDelete: Cascade)
-  receiverId  String
-  receiver    User      @relation("receiver", fields: [receiverId], references: [id], onDelete: Cascade)
-  
-  content     String
-  isDelivered Boolean   @default(false)
-  isRead      Boolean   @default(false)
-  
-  reports     Report[]
-  
-  createdAt   DateTime  @default(now())
-  
-  @@index([senderId, receiverId])
-  @@index([receiverId, isRead])
-  @@index([receiverId, isDelivered])
-  @@index([createdAt(sort: Desc)])
-}
-
-// ============ CONVERSATIONS ============
-model Conversation {
-  id            String    @id @default(cuid())
-  participantA  String    // Always the smaller user ID
-  participantB  String    // Always the larger user ID
-  
-  // Relations for cascade delete
-  userA         User      @relation("UserA", fields: [participantA], references: [id], onDelete: Cascade)
-  userB         User      @relation("UserB", fields: [participantB], references: [id], onDelete: Cascade)
-  
-  lastMessageAt DateTime  @default(now())
-  lastMessage   String?
-  
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  
-  // Soft deletion timestamps (clears history for that user)
-  deletedAtA    DateTime?
-  deletedAtB    DateTime?
-  
-  @@unique([participantA, participantB])
-  @@index([participantA])
-  @@index([participantB])
-  @@index([lastMessageAt(sort: Desc)])
-}
-
-// ============ NOTIFICATIONS ============
-model Notification {
-  id        String           @id @default(cuid())
-  userId    String
-  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  type      NotificationType
-  title     String
-  body      String
-  data      Json?            // Additional data (pollId, userId, etc.)
-  isRead    Boolean          @default(false)
-  
-  createdAt DateTime         @default(now())
-  
-  @@index([userId, isRead])
-  @@index([createdAt(sort: Desc)])
 }
 
 enum NotificationType {
@@ -405,36 +343,6 @@ enum NotificationType {
   BADGE_EARNED
   COMPETITION_READY
   NEW_MESSAGE
-}
-
-// ============ REPORTS ============
-model Report {
-  id            String       @id @default(cuid())
-  reporterId    String       // User who submitted the report
-  reporter      User         @relation("reporter", fields: [reporterId], references: [id], onDelete: Cascade)
-  
-  // Report target (only one should be set)
-  targetType    ReportTargetType
-  targetUserId  String?      // For USER reports
-  targetUser    User?        @relation("reportedUser", fields: [targetUserId], references: [id], onDelete: Cascade)
-  targetPollId  String?      // For POLL reports
-  targetPoll    Poll?        @relation(fields: [targetPollId], references: [id], onDelete: Cascade)
-  targetCommentId String?    // For COMMENT reports
-  targetComment Comment?     @relation(fields: [targetCommentId], references: [id], onDelete: Cascade)
-  targetMessageId String?    // For MESSAGE reports
-  targetMessage Message?     @relation(fields: [targetMessageId], references: [id], onDelete: Cascade)
-  
-  // Report details
-  reasons       String[]     // Array of reason codes
-  status        ReportStatus @default(PENDING)
-  
-  createdAt     DateTime     @default(now())
-  resolvedAt    DateTime?
-  
-  @@index([reporterId])
-  @@index([targetType])
-  @@index([status])
-  @@index([createdAt(sort: Desc)])
 }
 
 enum ReportTargetType {
