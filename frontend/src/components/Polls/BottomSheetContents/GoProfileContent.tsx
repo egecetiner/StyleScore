@@ -59,7 +59,8 @@ const GoProfileContent = ({
                                 >
                                     <SmallMediaItem
                                         media={media}
-                                        size={75}
+                                        width={75}
+                                        height={94}
                                     />
                                 </TouchableOpacity>
                             )
@@ -123,7 +124,7 @@ const styles = StyleSheet.create({
     },
     mediaItem: {
         borderRadius: 12,
-        height: 78,
+        height: 97,
         width: 78,
     },
     buttonContainer: {

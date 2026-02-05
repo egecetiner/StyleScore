@@ -43,7 +43,7 @@ const ActiveVideoPlayer = memo(
     const player = useVideoPlayer(uri, (player) => {
       try {
         player.loop = true;
-        player.muted = false;
+        player.muted = true;
         // For bypassed videos, start playing immediately
         if (bypassRegistry && isPlaying) {
           player.play();
@@ -220,13 +220,13 @@ function VideoItemComponent({
   // Memoize styles - these should be stable
   const styleCondition = useMemo(() => isSmall
     ? smallStyle ? smallStyle : { width: size, borderRadius: 10, height: size }
-    : { width, borderRadius: 0, height: "100%" as DimensionValue },
+    : { width, borderRadius: 0, aspectRatio: 4 / 5 },
     [isSmall, smallStyle, size]
   );
 
   const containerStyle = useMemo(() => isSmall
     ? { width: size, height: size }
-    : { width, height: "100%" as DimensionValue },
+    : { width, aspectRatio: 4 / 5 },
     [isSmall, size]
   );
 

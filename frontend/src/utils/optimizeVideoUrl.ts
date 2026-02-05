@@ -14,7 +14,8 @@
  */
 
 // ac_none removes audio codec - saves bandwidth since videos play silently
-const CLOUDINARY_VIDEO_TRANSFORMATIONS = 'q_auto,f_mp4,w_800,c_limit';
+// ar_4:5 enforces 4:5 aspect ratio, c_fill fills and crops as needed
+const CLOUDINARY_VIDEO_TRANSFORMATIONS = 'q_auto,f_mp4,w_1080,ar_4:5,c_fill';
 
 /**
  * Check if URL is a Cloudinary video URL
@@ -73,7 +74,7 @@ export function getVideoThumbnailUrl(url: string | number): string | number {
 
     // For images, change video/upload to image/upload and add optimizations
     const optimizedThumbnail = thumbnailUrl
-        .replace('/video/upload/', '/video/upload/q_auto,f_auto,w_800,c_limit/');
+        .replace('/video/upload/', '/video/upload/q_auto,f_auto,w_1080,ar_4:5,c_fill/');
 
     return optimizedThumbnail;
 }

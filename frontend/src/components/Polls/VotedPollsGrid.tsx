@@ -87,6 +87,8 @@ export default function VotedPollsGrid({ onItemPress, onPollsLoaded, userId, isA
     }, [hasNextPage, isLoading, isFetchingNextPage, fetchNextPage]);
 
     const renderGridItem = useCallback(({ item, index }: { item: Poll; index: number }) => {
+        const itemWidth = (Dimensions.get("window").width - 2) / 3;
+        const itemHeight = itemWidth * 1.25; // 4:5 aspect ratio
         return (
             <TouchableOpacity
                 style={styles.gridItemContainer}
@@ -94,7 +96,8 @@ export default function VotedPollsGrid({ onItemPress, onPollsLoaded, userId, isA
             >
                 <SmallGridItem
                     item={item}
-                    size={(Dimensions.get("window").width - 2) / 3}
+                    width={itemWidth}
+                    height={itemHeight}
                 />
             </TouchableOpacity>
         )

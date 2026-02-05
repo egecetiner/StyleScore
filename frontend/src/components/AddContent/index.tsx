@@ -1,18 +1,19 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { PollType } from "@/utils/types";
 import { router, useLocalSearchParams } from "expo-router";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
   TextInput,
   TouchableOpacity,
-  Platform,
   ScrollView,
   Keyboard,
 } from "react-native";
 import ImagesIcon from "@/assets/icons/images.svg";
-import * as ImagePicker from "expo-image-picker";
+import ImageCropPicker from 'react-native-image-crop-picker';
+import { showEditor, isValidFile } from 'react-native-video-trim';
+import VideoTrim from 'react-native-video-trim';
 import SmallMediaItem from "@/components/MediaContainer/SmallMediaItem";
 import AddIcon from "@/assets/icons/circle-plus.svg";
 import { styles } from "./AddContent.styles";
@@ -26,26 +27,31 @@ import { routerPathnames } from "@/utils/constants/routes";
 import { useToast } from "@/context/ToastContext";
 import { UploadError } from "@/api/client";
 import { useValidateMedia } from "@/api/queries/usePollQueries";
+import * as FileSystem from "expo-file-system/legacy";
 
 // Convert file URI to base64
 const uriToBase64 = async (uri: string, mimeType: string): Promise<string> => {
-  const response = await fetch(uri);
-  const blob = await response.blob();
-
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const base64 = reader.result as string;
-      resolve(base64);
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
+  try {
+    // Read file as base64 using expo-file-system
+    const base64 = await FileSystem.readAsStringAsync(uri, {
+      encoding: FileSystem.EncodingType.Base64,
+    });
+    // Return with data URI prefix
+    return `data:${mimeType};base64,${base64}`;
+  } catch (error) {
+    console.error('Error reading file:', uri, error);
+    throw error;
+  }
 };
 
 const BOTTOM_SHEET_ITEMS = [
   { label: "yes", value: true },
   { label: "no", value: false },
+];
+
+const MEDIA_TYPE_ITEMS = [
+  { label: "photo", value: "photo" },
+  { label: "video", value: "video" },
 ];
 
 export default function AddContentComponent() {
@@ -59,6 +65,8 @@ export default function AddContentComponent() {
   const { t } = useTranslation();
   const { showToast } = useToast();
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
+  const isSheetOpenRef = useRef(false);
+  const pendingOpenRef = useRef<string | null>(null);
   const [pollTitle, setPollTitle] = useState<string>("");
   const [media, setMedia] = useState<any[]>([]);
   const [bottomSheetType, setBottomSheetType] = useState<string>("");
@@ -72,50 +80,145 @@ export default function AddContentComponent() {
     BOTTOM_SHEET_ITEMS.map((item) => ({ ...item, label: t(item.label) }))
   ).current;
 
+  const mediaTypeItems = useRef(
+    MEDIA_TYPE_ITEMS.map((item) => ({ ...item, label: t(item.label) }))
+  ).current;
+
+  // Keep track of current media for event listener
+  const mediaRef = useRef(media);
+  useEffect(() => {
+    mediaRef.current = media;
+  }, [media]);
+
+  // Store event listeners
+  const listenersRef = useRef<{ [key: string]: any }>({});
+
+  // Listen for video trim completion events (New Architecture)
+  useEffect(() => {
+    // Set up event listeners for new architecture
+    listenersRef.current.onFinishTrimming = VideoTrim.onFinishTrimming(
+      ({ outputPath, duration }: { outputPath: string; duration: number }) => {
+        console.log('Video trimmed successfully:', outputPath);
+        const newAsset = {
+          uri: outputPath,
+          type: 'video' as const,
+          fileName: outputPath.split('/').pop(),
+          width: undefined,
+          height: undefined,
+          duration: duration || undefined,
+        };
+
+        // Check for duplicates using ref
+        const isDuplicate = mediaRef.current.some((mediaItem: any) => {
+          if (mediaItem.fileName && newAsset.fileName) {
+            return mediaItem.fileName === newAsset.fileName;
+          }
+          return mediaItem.uri === newAsset.uri;
+        });
+
+        if (isDuplicate) {
+          showToast(t("mediaExistError"), { variant: "error" });
+          return;
+        }
+
+        setMedia((prevMedia) => [newAsset, ...prevMedia]);
+
+        // Note: cleanFiles() should be called after poll creation, not here
+        // Otherwise the video file will be deleted before it can be displayed/uploaded
+      }
+    );
+
+    listenersRef.current.onCancelTrimming = VideoTrim.onCancelTrimming(() => {
+      console.log('Video trim cancelled');
+    });
+
+    listenersRef.current.onError = VideoTrim.onError(({ message, errorCode }: { message: string; errorCode: string }) => {
+      console.error('Video trim error:', message, errorCode);
+      showToast(t("error"), { variant: "error" });
+    });
+
+    return () => {
+      // Cleanup listeners
+      Object.values(listenersRef.current).forEach((listener: any) =>
+        listener?.remove()
+      );
+    };
+  }, [showToast, t]);
+
   const pickMedia = async () => {
-    if (isLoading) return; // Prevent picking while loading
-
+    if (isLoading) return;
     Keyboard.dismiss();
-    const { granted } = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
-    if (!granted) {
+    try {
+      // Use react-native-image-crop-picker with any mediaType (photo or video)
+      // Note: cropping is disabled here to show videos - photos will be cropped separately
+      const result = await ImageCropPicker.openPicker({
+        mediaType: 'any',
+        compressImageQuality: 1, // No image compression
+        compressVideoPreset: 'Passthrough', // No video compression - keep original quality
+      });
+
+      const isVideo = result.mime?.startsWith('video');
+
+      if (isVideo) {
+        // Check if video is valid for trimming
+        const valid = await isValidFile(result.path);
+        if (!valid) {
+          showToast(t("invalidFormatError"), { variant: "error" });
+          return;
+        }
+
+        // Open video trim editor
+        showEditor(result.path, {
+          maxDuration: 15,
+          cancelButtonText: t('cancel'),
+          saveButtonText: t('select'),
+          headerText: t('trimmingVideo'),
+          trimmingText: t('trimmingText'),
+          enableCancelDialog: false,
+          enableSaveDialog: false,
+          enableCancelTrimming: false
+        });
+      } else {
+        // Photo selected - open cropper for 4:5 aspect ratio
+        const croppedImage = await ImageCropPicker.openCropper({
+          mediaType: 'photo',
+          path: result.path,
+          width: 1080,
+          height: 1350, // 4:5 aspect ratio
+          cropperChooseText: t('select'),
+          cropperCancelText: t('cancel'),
+          compressImageQuality: 1, // No compression - full quality
+        });
+
+        const newAsset = {
+          uri: croppedImage.path,
+          type: 'image' as const,
+          fileName: croppedImage.filename || croppedImage.path.split('/').pop(),
+          width: croppedImage.width,
+          height: croppedImage.height,
+          mimeType: croppedImage.mime || 'image/jpeg',
+        };
+
+        const isDuplicate = media.some((mediaItem: any) => {
+          if (mediaItem.fileName && newAsset.fileName) {
+            return mediaItem.fileName === newAsset.fileName;
+          }
+          return mediaItem.uri === newAsset.uri;
+        });
+
+        if (isDuplicate) {
+          showToast(t("mediaExistError"), { variant: "error" });
+          return;
+        }
+
+        setMedia((prevMedia) => [newAsset, ...prevMedia]);
+      }
+    } catch (error: any) {
+      if (error?.code === 'E_PICKER_CANCELLED' || error?.message?.includes('cancelled')) return;
+      console.error('Media picker error:', error);
       showToast(t("galleryAccessError"), { variant: "error" });
-      return;
     }
-
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images", "videos"],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 1, // affects images only
-      videoExportPreset: ImagePicker.VideoExportPreset.H264_1280x720, // Forces new file creation + compression
-    });
-
-    if (result.canceled) return;
-
-    let uri = result.assets[0].uri;
-
-    if (Platform.OS === "android" && uri.startsWith("file://")) {
-      uri = uri.replace("file://", "content://");
-    }
-
-    const newAsset = result.assets[0];
-
-    const isDuplicate = media.some((item: any) => {
-      if (item.assetId && newAsset.assetId) {
-        return item.assetId === newAsset.assetId;
-      }
-      if (item.fileName && newAsset.fileName) {
-        return item.fileName === newAsset.fileName;
-      }
-      return item.uri === newAsset.uri;
-    });
-
-    if (isDuplicate) {
-      showToast(t("mediaExistError"), { variant: "error" });
-      return;
-    }
-    setMedia((prevMedia) => [...prevMedia, newAsset]);
   };
 
   const removeMedia = (uri: string) => {
@@ -123,11 +226,57 @@ export default function AddContentComponent() {
     setMedia((prevMedia) => prevMedia.filter((item) => item.uri !== uri));
   };
 
-  const handleSnapPress = useCallback((type: string) => {
-    Keyboard.dismiss();
+  // Open bottom sheet with proper state tracking
+  const openSheet = useCallback((type: string) => {
+    if (isSheetOpenRef.current) {
+      pendingOpenRef.current = type;
+      bottomSheetModalRef.current?.dismiss();
+      return;
+    }
+
+    isSheetOpenRef.current = true;
     setBottomSheetType(type);
     bottomSheetModalRef.current?.present();
   }, []);
+
+  // Handle bottom sheet dismiss
+  const onSheetDismiss = useCallback(() => {
+    if (pendingOpenRef.current) {
+      const nextType = pendingOpenRef.current;
+      pendingOpenRef.current = null;
+
+      setBottomSheetType(nextType);
+      bottomSheetModalRef.current?.present();
+      return;
+    }
+
+    isSheetOpenRef.current = false;
+    setBottomSheetType("");
+  }, []);
+
+  const handleSnapPress = useCallback((type: string) => {
+    Keyboard.dismiss();
+    openSheet(type);
+  }, [openSheet]);
+
+  // Get current items based on bottomSheetType
+  const getCurrentBottomSheetItems = () => {
+    if (bottomSheetType === "mediaType") {
+      return mediaTypeItems;
+    }
+    return bottomSheetItems; // comment or message
+  };
+
+  // Handle selection based on bottomSheetType
+  const handleToggleSelection = useCallback((item: any) => {
+    if (bottomSheetType === "comment") {
+      setPermissionComment(item.value);
+      bottomSheetModalRef.current?.dismiss();
+    } else if (bottomSheetType === "message") {
+      setPermissionMessage(item.value);
+      bottomSheetModalRef.current?.dismiss();
+    }
+  }, [bottomSheetType]);
 
   const handlePress = async () => {
     setIsLoading(true);
@@ -135,8 +284,8 @@ export default function AddContentComponent() {
       // Validate all media files first
       await Promise.all(
         media.map(async (mediaItem: any) => {
-          // Determine mime type
-          const mimeType = mediaItem.type === 'video' ? 'video/mp4' : 'image/jpeg';
+          // Use mimeType from asset if available, otherwise determine from type
+          const mimeType = mediaItem.mimeType || (mediaItem.type === 'video' ? 'video/mp4' : 'image/jpeg');
 
           // Convert to base64
           const base64WithPrefix = await uriToBase64(mediaItem.uri, mimeType);
@@ -187,15 +336,6 @@ export default function AddContentComponent() {
   const buttonDisabledCondition =
     media.length === 0 ||
     (params.type === PollType.BestPiece && media.length < 2);
-
-  const handleToggleSelection = useCallback((item: any) => {
-    if (bottomSheetType === "message") {
-      setPermissionMessage(item.value);
-    } else {
-      setPermissionComment(item.value);
-    }
-    bottomSheetModalRef.current?.dismiss();
-  }, [bottomSheetType]);
 
   return (
     <ScrollView
@@ -263,7 +403,8 @@ export default function AddContentComponent() {
                 </View>
                 <SmallMediaItem
                   media={item}
-                  size={110}
+                  width={110}
+                  height={138}
                 />
               </TouchableOpacity>
             ))}
@@ -334,18 +475,17 @@ export default function AddContentComponent() {
         </>
       )}
       <CustomBottomSheet
-        onDismiss={() => {
-          setBottomSheetType("");
-        }}
+        onDismiss={onSheetDismiss}
         ref={bottomSheetModalRef}
         containerStyle={styles.contentContainer}
       >
         <SelectableList
           containerStyle={styles.selectableListContainer}
-          items={bottomSheetItems}
+          items={getCurrentBottomSheetItems()}
           toggleSelection={handleToggleSelection}
         />
       </CustomBottomSheet>
+
 
       <GenericButton
         handlePress={handlePress}

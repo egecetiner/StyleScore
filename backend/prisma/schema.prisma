@@ -309,6 +309,7 @@ enum PollType {
 enum PollStatus {
   ACCUMULATING
   ACTIVE
+  ENDED
   ARCHIVED
 }
 

@@ -28,13 +28,13 @@ export async function joinCompetition(
     });
 
     if (!user) {
-        throw new BadRequestError('User not found');
+        throw BadRequestError('User not found');
     }
 
     // Check if user already has an accumulating poll
     const hasAccumulating = await userHasAccumulatingPoll(userId);
     if (hasAccumulating) {
-        throw new BadRequestError('You already have a pending competition');
+        throw BadRequestError('You already have a pending competition');
     }
 
     // Determine eligible queues based on gender
@@ -66,7 +66,7 @@ export async function joinCompetition(
             // Validate gender compatibility
             const canJoin = validateGenderCompatibility(
                 user.gender,
-                poll.competitionEntries.map(e => e.user.gender)
+                poll.competitionEntries.filter(e => e.user !== null).map(e => e.user!.gender)
             );
 
             if (!canJoin) {
@@ -258,13 +258,15 @@ async function activatePoll(pollId: string): Promise<void> {
             select: { userId: true },
         });
 
-        const notifications = entries.map(entry => ({
-            userId: entry.userId,
-            type: 'COMPETITION_READY' as const,
-            title: 'Competition Ready!',
-            body: 'Your competition poll is now live with 4 participants!',
-            data: { pollId },
-        }));
+        const notifications = entries
+            .filter((entry): entry is { userId: string } => entry.userId !== null)
+            .map(entry => ({
+                userId: entry.userId,
+                type: 'COMPETITION_READY' as const,
+                title: 'Competition Ready!',
+                body: 'Your competition poll is now live with 4 participants!',
+                data: { pollId },
+            }));
 
         await tx.notification.createMany({
             data: notifications,
@@ -301,11 +303,11 @@ export async function withdrawFromCompetition(
     });
 
     if (!entry) {
-        throw new BadRequestError('Competition entry not found');
+        throw BadRequestError('Competition entry not found');
     }
 
     if (entry.poll.status !== 'ACCUMULATING') {
-        throw new BadRequestError('Cannot withdraw from active competition');
+        throw BadRequestError('Cannot withdraw from active competition');
     }
 
     // Mark as left

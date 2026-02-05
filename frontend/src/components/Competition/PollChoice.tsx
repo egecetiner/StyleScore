@@ -129,7 +129,8 @@ const PollChoice = ({
           {rateMedias[index] && (
             <SmallMediaItem
               media={rateMedias[index]}
-              size={75}
+              width={75}
+              height={94}
             />
           )}
         </TouchableOpacity>

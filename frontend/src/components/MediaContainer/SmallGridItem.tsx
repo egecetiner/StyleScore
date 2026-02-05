@@ -8,8 +8,13 @@ import { useTranslation } from "react-i18next";
 import { optimizePollImageUrl } from "@/utils/optimizeImageUrl";
 import { BLURHASH } from "@/utils/constants/basicConstants";
 
-function SmallGridItem({ item, size }: any) {
+function SmallGridItem({ item, size, width, height }: any) {
   const { t } = useTranslation();
+
+  // Use width/height if provided, otherwise fallback to size
+  const itemWidth = width ?? size;
+  const itemHeight = height ?? size;
+
   let maxIndex = 0;
   if (item.pollType === PollType.Competition && item.votes) {
     // Find the participant with the highest score
@@ -18,7 +23,14 @@ function SmallGridItem({ item, size }: any) {
 
     // Calculate score for each choice (Borda count: 4, 3, 2, 1)
     const scores = choiceKeys.map(key => {
-      const stats = poll.votes[key]?.all || { first: 0, second: 0, third: 0, fourth: 0 };
+      const choiceData = poll.votes[key]?.all;
+      // Handle case where 'all' is a number (total points) vs object with placement breakdown
+      if (typeof choiceData === 'number') {
+        return choiceData;
+      }
+      // Type assertion needed because TypeScript can't narrow the union type properly
+      const stats = (choiceData as { first: number; second: number; third: number; fourth: number } | undefined)
+        || { first: 0, second: 0, third: 0, fourth: 0 };
       return (stats.first * 4) + (stats.second * 3) + (stats.third * 2) + (stats.fourth * 1);
     });
 
@@ -28,7 +40,7 @@ function SmallGridItem({ item, size }: any) {
     }
   }
   const media = item.medias[maxIndex] || item.medias[0];
-  const containerStyle = useMemo(() => ({ width: size, height: size }), [size]);
+  const containerStyle = useMemo(() => ({ width: itemWidth, height: itemHeight }), [itemWidth, itemHeight]);
 
   // Check if this is a competition poll that's still waiting for participants
   const isAccumulatingCompetition = item.pollType === PollType.Competition && !item.isReady;
@@ -43,7 +55,7 @@ function SmallGridItem({ item, size }: any) {
           uri={media.uri}
           isSmall={true}
           smallStyle={containerStyle}
-          size={size}
+          size={itemWidth}
         />
       );
     }

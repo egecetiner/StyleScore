@@ -14,7 +14,7 @@ export const styles = StyleSheet.create({
     marginHorizontal: 24,
   },
   textInput: {
-     textAlignVertical: "center", 
+    textAlignVertical: "center",
     marginTop: 10,
     height: 46,
     borderRadius: 8,
@@ -26,7 +26,7 @@ export const styles = StyleSheet.create({
     marginHorizontal: 24,
   },
   mediaContentEmpty: {
-    height: 160,
+    height: 188,
     marginTop: 10,
     borderRadius: 8,
     borderWidth: 1,
@@ -36,7 +36,7 @@ export const styles = StyleSheet.create({
     marginHorizontal: 24,
   },
   mediaContent: {
-    height: 160,
+    height: 188,
     marginTop: 10,
     borderTopLeftRadius: 8,
     borderBottomLeftRadius: 8,
@@ -60,7 +60,7 @@ export const styles = StyleSheet.create({
   addMedia: {
     marginLeft: 16,
     width: 110,
-    height: 110,
+    height: 138,
     borderWidth: 1,
     borderStyle: "dashed",
     borderRadius: 8,
@@ -107,7 +107,7 @@ export const styles = StyleSheet.create({
   },
   mediaItemContainer: {
     marginLeft: 16,
-    height: 110,
+    height: 138,
   },
   selectableListContainer: {
     justifyContent: "center",

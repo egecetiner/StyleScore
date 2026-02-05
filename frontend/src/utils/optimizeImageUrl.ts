@@ -70,6 +70,6 @@ export function optimizeAvatarUrl(url: string | undefined | null): string | unde
  * @returns Optimized URL
  */
 export function optimizePollImageUrl(url: string | undefined | null): string | undefined {
-    // Poll images displayed at full width, 800px is sufficient for most mobile devices
-    return optimizeImageUrl(url, 800);
+    // 4:5 aspect ratio: width 1080, height 1350 → optimize to ~1000px width
+    return optimizeImageUrl(url, 1000);
 }

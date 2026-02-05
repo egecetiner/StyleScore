@@ -178,6 +178,8 @@ export interface MediaItemProps {
   currentIndex?: number;
   itemIndex?: number;
   size?: number;
+  width?: number;
+  height?: number;
 }
 
 export interface VideoItemProps extends Omit<MediaItemProps, "media"> {

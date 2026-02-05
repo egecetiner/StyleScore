@@ -5,6 +5,7 @@ import { RateLimits } from '../middleware/rateLimiter.js';
 import { z } from 'zod';
 import { validateBody } from '../middleware/validate.js';
 import { parseBuffer } from 'music-metadata';
+import { centerCropTo4x5 } from '../utils/videoProcessor.js';
 
 const uploadAvatarSchema = z.object({
     image: z.string().min(1), // Base64 encoded image
@@ -80,7 +81,7 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
     /**
      * Upload poll media
      * Media constraints:
-     * - Video: max 15 seconds, max 30MB
+     * - Video: max 20 seconds, max 30MB
      * - Image: max 10MB
      */
     fastify.post(
@@ -109,18 +110,18 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
             const base64Content = image.split(',')[1] || image;
             const fileSizeBytes = Math.ceil((base64Content.length * 3) / 4);
 
-            // Video size limit: 25MB
-            const VIDEO_SIZE_LIMIT = 25 * 1024 * 1024; // 25MB in bytes
+            // Video size limit: 35MB
+            const VIDEO_SIZE_LIMIT = 35 * 1024 * 1024; // 25MB in bytes
             // Image size limit: 10MB
             const IMAGE_SIZE_LIMIT = 10 * 1024 * 1024; // 10MB in bytes
-            // Video duration limit: 15 seconds
-            const VIDEO_DURATION_LIMIT = 15; // seconds
+            // Video duration limit:20 seconds
+            const VIDEO_DURATION_LIMIT = 20; // seconds
 
             // Check file size before upload
             if (isVideo && fileSizeBytes > VIDEO_SIZE_LIMIT) {
                 return reply.status(400).send({
                     success: false,
-                    error: 'The video file size cannot exceed 25 MB.',
+                    error: 'The video file size cannot exceed 35 MB.',
                     errorCode: 'VIDEO_TOO_LARGE',
                 });
             }
@@ -134,7 +135,9 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
             }
 
             try {
-                // Check video duration locally before uploading to Cloudinary
+                let uploadData = image;
+
+                // Check video duration and apply center crop
                 if (isVideo) {
                     const videoBuffer = Buffer.from(base64Content, 'base64');
                     // We assume mp4 based on frontend logic, but music-metadata handles various formats
@@ -143,13 +146,17 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
                     if (metadata.format.duration && metadata.format.duration > VIDEO_DURATION_LIMIT) {
                         return reply.status(400).send({
                             success: false,
-                            error: 'The video cannot be longer than 15 seconds.',
+                            error: 'The video cannot be longer than 20 seconds.',
                             errorCode: 'VIDEO_TOO_LONG',
                         });
                     }
+
+                    // Apply 4:5 center crop using ffmpeg
+                    const croppedBuffer = await centerCropTo4x5(videoBuffer);
+                    uploadData = `data:video/mp4;base64,${croppedBuffer.toString('base64')}`;
                 }
 
-                const result = await uploadMedia(image, 'polls');
+                const result = await uploadMedia(uploadData, 'polls');
 
                 return reply.send({
                     success: true,
@@ -200,14 +207,14 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
             const base64Content = image.split(',')[1] || image;
             const fileSizeBytes = Math.ceil((base64Content.length * 3) / 4);
 
-            const VIDEO_SIZE_LIMIT = 25 * 1024 * 1024;
+            const VIDEO_SIZE_LIMIT = 35 * 1024 * 1024;
             const IMAGE_SIZE_LIMIT = 10 * 1024 * 1024;
-            const VIDEO_DURATION_LIMIT = 15;
+            const VIDEO_DURATION_LIMIT = 20;
 
             if (isVideo && fileSizeBytes > VIDEO_SIZE_LIMIT) {
                 return reply.status(400).send({
                     success: false,
-                    error: 'The video file size cannot exceed 25 MB.',
+                    error: 'The video file size cannot exceed 35 MB.',
                     errorCode: 'VIDEO_TOO_LARGE',
                 });
             }
@@ -228,7 +235,7 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
                     if (metadata.format.duration && metadata.format.duration > VIDEO_DURATION_LIMIT) {
                         return reply.status(400).send({
                             success: false,
-                            error: 'The video cannot be longer than 15 seconds.',
+                            error: 'The video cannot be longer than 20 seconds.',
                             errorCode: 'VIDEO_TOO_LONG',
                         });
                     }

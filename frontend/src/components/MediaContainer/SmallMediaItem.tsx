@@ -10,11 +10,15 @@ import { getVideoThumbnailUrl } from "@/utils/optimizeVideoUrl";
 import { optimizePollImageUrl } from "@/utils/optimizeImageUrl";
 import { BLURHASH } from "@/utils/constants/basicConstants";
 
-function SmallMediaItem({ media, size }: MediaItemProps) {
+function SmallMediaItem({ media, size, width, height }: MediaItemProps) {
   const { t } = useTranslation();
   const textColor = useThemeColor("text");
   const competitionLayoutColor = useThemeColor("progressBarBackground");
   const [isLoading, setIsLoading] = useState(true);
+
+  // Use width/height if provided, otherwise fallback to size
+  const itemWidth = width ?? size;
+  const itemHeight = height ?? size;
 
   // If media is undefined, return null
   if (!media) {
@@ -28,8 +32,8 @@ function SmallMediaItem({ media, size }: MediaItemProps) {
         style={[
           localStyles.leftContainer,
           {
-            width: size,
-            height: size,
+            width: itemWidth,
+            height: itemHeight,
             backgroundColor: competitionLayoutColor,
           },
         ]}
@@ -48,8 +52,8 @@ function SmallMediaItem({ media, size }: MediaItemProps) {
         style={[
           localStyles.leftContainer,
           {
-            width: size,
-            height: size,
+            width: itemWidth,
+            height: itemHeight,
             backgroundColor: competitionLayoutColor,
           },
         ]}
@@ -71,7 +75,7 @@ function SmallMediaItem({ media, size }: MediaItemProps) {
     if (isRemote) {
       const thumbnailUri = getVideoThumbnailUrl(media.uri);
       return (
-        <View style={[localStyles.smallLoadingWrapper, { width: size, height: size }]}>
+        <View style={[localStyles.smallLoadingWrapper, { width: itemWidth, height: itemHeight }]}>
           {isLoading && (
             <View style={[localStyles.smallLoadingContainer, { backgroundColor: competitionLayoutColor }]}>
               <ActivityIndicator size="small" color={textColor} style={{ opacity: 0.4 }} />
@@ -79,7 +83,7 @@ function SmallMediaItem({ media, size }: MediaItemProps) {
           )}
           <Image
             contentFit="cover"
-            style={[styles.smallImage, { width: size, height: size }]}
+            style={[styles.smallImage, { width: itemWidth, height: itemHeight }]}
             source={typeof thumbnailUri === 'string' ? { uri: thumbnailUri } : thumbnailUri}
             placeholder={{ blurhash: BLURHASH }}
             cachePolicy="disk"
@@ -91,11 +95,11 @@ function SmallMediaItem({ media, size }: MediaItemProps) {
     }
 
     // Local video (preview) - play it (isSmall automatically bypasses MAX_PLAYERS limit)
-    return <VideoItem uri={media.uri} isSmall={true} size={size} />;
+    return <VideoItem uri={media.uri} isSmall={true} size={itemWidth} smallStyle={{ width: itemWidth, height: itemHeight, borderRadius: 10 }} />;
   }
 
   return (
-    <View style={[localStyles.smallLoadingWrapper, { width: size, height: size }]}>
+    <View style={[localStyles.smallLoadingWrapper, { width: itemWidth, height: itemHeight }]}>
       {isLoading && (
         <View style={[localStyles.smallLoadingContainer, { backgroundColor: competitionLayoutColor }]}>
           <ActivityIndicator size="small" color={textColor} style={{ opacity: 0.4 }} />
@@ -103,7 +107,7 @@ function SmallMediaItem({ media, size }: MediaItemProps) {
       )}
       <Image
         contentFit="cover"
-        style={[styles.smallImage, { width: size, height: size }]}
+        style={[styles.smallImage, { width: itemWidth, height: itemHeight }]}
         source={typeof media.uri === "number" ? media.uri : { uri: optimizePollImageUrl(media.uri) }}
         placeholder={{ blurhash: BLURHASH }}
         cachePolicy="disk"

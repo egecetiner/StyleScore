@@ -76,7 +76,7 @@ export async function archiveInactivePolls(): Promise<void> {
     try {
         await redis.del(RedisKeys.discoverFeed);
     } catch (error) {
-        logger.warn('Failed to clear feed cache after archive job', error);
+        logger.warn({ error }, 'Failed to clear feed cache after archive job');
     }
 
     logger.info(`Archive job completed: ${inactivePolls.length} polls archived`);

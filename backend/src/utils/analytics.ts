@@ -38,7 +38,8 @@ export type AnalyticsEvent =
     | 'competition_created'
     | 'competition_joined'
     | 'competition_activated'
-    | 'competition_left';
+    | 'competition_left'
+    | 'competition_withdrawn';
 
 export interface AnalyticsProperties {
     [key: string]: string | number | boolean | null | undefined;

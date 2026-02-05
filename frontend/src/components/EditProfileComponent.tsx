@@ -2,7 +2,8 @@ import { View, Text, TextInput, StyleSheet, TouchableOpacity, ActivityIndicator 
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useState, useRef, useMemo } from "react";
 import { Image } from "expo-image";
-import * as ImagePicker from "expo-image-picker";
+import ImageCropPicker from 'react-native-image-crop-picker';
+import { convertAvatarToWebP } from '@/utils/imageUtils';
 import * as FileSystem from "expo-file-system/legacy";
 import { router, Stack } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -116,17 +117,25 @@ export default function EditProfileComponent() {
     };
 
     const pickImage = async () => {
-        let result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ['images'],
-            allowsEditing: true,
-            aspect: [1, 1],
-            quality: 1,
-        });
+        try {
+            const image = await ImageCropPicker.openPicker({
+                mediaType: 'photo',
+                cropping: true,
+                width: 1080,
+                height: 1080, // 1:1 aspect ratio
+                cropperChooseText: t('select'),
+                cropperCancelText: t('cancel'),
+                compressImageQuality: 1,
+            });
 
-        if (!result.canceled) {
-            const uri = result.assets[0].uri;
-            setAvatar(uri);
-            setNewAvatarUri(uri);
+            // Convert to WebP
+            const webpUri = await convertAvatarToWebP(image.path);
+
+            setAvatar(webpUri);
+            setNewAvatarUri(webpUri);
+        } catch (error: any) {
+            if (error?.code === 'E_PICKER_CANCELLED') return;
+            console.error('Image picker error:', error);
         }
     };
 

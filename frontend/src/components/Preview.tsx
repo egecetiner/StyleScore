@@ -14,6 +14,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/api/queries/queryKeys";
 import { useAuthContext } from "@/context/AuthContext";
 import { Image } from "expo-image";
+import { convertToWebP } from "@/utils/imageUtils";
+import { compressVideo } from "@/utils/videoCompressor";
+import * as FileSystem from "expo-file-system/legacy";
 
 // Map frontend PollType to backend PollType
 const pollTypeToBackend = (type: PollType): CreatePollParams['type'] => {
@@ -33,19 +36,17 @@ const pollTypeToBackend = (type: PollType): CreatePollParams['type'] => {
 
 // Convert file URI to base64
 const uriToBase64 = async (uri: string, mimeType: string): Promise<string> => {
-  const response = await fetch(uri);
-  // Fetch blob and read as base64
-  const blob = await response.blob();
-
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const base64 = reader.result as string;
-      resolve(base64);
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
+  try {
+    // Read file as base64 using expo-file-system
+    const base64 = await FileSystem.readAsStringAsync(uri, {
+      encoding: FileSystem.EncodingType.Base64,
+    });
+    // Return with data URI prefix
+    return `data:${mimeType};base64,${base64}`;
+  } catch (error) {
+    console.error('Error reading file:', uri, error);
+    throw error;
+  }
 };
 
 export default function PreviewComponent({ params }: any) {
@@ -120,8 +121,20 @@ export default function PreviewComponent({ params }: any) {
         // Upload all media files
         const uploadedMedia = await Promise.all(
           localMedia.map(async (mediaItem: any, index: number) => {
-            const mimeType = mediaItem.type === 'video' ? 'video/mp4' : 'image/jpeg';
-            const base64WithPrefix = await uriToBase64(mediaItem.uri, mimeType);
+            // Compress images before upload
+            let processedUri = mediaItem.uri;
+            let mimeType = mediaItem.mimeType || (mediaItem.type === 'video' ? 'video/mp4' : 'image/jpeg');
+
+            if (mediaItem.type !== 'video') {
+              // Convert to WebP format
+              processedUri = await convertToWebP(mediaItem.uri);
+              mimeType = 'image/webp';
+            } else {
+              // Compress video before upload
+              processedUri = await compressVideo(mediaItem.uri);
+            }
+
+            const base64WithPrefix = await uriToBase64(processedUri, mimeType);
 
             const uploadResult = await uploadMediaMutation.mutateAsync({
               base64Image: base64WithPrefix,

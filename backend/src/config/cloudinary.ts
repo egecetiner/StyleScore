@@ -60,10 +60,10 @@ export async function uploadImage(
     const uploadOptions: any = {
         folder,
         resource_type: 'image',
+        format: 'webp', // Store as WebP on disk for smaller storage
         transformation: [
             { width: 500, height: 500, crop: 'fill', gravity: 'face' },
-            { quality: 'auto:good' },
-            { fetch_format: 'auto' },
+            { quality: 'auto' },
         ],
     };
 
@@ -100,29 +100,15 @@ export async function uploadMedia(
     };
 
     if (isVideo) {
-        // Video-specific transformations
-        // Eager transformation with EXACT same parameters as frontend expects:
-        // q_auto, f_mp4, w_800, c_limit
-        // This ensures Cloudinary cache is used instead of creating new transformations
-        uploadOptions.eager = [
-            {
-                format: 'mp4',
-                transformation: [
-                    { quality: 'auto', width: 800, crop: 'limit' }
-                ]
-            },
-        ];
-        // Synchronous - wait for transformation to complete before returning
-        // This ensures the optimized URL is ready immediately
-        uploadOptions.eager_async = false;
-        // Also remove audio from the original uploaded video
-        // uploadOptions.transformation = [{ audio_codec: 'none' }];
+        // Video - raw storage only, no transformations
+        // Video is already compressed and cropped on frontend/backend
+        // Just store as-is to preserve quality
     } else {
-        // Image transformations
+        // Image transformations - store as WebP for smaller storage
+        uploadOptions.format = 'webp'; // Store as WebP on disk
         uploadOptions.transformation = [
             { width: 1080, crop: 'limit' }, // Limit max width while preserving aspect ratio
-            { quality: 'auto:good' },
-            { fetch_format: 'auto' },
+            { quality: 'auto' },
         ];
     }
 
@@ -217,3 +203,26 @@ export function extractPublicIdFromUrl(url: string): string | null {
 }
 
 export { cloudinary };
+
+/**
+ * Optimize image URL for delivery with f_auto,q_auto
+ * This allows Cloudinary to serve the best format based on the client device
+ */
+export function optimizeImageUrl(url: string): string {
+    if (!url || !url.includes('cloudinary.com')) return url;
+
+    // Insert f_auto,q_auto after /upload/
+    // Pattern: https://res.cloudinary.com/{cloud}/image/upload/{rest}
+    const uploadIndex = url.indexOf('/upload/');
+    if (uploadIndex === -1) return url;
+
+    const beforeUpload = url.substring(0, uploadIndex + 8); // includes '/upload/'
+    const afterUpload = url.substring(uploadIndex + 8);
+
+    // Check if transformations already exist (starts with a transformation like v1234 or w_)
+    if (afterUpload.startsWith('f_auto') || afterUpload.startsWith('q_auto')) {
+        return url; // Already optimized
+    }
+
+    return `${beforeUpload}f_auto,q_auto/${afterUpload}`;
+}

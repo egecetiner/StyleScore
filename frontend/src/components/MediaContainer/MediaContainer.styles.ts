@@ -1,7 +1,7 @@
 import { StyleSheet } from "react-native";
 
 export const styles = StyleSheet.create({
-  container: { aspectRatio: 1, width: "100%" },
+  container: { aspectRatio: 4 / 5, width: "100%" },
   countContainer: {
     height: 25,
     width: 35,
@@ -58,18 +58,18 @@ export const styles = StyleSheet.create({
     fontFamily: "ibmplexsans-bold",
   },
   carouselContainer: {
-    aspectRatio: 1,
+    aspectRatio: 4 / 5,
     width: "100%",
     position: "relative",
   },
   imageWrapper: {
-    aspectRatio: 1,
+    aspectRatio: 4 / 5,
     justifyContent: "center",
     alignItems: "center",
   },
   image: {
     width: "100%",
-    aspectRatio: 1
+    aspectRatio: 4 / 5
   },
   smallImage: {
     width: 75,
@@ -123,7 +123,7 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
   },
   video: {
-    aspectRatio: 1,
+    aspectRatio: 4 / 5,
     backgroundColor: "black",
   },
 });

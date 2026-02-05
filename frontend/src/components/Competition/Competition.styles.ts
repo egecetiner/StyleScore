@@ -37,7 +37,7 @@ export const styles = StyleSheet.create({
   },
   smallMediaContainer: {
     width: 75,
-    height: 75,
+    height: 94,
     borderRadius: 10,
     display: "flex",
     justifyContent: "center",

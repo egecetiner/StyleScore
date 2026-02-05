@@ -128,7 +128,7 @@ export async function pollRoutes(fastify: FastifyInstance): Promise<void> {
             const vote = await voteService.castVote(
                 request.user!.uid,
                 user?.gender || 'OTHER' as Gender,
-                { pollId: id, choice: body.choice, source: body.source }
+                { pollId: id, choice: body.choice, source: body.source as 'home_feed' | 'other_profile' | undefined }
             );
 
             return reply.status(201).send({ success: true, data: vote });
