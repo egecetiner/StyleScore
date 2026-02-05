@@ -416,6 +416,7 @@ const RateIt = memo(
     return (
       prevProps.item.id === nextProps.item.id &&
       prevProps.item.hasVoted === nextProps.item.hasVoted &&
+      prevProps.item.commentCount === nextProps.item.commentCount &&
       prevProps.item.votedChoice === nextProps.item.votedChoice &&
       prevProps.isVoteRequired === nextProps.isVoteRequired &&
       prevProps.colors === nextProps.colors &&

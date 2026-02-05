@@ -63,10 +63,11 @@ function areEqual(prevProps: PollItemProps, nextProps: PollItemProps) {
   // Fast path: reference equality
   if (prevProps === nextProps) return true;
 
-  // Compare item by id and vote state for stability
+  // Compare item by id, vote state, and comment count for stability
   const sameItem = prevProps.item.id === nextProps.item.id &&
     prevProps.item.hasVoted === nextProps.item.hasVoted &&
-    prevProps.item.votedChoice === nextProps.item.votedChoice;
+    prevProps.item.votedChoice === nextProps.item.votedChoice &&
+    prevProps.item.commentCount === nextProps.item.commentCount;
 
   if (!sameItem) return false;
 
