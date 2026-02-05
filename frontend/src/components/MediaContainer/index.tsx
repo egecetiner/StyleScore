@@ -259,7 +259,7 @@ function MediaContainer({
           decelerationRate="fast"
           initialNumToRender={1}
           maxToRenderPerBatch={1}
-          windowSize={1}
+          windowSize={5}
         />
       )}
     </View>
