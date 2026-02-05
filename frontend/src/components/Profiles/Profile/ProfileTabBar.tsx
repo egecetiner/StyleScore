@@ -41,7 +41,7 @@ const ProfileTabBar = ({
       <View style={styles.row}>
         {navigationState.routes.map((route: any, i: number) => {
           const focused = navigationState.index === i;
-          const Icon = focused ? route.activeIcon : route.icon;
+          const Icon = focused ? route.activeIconComponent : route.iconComponent;
 
           const opacity = position.interpolate({
             inputRange,

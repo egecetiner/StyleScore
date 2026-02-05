@@ -1,5 +1,5 @@
 import { Text, StyleSheet, useWindowDimensions, View, Platform } from "react-native";
-import { TabView } from "react-native-tab-view";
+import { TabView, Route } from "react-native-tab-view";
 import { useCallback, useState, useMemo } from "react";
 import { router, useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -26,6 +26,13 @@ import ProfileFeedList from "../ProfileFeedList";
 import { useAuthContext } from "@/context/AuthContext";
 import { useProfileContext } from "@/context/AppContext";
 import { usePostHog } from "posthog-react-native";
+import { FC } from "react";
+import { SvgProps } from "react-native-svg";
+
+type ProfileRoute = Route & {
+  iconComponent: FC<SvgProps>;
+  activeIconComponent: FC<SvgProps>;
+};
 
 export default function ProfileComponent() {
   const { t } = useTranslation();
@@ -35,10 +42,10 @@ export default function ProfileComponent() {
 
   const [index, setIndex] = useState(0);
   const [tabKey, setTabKey] = useState(0);
-  const [routes] = useState([
-    { key: "outfits", icon: GridIcon, activeIcon: GridFilledIcon },
-    { key: "badges", icon: TrophyIcon, activeIcon: TrophyFilledIcon },
-    { key: "votes", icon: ResponsesIcon, activeIcon: ResponsesFillIcon },
+  const [routes] = useState<ProfileRoute[]>([
+    { key: "outfits", iconComponent: GridIcon, activeIconComponent: GridFilledIcon },
+    { key: "badges", iconComponent: TrophyIcon, activeIconComponent: TrophyFilledIcon },
+    { key: "votes", iconComponent: ResponsesIcon, activeIconComponent: ResponsesFillIcon },
   ]);
 
   const { user, userData } = useAuthContext();
@@ -155,7 +162,7 @@ export default function ProfileComponent() {
           {userData?.bio || t("emptyBio")}
         </Text>
 
-        <TabView
+        <TabView<ProfileRoute>
           key={tabKey}
           lazy
           swipeEnabled
