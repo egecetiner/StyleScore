@@ -133,6 +133,13 @@ const LeaderboardRulesContent: React.FC<Props> = () => {
                         {t("leaderboardRules.badgeDistribution")}
                     </Text>
                 </View>
+
+                <View style={styles.pollTypeItem}>
+                    <Text style={styles.ruleIcon}>⚖️</Text>
+                    <Text style={[styles.ruleText, { color: textColor }]}>
+                        {t("leaderboardRules.stylistTiebreaker")}{"\n"}{t("leaderboardRules.stylesTiebreaker")}{"\n"}{t("leaderboardRules.championshipTiebreaker")}
+                    </Text>
+                </View>
             </ScrollView>
         </View>
     );

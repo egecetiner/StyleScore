@@ -347,8 +347,11 @@
     "competitionFairness": "To ensure fair evaluation, media rankings are displayed in a different order for each user.",
     "minimumThresholdsInfo": "There are minimum vote thresholds for daily - weekly - monthly periods to be listed in Best Styles.",
     "championshipScoring": "Your championship points are calculated based on your rankings in competition polls. You earn 10 points for each 1st place finish, 6 points for each 2nd place, and 3 points for each 3rd place.",
-    "resetTimes": "Daily rankings reset at 20:00 local time each day. Weekly rankings reset at the same time on Sundays, and monthly rankings reset at the same time on the 1st of each month.",
-    "badgeDistribution": "Badges are distributed following the reset of the respective period."
+    "resetTimes": "Daily rankings reset at 20:00 local time each day. Weekly rankings reset at the same time on Sundays, and monthly rankings reset at the same time on the 1st of each month.\nLeaderboard updates every 15 minutes.",
+    "badgeDistribution": "Badges are distributed following the reset of the respective period.",
+    "stylistTiebreaker": "In case of a tie in Best Stylist, the user who cast fewer votes wins.",
+    "stylesTiebreaker": "In case of a tie in Best Styles, the poll with more votes wins.",
+    "championshipTiebreaker": "In case of a tie in Competition Championship, the user who participated in fewer competitions wins."
   },
   "toast": {
     "passwordResetSent": "Password reset email sent. Check your inbox.",

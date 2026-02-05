@@ -347,8 +347,11 @@
     "competitionFairness": "Adil bir değerlendirme sağlamak amacıyla, medya sıralaması her kullanıcıya farklı şekilde gösterilmektedir.",
     "minimumThresholdsInfo": "En İyi Stiller listesine girebilmek için günlük - haftalık - aylık minimum oy eşikleri bulunmaktadır.",
     "championshipScoring": "Katıldığınız yarışma anketlerindeki sıralamalarınıza göre puanlarınız hesaplanır. 1. sırada yer aldığınız her anketten 10 puan, 2. sıradan 6 puan ve 3. sıradan 3 puan kazanırsınız.",
-    "resetTimes": "Günlük sıralamalar her gün yerel saat diliminde 20:00'de sıfırlanır. Haftalık sıralamalar Pazar günü aynı saatte, aylık sıralamalar ise ayın 1'inde aynı saatte sıfırlanır.",
-    "badgeDistribution": "Rozetler, ilgili dönemin sıfırlanmasının ardından dağıtılır."
+    "resetTimes": "Günlük sıralamalar her gün yerel saat diliminde 20:00'de sıfırlanır. Haftalık sıralamalar Pazar günü aynı saatte, aylık sıralamalar ise ayın 1'inde aynı saatte sıfırlanır.\nLiderlik tablosu güncellenmesi 15 dakikada bir gerçekleşir.",
+    "badgeDistribution": "Rozetler, ilgili dönemin sıfırlanmasının ardından dağıtılır.",
+    "stylistTiebreaker": "En İyi Stilist sıralamasında eşitlik durumunda, daha az oy kullanmış olan kazanır.",
+    "stylesTiebreaker": "En İyi Stiller sıralamasında eşitlik durumunda, daha çok oy almış olan kazanır.",
+    "championshipTiebreaker": "Yarışma Şampiyonasında eşitlik durumunda, daha az yarışmaya katılmış olan kazanır."
   },
   "toast": {
     "passwordResetSent": "Şifre sıfırlama e-postası gönderildi. Gelen kutunuzu kontrol edin.",

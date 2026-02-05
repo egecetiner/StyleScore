@@ -313,7 +313,7 @@ async function calculateCompetitionChampionship(
                 ELSE 0
             END
         ), 0) > 0
-        ORDER BY score DESC, COUNT(re."pollId") DESC  -- Tie-breaker: more competitions wins
+        ORDER BY score DESC, COUNT(re."pollId") ASC  -- Tie-breaker: fewer competitions wins (quality over quantity)
     `;
 
     // Build all user ranks map (userId -> {rank, score, username, avatarUrl})
@@ -403,7 +403,13 @@ async function calculateBestStylist(
                 AND v."createdAt" >= ${start} 
                 AND v."createdAt" < ${end}
         )
-        ORDER BY "periodScore" DESC, "overallScore" DESC
+        ORDER BY "periodScore" DESC, (
+            SELECT COUNT(*)
+            FROM "Vote" v2
+            WHERE v2."voterId" = u.id 
+                AND v2."createdAt" >= ${start} 
+                AND v2."createdAt" < ${end}
+        ) ASC  -- Tie-breaker: fewer votes cast wins (more efficient stylist)
     `;
 
     // Build all user ranks map (userId -> {rank, score, username, avatarUrl})
