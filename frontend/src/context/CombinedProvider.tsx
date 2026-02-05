@@ -6,6 +6,7 @@ import { SocketProvider } from "@/context/SocketContext";
 import { VoteProvider } from "@/context/VoteContext";
 import { FlatListRefProvider } from "@/context/FlatListRefContext";
 import { ProfileProvider } from "@/context/ProfileContext";
+import { FeedFilterProvider } from "@/context/FeedFilterContext";
 import { useCheckNetwork } from "@/utils/hooks/useCheckNetwork";
 
 // Network checker - only once on mount
@@ -29,7 +30,9 @@ export function CombinedProvider({ children }: { children: React.ReactNode }) {
                         <FlatListRefProvider>
                             <VoteProvider>
                                 <ProfileProvider>
-                                    {children}
+                                    <FeedFilterProvider>
+                                        {children}
+                                    </FeedFilterProvider>
                                 </ProfileProvider>
                             </VoteProvider>
                         </FlatListRefProvider>

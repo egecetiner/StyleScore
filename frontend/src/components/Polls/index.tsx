@@ -21,6 +21,7 @@ import { styles } from "./Polls.styles";
 import { genderTypes, pollTypes } from "@/utils/constants/basicConstants";
 import AnimatedHeader from "../Headers/AnimatedHeader";
 import { useFlatListRef } from "@/context/AppContext";
+import { useFeedFilters } from "@/context/FeedFilterContext";
 import { usePathname } from "expo-router";
 import { PollsBottomSheetContent } from "./BottomSheetContents";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -51,11 +52,7 @@ function PollsComponentInner() {
     text
   }), [borderColor, text]);
 
-  const [filters, setFilters] = useState({
-    pollTypes: pollTypes,
-    pollGender: genderTypes,
-    resultGender: genderTypes,
-  });
+  const { filters, setFilters } = useFeedFilters();
 
   const {
     data,
