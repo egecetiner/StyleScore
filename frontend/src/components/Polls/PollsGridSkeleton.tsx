@@ -6,6 +6,7 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 // Size calculation matches GridPoll.tsx and VotedPollsGrid.tsx matching (W-2)/3
 const ITEM_SIZE = (SCREEN_WIDTH - 2) / 3;
+const ITEM_HEIGHT = ITEM_SIZE * 1.25; // 4:5 aspect ratio
 
 interface PollsGridSkeletonProps {
     count?: number;
@@ -45,7 +46,7 @@ export default function PollsGridSkeleton({ count = 15 }: PollsGridSkeletonProps
                         key={index}
                         style={{
                             width: ITEM_SIZE,
-                            height: ITEM_SIZE,
+                            height: ITEM_HEIGHT,
                             backgroundColor: borderColor,
                             opacity,
                         }}

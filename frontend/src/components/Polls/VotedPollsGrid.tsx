@@ -19,6 +19,10 @@ import PollsGridSkeleton from "./PollsGridSkeleton";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
+// Item size calculation - 3 columns with 2px total gap
+const ITEM_WIDTH = (SCREEN_WIDTH - 2) / 3;
+const ITEM_HEIGHT = ITEM_WIDTH * 1.25; // 4:5 aspect ratio
+
 // Page size for infinite scroll
 const PAGE_SIZE = 15;
 
@@ -87,17 +91,15 @@ export default function VotedPollsGrid({ onItemPress, onPollsLoaded, userId, isA
     }, [hasNextPage, isLoading, isFetchingNextPage, fetchNextPage]);
 
     const renderGridItem = useCallback(({ item, index }: { item: Poll; index: number }) => {
-        const itemWidth = (Dimensions.get("window").width - 2) / 3;
-        const itemHeight = itemWidth * 1.25; // 4:5 aspect ratio
         return (
             <TouchableOpacity
-                style={styles.gridItemContainer}
+                style={[styles.gridItemContainer, { width: ITEM_WIDTH, height: ITEM_HEIGHT }]}
                 onPress={() => onItemPress(item, index)}
             >
                 <SmallGridItem
                     item={item}
-                    width={itemWidth}
-                    height={itemHeight}
+                    width={ITEM_WIDTH}
+                    height={ITEM_HEIGHT}
                 />
             </TouchableOpacity>
         )
@@ -138,8 +140,8 @@ export default function VotedPollsGrid({ onItemPress, onPollsLoaded, userId, isA
                 keyExtractor={(item) => item.medias?.[0]?.id ?? item.id.toString()}
                 renderItem={renderGridItem}
                 numColumns={3}
-                // @ts-ignore
-                estimatedItemSize={150}
+                // @ts-ignore - FlashList types may not include this prop
+                estimatedItemSize={ITEM_HEIGHT}
                 drawDistance={400}
                 estimatedListSize={{
                     height: SCREEN_HEIGHT,
