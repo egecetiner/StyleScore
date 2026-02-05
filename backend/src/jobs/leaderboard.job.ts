@@ -1,6 +1,6 @@
 import { Queue, Worker } from 'bullmq';
 import { redis } from '../config/redis.js';
-import { calculateLeaderboards, calculateAllLeaderboards } from '../services/leaderboard.service.js';
+import { refreshAllLeaderboards, calculateLeaderboardsWithBadges } from '../services/leaderboard.service.js';
 import { logger } from '../utils/logger.js';
 
 const queueName = 'leaderboards';
@@ -20,6 +20,10 @@ export const leaderboardQueue = new Queue(queueName, {
  * Schedule leaderboard calculation jobs
  * All resets happen at 17:00 UTC (20:00 Turkey time / UTC+3)
  * Uses upsertJobScheduler which creates or updates the scheduler
+ * 
+ * IMPORTANT: 
+ * - Period reset jobs (daily/weekly/monthly) AWARD BADGES to top 3
+ * - Refresh job (every 15 min) only updates cache, NO BADGES
  */
 export async function scheduleLeaderboardJobs(): Promise<void> {
     try {
@@ -32,59 +36,59 @@ export async function scheduleLeaderboardJobs(): Promise<void> {
             },
         };
 
-        // Daily at 17:00 UTC (20:00 Turkey time)
+        // Daily at 17:00 UTC (20:00 Turkey time) - AWARDS BADGES
         await leaderboardQueue.upsertJobScheduler(
             'daily-leaderboard-scheduler',
             {
                 pattern: '0 17 * * *', // Every day at 17:00 UTC
             },
             {
-                name: 'calculate-daily-leaderboards',
-                data: { period: 'DAILY' },
+                name: 'period-reset',
+                data: { period: 'DAILY', awardBadges: true },
                 opts: retryOpts,
             }
         );
 
-        // Weekly on Sunday at 17:00 UTC (20:00 Turkey time)
+        // Weekly on Sunday at 17:00 UTC (20:00 Turkey time) - AWARDS BADGES
         await leaderboardQueue.upsertJobScheduler(
             'weekly-leaderboard-scheduler',
             {
                 pattern: '0 17 * * 0', // Every Sunday at 17:00 UTC
             },
             {
-                name: 'calculate-weekly-leaderboards',
-                data: { period: 'WEEKLY' },
+                name: 'period-reset',
+                data: { period: 'WEEKLY', awardBadges: true },
                 opts: retryOpts,
             }
         );
 
-        // Monthly on 1st at 17:00 UTC (20:00 Turkey time)
+        // Monthly on 1st at 17:00 UTC (20:00 Turkey time) - AWARDS BADGES
         await leaderboardQueue.upsertJobScheduler(
             'monthly-leaderboard-scheduler',
             {
                 pattern: '0 17 1 * *', // First day of month at 17:00 UTC
             },
             {
-                name: 'calculate-monthly-leaderboards',
-                data: { period: 'MONTHLY' },
+                name: 'period-reset',
+                data: { period: 'MONTHLY', awardBadges: true },
                 opts: retryOpts,
             }
         );
 
-        // Every 15 minutes - refresh ALL leaderboards for consistency
+        // Every 15 minutes - refresh cache only, NO BADGES
         await leaderboardQueue.upsertJobScheduler(
             'refresh-all-leaderboards-scheduler',
             {
                 pattern: '*/15 * * * *', // Every 15 minutes
             },
             {
-                name: 'refresh-all-leaderboards',
-                data: { refreshAll: true },
+                name: 'cache-refresh',
+                data: { refreshOnly: true },
                 opts: retryOpts,
             }
         );
 
-        logger.info('Leaderboard jobs scheduled successfully (reset at 17:00 UTC / 20:00 Turkey, refresh every 15 min)');
+        logger.info('Leaderboard jobs scheduled: reset at 17:00 UTC (awards badges), refresh every 15 min (cache only)');
     } catch (error) {
         logger.error({ error }, 'Failed to schedule leaderboard jobs');
         throw error;
@@ -97,24 +101,26 @@ export async function scheduleLeaderboardJobs(): Promise<void> {
 export const leaderboardWorker = new Worker(
     queueName,
     async (job) => {
-        const { period, refreshAll } = job.data;
+        const { period, awardBadges, refreshOnly } = job.data;
 
-        if (refreshAll) {
-            logger.info('Starting refresh of all leaderboards');
+        if (refreshOnly) {
+            // 15-minute refresh: update cache only, NO badge awarding
+            logger.info('Starting cache-only refresh of all leaderboards');
             try {
-                await calculateAllLeaderboards();
-                logger.info('Completed refresh of all leaderboards');
+                await refreshAllLeaderboards();
+                logger.info('Completed cache-only refresh of all leaderboards');
             } catch (error) {
-                logger.error({ error }, 'Failed to refresh all leaderboards');
+                logger.error({ error }, 'Failed to refresh leaderboards');
                 throw error;
             }
-        } else {
-            logger.info(`Starting leaderboard calculation for period: ${period}`);
+        } else if (awardBadges && period) {
+            // Period reset: calculate and AWARD BADGES
+            logger.info(`Starting ${period} period reset with badge awarding`);
             try {
-                await calculateLeaderboards(period);
-                logger.info(`Completed leaderboard calculation for period: ${period}`);
+                await calculateLeaderboardsWithBadges(period);
+                logger.info(`Completed ${period} period reset with badge awarding`);
             } catch (error) {
-                logger.error({ error, period }, 'Failed to calculate leaderboards');
+                logger.error({ error, period }, 'Failed to calculate leaderboards with badges');
                 throw error;
             }
         }

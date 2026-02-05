@@ -111,18 +111,54 @@ export async function leaderboardRoutes(fastify: FastifyInstance): Promise<void>
     );
 
     // Admin endpoint: Manually trigger leaderboard calculation
+    // Use awardBadges=true to also award badges (simulates period reset)
     fastify.post(
         '/calculate',
         async (request, reply) => {
-            const { period } = request.body as { period?: BadgePeriod };
+            const { period, awardBadges } = request.body as { period?: BadgePeriod; awardBadges?: boolean };
 
             const periodToCalculate = period || 'DAILY';
-            const { calculateLeaderboards } = await import('../services/leaderboard.service.js');
-            await calculateLeaderboards(periodToCalculate);
+
+            if (awardBadges) {
+                // Simulate period reset: calculate + award badges
+                const { calculateLeaderboardsWithBadges } = await import('../services/leaderboard.service.js');
+                await calculateLeaderboardsWithBadges(periodToCalculate);
+                return reply.send({
+                    success: true,
+                    message: `${periodToCalculate} leaderboards calculated WITH badge awarding`,
+                });
+            } else {
+                // Just refresh cache, no badges
+                const { calculateLeaderboards } = await import('../services/leaderboard.service.js');
+                await calculateLeaderboards(periodToCalculate, false);
+                return reply.send({
+                    success: true,
+                    message: `${periodToCalculate} leaderboards calculated (cache only, no badges)`,
+                });
+            }
+        }
+    );
+
+    // Admin endpoint: Force trigger all period resets with badge awarding
+    // WARNING: This will award badges immediately for testing purposes
+    fastify.post(
+        '/force-badge-reset',
+        async (request, reply) => {
+            const { period } = request.body as { period?: BadgePeriod };
+
+            if (!period) {
+                return reply.status(400).send({
+                    success: false,
+                    message: 'period is required (DAILY, WEEKLY, or MONTHLY)',
+                });
+            }
+
+            const { calculateLeaderboardsWithBadges } = await import('../services/leaderboard.service.js');
+            await calculateLeaderboardsWithBadges(period);
 
             return reply.send({
                 success: true,
-                message: `${periodToCalculate} leaderboards calculated`,
+                message: `${period} badges awarded to top 3 in all categories`,
             });
         }
     );

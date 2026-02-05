@@ -127,23 +127,28 @@ function getRemainingTime(periodEnd: Date): {
     return { hours, minutes, seconds, totalSeconds };
 }
 
+// Cache duration: 20 minutes (slightly longer than 15-min refresh interval)
+const CACHE_DURATION_SECONDS = 1200;
+
 /**
  * Calculate and cache leaderboards for a given period
+ * @param period - The time period (DAILY, WEEKLY, MONTHLY)
+ * @param awardBadges - Whether to award badges to top 3 (only true during period reset)
  */
-export async function calculateLeaderboards(period: BadgePeriod): Promise<void> {
+export async function calculateLeaderboards(period: BadgePeriod, awardBadges: boolean = false): Promise<void> {
     const { start, end } = getPeriodRange(period);
 
-    logger.info(`Calculating ${period} leaderboards from ${start} to ${end}`);
+    logger.info(`Calculating ${period} leaderboards from ${start} to ${end} (awardBadges: ${awardBadges})`);
 
     // Run each calculation independently so one failure doesn't block others
     await Promise.all([
-        calculateBestStyles(period, start, end).catch(err => {
+        calculateBestStyles(period, start, end, awardBadges).catch(err => {
             logger.error(`Failed to calculate Best Styles ${period}: ${err.message}`);
         }),
-        calculateCompetitionChampionship(period, start, end).catch(err => {
+        calculateCompetitionChampionship(period, start, end, awardBadges).catch(err => {
             logger.error(`Failed to calculate Competition Championship ${period}: ${err.message}`);
         }),
-        calculateBestStylist(period, start, end).catch(err => {
+        calculateBestStylist(period, start, end, awardBadges).catch(err => {
             logger.error(`Failed to calculate Best Stylist ${period}: ${err.message}`);
         }),
     ]);
@@ -152,20 +157,31 @@ export async function calculateLeaderboards(period: BadgePeriod): Promise<void> 
 }
 
 /**
- * Calculate and cache ALL leaderboards for ALL periods
+ * Refresh ALL leaderboards for ALL periods (cache only, no badges)
  * Used by the 15-minute refresh job to keep all caches in sync
+ * Does NOT award badges - badges are only awarded during period reset
  */
-export async function calculateAllLeaderboards(): Promise<void> {
-    logger.info('Starting refresh of all leaderboards for all periods');
+export async function refreshAllLeaderboards(): Promise<void> {
+    logger.info('Starting refresh of all leaderboards (cache only, no badges)');
 
     const periods: BadgePeriod[] = ['DAILY', 'WEEKLY', 'MONTHLY'];
 
     // Calculate each period sequentially to avoid overloading the database
     for (const period of periods) {
-        await calculateLeaderboards(period);
+        await calculateLeaderboards(period, false); // No badge awarding
     }
 
-    logger.info('Completed refresh of all leaderboards for all periods');
+    logger.info('Completed refresh of all leaderboards');
+}
+
+/**
+ * Award badges for a period reset (called by scheduled reset jobs)
+ * This calculates leaderboards AND awards badges to top 3
+ */
+export async function calculateLeaderboardsWithBadges(period: BadgePeriod): Promise<void> {
+    logger.info(`Period reset for ${period} - calculating leaderboards and awarding badges`);
+    await calculateLeaderboards(period, true); // Award badges
+    logger.info(`Completed ${period} period reset with badge awarding`);
 }
 
 /**
@@ -175,7 +191,8 @@ export async function calculateAllLeaderboards(): Promise<void> {
 async function calculateBestStyles(
     period: BadgePeriod,
     start: Date,
-    end: Date
+    end: Date,
+    awardBadges: boolean = false
 ): Promise<void> {
     const minimumVotes = MINIMUM_VOTES_STYLES[period];
     const topPolls = await prisma.poll.findMany({
@@ -185,7 +202,11 @@ async function calculateBestStyles(
             voteCount: { gte: minimumVotes },
             createdAt: { gte: start, lte: end },
         },
-        orderBy: { ratingAverage: 'desc' },
+        orderBy: [
+            { ratingAverage: 'desc' },
+            { voteCount: 'desc' },  // Tie-breaker: more votes wins
+            { createdAt: 'asc' },   // Tie-breaker: earlier post wins
+        ],
         take: 10,
         include: {
             // Need title and commentCount for display
@@ -208,29 +229,29 @@ async function calculateBestStyles(
         },
     });
 
+    // Award badges to top 3 ONLY during period reset (not during refresh)
+    // Only award if user has score > 0 (don't give badges for zero activity)
+    if (awardBadges) {
+        for (let i = 0; i < 3 && i < topPolls.length; i++) {
+            const score = topPolls[i].ratingAverage || 0;
+            if (score <= 0) continue; // Skip users with zero score
 
-    // Award badges to top 3
-    for (let i = 0; i < 3 && i < topPolls.length; i++) {
-        await awardBadge({
-            userId: topPolls[i].creatorId,
-            placement: i + 1,
-            category: 'BEST_STYLES',
-            period,
-            periodStart: start,
-            periodEnd: end,
-            score: topPolls[i].ratingAverage || 0,
-            pollId: topPolls[i].id,
-        });
+            await awardBadge({
+                userId: topPolls[i].creatorId,
+                placement: i + 1,
+                category: 'BEST_STYLES',
+                period,
+                periodStart: start,
+                periodEnd: end,
+                score,
+                pollId: topPolls[i].id,
+            });
+        }
     }
 
-    // Cache in Redis - need to map to BestStyleEntry format (which now includes title/commentCount)
-    // Cache duration depends on period: 
-    // - DAILY: 15 mins (more dynamic)
-    // - WEEKLY: 1 hour
-    // - MONTHLY: 6 hours
-    const cacheDuration = period === 'DAILY' ? 900 : (period === 'WEEKLY' ? 3600 : 21600);
+    // Cache in Redis with unified duration (20 minutes)
     const cacheKey = `leaderboard:best-styles:v2:${period.toLowerCase()}`;
-    await redis.setex(cacheKey, cacheDuration, JSON.stringify(topPolls));
+    await redis.setex(cacheKey, CACHE_DURATION_SECONDS, JSON.stringify(topPolls));
 
     logger.info(`Best Styles ${period}: ${topPolls.length} entries cached (period: ${start.toISOString()} - ${end.toISOString()})`);
 }
@@ -247,7 +268,8 @@ async function calculateBestStyles(
 async function calculateCompetitionChampionship(
     period: BadgePeriod,
     start: Date,
-    end: Date
+    end: Date,
+    awardBadges: boolean = false
 ): Promise<void> {
     // Aggregate ALL users' championship points based on DYNAMIC placement in each competition
     // We use ROW_NUMBER() to calculate rank within each poll based on totalPoints
@@ -291,7 +313,7 @@ async function calculateCompetitionChampionship(
                 ELSE 0
             END
         ), 0) > 0
-        ORDER BY score DESC
+        ORDER BY score DESC, COUNT(re."pollId") DESC  -- Tie-breaker: more competitions wins
     `;
 
     // Build all user ranks map (userId -> {rank, score, username, avatarUrl})
@@ -314,37 +336,36 @@ async function calculateCompetitionChampionship(
         rank: i + 1,
     }));
 
-    // Award badges to top 3
-    for (let i = 0; i < 3 && i < formattedUsers.length; i++) {
-        await awardBadge({
-            userId: formattedUsers[i].id,
-            placement: i + 1,
-            category: 'COMPETITION_CHAMPIONSHIP',
-            period,
-            periodStart: start,
-            periodEnd: end,
-            score: formattedUsers[i].score,
-        });
+    // Award badges to top 3 ONLY during period reset (not during refresh)
+    // Only award if user has score > 0 (don't give badges for zero activity)
+    if (awardBadges) {
+        for (let i = 0; i < 3 && i < formattedUsers.length; i++) {
+            if (formattedUsers[i].score <= 0) continue; // Skip users with zero score
+
+            await awardBadge({
+                userId: formattedUsers[i].id,
+                placement: i + 1,
+                category: 'COMPETITION_CHAMPIONSHIP',
+                period,
+                periodStart: start,
+                periodEnd: end,
+                score: formattedUsers[i].score,
+            });
+        }
     }
 
-    // Cache duration depends on period: 
-    // - DAILY: 15 mins (more dynamic)
-    // - WEEKLY: 1 hour
-    // - MONTHLY: 6 hours
-    const cacheDuration = period === 'DAILY' ? 900 : (period === 'WEEKLY' ? 3600 : 21600);
-
-    // Cache top 10 leaderboard with period info
+    // Cache top 10 leaderboard with period info (unified 20-minute duration)
     const cacheData = {
         leaderboard: formattedUsers,
         periodEnd: end.toISOString(),
         periodStart: start.toISOString(),
     };
     const cacheKey = `leaderboard:competition:${period.toLowerCase()}`;
-    await redis.setex(cacheKey, cacheDuration, JSON.stringify(cacheData));
+    await redis.setex(cacheKey, CACHE_DURATION_SECONDS, JSON.stringify(cacheData));
 
     // Cache all user ranks for O(1) lookup
     const ranksKey = `leaderboard:competition:${period.toLowerCase()}:ranks`;
-    await redis.setex(ranksKey, cacheDuration, JSON.stringify(allUserRanks));
+    await redis.setex(ranksKey, CACHE_DURATION_SECONDS, JSON.stringify(allUserRanks));
 
     logger.info(`Competition Championship ${period}: ${formattedUsers.length} top entries, ${Object.keys(allUserRanks).length} total ranks cached`);
 }
@@ -357,7 +378,8 @@ async function calculateCompetitionChampionship(
 async function calculateBestStylist(
     period: BadgePeriod,
     start: Date,
-    end: Date
+    end: Date,
+    awardBadges: boolean = false
 ): Promise<void> {
     // Get ALL users with their period scores for ranking
     // This allows us to cache everyone's rank for O(1) lookup
@@ -404,37 +426,36 @@ async function calculateBestStylist(
         rank: i + 1,
     }));
 
-    // Award badges to top 3
-    for (let i = 0; i < 3 && i < formattedStylists.length; i++) {
-        await awardBadge({
-            userId: formattedStylists[i].id,
-            placement: i + 1,
-            category: 'BEST_STYLIST',
-            period,
-            periodStart: start,
-            periodEnd: end,
-            score: formattedStylists[i].score,
-        });
+    // Award badges to top 3 ONLY during period reset (not during refresh)
+    // Only award if user has score > 0 (don't give badges for zero activity)
+    if (awardBadges) {
+        for (let i = 0; i < 3 && i < formattedStylists.length; i++) {
+            if (formattedStylists[i].score <= 0) continue; // Skip users with zero score
+
+            await awardBadge({
+                userId: formattedStylists[i].id,
+                placement: i + 1,
+                category: 'BEST_STYLIST',
+                period,
+                periodStart: start,
+                periodEnd: end,
+                score: formattedStylists[i].score,
+            });
+        }
     }
 
-    // Cache duration depends on period: 
-    // - DAILY: 15 mins (more dynamic)
-    // - WEEKLY: 1 hour
-    // - MONTHLY: 6 hours
-    const cacheDuration = period === 'DAILY' ? 900 : (period === 'WEEKLY' ? 3600 : 21600);
-
-    // Cache top 10 leaderboard with period info
+    // Cache top 10 leaderboard with period info (unified 20-minute duration)
     const cacheData = {
         leaderboard: formattedStylists,
         periodEnd: end.toISOString(),
         periodStart: start.toISOString(),
     };
     const cacheKey = `leaderboard:stylist:${period.toLowerCase()}`;
-    await redis.setex(cacheKey, cacheDuration, JSON.stringify(cacheData));
+    await redis.setex(cacheKey, CACHE_DURATION_SECONDS, JSON.stringify(cacheData));
 
     // Cache all user ranks for O(1) lookup
     const ranksKey = `leaderboard:stylist:${period.toLowerCase()}:ranks`;
-    await redis.setex(ranksKey, cacheDuration, JSON.stringify(allUserRanks));
+    await redis.setex(ranksKey, CACHE_DURATION_SECONDS, JSON.stringify(allUserRanks));
 
     logger.info(`Best Stylist ${period}: ${formattedStylists.length} top entries, ${Object.keys(allUserRanks).length} total ranks cached`);
 }
