@@ -1,5 +1,5 @@
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
     StyleSheet,
@@ -7,7 +7,6 @@ import {
     Text,
     TouchableOpacity,
     Dimensions,
-    TextInput,
     Keyboard,
     ActivityIndicator,
 } from "react-native";
@@ -24,24 +23,11 @@ import {
 import ScrollWrapper from "@/components/ScrollWrapper";
 import { routerPathnames } from "@/utils/constants/routes";
 import { resetToPath } from "@/utils/helpers/navigationDispatch";
-import { useForm, Controller } from "react-hook-form";
-import { checkUsernameAvailability } from "@/api/client";
+import { useForm } from "react-hook-form";
 
 interface FormData {
-    username: string;
     gender: string;
 }
-
-// Debounce helper
-const debounce = <T extends (...args: any[]) => any>(fn: T, delay: number) => {
-    let timeoutId: NodeJS.Timeout;
-    return (...args: Parameters<T>): Promise<ReturnType<T>> => {
-        return new Promise((resolve) => {
-            clearTimeout(timeoutId);
-            timeoutId = setTimeout(() => resolve(fn(...args)), delay);
-        });
-    };
-};
 
 export default function LastStepComponent() {
     const { t } = useTranslation();
@@ -53,17 +39,14 @@ export default function LastStepComponent() {
     const buttonText = useThemeColor("buttonText");
     const inputBackground = useThemeColor("inputBackground");
     const borderColor = useThemeColor("borderColor");
-    const errorColor = "#E74C4C";
 
     const {
-        control,
         handleSubmit,
         watch,
         setValue,
-        formState: { errors, isSubmitting, isValidating },
+        formState: { isSubmitting },
     } = useForm<FormData>({
         defaultValues: {
-            username: "",
             gender: "",
         },
         mode: "onChange",
@@ -74,51 +57,15 @@ export default function LastStepComponent() {
     const IconComponent =
         genderIcons[formData.gender as keyof typeof genderIcons];
 
-    const isDisabled = formData.username.trim() === "" || formData.gender === "" || isSubmitting || isValidating;
+    const isDisabled = formData.gender === "" || isSubmitting;
     const bottomSheetModalRef = useRef<BottomSheetModal>(null);
     const navigation = useNavigation();
     const { updateUserStatus } = useAuthContext();
-
-    // Debounced username availability check (500ms delay)
-    const debouncedCheckAvailability = useRef(
-        debounce(checkUsernameAvailability, 500)
-    ).current;
 
     const handleSnapPress = useCallback(() => {
         Keyboard.dismiss();
         bottomSheetModalRef.current?.present();
     }, []);
-
-    const validateUsername = async (value: string): Promise<string | true> => {
-        if (!value || value.trim() === "") {
-            return t("auth.nicknameRequired");
-        }
-        if (value.length < 3) {
-            return t("auth.nicknameTooShort");
-        }
-        if (value.length > 20) {
-            return t("auth.nicknameTooLong");
-        }
-        // Only allow letters, numbers, and underscores
-        if (!/^[a-zA-Z0-9_]+$/.test(value)) {
-            return t("auth.usernameInvalidChars");
-        }
-
-        // Check availability from backend with debounce
-        try {
-            const isAvailable = await debouncedCheckAvailability(value);
-            if (!isAvailable) {
-                return t("auth.nicknameAlreadyTaken");
-            }
-        } catch (error) {
-            console.warn("Username availability check failed:", error);
-            // Fail validation to prevent user from thinking it's fine
-            // But maybe we want to allow retry?
-            // Returning a string message fails validation.
-            return "Network error checking username availability.";
-        }
-        return true;
-    };
 
     const onSubmit = async (data: FormData) => {
         try {
@@ -129,7 +76,6 @@ export default function LastStepComponent() {
 
             await updateUserStatus({
                 lastStepDone: true,
-                username: data.username,
                 gender: backendGender
             });
             resetToPath(navigation, routerPathnames.welcome);
@@ -156,51 +102,8 @@ export default function LastStepComponent() {
                     <Text
                         style={[styles.description, { color: buttonDisabledText }]}
                     >
-                        {t("auth.lastStepDescription")}
+                        {t("auth.lastStepDescriptionGender")}
                     </Text>
-
-                    <Controller
-                        control={control}
-                        name="username"
-                        rules={{
-                            validate: validateUsername,
-                        }}
-                        render={({ field, fieldState }) => (
-                            <View>
-                                <View style={styles.inputContainer}>
-                                    <TextInput
-                                        placeholder={t("auth.nicknamePlaceholder")}
-                                        onChangeText={field.onChange}
-                                        onBlur={field.onBlur}
-                                        value={field.value}
-                                        autoCapitalize="none"
-                                        autoCorrect={false}
-                                        style={[
-                                            styles.textInput,
-                                            {
-                                                color: textColor,
-                                                backgroundColor: inputBackground,
-                                                borderColor: fieldState.error ? errorColor : borderColor,
-                                            },
-                                        ]}
-                                        placeholderTextColor={placeholderColor}
-                                    />
-                                    {isValidating && (
-                                        <ActivityIndicator
-                                            size="small"
-                                            color={textColor}
-                                            style={styles.loadingIndicator}
-                                        />
-                                    )}
-                                </View>
-                                {fieldState.error && (
-                                    <Text style={[styles.errorText, { color: errorColor }]}>
-                                        {fieldState.error.message}
-                                    </Text>
-                                )}
-                            </View>
-                        )}
-                    />
 
                     <TouchableOpacity
                         style={[
@@ -247,11 +150,11 @@ export default function LastStepComponent() {
 
                     <TouchableOpacity
                         onPress={handleSubmit(onSubmit)}
-                        disabled={isDisabled || !!errors.username}
+                        disabled={isDisabled}
                         style={[
                             styles.continueButton,
                             {
-                                backgroundColor: (isDisabled || !!errors.username)
+                                backgroundColor: isDisabled
                                     ? buttonDisabledBackground
                                     : buttonBackground,
                             }
@@ -264,7 +167,7 @@ export default function LastStepComponent() {
                                 style={[
                                     styles.continueButtonText,
                                     {
-                                        color: (isDisabled || !!errors.username) ? buttonDisabledText : buttonText,
+                                        color: isDisabled ? buttonDisabledText : buttonText,
                                     }
                                 ]}
                             >
@@ -279,22 +182,6 @@ export default function LastStepComponent() {
 }
 
 const styles = StyleSheet.create({
-    textInput: {
-        fontSize: 14,
-        fontFamily: "sen-regular",
-        paddingVertical: "auto",
-        alignSelf: "stretch",
-        marginHorizontal: 40,
-        marginBottom: 16,
-        borderWidth: 0.5,
-        borderRadius: 8,
-        display: "flex",
-        paddingRight: 16,
-        paddingLeft: 16,
-        paddingBottom: 8,
-        paddingTop: 8,
-        height: 48,
-    },
     contentContainer: {
         marginTop: 10,
         paddingBottom: 20,
@@ -355,20 +242,5 @@ const styles = StyleSheet.create({
     continueButtonText: {
         fontFamily: "ibmplexsans-bold",
         fontSize: 14,
-    },
-    inputContainer: {
-        position: "relative",
-    },
-    loadingIndicator: {
-        position: "absolute",
-        right: 56,
-        top: 14,
-    },
-    errorText: {
-        fontSize: 12,
-        fontFamily: "sen-regular",
-        marginHorizontal: 40,
-        marginTop: -12,
-        marginBottom: 12,
     },
 });

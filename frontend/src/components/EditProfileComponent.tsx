@@ -1,5 +1,6 @@
-import { View, Text, TextInput, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator } from "react-native";
-import { useState } from "react";
+import { View, Text, TextInput, StyleSheet, TouchableOpacity, ActivityIndicator } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { useState, useRef, useMemo } from "react";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import * as FileSystem from "expo-file-system/legacy";
@@ -12,8 +13,19 @@ import ProfileActionButton from "@/components/Profiles/ProfileActionButton";
 import { useTranslation } from "react-i18next";
 import { useToast } from "@/context/ToastContext";
 import BlankProfile from "@/assets/images/blank-profile.webp";
-import { uploadAvatar } from "@/api/client";
+import { uploadAvatar, checkUsernameAvailability } from "@/api/client";
 import DetailsHeader from "@/components/Headers/DetailsHeader";
+
+// Debounce helper
+const debounce = <T extends (...args: any[]) => any>(fn: T, delay: number) => {
+    let timeoutId: NodeJS.Timeout;
+    return (...args: Parameters<T>): Promise<ReturnType<T>> => {
+        return new Promise((resolve) => {
+            clearTimeout(timeoutId);
+            timeoutId = setTimeout(() => resolve(fn(...args)), delay);
+        });
+    };
+};
 
 export default function EditProfileComponent() {
     const { t } = useTranslation();
@@ -21,16 +33,87 @@ export default function EditProfileComponent() {
     const { userData, updateUserStatus } = useAuthContext();
 
     const [bio, setBio] = useState(userData?.bio || "");
+    const [username, setUsername] = useState(userData?.username || "");
     const [avatar, setAvatar] = useState<string | null>(userData?.avatarUrl || null);
     const [newAvatarUri, setNewAvatarUri] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
+    const [usernameError, setUsernameError] = useState<string | null>(null);
+    const [isCheckingUsername, setIsCheckingUsername] = useState(false);
 
     const bgColor = useThemeColor("background");
     const textColor = useThemeColor("text");
     const borderColor = useThemeColor("borderColor");
     const buttonBg = useThemeColor("rateColor");
+    const errorColor = "#E74C4C";
+    const disabledColor = useThemeColor("buttonDisabledText");
 
     const BIO_MAX_LENGTH = 150;
+    const USERNAME_MIN_LENGTH = 3;
+    const USERNAME_MAX_LENGTH = 20;
+
+    // Calculate if username can be changed (not changed within 7 days)
+    const usernameChangeInfo = useMemo(() => {
+        if (!userData?.usernameChangedAt) {
+            return { canChange: true, daysRemaining: 0 };
+        }
+        const daysSinceChange = Math.floor(
+            (Date.now() - new Date(userData.usernameChangedAt).getTime()) / (1000 * 60 * 60 * 24)
+        );
+        const canChange = daysSinceChange >= 7;
+        const daysRemaining = canChange ? 0 : 7 - daysSinceChange;
+        return { canChange, daysRemaining };
+    }, [userData?.usernameChangedAt]);
+
+    // Debounced username availability check (500ms delay)
+    const debouncedCheckAvailability = useRef(
+        debounce(checkUsernameAvailability, 500)
+    ).current;
+
+    const validateUsername = async (value: string, submiting: boolean = false): Promise<string | null> => {
+        if (!value || value.trim() === "") {
+            return t("auth.nicknameRequired");
+        }
+        if (value.length < USERNAME_MIN_LENGTH) {
+            return t("auth.nicknameTooShort");
+        }
+        if (value.length > USERNAME_MAX_LENGTH) {
+            return t("auth.nicknameTooLong");
+        }
+        // Only allow letters, numbers, and underscores
+        if (!/^[a-zA-Z0-9_]+$/.test(value)) {
+            return t("auth.usernameInvalidChars");
+        }
+
+        // Skip availability check if username hasn't changed
+        if (value.toLowerCase() === userData?.username?.toLowerCase()) {
+            return null;
+        }
+
+        // Check availability from backend with debounce
+        try {
+            !submiting && setIsCheckingUsername(true);
+            const isAvailable = await debouncedCheckAvailability(value);
+            if (!isAvailable) {
+                return t("auth.nicknameAlreadyTaken");
+            }
+        } catch (error) {
+            console.warn("Username availability check failed:", error);
+            return "Network error checking username availability.";
+        } finally {
+            !submiting && setIsCheckingUsername(false);
+        }
+        return null;
+    };
+
+    const handleUsernameChange = async (value: string) => {
+        setUsername(value);
+        setUsernameError(null);
+
+        if (value.length >= USERNAME_MIN_LENGTH) {
+            const error = await validateUsername(value, false);
+            setUsernameError(error);
+        }
+    };
 
     const pickImage = async () => {
         let result = await ImagePicker.launchImageLibraryAsync({
@@ -49,6 +132,19 @@ export default function EditProfileComponent() {
 
     const handleSave = async () => {
         if (isLoading) return;
+
+        // Validate username before saving if it changed
+        if (username !== userData?.username) {
+            if (!usernameChangeInfo.canChange) {
+                showToast(t("usernameChangeWait", { days: usernameChangeInfo.daysRemaining }), { variant: "error" });
+                return;
+            }
+            const error = await validateUsername(username, true);
+            if (error) {
+                setUsernameError(error);
+                return;
+            }
+        }
 
         setIsLoading(true);
         try {
@@ -74,18 +170,36 @@ export default function EditProfileComponent() {
                 console.log('Avatar uploaded successfully:', avatarUrl);
             }
 
-            // Update user profile
-            await updateUserStatus({
+            // Prepare update payload
+            const updatePayload: {
+                bio?: string;
+                avatarUrl?: string | null;
+                username?: string;
+            } = {
                 bio: bio.trim() || undefined,
                 avatarUrl: avatar === null ? null : (avatarUrl || undefined),
-            });
+            };
+
+            // Only include username if it changed
+            if (username !== userData?.username) {
+                updatePayload.username = username;
+            }
+
+            // Update user profile
+            await updateUserStatus(updatePayload);
 
             showToast(t("profileUpdated") || "Profile updated successfully", { variant: "success" });
             router.back();
         } catch (error: any) {
             console.error("Failed to save profile:", error);
             console.error("Error message:", error.message);
-            showToast(error.message || t("saveProfileError") || "Failed to save profile", { variant: "error" });
+
+            // Check if it's a username change limit error
+            if (error.message?.includes("once per week")) {
+                showToast(t("usernameChangeLimit"), { variant: "error" });
+            } else {
+                showToast(error.message || t("saveProfileError") || "Failed to save profile", { variant: "error" });
+            }
         } finally {
             setIsLoading(false);
         }
@@ -98,6 +212,8 @@ export default function EditProfileComponent() {
         return BlankProfile;
     };
 
+    const hasUsernameError = !!usernameError;
+
     return (
         <View style={[styles.container, { backgroundColor: bgColor }]}>
             <Stack.Screen
@@ -105,7 +221,12 @@ export default function EditProfileComponent() {
                     header: () => <DetailsHeader title={t("detailsEditProfile")} />,
                 }}
             />
-            <ScrollView contentContainerStyle={styles.content}>
+            <KeyboardAwareScrollView
+                contentContainerStyle={styles.content}
+                bottomOffset={400}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+            >
 
                 {/* Avatar Section */}
                 <View style={styles.avatarContainer}>
@@ -137,6 +258,44 @@ export default function EditProfileComponent() {
                             </>
                         )}
                     </View>
+                </View>
+
+                {/* Username Section */}
+                <View style={styles.inputContainer}>
+                    <View style={styles.labelRow}>
+                        <Text style={[styles.label, { color: textColor }]}>{t("username")}</Text>
+                        {isCheckingUsername && (
+                            <ActivityIndicator size="small" color={textColor} />
+                        )}
+                    </View>
+
+                    <TextInput
+                        style={[
+                            styles.usernameInput,
+                            {
+                                color: usernameChangeInfo.canChange ? textColor : disabledColor,
+                                borderColor: hasUsernameError ? errorColor : borderColor,
+                                backgroundColor: bgColor
+                            }
+                        ]}
+                        value={username}
+                        onChangeText={handleUsernameChange}
+                        placeholder={t("auth.nicknamePlaceholder")}
+                        placeholderTextColor="#888"
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        editable={!isLoading && usernameChangeInfo.canChange}
+                    />
+
+                    {hasUsernameError && (
+                        <Text style={[styles.errorText, { color: errorColor }]}>{usernameError}</Text>
+                    )}
+
+                    {!usernameChangeInfo.canChange && (
+                        <Text style={[styles.helperText, { color: disabledColor }]}>
+                            {t("usernameChangeWait", { days: usernameChangeInfo.daysRemaining })}
+                        </Text>
+                    )}
                 </View>
 
                 {/* Bio Section */}
@@ -190,7 +349,7 @@ export default function EditProfileComponent() {
                     )}
                 </View>
 
-            </ScrollView>
+            </KeyboardAwareScrollView>
         </View>
     );
 }
@@ -254,7 +413,7 @@ const styles = StyleSheet.create({
     },
     inputContainer: {
         width: '100%',
-        marginBottom: 30,
+        marginBottom: 20,
     },
     labelRow: {
         flexDirection: 'row',
@@ -281,10 +440,24 @@ const styles = StyleSheet.create({
         minHeight: 120,
         lineHeight: 24,
     },
+    usernameInput: {
+        borderWidth: 1,
+        borderRadius: 12,
+        padding: 14,
+        fontSize: 16,
+        fontFamily: "ibmplexsans-regular",
+        height: 48,
+    },
     helperText: {
         marginTop: 8,
         fontSize: 13,
         color: '#888',
+        fontFamily: "ibmplexsans-regular",
+        paddingHorizontal: 4,
+    },
+    errorText: {
+        marginTop: 6,
+        fontSize: 12,
         fontFamily: "ibmplexsans-regular",
         paddingHorizontal: 4,
     },

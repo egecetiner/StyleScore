@@ -95,4 +95,3 @@ const MemoizedMediaItem = memo(MediaItem);
 MemoizedMediaItem.displayName = "MediaItem";
 
 export default MemoizedMediaItem;
-

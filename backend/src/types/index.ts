@@ -59,6 +59,7 @@ export interface UserProfile {
     welcomeDone: boolean;
     badges: Badge[];
     votesCount: number;
+    usernameChangedAt: Date | null;
 }
 
 // ============ Poll Types ============

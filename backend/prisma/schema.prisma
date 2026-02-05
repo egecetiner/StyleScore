@@ -20,6 +20,9 @@ model User {
   // Onboarding Status
   lastStepDone    Boolean   @default(false)
   welcomeDone     Boolean   @default(false)
+  
+  // Username change tracking
+  usernameChangedAt DateTime? // Track last username change for weekly limit
 
   // Denormalized counts for fast reads
   followersCount  Int       @default(0)

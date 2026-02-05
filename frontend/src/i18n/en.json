@@ -209,6 +209,9 @@
   "errorTitle": "Error",
   "saveProfileError": "Profile could not be saved",
   "profileUpdated": "Profile updated successfully",
+  "usernameChangeLimit": "You can only change your username once per week",
+  "usernameChangeWait": "You can change your username again in {{days}} days.",
+  "username": "Username",
   "detailsSettings": "Settings",
   "detailsFollowing": "Following",
   "detailsFollowers": "Followers",
@@ -219,6 +222,7 @@
   "auth": {
     "lastStepTitle": "Last Step",
     "lastStepDescription": "We ask for your gender to ensure fair competition and maintain the accuracy of poll results. Your gender selection cannot be changed later!",
+    "lastStepDescriptionGender": "Select your gender to help us personalize your experience and ensure fair competition. Your gender selection cannot be changed later!",
     "nicknamePlaceholder": "Username",
     "nicknameRequired": "Username is required",
     "nicknameTooShort": "Username must be at least 3 characters",

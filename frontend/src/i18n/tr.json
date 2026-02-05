@@ -209,6 +209,9 @@
   "save": "Kaydet",
   "saveProfileError": "Profil kaydedilemedi",
   "profileUpdated": "Profil başarıyla güncellendi",
+  "usernameChangeLimit": "Kullanıcı adınızı haftada yalnızca bir kez değiştirebilirsiniz",
+  "usernameChangeWait": "Kullanıcı adınızı {{days}} gün sonra tekrar değiştirebilirsiniz.",
+  "username": "Kullanıcı Adı",
   "detailsSettings": "Ayarlar",
   "detailsFollowing": "Takip Edilenler",
   "detailsFollowers": "Takipçiler",
@@ -219,6 +222,7 @@
   "auth": {
     "lastStepTitle": "Son Adım",
     "lastStepDescription": "Adil bir yarışma sağlamak ve anket sonuçlarının doğruluğunu korumak için cinsiyetinizi soruyoruz. Cinsiyet seçiminiz daha sonra değiştirilemez!",
+    "lastStepDescriptionGender": "Deneyiminizi kişiselleştirmemize ve adil bir yarışma sağlamamıza yardımcı olması için cinsiyetinizi seçin. Cinsiyet seçiminiz daha sonra değiştirilemez!",
     "nicknamePlaceholder": "Kullanıcı Adı",
     "nicknameRequired": "Kullanıcı adı zorunludur",
     "nicknameTooShort": "Kullanıcı adı en az 3 karakter olmalıdır",

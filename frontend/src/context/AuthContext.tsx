@@ -44,6 +44,7 @@ interface UserProfile {
   welcomeDone: boolean;
   badges: any[];
   votesCount: number;
+  usernameChangedAt: string | null;
 }
 
 interface AuthContextType {

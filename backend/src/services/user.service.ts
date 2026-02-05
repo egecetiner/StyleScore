@@ -1,7 +1,7 @@
 import { prisma } from '../config/database.js';
 import { redis, RedisKeys } from '../config/redis.js';
 import { CreateUserInput, UpdateUserInput, UserProfile } from '../types/index.js';
-import { ConflictError, NotFoundError } from '../middleware/errorHandler.js';
+import { ConflictError, NotFoundError, BadRequestError } from '../middleware/errorHandler.js';
 import { normalizeUsername } from '../utils/helpers.js';
 import { trackEvent, identifyUser } from '../utils/analytics.js';
 import { deleteResources, extractPublicIdFromUrl } from '../config/cloudinary.js';
@@ -113,20 +113,51 @@ export async function updateUser(
     userId: string,
     input: UpdateUserInput
 ): Promise<UserProfile> {
-    // Check if new username is taken
+    // Check if new username is taken and validate weekly limit
     if (input.username) {
         const normalizedUsername = normalizeUsername(input.username);
-        const existing = await prisma.user.findFirst({
-            where: {
-                username: normalizedUsername,
-                NOT: { id: userId },
-            },
+
+        // Get current user to check username change limit
+        const currentUser = await prisma.user.findUnique({
+            where: { id: userId },
+            select: { username: true, usernameChangedAt: true },
         });
 
-        if (existing) {
-            throw ConflictError('Username already taken');
+        if (!currentUser) {
+            throw NotFoundError('User not found');
         }
-        input.username = normalizedUsername;
+
+        // Check if username is actually being changed
+        if (currentUser.username !== normalizedUsername) {
+            // Check weekly limit
+            if (currentUser.usernameChangedAt) {
+                const daysSinceChange = Math.floor(
+                    (Date.now() - new Date(currentUser.usernameChangedAt).getTime()) / (1000 * 60 * 60 * 24)
+                );
+                if (daysSinceChange < 7) {
+                    const daysRemaining = 7 - daysSinceChange;
+                    throw BadRequestError(`Username can only be changed once per week. Try again in ${daysRemaining} days.`);
+                }
+            }
+
+            // Check if new username is taken
+            const existing = await prisma.user.findFirst({
+                where: {
+                    username: normalizedUsername,
+                    NOT: { id: userId },
+                },
+            });
+
+            if (existing) {
+                throw ConflictError('Username already taken');
+            }
+
+            input.username = normalizedUsername;
+            (input as any).usernameChangedAt = new Date();
+        } else {
+            // Username is the same, don't update it
+            delete input.username;
+        }
     }
 
     const user = await prisma.user.update({
@@ -403,6 +434,7 @@ function mapToUserProfile(user: {
     welcomeDone: boolean;
     badges?: Badge[];
     votesCount: number;
+    usernameChangedAt: Date | null;
 }): UserProfile {
     return {
         id: user.id,
@@ -419,5 +451,6 @@ function mapToUserProfile(user: {
         welcomeDone: user.welcomeDone,
         badges: user.badges || [],
         votesCount: user.votesCount,
+        usernameChangedAt: user.usernameChangedAt,
     };
 }
