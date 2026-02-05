@@ -14,6 +14,28 @@ type Props = {
     errorColor?: string;
 };
 
+// Turkish characters mapping to ASCII equivalents for font masking
+const turkishCharMap: Record<string, string> = {
+    'ö': 'o', 'Ö': 'O',
+    'ü': 'u', 'Ü': 'U',
+    'ş': 's', 'Ş': 'S',
+    'ğ': 'g', 'Ğ': 'G',
+    'ı': 'i', 'İ': 'I',
+    'ç': 'c', 'Ç': 'C',
+};
+
+// Convert Turkish characters to ASCII for visual masking (font compatibility)
+const normalizeForMasking = (text: string): string => {
+    return text.split('').map(char => turkishCharMap[char] || char).join('');
+};
+
+// Only allow standard ASCII characters and Turkish letters in passwords
+// This filters out symbols like ₺, €, £ that the masking font doesn't support
+const sanitizePassword = (text: string): string => {
+    // Allow: a-z, A-Z, 0-9, common symbols, and Turkish letters
+    return text.replace(/[^a-zA-Z0-9!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?`~öÖüÜşŞğĞıİçÇ ]/g, '');
+};
+
 const PasswordField = ({
     control,
     styles,
@@ -40,9 +62,9 @@ const PasswordField = ({
                     <View>
                         <TextInput
                             placeholder={"******"}
-                            value={field.value}
+                            value={!isPasswordVisible ? normalizeForMasking(field.value || '') : field.value}
                             autoCapitalize="none"
-                            onChangeText={field.onChange}
+                            onChangeText={(text) => field.onChange(sanitizePassword(text))}
                             style={[
                                 styles.textInput,
                                 styles.passwordInput,
