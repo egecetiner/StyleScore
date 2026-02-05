@@ -1,5 +1,5 @@
-import { memo } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { memo, useState } from "react";
+import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
 import Animated from "react-native-reanimated";
 import VideoItem from "./VideoItem";
 import { styles } from "./MediaContainer.styles";
@@ -58,8 +58,16 @@ function MediaItem({
       />
     );
   }
+  const [isLoading, setIsLoading] = useState(true);
+
   return (
     <View style={styles.container}>
+      {/* Loading placeholder - shows immediately while image loads */}
+      {isLoading && (
+        <View style={[localStyles.loadingContainer, { backgroundColor: competitionLayoutColor }]}>
+          <ActivityIndicator size="large" color={textColor} style={{ opacity: 0.4 }} />
+        </View>
+      )}
       <Image
         contentFit="cover"
         style={styles.image}
@@ -67,6 +75,7 @@ function MediaItem({
         placeholder={{ blurhash: BLURHASH }}
         cachePolicy="disk"
         recyclingKey={media.uri}
+        onLoad={() => setIsLoading(false)}
       />
       {(selectedStars as number) > 0 && (
         <Animated.View style={overlayStyle}>
@@ -88,6 +97,12 @@ const localStyles = StyleSheet.create({
     fontSize: 18,
     textAlign: "center",
     lineHeight: 28,
+  },
+  loadingContainer: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: 1,
   },
 });
 

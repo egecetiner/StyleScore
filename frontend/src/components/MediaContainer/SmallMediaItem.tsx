@@ -1,5 +1,5 @@
-import { memo } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { memo, useState } from "react";
+import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
 import { styles } from "./MediaContainer.styles";
 import VideoItem from "./VideoItem";
 import { MediaItemProps } from "@/utils/types";
@@ -14,6 +14,7 @@ function SmallMediaItem({ media, size }: MediaItemProps) {
   const { t } = useTranslation();
   const textColor = useThemeColor("text");
   const competitionLayoutColor = useThemeColor("progressBarBackground");
+  const [isLoading, setIsLoading] = useState(true);
 
   // If media is undefined, return null
   if (!media) {
@@ -70,14 +71,22 @@ function SmallMediaItem({ media, size }: MediaItemProps) {
     if (isRemote) {
       const thumbnailUri = getVideoThumbnailUrl(media.uri);
       return (
-        <Image
-          contentFit="cover"
-          style={[styles.smallImage, { width: size, height: size }]}
-          source={typeof thumbnailUri === 'string' ? { uri: thumbnailUri } : thumbnailUri}
-          placeholder={{ blurhash: BLURHASH }}
-          cachePolicy="disk"
-          recyclingKey={typeof media.uri === 'string' ? media.uri : undefined}
-        />
+        <View style={[localStyles.smallLoadingWrapper, { width: size, height: size }]}>
+          {isLoading && (
+            <View style={[localStyles.smallLoadingContainer, { backgroundColor: competitionLayoutColor }]}>
+              <ActivityIndicator size="small" color={textColor} style={{ opacity: 0.4 }} />
+            </View>
+          )}
+          <Image
+            contentFit="cover"
+            style={[styles.smallImage, { width: size, height: size }]}
+            source={typeof thumbnailUri === 'string' ? { uri: thumbnailUri } : thumbnailUri}
+            placeholder={{ blurhash: BLURHASH }}
+            cachePolicy="disk"
+            recyclingKey={typeof media.uri === 'string' ? media.uri : undefined}
+            onLoad={() => setIsLoading(false)}
+          />
+        </View>
       );
     }
 
@@ -86,14 +95,22 @@ function SmallMediaItem({ media, size }: MediaItemProps) {
   }
 
   return (
-    <Image
-      contentFit="cover"
-      style={[styles.smallImage, { width: size, height: size }]}
-      source={typeof media.uri === "number" ? media.uri : { uri: optimizePollImageUrl(media.uri) }}
-      placeholder={{ blurhash: BLURHASH }}
-      cachePolicy="disk"
-      recyclingKey={media.uri}
-    />
+    <View style={[localStyles.smallLoadingWrapper, { width: size, height: size }]}>
+      {isLoading && (
+        <View style={[localStyles.smallLoadingContainer, { backgroundColor: competitionLayoutColor }]}>
+          <ActivityIndicator size="small" color={textColor} style={{ opacity: 0.4 }} />
+        </View>
+      )}
+      <Image
+        contentFit="cover"
+        style={[styles.smallImage, { width: size, height: size }]}
+        source={typeof media.uri === "number" ? media.uri : { uri: optimizePollImageUrl(media.uri) }}
+        placeholder={{ blurhash: BLURHASH }}
+        cachePolicy="disk"
+        recyclingKey={media.uri}
+        onLoad={() => setIsLoading(false)}
+      />
+    </View>
   );
 }
 
@@ -109,6 +126,18 @@ const localStyles = StyleSheet.create({
     fontSize: 11,
     textAlign: "center",
     lineHeight: 15,
+  },
+  smallLoadingWrapper: {
+    position: 'relative',
+    borderRadius: 10,
+    overflow: 'hidden',
+  },
+  smallLoadingContainer: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: 1,
+    borderRadius: 10,
   },
 });
 
