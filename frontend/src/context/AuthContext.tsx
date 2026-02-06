@@ -87,7 +87,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
 
     const auth = getAuth();
+
+    // Timeout to prevent infinite loading - if auth takes too long, force logout
+    const authTimeout = setTimeout(() => {
+      if (authLoading) {
+        console.warn("Auth timeout - forcing logout to prevent infinite loading");
+        setUser(null);
+        setUserData(null);
+        setAuthLoading(false);
+        lastFetchedUserId.current = null;
+        signOut(auth).catch(() => { });
+      }
+    }, 10000); // 10 second timeout
+
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      clearTimeout(authTimeout); // Clear timeout once auth state is received
       setUser(firebaseUser);
 
       if (firebaseUser) {
@@ -100,9 +114,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         try {
           // Verify if user still exists in Firebase (in case they were deleted from console)
           await reload(firebaseUser);
-        } catch (error) {
+        } catch (error: any) {
+          // Handle keychain errors and other auth errors - redirect to login
           console.error("User invalid or deleted from Firebase", error);
-          await signOut(auth);
+          await signOut(auth).catch(() => { });
           setUser(null);
           setUserData(null);
           setAuthLoading(false);
@@ -112,27 +127,35 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           return;
         }
 
-        // Fetch backend user profile
-        let profile = await getUserProfile();
+        // Fetch backend user profile with timeout
+        try {
+          let profile = await Promise.race([
+            getUserProfile(),
+            new Promise<null>((_, reject) => setTimeout(() => reject(new Error('Profile fetch timeout')), 8000))
+          ]) as any;
 
-        // If profile is missing (404) but firebase user exists, try to sync
-        if (!profile && firebaseUser.email) {
-          try {
-            const username = firebaseUser.email.split('@')[0] + Math.floor(Math.random() * 1000);
-            profile = await syncUserWithBackend({
-              email: firebaseUser.email,
-              username,
-              firebaseCreatedAt: firebaseUser.metadata.creationTime,
-            });
-          } catch (syncError) {
-            console.error("Auto-sync failed", syncError);
+          // If profile is missing (404) but firebase user exists, try to sync
+          if (!profile && firebaseUser.email) {
+            try {
+              const username = firebaseUser.email.split('@')[0] + Math.floor(Math.random() * 1000);
+              profile = await syncUserWithBackend({
+                email: firebaseUser.email,
+                username,
+                firebaseCreatedAt: firebaseUser.metadata.creationTime,
+              });
+            } catch (syncError) {
+              console.error("Auto-sync failed", syncError);
+            }
           }
-        }
 
-        setUserData(profile);
-        // Populate React Query cache to prevent redundant fetches by useUserProfile
-        if (profile) {
-          queryClient.setQueryData(queryKeys.user.profile(), profile);
+          setUserData(profile);
+          // Populate React Query cache to prevent redundant fetches by useUserProfile
+          if (profile) {
+            queryClient.setQueryData(queryKeys.user.profile(), profile);
+          }
+        } catch (profileError) {
+          console.error("Failed to fetch profile, continuing without it", profileError);
+          setUserData(null);
         }
       } else {
         setUserData(null);
@@ -142,7 +165,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
       if (authLoading) setAuthLoading(false);
     });
-    return unsubscribe; // unsubscribe on unmount
+
+    return () => {
+      clearTimeout(authTimeout);
+      unsubscribe();
+    };
   }, []); // Only run once on mount
 
   const login = useCallback(async (email: string, password: string) => {
@@ -197,13 +224,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const reloadUser = useCallback(async () => {
     const auth = getAuth();
     if (auth.currentUser) {
-      await reload(auth.currentUser);
-      setUser(auth.currentUser);
-      // Also reload backend profile
-      const profile = await getUserProfile();
-      setUserData(profile);
+      try {
+        await reload(auth.currentUser);
+        setUser(auth.currentUser);
+        // Also reload backend profile
+        const profile = await getUserProfile();
+        setUserData(profile);
+      } catch (error: any) {
+        // Handle keychain/auth errors - logout user
+        console.error("reloadUser failed, logging out", error);
+        await signOut(auth).catch(() => { });
+        setUser(null);
+        setUserData(null);
+        lastFetchedUserId.current = null;
+        queryClient.clear();
+        throw error; // Re-throw so caller knows it failed
+      }
     }
-  }, []);
+  }, [queryClient]);
 
   const resendVerificationEmail = useCallback(async () => {
     const auth = getAuth();

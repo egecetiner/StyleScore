@@ -25,24 +25,9 @@ import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import ArrowDown from "@/assets/icons/arrow-down.svg";
 import { routerPathnames } from "@/utils/constants/routes";
 import { useToast } from "@/context/ToastContext";
-import { UploadError } from "@/api/client";
-import { useValidateMedia } from "@/api/queries/usePollQueries";
-import * as FileSystem from "expo-file-system/legacy";
 
-// Convert file URI to base64
-const uriToBase64 = async (uri: string, mimeType: string): Promise<string> => {
-  try {
-    // Read file as base64 using expo-file-system
-    const base64 = await FileSystem.readAsStringAsync(uri, {
-      encoding: FileSystem.EncodingType.Base64,
-    });
-    // Return with data URI prefix
-    return `data:${mimeType};base64,${base64}`;
-  } catch (error) {
-    console.error('Error reading file:', uri, error);
-    throw error;
-  }
-};
+
+
 
 const BOTTOM_SHEET_ITEMS = [
   { label: "yes", value: true },
@@ -72,9 +57,7 @@ export default function AddContentComponent() {
   const [bottomSheetType, setBottomSheetType] = useState<string>("");
   const [permissionComment, setPermissionComment] = useState<boolean>(true);
   const [permissionMessage, setPermissionMessage] = useState<boolean>(true);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  const validateMediaMutation = useValidateMedia();
 
   const bottomSheetItems = useRef(
     BOTTOM_SHEET_ITEMS.map((item) => ({ ...item, label: t(item.label) }))
@@ -141,7 +124,6 @@ export default function AddContentComponent() {
   }, [showToast, t]);
 
   const pickMedia = async () => {
-    if (isLoading) return;
     Keyboard.dismiss();
 
     try {
@@ -212,12 +194,18 @@ export default function AddContentComponent() {
     } catch (error: any) {
       if (error?.code === 'E_PICKER_CANCELLED' || error?.message?.includes('cancelled')) return;
       console.error('Media picker error:', error);
+
+      // Check for video processing error
+      if (error?.message?.includes('Cannot process video')) {
+        showToast(t("invalidFormatError"), { variant: "error" });
+        return;
+      }
+
       showToast(t("galleryAccessError"), { variant: "error" });
     }
   };
 
   const removeMedia = (uri: string) => {
-    if (isLoading) return; // Prevent removing while loading
     setMedia((prevMedia) => prevMedia.filter((item) => item.uri !== uri));
   };
 
@@ -273,60 +261,17 @@ export default function AddContentComponent() {
     }
   }, [bottomSheetType]);
 
-  const handlePress = async () => {
-    setIsLoading(true);
-    try {
-      // Validate all media files first
-      await Promise.all(
-        media.map(async (mediaItem: any) => {
-          // Use mimeType from asset if available, otherwise determine from type
-          const mimeType = mediaItem.mimeType || (mediaItem.type === 'video' ? 'video/mp4' : 'image/jpeg');
-
-          // Convert to base64
-          const base64WithPrefix = await uriToBase64(mediaItem.uri, mimeType);
-
-          // Validate using mutation (throws if invalid)
-          await validateMediaMutation.mutateAsync(base64WithPrefix);
-        })
-      );
-
-      router.navigate({
-        pathname: routerPathnames.preview,
-        params: {
-          type: params.type,
-          title: pollTitle,
-          media: JSON.stringify(media), // Send local media objects
-          goProfileAllowed: permissionMessage ? 'true' : 'false',
-        },
-      });
-    } catch (error) {
-      console.error("Error validating media:", error);
-
-      // Map backend error codes to i18n keys
-      // Map backend error codes to i18n keys
-      const errorCodeToI18nKey: Record<string, string> = {
-        'VIDEO_TOO_LONG': 'videoTimeLimitError',
-        'VIDEO_TOO_LARGE': 'videoSizeLimitError',
-        'IMAGE_TOO_LARGE': 'photoSizeLimitError',
-        'INVALID_FORMAT': 'invalidFormatError',
-        'UPLOAD_FAILED': 'uploadFailedError',
-        'TIMEOUT_ERROR': 'uploadTimeoutError',
-      };
-
-      if (error instanceof UploadError && error.errorCode) {
-        const i18nKey = errorCodeToI18nKey[error.errorCode];
-        if (i18nKey) {
-          // If key doesn't exist in translation, fallback to generic or english? 
-          // Assuming keys exist or t() returns key.
-          showToast(t(i18nKey), { variant: "error" });
-          return;
-        }
-      }
-
-      showToast(t("error"), { variant: "error" });
-    } finally {
-      setIsLoading(false);
-    }
+  const handlePress = () => {
+    // Navigate directly with media URIs - validation happens during upload in Preview
+    router.navigate({
+      pathname: routerPathnames.preview,
+      params: {
+        type: params.type,
+        title: pollTitle,
+        media: JSON.stringify(media), // Send local media objects with URIs
+        goProfileAllowed: permissionMessage ? 'true' : 'false',
+      },
+    });
   };
 
   const buttonDisabledCondition =
@@ -373,13 +318,11 @@ export default function AddContentComponent() {
             {params.type !== PollType.Competition && media.length < 4 && (
               <TouchableOpacity
                 onPress={pickMedia}
-                disabled={isLoading}
                 style={[
                   styles.addMedia,
                   {
                     borderColor: addMediaBorder,
                     backgroundColor: addMediaBackground,
-                    opacity: isLoading ? 0.5 : 1,
                   },
                 ]}
               >
@@ -390,9 +333,8 @@ export default function AddContentComponent() {
             {media.map((item: any, index: number) => (
               <TouchableOpacity
                 onPress={() => removeMedia(item.uri)}
-                disabled={isLoading}
                 key={index}
-                style={[styles.mediaItemContainer, { opacity: isLoading ? 0.5 : 1 }]}
+                style={styles.mediaItemContainer}
               >
                 <View style={styles.removeContainer}>
                   <Text style={styles.removeText}>-</Text>
@@ -408,10 +350,9 @@ export default function AddContentComponent() {
         ) : (
           <TouchableOpacity
             onPress={pickMedia}
-            disabled={isLoading}
             style={[
               styles.mediaContentEmpty,
-              { backgroundColor: inputBackground, borderColor: borderColor, opacity: isLoading ? 0.5 : 1 },
+              { backgroundColor: inputBackground, borderColor: borderColor },
             ]}
           >
             <ImagesIcon />
@@ -485,8 +426,8 @@ export default function AddContentComponent() {
 
       <GenericButton
         handlePress={handlePress}
-        disabled={buttonDisabledCondition || isLoading}
-        text={isLoading ? t("checking") : t("continueToPreview")}
+        disabled={buttonDisabledCondition}
+        text={t("continueToPreview")}
       />
     </ScrollView>
   );

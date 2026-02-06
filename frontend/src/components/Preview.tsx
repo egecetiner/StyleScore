@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import GenericButton from "@/components/GenericButton";
 import { routerPathnames } from "@/utils/constants/routes";
 import { resetToPath } from "@/utils/helpers/navigationDispatch";
-import { CreatePollParams } from "@/api/client";
+import { CreatePollParams, UploadError } from "@/api/client";
 import { useToast } from "@/context/ToastContext";
 import { useCreatePoll, useUploadMedia } from "@/api/queries/usePollQueries";
 import { useQueryClient } from "@tanstack/react-query";
@@ -17,6 +17,7 @@ import { Image } from "expo-image";
 import { convertToWebP } from "@/utils/imageUtils";
 import { compressVideo } from "@/utils/videoCompressor";
 import * as FileSystem from "expo-file-system/legacy";
+import { cleanFiles as cleanVideoTrimFiles } from 'react-native-video-trim';
 
 // Map frontend PollType to backend PollType
 const pollTypeToBackend = (type: PollType): CreatePollParams['type'] => {
@@ -47,6 +48,23 @@ const uriToBase64 = async (uri: string, mimeType: string): Promise<string> => {
     console.error('Error reading file:', uri, error);
     throw error;
   }
+};
+
+// Cleanup temporary files to release memory
+const cleanupTempFiles = async (filePaths: string[]): Promise<void> => {
+  await Promise.all(
+    filePaths.map(async (filePath) => {
+      try {
+        const fileInfo = await FileSystem.getInfoAsync(filePath);
+        if (fileInfo.exists) {
+          await FileSystem.deleteAsync(filePath, { idempotent: true });
+        }
+      } catch (error) {
+        // Silently ignore cleanup errors
+        console.warn('Failed to cleanup temp file:', filePath, error);
+      }
+    })
+  );
 };
 
 export default function PreviewComponent({ params }: any) {
@@ -102,6 +120,9 @@ export default function PreviewComponent({ params }: any) {
 
     // Run upload in background
     (async () => {
+      // Track temp files to cleanup after upload
+      const tempFilesToCleanup: string[] = [];
+
       try {
         // Track progress for each file
         const fileProgressRef = new Array(localMedia.length).fill(0);
@@ -129,9 +150,17 @@ export default function PreviewComponent({ params }: any) {
               // Convert to WebP format
               processedUri = await convertToWebP(mediaItem.uri);
               mimeType = 'image/webp';
+              // Track temp file for cleanup (only if different from original)
+              if (processedUri !== mediaItem.uri) {
+                tempFilesToCleanup.push(processedUri);
+              }
             } else {
               // Compress video before upload
               processedUri = await compressVideo(mediaItem.uri);
+              // Track temp file for cleanup (only if different from original)
+              if (processedUri !== mediaItem.uri) {
+                tempFilesToCleanup.push(processedUri);
+              }
             }
 
             const base64WithPrefix = await uriToBase64(processedUri, mimeType);
@@ -161,6 +190,9 @@ export default function PreviewComponent({ params }: any) {
           })
         );
 
+        // Cleanup temp files immediately after upload to release memory
+        await cleanupTempFiles(tempFilesToCleanup);
+
         // Create the poll
         const pollData: CreatePollParams = {
           type: pollTypeToBackend(params.type as PollType),
@@ -185,10 +217,28 @@ export default function PreviewComponent({ params }: any) {
         // Reload user in background
         reloadUser();
 
+        // Cleanup react-native-video-trim temp files to prevent memory leaks
+        try {
+          const deletedCount = await cleanVideoTrimFiles();
+          console.log(`Video trim cleanup: deleted ${deletedCount} temp files`);
+        } catch (cleanupError) {
+          console.warn('Video trim cleanup error:', cleanupError);
+        }
+
         // Hide toast - profile now shows the new poll
         hideToast();
       } catch (error) {
         console.error("Error creating poll:", error);
+
+        // Cleanup temp files even on error
+        await cleanupTempFiles(tempFilesToCleanup);
+
+        // Also cleanup react-native-video-trim temp files
+        try {
+          await cleanVideoTrimFiles();
+        } catch (cleanupError) {
+          // Ignore cleanup errors in error handler
+        }
 
         // Handle upload errors
         const errorCodeToI18nKey: Record<string, string> = {
@@ -202,8 +252,8 @@ export default function PreviewComponent({ params }: any) {
 
         hideToast();
 
-        if ((error as any).errorCode) {
-          const i18nKey = errorCodeToI18nKey[(error as any).errorCode];
+        if (error instanceof UploadError && error.errorCode) {
+          const i18nKey = errorCodeToI18nKey[error.errorCode];
           if (i18nKey) {
             showToast(t(i18nKey), { variant: "error" });
             return;

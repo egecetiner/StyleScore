@@ -76,12 +76,21 @@ const ActiveVideoPlayer = memo(
       isFocusedRef.current = isFocused;
     }, [isPlaying, isFocused]);
 
+    // Track previous videoId to detect changes within the effect
+    const prevVideoIdEffectRef = useRef(videoId);
+
     // Listen for video status changes - OPTIMIZED for performance
     // Remove listener immediately after video becomes ready to avoid FPS drop during playback
     useEffect(() => {
       if (!player) return;
 
-      // If already ready, don't add listener
+      // Reset hasNotifiedReady when videoId changes (detect recycling within effect)
+      if (prevVideoIdEffectRef.current !== videoId) {
+        prevVideoIdEffectRef.current = videoId;
+        hasNotifiedReady.current = false;
+      }
+
+      // If already ready for THIS video, don't add listener
       if (hasNotifiedReady.current) {
         onVideoReady?.();
         return;

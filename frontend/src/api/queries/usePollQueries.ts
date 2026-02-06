@@ -8,7 +8,6 @@ import {
     deletePoll,
     updatePoll,
     uploadMedia,
-    validateMedia,
     CreatePollParams,
     PollResponse,
 } from '../client';
@@ -294,14 +293,6 @@ export function useUploadMedia() {
     });
 }
 
-/**
- * Hook to validate media
- */
-export function useValidateMedia() {
-    return useMutation({
-        mutationFn: (base64Image: string) => validateMedia(base64Image),
-    });
-}
 
 /**
  * Helper to get all polls from infinite query data

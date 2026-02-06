@@ -275,35 +275,7 @@ export class UploadError extends Error {
     }
 }
 
-/**
- * Validate poll media (no upload)
- * @param base64Image - Base64 encoded image string
- */
-export const validateMedia = async (base64Image: string): Promise<{ success: boolean }> => {
-    const headers = await getHeaders();
-    const response = await fetch(`${API_URL}/upload/media/validate`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ image: base64Image }),
-    });
 
-    if (!response.ok) {
-        if (response.status === 413) {
-            throw new UploadError('Request body is too large', 'VIDEO_TOO_LARGE');
-        }
-        const error = await response.json();
-        let errorMessage = 'Failed to validate media';
-        if (typeof error.error === 'string') {
-            errorMessage = error.error;
-        } else if (typeof error.error === 'object' && error.error?.message) {
-            errorMessage = error.error.message;
-        }
-        throw new UploadError(errorMessage, error.errorCode || error.code);
-    }
-
-    const json = await response.json();
-    return json;
-};
 
 /**
  * Upload poll media to server
