@@ -121,8 +121,8 @@ export default function EditProfileComponent() {
             const image = await ImageCropPicker.openPicker({
                 mediaType: 'photo',
                 cropping: true,
-                width: 1080,
-                height: 1080, // 1:1 aspect ratio
+                width: 720,
+                height: 720, // 1:1 aspect ratio
                 cropperChooseText: t('select'),
                 cropperCancelText: t('cancel'),
                 compressImageQuality: 1,

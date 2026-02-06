@@ -51,6 +51,11 @@ export function useUserProfile(enabled = true) {
 
 /**
  * Hook to fetch a user profile by ID
+ * Cache is invalidated when:
+ * - User creates/deletes a poll (pollsCount changes)
+ * - User follows/unfollows someone (followingCount changes)
+ * - User gains/loses a follower (followersCount changes)
+ * - User edits their profile (bio, avatar, username)
  */
 export function useUserProfileById(userId?: string) {
     return useQuery({
@@ -60,8 +65,8 @@ export function useUserProfileById(userId?: string) {
             return getUserProfileById(userId);
         },
         enabled: !!userId,
-        staleTime: 2 * 60 * 1000, // 2 minutes
-        refetchOnMount: 'always', // Always refetch when component mounts to get fresh follow status
+        staleTime: 5 * 60 * 1000, // 5 minutes - cache profile data
+        gcTime: 30 * 60 * 1000, // 30 minutes
     });
 }
 
@@ -76,6 +81,10 @@ export function useUpdateUserProfile() {
         onSuccess: (updatedProfile) => {
             // Update the cache with new data
             queryClient.setQueryData(queryKeys.user.profile(), updatedProfile);
+            // Also update byId cache (for when viewing own profile via other routes)
+            if (updatedProfile?.id) {
+                queryClient.setQueryData(queryKeys.user.byId(updatedProfile.id), updatedProfile);
+            }
         },
         onError: (error) => {
             console.error('Failed to update user profile:', error);
@@ -153,5 +162,17 @@ export function useInvalidateUserProfile() {
 
     return () => {
         queryClient.invalidateQueries({ queryKey: queryKeys.user.profile() });
+    };
+}
+
+/**
+ * Hook to invalidate a specific user's profile cache
+ * Use this when user data changes (poll count, followers, following, profile edit)
+ */
+export function useInvalidateUserProfileById() {
+    const queryClient = useQueryClient();
+
+    return (userId: string) => {
+        queryClient.invalidateQueries({ queryKey: queryKeys.user.byId(userId) });
     };
 }

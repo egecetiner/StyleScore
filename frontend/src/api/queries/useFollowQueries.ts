@@ -148,6 +148,12 @@ export function useFollowUser() {
             // Invalidate our own following list
             queryClient.invalidateQueries({ queryKey: queryKeys.follows.following(currentUserId) });
 
+            // Invalidate target user's profile cache (follower count changed)
+            queryClient.invalidateQueries({ queryKey: queryKeys.user.byId(followedUserId) });
+
+            // Invalidate our profile cache (following count changed)
+            queryClient.invalidateQueries({ queryKey: queryKeys.user.profile() });
+
             // Invalidate feed
             queryClient.invalidateQueries({ queryKey: queryKeys.polls.feed() });
         },
@@ -246,6 +252,12 @@ export function useUnfollowUser() {
 
             // Invalidate our own following list
             queryClient.invalidateQueries({ queryKey: queryKeys.follows.following(currentUserId) });
+
+            // Invalidate target user's profile cache (follower count changed)
+            queryClient.invalidateQueries({ queryKey: queryKeys.user.byId(unfollowedUserId) });
+
+            // Invalidate our profile cache (following count changed)
+            queryClient.invalidateQueries({ queryKey: queryKeys.user.profile() });
 
             // Invalidate feed
             queryClient.invalidateQueries({ queryKey: queryKeys.polls.feed() });
