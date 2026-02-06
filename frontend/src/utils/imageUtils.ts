@@ -27,10 +27,10 @@ export const convertToWebP = async (uri: string, maxWidth: number = 1080): Promi
 export const convertAvatarToWebP = async (uri: string): Promise<string> => {
     try {
         const image = ImageManipulator.manipulate(uri);
-        image.resize({ width: 1080, height: 1080 });
+        image.resize({ width: 360, height: 360 });
         const result = await image.renderAsync();
         const saved = await result.saveAsync({
-            compress: 0.8,
+            compress: 1,
             format: SaveFormat.WEBP
         });
         return saved.uri;
