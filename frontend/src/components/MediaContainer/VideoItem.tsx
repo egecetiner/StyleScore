@@ -1,6 +1,6 @@
 import { useEffect, memo, useRef, useState, useMemo, useCallback } from "react";
 import { View, Text, Dimensions, DimensionValue, AppState, Platform } from "react-native";
-import Animated from "react-native-reanimated";
+import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing } from "react-native-reanimated";
 import { styles } from "./MediaContainer.styles";
 import { VideoItemProps } from "@/utils/types";
 import { useVideoPlayer, VideoView } from "expo-video";
@@ -29,6 +29,7 @@ const ActiveVideoPlayer = memo(
     isPlaying,
     isFocused,
     bypassRegistry = false,
+    onVideoReady,
   }: {
     uri: string | number;
     videoId: string | number;
@@ -36,10 +37,12 @@ const ActiveVideoPlayer = memo(
     isPlaying: boolean;
     isFocused: boolean;
     bypassRegistry?: boolean;
+    onVideoReady?: () => void;
   }) {
     const isPlayerReleased = useRef(false);
     const playerRefs = useVideoPlayerRefsOptional();
     const isRegistered = useRef(false);
+    const hasNotifiedReady = useRef(false);
     // Trigger to force effect re-run when re-registration is needed
     const [reRegisterTrigger, setReRegisterTrigger] = useState(0);
 
@@ -57,6 +60,23 @@ const ActiveVideoPlayer = memo(
         console.warn('Player initialization error:', error);
       }
     });
+
+    // Listen for video ready status to trigger thumbnail fade-out
+    useEffect(() => {
+      if (!player || hasNotifiedReady.current) return;
+
+      const subscription = player.addListener('statusChange', (status) => {
+        // Video is ready when status is 'readyToPlay' and we have content
+        if (status.status === 'readyToPlay' && !hasNotifiedReady.current) {
+          hasNotifiedReady.current = true;
+          onVideoReady?.();
+        }
+      });
+
+      return () => {
+        subscription?.remove();
+      };
+    }, [player, onVideoReady]);
 
     // Subscribe to re-registration requests (when player evicted but became current again)
     useEffect(() => {
@@ -161,6 +181,10 @@ function VideoItemComponent({
   const isFocused = useIsFocused();
   const [isAppActive, setIsAppActive] = useState(true);
 
+  // Thumbnail fade-out animation for smooth video transition
+  const thumbnailOpacity = useSharedValue(1);
+  const isVideoReadyRef = useRef(false);
+
   // Derived values - no state needed
   const isCarouselActive = itemIndex === currentIndex;
   const baseMountCondition = !isStop && isAppActive;
@@ -173,15 +197,17 @@ function VideoItemComponent({
   const currentVideoId = videoId ?? `video_${itemIndex}`;
   const prevVideoIdRef = useRef(currentVideoId);
 
-  // Reset mount state when videoId changes (FlashList recycling detection)
+  // Reset mount state and thumbnail when videoId changes (FlashList recycling detection)
   // This ensures each video starts fresh when the component is recycled
   useEffect(() => {
     if (prevVideoIdRef.current !== currentVideoId) {
       prevVideoIdRef.current = currentVideoId;
       wasMountedRef.current = false;
+      isVideoReadyRef.current = false;
+      thumbnailOpacity.value = 1; // Reset thumbnail visibility
       setShouldMount(isCarouselActive && baseMountCondition);
     }
-  }, [currentVideoId, isCarouselActive, baseMountCondition]);
+  }, [currentVideoId, isCarouselActive, baseMountCondition, thumbnailOpacity]);
 
   // AppState listener - optimized with ref to avoid state updates when unchanged
   useEffect(() => {
@@ -217,6 +243,17 @@ function VideoItemComponent({
     }
   }, [baseMountCondition, shouldMount, isCarouselActive]);
 
+  // Callback when video is ready - fade out thumbnail smoothly
+  const handleVideoReady = useCallback(() => {
+    if (isVideoReadyRef.current) return;
+    isVideoReadyRef.current = true;
+    // Smooth fade-out over 300ms
+    thumbnailOpacity.value = withTiming(0, {
+      duration: 300,
+      easing: Easing.out(Easing.ease),
+    });
+  }, [thumbnailOpacity]);
+
   // Memoize expensive computations
   const optimizedVideoUri = useMemo(() => optimizeVideoUrl(uri), [uri]);
   const thumbnailUri = useMemo(() => optimizePollImageUrl(thumbnailUrl), [thumbnailUrl]);
@@ -240,8 +277,15 @@ function VideoItemComponent({
     [styleCondition]
   );
 
+  // Animated thumbnail style with fade-out capability
+  const animatedThumbnailStyle = useAnimatedStyle(() => ({
+    opacity: thumbnailOpacity.value,
+    position: 'absolute' as const,
+    zIndex: 1, // Keep thumbnail above video during transition
+  }));
+
   const thumbnailStyle = useMemo(
-    () => [styles.video, styleCondition, { position: 'absolute' }] as any,
+    () => [styles.video, styleCondition] as any,
     [styleCondition]
   );
 
@@ -258,14 +302,7 @@ function VideoItemComponent({
 
   return (
     <View style={containerStyle}>
-      <Image
-        source={typeof thumbnailUri === 'string' ? { uri: thumbnailUri } : thumbnailUri}
-        style={thumbnailStyle}
-        contentFit="cover"
-        placeholder={{ blurhash: BLURHASH }}
-        transition={200}
-        cachePolicy="disk"
-      />
+      {/* Video player renders first (behind thumbnail) */}
       {shouldMount && (
         <ActiveVideoPlayer
           uri={optimizedVideoUri}
@@ -274,8 +311,20 @@ function VideoItemComponent({
           isPlaying={shouldPlay}
           isFocused={isFocused}
           bypassRegistry={bypassRegistry}
+          onVideoReady={handleVideoReady}
         />
       )}
+      {/* Thumbnail on top - fades out when video is ready */}
+      <Animated.View style={animatedThumbnailStyle}>
+        <Image
+          source={typeof thumbnailUri === 'string' ? { uri: thumbnailUri } : thumbnailUri}
+          style={thumbnailStyle}
+          contentFit="cover"
+          placeholder={{ blurhash: BLURHASH }}
+          transition={200}
+          cachePolicy="disk"
+        />
+      </Animated.View>
       {overlayComponent}
     </View>
   );
