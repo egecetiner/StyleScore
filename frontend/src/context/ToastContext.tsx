@@ -18,7 +18,6 @@ const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
 export interface ToastItem {
     id: string;
-    visible: boolean;
     message: string;
     title?: string;
     variant: ToastVariant;
@@ -33,7 +32,6 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     const showToast = useCallback((message: string, options?: ToastOptions) => {
         const newToast: ToastItem = {
             id: `toast-${toastIdRef.current++}`,
-            visible: true,
             message,
             title: options?.title,
             variant: options?.variant ?? "info",
@@ -54,12 +52,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     }, []);
 
     const hideToast = useCallback(() => {
-        setToasts((prev) => {
-            if (prev.length === 0) return prev;
-            const updated = [...prev];
-            updated[updated.length - 1] = { ...updated[updated.length - 1], visible: false };
-            return updated;
-        });
+        // Remove the most recent toast
+        setToasts((prev) => prev.slice(0, -1));
     }, []);
 
     const removeToast = useCallback((id: string) => {
@@ -74,7 +68,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             {toasts.map((toast, index) => (
                 <Toast
                     key={toast.id}
-                    visible={toast.visible}
+                    visible={true}
                     message={toast.message}
                     title={toast.title}
                     variant={toast.variant}
@@ -82,6 +76,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                     onHide={() => removeToast(toast.id)}
                     persistent={toast.persistent}
                     index={index}
+                    totalToasts={toasts.length}
                 />
             ))}
         </ToastContext.Provider>

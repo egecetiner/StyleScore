@@ -22,6 +22,7 @@ interface ToastProps {
     onHide: () => void;
     persistent?: boolean; // If true, toast won't auto-hide
     index?: number; // Position in the toast stack
+    totalToasts?: number; // Total number of toasts currently showing
 }
 
 const ICON_MAP: Record<ToastVariant, keyof typeof Ionicons.glyphMap> = {
@@ -39,6 +40,7 @@ export default function Toast({
     onHide,
     persistent = false,
     index = 0,
+    totalToasts = 1,
 }: ToastProps) {
     const translateY = useSharedValue(-100);
     const opacity = useSharedValue(0);
@@ -59,8 +61,8 @@ export default function Toast({
 
     const colors = colorMap[variant];
 
-    // Calculate vertical offset based on index
-    const verticalOffset = index * (TOAST_HEIGHT + TOAST_GAP);
+    // Calculate vertical offset based on index - only stack when multiple toasts exist
+    const verticalOffset = totalToasts > 1 ? index * (TOAST_HEIGHT + TOAST_GAP) : 0;
 
     useEffect(() => {
         if (visible) {

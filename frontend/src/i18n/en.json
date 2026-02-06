@@ -30,6 +30,7 @@
   "galleryAccessError": "You've refused to allow this app to access your gallery!",
   "mediaExistError": "The media already exists.",
   "uploadTimeoutError": "Request timed out. Please try again.",
+  "uploadError": "Failed to upload media. Please try again.",
   "myPolls": "My Polls",
   "changeLanguage": "Change Language",
   "termsPolicy": "Terms and Policy",
