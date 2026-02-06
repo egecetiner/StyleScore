@@ -1,6 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import { authMiddleware } from '../middleware/auth.js';
-import { generateSignedUploadParams, uploadImage, uploadMedia } from '../config/cloudinary.js';
+import { uploadImage, uploadMedia, generateSignedUploadUrl } from '../config/storage.js';
 import { RateLimits } from '../middleware/rateLimiter.js';
 import { z } from 'zod';
 import { validateBody } from '../middleware/validate.js';
@@ -16,22 +16,8 @@ const signedUploadParamsSchema = z.object({
 });
 
 export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
-    /**
-     * Get signed upload params for direct client upload to Cloudinary
-     * This is the recommended approach to avoid sending large files through our server
-     */
-    fastify.get(
-        '/signed-params',
-        {
-            preHandler: [authMiddleware],
-            ...RateLimits.auth,
-        },
-        async (request, reply) => {
-            const { folder } = request.query as { folder?: string };
-            const params = generateSignedUploadParams(folder || 'avatars');
-            return reply.send({ success: true, data: params });
-        }
-    );
+    // Note: Signed upload params removed - not currently used
+    // For direct client uploads to GCS, use generateSignedUploadUrl from storage.ts
 
     /**
      * Upload avatar image (server-side upload)

@@ -4,7 +4,7 @@ import { CreateUserInput, UpdateUserInput, UserProfile } from '../types/index.js
 import { ConflictError, NotFoundError, BadRequestError } from '../middleware/errorHandler.js';
 import { normalizeUsername } from '../utils/helpers.js';
 import { trackEvent, identifyUser } from '../utils/analytics.js';
-import { deleteResources, extractPublicIdFromUrl } from '../config/cloudinary.js';
+import { deleteResources, extractPublicIdFromUrl } from '../config/storage.js';
 import { logger } from '../utils/logger.js';
 import type { Gender } from '@prisma/client';
 
