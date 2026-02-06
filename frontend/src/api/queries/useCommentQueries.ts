@@ -2,7 +2,6 @@ import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-q
 import { queryKeys } from './queryKeys';
 import { getPollComments, createComment, CommentResponse } from '../client';
 import { CommentItem, Poll } from '@/utils/types';
-import { optimizeAvatarUrl } from '@/utils/optimizeImageUrl';
 
 // Transform API response to frontend CommentItem type
 export const transformCommentResponse = (comment: CommentResponse): CommentItem => {
@@ -17,7 +16,7 @@ export const transformCommentResponse = (comment: CommentResponse): CommentItem 
         likeCount: comment.likeCount,
         commentorId: comment.commentor.id,
         commentorUsername: comment.commentor.username,
-        commentorAvatar: comment.commentor.avatarUrl ? { uri: optimizeAvatarUrl(comment.commentor.avatarUrl) } : undefined, // frontend expects ImageSourcePropType (which can be {uri: string})
+        commentorAvatar: comment.commentor.avatarUrl ? { uri: comment.commentor.avatarUrl } : undefined, // frontend expects ImageSourcePropType (which can be {uri: string})
         commentorGender: comment.commentor.gender,
         comment: comment.content,
         isLiked: comment.isLiked,

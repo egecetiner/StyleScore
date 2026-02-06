@@ -6,8 +6,6 @@ import { VideoItemProps } from "@/utils/types";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useIsFocused } from "@react-navigation/native";
 import { Image } from "expo-image";
-import { optimizeVideoUrl } from "@/utils/optimizeVideoUrl";
-import { optimizePollImageUrl } from "@/utils/optimizeImageUrl";
 import { BLURHASH } from "@/utils/constants/basicConstants";
 import { useVideoPlayerRefsOptional } from "@/context/VideoVisibilityContext";
 
@@ -288,8 +286,8 @@ function VideoItemComponent({
   }, [thumbnailOpacity]);
 
   // Memoize expensive computations
-  const optimizedVideoUri = useMemo(() => optimizeVideoUrl(uri), [uri]);
-  const thumbnailUri = useMemo(() => optimizePollImageUrl(thumbnailUrl), [thumbnailUrl]);
+  const optimizedVideoUri = useMemo(() => uri, [uri]);
+  const thumbnailUri = useMemo(() => thumbnailUrl, [thumbnailUrl]);
   const effectiveVideoId = useMemo(() => videoId ?? `video_${itemIndex}`, [videoId, itemIndex]);
 
   // Memoize styles - these should be stable

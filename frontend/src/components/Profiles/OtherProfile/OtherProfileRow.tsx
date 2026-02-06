@@ -7,7 +7,6 @@ import { routerPathnames } from "@/utils/constants/routes";
 import BlankProfile from "@/assets/images/blank-profile.webp";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { BottomSheetType } from "@/utils/types";
-import { optimizeAvatarUrl } from "@/utils/optimizeImageUrl";
 import ProfileStats from "../ProfileStats";
 import ProfileActionButton from "../ProfileActionButton";
 import { useTranslation } from "react-i18next";
@@ -94,7 +93,7 @@ export default function OtherProfileRow({ openSheet, userId, user, isBlocked }: 
   return (
     <View style={styles.profileRow}>
       <Image
-        source={user?.avatarUrl ? { uri: optimizeAvatarUrl(user.avatarUrl) } : BlankProfile}
+        source={user?.avatarUrl ? { uri: user.avatarUrl } : BlankProfile}
         contentFit="cover"
         style={styles.avatar}
       />

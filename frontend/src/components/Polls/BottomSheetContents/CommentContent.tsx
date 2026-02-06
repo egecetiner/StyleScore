@@ -31,7 +31,6 @@ import { ActivityIndicator, FlatList } from "react-native";
 import { useAuthContext } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { useQueryClient } from "@tanstack/react-query";
-import { optimizeAvatarUrl } from "@/utils/optimizeImageUrl";
 
 const CommentContent = ({
   bottomSheetPollItem,
@@ -337,7 +336,7 @@ const CommentContent = ({
             {/* User Avatar */}
             <View style={styles.inputAvatar}>
               <Image
-                source={userData?.avatarUrl ? { uri: optimizeAvatarUrl(userData.avatarUrl) } : require("@/assets/images/blank-profile.webp")}
+                source={userData?.avatarUrl ? { uri: userData.avatarUrl } : require("@/assets/images/blank-profile.webp")}
                 style={{ width: "100%", height: "100%", borderRadius: 16 }}
               />
             </View>

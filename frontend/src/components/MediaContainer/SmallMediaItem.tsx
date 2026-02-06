@@ -6,7 +6,6 @@ import { MediaItemProps } from "@/utils/types";
 import { Image } from "expo-image";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useTranslation } from "react-i18next";
-import { optimizePollImageUrl } from "@/utils/optimizeImageUrl";
 import { BLURHASH } from "@/utils/constants/basicConstants";
 
 function SmallMediaItem({ media, size, width, height }: MediaItemProps) {
@@ -72,7 +71,7 @@ function SmallMediaItem({ media, size, width, height }: MediaItemProps) {
     const isRemote = typeof media.uri === 'string' && media.uri.startsWith('http');
 
     if (isRemote) {
-      const thumbnailUri = optimizePollImageUrl(media.thumbnailUrl);
+      const thumbnailUri = media.thumbnailUrl;
       return (
         <View style={[localStyles.smallLoadingWrapper, { width: itemWidth, height: itemHeight }]}>
           {isLoading && (
@@ -107,7 +106,7 @@ function SmallMediaItem({ media, size, width, height }: MediaItemProps) {
       <Image
         contentFit="cover"
         style={[styles.smallImage, { width: itemWidth, height: itemHeight }]}
-        source={typeof media.uri === "number" ? media.uri : { uri: optimizePollImageUrl(media.uri) }}
+        source={typeof media.uri === "number" ? media.uri : { uri: media.uri }}
         placeholder={{ blurhash: BLURHASH }}
         cachePolicy="disk"
         recyclingKey={media.uri}

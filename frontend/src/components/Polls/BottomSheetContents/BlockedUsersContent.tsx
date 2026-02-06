@@ -9,7 +9,6 @@ import BlankProfile from "@/assets/images/blank-profile.webp";
 import { truncateName } from "@/utils/scripts/basicScripts";
 import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
-import { optimizeAvatarUrl } from "@/utils/optimizeImageUrl";
 
 interface BlockedUser {
     id: string;
@@ -64,9 +63,8 @@ export default function BlockedUsersContent({ handleDismiss }: Props) {
         const isUnblocked = toggledUsers.has(item.id);
         const isPending = unblockMutation.isPending || blockMutation.isPending;
 
-        const optimizedAvatarUrl = optimizeAvatarUrl(item.avatarUrl);
-        const avatarSource = optimizedAvatarUrl
-            ? { uri: optimizedAvatarUrl }
+        const avatarSource = item.avatarUrl
+            ? { uri: item.avatarUrl }
             : BlankProfile;
 
         return (

@@ -7,7 +7,6 @@ import { MediaItemProps } from "@/utils/types";
 import { Image } from "expo-image";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useTranslation } from "react-i18next";
-import { optimizePollImageUrl } from "@/utils/optimizeImageUrl";
 import { BLURHASH } from "@/utils/constants/basicConstants";
 
 function MediaItem({
@@ -72,7 +71,7 @@ function MediaItem({
       <Image
         contentFit="cover"
         style={styles.image}
-        source={typeof media.uri === "number" ? media.uri : { uri: optimizePollImageUrl(media.uri) }}
+        source={typeof media.uri === "number" ? media.uri : { uri: media.uri }}
         placeholder={{ blurhash: BLURHASH }}
         cachePolicy="disk"
         recyclingKey={media.uri}
