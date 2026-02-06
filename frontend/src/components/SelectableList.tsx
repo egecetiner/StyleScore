@@ -14,7 +14,9 @@ export const SelectableList = memo(<T,>({
   hasPollIcons,
   hasGenderIcons,
   containerStyle,
-}: SelectableListProps<T>) => {
+  iconFixedLeft,
+  activeOpacity = 1,
+}: SelectableListProps<T> & { iconFixedLeft?: boolean; activeOpacity?: number }) => {
   const borderColor = useThemeColor("borderColor");
   const textColor = useThemeColor("text");
 
@@ -32,7 +34,7 @@ export const SelectableList = memo(<T,>({
       const GenericIconComponent = item?.icon;
       return (
         <TouchableOpacity
-          activeOpacity={1}
+          activeOpacity={activeOpacity}
           onPress={() =>
             toggleSelection ? toggleSelection(item) : item.onPress(item)
           }
@@ -46,19 +48,19 @@ export const SelectableList = memo(<T,>({
             containerStyle,
           ]}
         >
-          <View style={styles.row}>
+          <View style={[styles.row, iconFixedLeft && styles.rowCentered]}>
             {hasPollIcons && (
-              <View style={styles.iconContainer}>
+              <View style={[styles.iconContainer, iconFixedLeft && styles.iconFixedLeft]}>
                 <PollIcon pollType={item as PollType} size={20} />
               </View>
             )}
             {hasGenderIcons && (
-              <View style={styles.iconContainer}>
+              <View style={[styles.iconContainer, iconFixedLeft && styles.iconFixedLeft]}>
                 {IconComponent && <IconComponent width={20} height={20} />}
               </View>
             )}
             {item?.icon && (
-              <View style={styles.iconContainer}>
+              <View style={[styles.iconContainer, iconFixedLeft && styles.iconFixedLeft]}>
                 <GenericIconComponent width={20} height={20} color={item?.iconColor} />
               </View>
             )}
@@ -71,7 +73,7 @@ export const SelectableList = memo(<T,>({
         </TouchableOpacity>
       );
     },
-    [selectedItems, items, toggleSelection, borderColor, textColor, label, hasPollIcons, hasGenderIcons, containerStyle]
+    [selectedItems, items, toggleSelection, borderColor, textColor, label, hasPollIcons, hasGenderIcons, containerStyle, iconFixedLeft]
   );
 
   return <>{items.map(renderItem)}</>;
@@ -94,6 +96,14 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: "row",
+    flex: 1,
+  },
+  rowCentered: {
+    justifyContent: "center",
+  },
+  iconFixedLeft: {
+    position: "absolute",
+    left: 0,
   },
   text: {
     fontSize: 16,

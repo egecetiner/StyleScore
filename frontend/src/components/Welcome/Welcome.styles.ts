@@ -48,7 +48,7 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    marginTop: 16,
+    marginTop: 8,
     marginBottom: 4,
   },
   separator: {
