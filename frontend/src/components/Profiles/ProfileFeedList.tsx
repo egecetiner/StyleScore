@@ -35,6 +35,9 @@ interface ProfileFeedListProps {
     isOtherProfile?: boolean;
     allowProfileNavigation?: boolean;
     headerTitle?: string;
+    onLoadMore?: () => void;
+    hasMore?: boolean;
+    isLoadingMore?: boolean;
 }
 
 function ProfileFeedListInner({
@@ -44,6 +47,9 @@ function ProfileFeedListInner({
     isOtherProfile,
     allowProfileNavigation,
     headerTitle,
+    onLoadMore,
+    hasMore,
+    isLoadingMore,
 }: ProfileFeedListProps) {
     const backgroundColor = useThemeColor("background");
     const borderColor = useThemeColor("borderColor");
@@ -253,6 +259,15 @@ function ProfileFeedListInner({
         [openBottomSheet, colors, allowProfileNavigation, isOtherProfile]
     );
 
+    const renderFooter = useCallback(() => {
+        if (!isLoadingMore) return null;
+        return (
+            <View style={{ padding: 20, alignItems: 'center' }}>
+                <ActivityIndicator size="small" color={text} />
+            </View>
+        );
+    }, [isLoadingMore, text]);
+
     return (
         <View style={[styles.container, { backgroundColor }]}>
             <DetailsHeader title={headerTitle || userData?.username || ""} onBackPress={onBack} />
@@ -293,6 +308,13 @@ function ProfileFeedListInner({
                         }
                         onViewableItemsChanged={onViewableItemsChanged}
                         viewabilityConfig={viewabilityConfig}
+                        onEndReached={() => {
+                            if (hasMore && !isLoadingMore) {
+                                onLoadMore?.();
+                            }
+                        }}
+                        onEndReachedThreshold={0.5}
+                        ListFooterComponent={renderFooter}
                     />
                 </View>
             </View>

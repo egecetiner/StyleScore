@@ -61,6 +61,18 @@ export default function ProfileComponent() {
   const [outfitPolls, setOutfitPolls] = useState<Poll[]>([]);
   const [votedPolls, setVotedPolls] = useState<Poll[]>([]);
 
+  // Pagination state
+  const [outfitPagination, setOutfitPagination] = useState({
+    loadMore: () => { },
+    hasMore: false,
+    isLoading: false
+  });
+  const [votedPagination, setVotedPagination] = useState({
+    loadMore: () => { },
+    hasMore: false,
+    isLoading: false
+  });
+
   // Reset tab to outfits (index 0) when entering profile screen
   // Increment tabKey to force TabView remount without animation
   useFocusEffect(
@@ -77,8 +89,16 @@ export default function ProfileComponent() {
     setOutfitPolls(polls);
   }, []);
 
+  const handleOutfitPaginationInfo = useCallback((info: { loadMore: () => void; hasMore: boolean; isLoading: boolean }) => {
+    setOutfitPagination(info);
+  }, []);
+
   const handleVotedPollsLoaded = useCallback((polls: Poll[]) => {
     setVotedPolls(polls);
+  }, []);
+
+  const handleVotedPaginationInfo = useCallback((info: { loadMore: () => void; hasMore: boolean; isLoading: boolean }) => {
+    setVotedPagination(info);
   }, []);
 
   const handleGridItemPress = useCallback((item: Poll, itemIndex: number) => {
@@ -119,15 +139,15 @@ export default function ProfileComponent() {
   const renderScene = useCallback(({ route }: any) => {
     switch (route.key) {
       case "outfits":
-        return <GridPoll onItemPress={handleGridItemPress} onPollsLoaded={handleOutfitPollsLoaded} />;
+        return <GridPoll onItemPress={handleGridItemPress} onPollsLoaded={handleOutfitPollsLoaded} onPaginationInfo={handleOutfitPaginationInfo} />;
       case "badges":
         return <BadgesList badges={mappedBadges} />;
       case "votes":
-        return <VotedPollsGrid onItemPress={handleGridItemPress} onPollsLoaded={handleVotedPollsLoaded} isActive={index === 2} />;
+        return <VotedPollsGrid onItemPress={handleGridItemPress} onPollsLoaded={handleVotedPollsLoaded} isActive={index === 2} onPaginationInfo={handleVotedPaginationInfo} />;
       default:
         return null;
     }
-  }, [handleGridItemPress, handleOutfitPollsLoaded, handleVotedPollsLoaded, mappedBadges, index]);
+  }, [handleGridItemPress, handleOutfitPollsLoaded, handleVotedPollsLoaded, mappedBadges, index, handleOutfitPaginationInfo, handleVotedPaginationInfo]);
 
   const handleIndexChange = useCallback((index: number) => {
     setIndex(index);
@@ -143,6 +163,11 @@ export default function ProfileComponent() {
     if (index === 2) return votedPolls;
     return outfitPolls;
   }, [index, votedPolls, outfitPolls]);
+
+  const activePagination = useMemo(() => {
+    if (index === 2) return votedPagination;
+    return outfitPagination;
+  }, [index, votedPagination, outfitPagination]);
 
   return (
     <View style={[styles.container, { backgroundColor: background }]}>
@@ -190,6 +215,9 @@ export default function ProfileComponent() {
             onBack={handleBackToGrid}
             allowProfileNavigation={index === 2}
             headerTitle={index === 2 ? t("votedPolls") : t("myPolls")}
+            onLoadMore={activePagination.loadMore}
+            hasMore={activePagination.hasMore}
+            isLoadingMore={activePagination.isLoading}
           />
         </View>
       )}

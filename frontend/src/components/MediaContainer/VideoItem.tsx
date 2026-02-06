@@ -61,22 +61,52 @@ const ActiveVideoPlayer = memo(
       }
     });
 
-    // Listen for video ready status to trigger thumbnail fade-out
+    // Reset refs when videoId changes (FlashList recycles components)
     useEffect(() => {
-      if (!player || hasNotifiedReady.current) return;
+      hasNotifiedReady.current = false;
+      isRegistered.current = false;
+      isPlayerReleased.current = false; // Critical: must reset or registerPlayer won't be called
+    }, [videoId]);
+
+    // Store current values in refs to avoid stale closures in listener
+    const isPlayingRef = useRef(isPlaying);
+    const isFocusedRef = useRef(isFocused);
+    useEffect(() => {
+      isPlayingRef.current = isPlaying;
+      isFocusedRef.current = isFocused;
+    }, [isPlaying, isFocused]);
+
+    // Listen for video status changes - OPTIMIZED for performance
+    // Remove listener immediately after video becomes ready to avoid FPS drop during playback
+    useEffect(() => {
+      if (!player) return;
+
+      // If already ready, don't add listener
+      if (hasNotifiedReady.current) {
+        onVideoReady?.();
+        return;
+      }
 
       const subscription = player.addListener('statusChange', (status) => {
-        // Video is ready when status is 'readyToPlay' and we have content
-        if (status.status === 'readyToPlay' && !hasNotifiedReady.current) {
+        // Handle error - video might not be ready on CDN yet, retry
+        if (status.status === 'error' && isPlayingRef.current && isFocusedRef.current) {
+          hasNotifiedReady.current = false;
+          player.replaceAsync(uri);
+          return;
+        }
+
+        // ONE-TIME CHECK: Video is ready - trigger thumbnail fade-out and REMOVE LISTENER
+        if (status.status === 'readyToPlay') {
           hasNotifiedReady.current = true;
           onVideoReady?.();
+          subscription.remove(); // Stop listening to save resources
         }
       });
 
       return () => {
-        subscription?.remove();
+        subscription.remove();
       };
-    }, [player, onVideoReady]);
+    }, [player, videoId, uri, onVideoReady]);
 
     // Subscribe to re-registration requests (when player evicted but became current again)
     useEffect(() => {
@@ -104,18 +134,10 @@ const ActiveVideoPlayer = memo(
       if (!playerRefs || isPlayerReleased.current) return;
 
       // Register player (FIFO eviction handles limit)
+      // NOTE: Don't call play() here - video might not be ready yet
+      // The readyToPlay listener will handle playing when video is ready
       playerRefs.registerPlayer(videoId, player);
       isRegistered.current = true;
-
-      // Play/Pause based on current state
-      const currentPlayingId = playerRefs.getCurrentPlayingId();
-      const isCurrentVideo = currentPlayingId === videoId;
-
-      if (isCurrentVideo && isFocused && isPlaying) {
-        try { player.play(); } catch (e) { }
-      } else {
-        try { player.pause(); } catch (e) { }
-      }
     }, [playerRefs, videoId, player, isFocused, bypassRegistry, isPlaying, reRegisterTrigger]);
 
     // Cleanup player on unmount
@@ -202,10 +224,12 @@ function VideoItemComponent({
   useEffect(() => {
     if (prevVideoIdRef.current !== currentVideoId) {
       prevVideoIdRef.current = currentVideoId;
-      wasMountedRef.current = false;
       isVideoReadyRef.current = false;
       thumbnailOpacity.value = 1; // Reset thumbnail visibility
-      setShouldMount(isCarouselActive && baseMountCondition);
+
+      const newShouldMount = isCarouselActive && baseMountCondition;
+      wasMountedRef.current = newShouldMount; // Keep in sync with shouldMount
+      setShouldMount(newShouldMount);
     }
   }, [currentVideoId, isCarouselActive, baseMountCondition, thumbnailOpacity]);
 
@@ -241,7 +265,7 @@ function VideoItemComponent({
       setShouldMount(true);
       wasMountedRef.current = true;
     }
-  }, [baseMountCondition, shouldMount, isCarouselActive]);
+  }, [baseMountCondition, shouldMount, isCarouselActive, currentVideoId]);
 
   // Callback when video is ready - fade out thumbnail smoothly
   const handleVideoReady = useCallback(() => {

@@ -78,22 +78,19 @@ export const VideoPlayerRefsProvider = ({ children }: { children: React.ReactNod
             }
             playersRef.current.delete(evictedId);
             playerOrderRef.current.shift(); // Remove first element
-            console.log(`[VideoRegistry] MEMORY CACHE STATUS: ${playersRef.current.size} videos cached. Evicted: ${evictedId}`);
         }
 
         // Register new player
         playersRef.current.set(id, player);
         playerOrderRef.current.push(id);
-        console.log(`[VideoRegistry] MEMORY CACHE STATUS: ${playersRef.current.size} videos cached. Added: ${id}`);
 
         // Check if this player is pending to play (was evicted but became current again)
         if (pendingPlayRef.current === id && !isPausedRef.current) {
-            console.log(`[VideoRegistry] Playing pending video: ${id}`);
             pendingPlayRef.current = null;
             try {
                 player.play();
             } catch (e) {
-                // Player error
+                // Player error - VideoItem's retry mechanism will handle this
             }
             return;
         }
@@ -103,7 +100,7 @@ export const VideoPlayerRefsProvider = ({ children }: { children: React.ReactNod
             try {
                 player.play();
             } catch (e) {
-                // Player error
+                // Player error - VideoItem's retry mechanism will handle this
             }
         }
     }, []);
@@ -111,7 +108,6 @@ export const VideoPlayerRefsProvider = ({ children }: { children: React.ReactNod
     const unregisterPlayer = useCallback((id: string | number) => {
         playersRef.current.delete(id);
         playerOrderRef.current = playerOrderRef.current.filter(i => i !== id);
-        console.log(`[VideoRegistry] MEMORY CACHE STATUS: ${playersRef.current.size} videos cached. Removed: ${id}`);
     }, []);
 
     // Direct play - NO setState, NO re-render
@@ -159,13 +155,11 @@ export const VideoPlayerRefsProvider = ({ children }: { children: React.ReactNod
     const setCurrentPlaying = useCallback((newId: string | number | null) => {
         const previousId = currentPlayingIdRef.current;
 
-
         // Clear the global pause flag when explicitly setting a video to play
         isPausedRef.current = false;
 
         // Skip if same video
         if (previousId === newId) {
-
             return;
         }
 
@@ -196,7 +190,6 @@ export const VideoPlayerRefsProvider = ({ children }: { children: React.ReactNod
                 pendingPlayRef.current = null; // Clear any pending
             } else {
                 // Player not in registry (was evicted) - mark as pending and notify subscriber
-                console.log(`[VideoRegistry] Player not found, marking as pending: ${newId}`);
                 pendingPlayRef.current = newId;
 
                 // Notify the component to re-register its player

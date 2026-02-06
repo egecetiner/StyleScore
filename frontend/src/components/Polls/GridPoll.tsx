@@ -31,6 +31,7 @@ interface GridPollProps {
     onPollsLoaded?: (polls: Poll[]) => void;
     refreshTrigger?: number; // Increment to trigger refresh
     userId?: string;
+    onPaginationInfo?: (info: { loadMore: () => void; hasMore: boolean; isLoading: boolean }) => void;
 }
 
 const emptyStyles = StyleSheet.create({
@@ -42,7 +43,7 @@ const emptyStyles = StyleSheet.create({
     },
 });
 
-export default function GridPoll({ onItemPress, onPollsLoaded, refreshTrigger, userId }: GridPollProps) {
+export default function GridPoll({ onItemPress, onPollsLoaded, refreshTrigger, userId, onPaginationInfo }: GridPollProps) {
     const backgroundColor = useThemeColor("progressBarBackground");
     const borderColor = useThemeColor("borderColor");
     const textColor = useThemeColor("text");
@@ -88,6 +89,15 @@ export default function GridPoll({ onItemPress, onPollsLoaded, refreshTrigger, u
             fetchNextPage();
         }
     }, [hasNextPage, isLoading, isFetchingNextPage, fetchNextPage]);
+
+    // Notify parent about pagination state
+    useEffect(() => {
+        onPaginationInfo?.({
+            loadMore,
+            hasMore: !!hasNextPage,
+            isLoading: isFetchingNextPage
+        });
+    }, [loadMore, hasNextPage, isFetchingNextPage, onPaginationInfo]);
 
     const renderGridItem = useCallback(({ item, index }: { item: Poll; index: number }) => {
         return (

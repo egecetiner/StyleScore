@@ -31,6 +31,7 @@ interface VotedPollsGridProps {
     onPollsLoaded?: (polls: Poll[]) => void;
     userId?: string;
     isActive?: boolean; // When true, triggers refetch
+    onPaginationInfo?: (info: { loadMore: () => void; hasMore: boolean; isLoading: boolean }) => void;
 }
 
 const emptyStyles = StyleSheet.create({
@@ -42,7 +43,7 @@ const emptyStyles = StyleSheet.create({
     },
 });
 
-export default function VotedPollsGrid({ onItemPress, onPollsLoaded, userId, isActive = false }: VotedPollsGridProps) {
+export default function VotedPollsGrid({ onItemPress, onPollsLoaded, userId, isActive = false, onPaginationInfo }: VotedPollsGridProps) {
     const backgroundColor = useThemeColor("progressBarBackground");
     const borderColor = useThemeColor("borderColor");
     const textColor = useThemeColor("text");
@@ -89,6 +90,15 @@ export default function VotedPollsGrid({ onItemPress, onPollsLoaded, userId, isA
             fetchNextPage();
         }
     }, [hasNextPage, isLoading, isFetchingNextPage, fetchNextPage]);
+
+    // Notify parent about pagination state
+    useEffect(() => {
+        onPaginationInfo?.({
+            loadMore,
+            hasMore: !!hasNextPage,
+            isLoading: isFetchingNextPage
+        });
+    }, [loadMore, hasNextPage, isFetchingNextPage, onPaginationInfo]);
 
     const renderGridItem = useCallback(({ item, index }: { item: Poll; index: number }) => {
         return (
