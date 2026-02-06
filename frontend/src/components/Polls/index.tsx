@@ -398,7 +398,6 @@ function PollsComponentInner() {
           contentContainerStyle={styles.listStyle}
           // @ts-ignore - FlashList specific prop
           estimatedItemSize={ESTIMATED_ITEM_HEIGHT}
-          drawDistance={300}
           estimatedListSize={{
             height: SCREEN_HEIGHT,
             width: SCREEN_WIDTH
@@ -406,7 +405,7 @@ function PollsComponentInner() {
           removeClippedSubviews={Platform.OS === 'ios'}
           maxToRenderPerBatch={1}
           windowSize={2}
-          initialNumToRender={2}
+          initialNumToRender={1}
           onEndReached={onEndReached}
           onEndReachedThreshold={0.3}
           ListEmptyComponent={

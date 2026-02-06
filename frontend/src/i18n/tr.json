@@ -30,6 +30,7 @@
   "photoSizeLimitError": "Fotoğraf dosyasının boyutu 10 MB'ı geçemez.",
   "galleryAccessError": "Galerinizin erişimine izin vermedin!",
   "mediaExistError": "Medya zaten mevcut.",
+  "uploadTimeoutError": "İstek zaman aşımına uğradı. Lütfen tekrar deneyin.",
   "myPolls": "Anketlerim",
   "changeLanguage": "Dili Değiştir",
   "termsPolicy": "Şartlar ve Politikalar",

@@ -42,6 +42,7 @@ export async function createPoll(
                         type: m.type,
                         order: m.order ?? index,
                         userId: m.userId,
+                        thumbnailUrl: m.thumbnail,
                     })),
                 },
             },
@@ -255,6 +256,7 @@ async function joinCompetition(
                 order: newMediaOrder,
                 userId: userId,
                 goProfileAllowed: input.media[0].goProfileAllowed ?? input.goProfileAllowed ?? true,
+                thumbnailUrl: input.media[0].thumbnail,
             },
         });
 
@@ -264,6 +266,7 @@ async function joinCompetition(
                 pollId: competitionId,
                 userId: userId,
                 mediaUrl: input.media[0].url,
+                thumbnailUrl: input.media[0].thumbnail,
             },
         });
 
@@ -336,6 +339,7 @@ async function createNewCompetition(
                         order: 0,
                         userId: creatorId,
                         goProfileAllowed: input.media[0].goProfileAllowed ?? input.goProfileAllowed ?? true,
+                        thumbnailUrl: input.media[0].thumbnail,
                     }],
                 },
             },
@@ -353,6 +357,7 @@ async function createNewCompetition(
                 pollId: newPoll.id,
                 userId: creatorId,
                 mediaUrl: input.media[0].url,
+                thumbnailUrl: input.media[0].thumbnail,
             },
         });
 

@@ -257,9 +257,9 @@ function MediaContainer({
           removeClippedSubviews={false}
           style={{ width }}
           decelerationRate="fast"
-          initialNumToRender={1}
-          maxToRenderPerBatch={1}
-          windowSize={5}
+          initialNumToRender={4} // İlk seferde hepsi render olur
+          maxToRenderPerBatch={4} // Kaydırma anında hepsini tek seferde işler
+          windowSize={2}
         />
       )}
     </View>

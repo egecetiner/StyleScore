@@ -100,6 +100,7 @@ export interface MediaItemType {
   hasLeft?: boolean; // Indicates if contestant has left the competition
   isWaiting?: boolean; // Indicates if the slot is waiting for a participant
   goProfileAllowed?: boolean; // For competition: participant's profile visibility setting
+  thumbnailUrl?: string; // Video thumbnail URL
 }
 
 // Poll Types
@@ -184,6 +185,7 @@ export interface MediaItemProps {
 
 export interface VideoItemProps extends Omit<MediaItemProps, "media"> {
   uri: string;
+  thumbnailUrl?: string;
   isSmall?: boolean;
   smallStyle?: StyleProp<ViewStyle>
 }

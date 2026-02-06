@@ -55,26 +55,3 @@ export function optimizeVideoUrl(url: string | number): string | number {
     );
 }
 
-/**
- * Extract thumbnail URL from video URL
- * Replaces video extension with .jpg and adds image transformations
- */
-export function getVideoThumbnailUrl(url: string | number): string | number {
-    if (typeof url !== 'string') {
-        return url;
-    }
-
-    // Replace video extension with .jpg
-    const thumbnailUrl = url.replace(/\.(mp4|mov|avi|mkv)$/i, '.jpg');
-
-    // Only optimize Cloudinary URLs
-    if (!thumbnailUrl.includes('res.cloudinary.com')) {
-        return thumbnailUrl;
-    }
-
-    // For images, change video/upload to image/upload and add optimizations
-    const optimizedThumbnail = thumbnailUrl
-        .replace('/video/upload/', '/video/upload/q_auto,f_auto,w_1080,ar_4:5,c_fill/');
-
-    return optimizedThumbnail;
-}

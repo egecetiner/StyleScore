@@ -6,7 +6,7 @@ import { routerPathnames } from '@/utils/constants/routes';
 import { useTranslation } from 'react-i18next';
 import { useBestStylesPreview } from '@/api/queries';
 import { useThemeColor } from '@/hooks/useThemeColor';
-import { getVideoThumbnailUrl } from '@/utils/optimizeVideoUrl';
+import { optimizePollImageUrl } from '@/utils/optimizeImageUrl';
 
 const BestStyles = () => {
   const { t } = useTranslation();
@@ -37,13 +37,13 @@ const BestStyles = () => {
             const firstMedia = style.media[0];
             const isVideo = firstMedia?.type?.toLowerCase().includes('video');
             const imageUrl = isVideo
-              ? getVideoThumbnailUrl(firstMedia.url)
+              ? optimizePollImageUrl(firstMedia.thumbnailUrl)
               : firstMedia?.url;
 
             return (
               <FavoriteStyleBox
                 key={style.id}
-                image={imageUrl}
+                image={imageUrl as string}
                 score={style.ratingAverage.toFixed(1)}
               />
             );

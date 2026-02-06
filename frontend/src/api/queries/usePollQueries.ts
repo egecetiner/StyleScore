@@ -23,6 +23,7 @@ export const transformPollResponse = (poll: PollResponse): Poll => {
         userId: m.userId || undefined,
         goProfileAllowed: m.goProfileAllowed ?? true,
         hasLeft: m.hasLeft ?? false,
+        thumbnailUrl: m.thumbnailUrl,
     }));
 
     // Preserve hasVoted and votedChoice if present in response

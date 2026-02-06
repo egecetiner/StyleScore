@@ -68,7 +68,6 @@ export default function GridPoll({ onItemPress, onPollsLoaded, refreshTrigger, u
 
     // Transform data to Poll array
     const fetchedPollData = useMemo(() => getAllPollsFromInfiniteData(data), [data]);
-
     // Notify parent when polls data changes (including vote updates)
     // Use `data` as dependency since it has a stable reference from React Query
     useEffect(() => {

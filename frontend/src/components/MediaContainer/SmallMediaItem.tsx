@@ -6,7 +6,6 @@ import { MediaItemProps } from "@/utils/types";
 import { Image } from "expo-image";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useTranslation } from "react-i18next";
-import { getVideoThumbnailUrl } from "@/utils/optimizeVideoUrl";
 import { optimizePollImageUrl } from "@/utils/optimizeImageUrl";
 import { BLURHASH } from "@/utils/constants/basicConstants";
 
@@ -68,12 +67,12 @@ function SmallMediaItem({ media, size, width, height }: MediaItemProps) {
   // For videos:
   // 1. If it's a remote URL (Cloudinary), show thumbnail to save bandwidth
   // 2. If it's a local file (preview during creation), play the video
-  if (media.type === "video") {
+  if (media.type?.toLowerCase() === "video") {
     // Check if it's a remote URL
     const isRemote = typeof media.uri === 'string' && media.uri.startsWith('http');
 
     if (isRemote) {
-      const thumbnailUri = getVideoThumbnailUrl(media.uri);
+      const thumbnailUri = optimizePollImageUrl(media.thumbnailUrl);
       return (
         <View style={[localStyles.smallLoadingWrapper, { width: itemWidth, height: itemHeight }]}>
           {isLoading && (

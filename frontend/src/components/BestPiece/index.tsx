@@ -298,7 +298,6 @@ const BestPiece = memo(
             // If already voted (409 Conflict), this is fine - the vote exists on the backend
             // Keep the optimistic update in place
             if (error?.message?.includes('Already voted')) {
-              console.log('Vote already recorded on backend');
             } else {
               const errorMessage = (error instanceof Error ? error.message : String(error)).toLowerCase();
               console.log('Vote error:', errorMessage);

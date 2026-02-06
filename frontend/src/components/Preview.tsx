@@ -156,6 +156,7 @@ export default function PreviewComponent({ params }: any) {
               order: index,
               userId: mediaItem.userId,
               goProfileAllowed,
+              thumbnail: uploadResult.thumbnailUrl,
             };
           })
         );
@@ -196,6 +197,7 @@ export default function PreviewComponent({ params }: any) {
           'IMAGE_TOO_LARGE': 'photoSizeLimitError',
           'INVALID_FORMAT': 'invalidFormatError',
           'UPLOAD_FAILED': 'uploadFailedError',
+          'TIMEOUT_ERROR': 'uploadTimeoutError',
         };
 
         hideToast();

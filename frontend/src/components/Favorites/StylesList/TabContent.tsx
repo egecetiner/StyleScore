@@ -275,11 +275,10 @@ function TabContentInner({ type, isActive }: { type: "daily" | "weekly" | "month
         disableScrollViewPanResponder={true}
         // @ts-ignore - FlashList specific prop
         estimatedItemSize={ESTIMATED_ITEM_HEIGHT}
-        drawDistance={300}
         removeClippedSubviews={Platform.OS === 'ios'}
         maxToRenderPerBatch={1}
         windowSize={2}
-        initialNumToRender={2}
+        initialNumToRender={1}
         estimatedListSize={{
           height: SCREEN_HEIGHT,
           width: SCREEN_WIDTH

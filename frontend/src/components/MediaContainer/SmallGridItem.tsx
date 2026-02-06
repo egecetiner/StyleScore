@@ -1,6 +1,5 @@
 import { memo, useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
-import VideoItem from "./VideoItem";
 import { PollType, CompetitionPoll } from "@/utils/types";
 import { Image } from "expo-image";
 import EvilIcons from "@expo/vector-icons/EvilIcons";
@@ -49,25 +48,19 @@ function SmallGridItem({ item, size, width, height }: any) {
   if (!media) return null;
 
   const renderContent = () => {
-    if (media.type === "video") {
-      return (
-        <VideoItem
-          uri={media.uri}
-          isSmall={true}
-          smallStyle={containerStyle}
-          size={itemWidth}
-        />
-      );
-    }
-
+    // Use thumbnail for videos, or the uri for images
+    const isVideo = media.type === 'video';
+    const imageUri = isVideo
+      ? (media.thumbnailUrl || media.uri)
+      : media.uri;
     return (
       <Image
         contentFit="cover"
         style={containerStyle}
-        source={typeof media.uri === "number" ? media.uri : { uri: optimizePollImageUrl(media.uri) }}
+        source={{ uri: optimizePollImageUrl(imageUri) }}
         placeholder={{ blurhash: BLURHASH }}
         cachePolicy="disk"
-        recyclingKey={media.uri}
+        recyclingKey={imageUri}
       />
     );
   };

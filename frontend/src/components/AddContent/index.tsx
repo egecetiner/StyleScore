@@ -98,7 +98,6 @@ export default function AddContentComponent() {
     // Set up event listeners for new architecture
     listenersRef.current.onFinishTrimming = VideoTrim.onFinishTrimming(
       ({ outputPath, duration }: { outputPath: string; duration: number }) => {
-        console.log('Video trimmed successfully:', outputPath);
         const newAsset = {
           uri: outputPath,
           type: 'video' as const,
@@ -127,10 +126,6 @@ export default function AddContentComponent() {
         // Otherwise the video file will be deleted before it can be displayed/uploaded
       }
     );
-
-    listenersRef.current.onCancelTrimming = VideoTrim.onCancelTrimming(() => {
-      console.log('Video trim cancelled');
-    });
 
     listenersRef.current.onError = VideoTrim.onError(({ message, errorCode }: { message: string; errorCode: string }) => {
       console.error('Video trim error:', message, errorCode);
@@ -315,6 +310,7 @@ export default function AddContentComponent() {
         'IMAGE_TOO_LARGE': 'photoSizeLimitError',
         'INVALID_FORMAT': 'invalidFormatError',
         'UPLOAD_FAILED': 'uploadFailedError',
+        'TIMEOUT_ERROR': 'uploadTimeoutError',
       };
 
       if (error instanceof UploadError && error.errorCode) {

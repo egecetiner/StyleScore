@@ -36,6 +36,7 @@ export const createMediaSchema = z.object({
     type: z.enum(['IMAGE', 'VIDEO']),
     order: z.number().int().min(0).optional(),
     userId: z.string().optional(),
+    thumbnail: z.string().url().optional(),
 });
 
 export const createPollSchema = z.object({

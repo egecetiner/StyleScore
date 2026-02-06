@@ -22,6 +22,7 @@ function MediaItem({
   const { t } = useTranslation();
   const textColor = useThemeColor("text");
   const competitionLayoutColor = useThemeColor("progressBarBackground");
+  const [isLoading, setIsLoading] = useState(true);
 
   // If slot is waiting for participant
   if (media.isWaiting) {
@@ -45,11 +46,12 @@ function MediaItem({
     );
   }
 
-  if (media.type === "video") {
+  if (media.type?.toLowerCase() === "video") {
     return (
       <VideoItem
         isStop={isStop}
         uri={media.uri}
+        thumbnailUrl={media.thumbnailUrl}
         overlayStyle={overlayStyle}
         selectedStars={selectedStars}
         currentIndex={currentIndex}
@@ -58,7 +60,6 @@ function MediaItem({
       />
     );
   }
-  const [isLoading, setIsLoading] = useState(true);
 
   return (
     <View style={styles.container}>

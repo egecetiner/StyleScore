@@ -282,7 +282,6 @@ const RateIt = memo(
           });
         } catch (error) {
           const errorMessage = (error instanceof Error ? error.message : String(error)).toLowerCase();
-          console.log('Vote error:', errorMessage);
           if (errorMessage.includes('not found') || errorMessage.includes('not active')) {
             showToast(t('pollRemoved'), { variant: 'error' });
             // Remove this poll from feed instead of refreshing entire list

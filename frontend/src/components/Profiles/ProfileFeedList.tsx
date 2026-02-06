@@ -95,8 +95,15 @@ function ProfileFeedListInner({
     // TIKTOK-LEVEL: Direct player control, no state changes
     // Uses getActiveMediaForPoll to get the correct carousel media (not always first)
     const handleVideoChange = useCallback((newIndex: number) => {
-        if (newIndex === currentVisibleIndexRef.current) return;
-        if (newIndex < 0 || newIndex >= dataRef.current.length) return;
+
+        if (newIndex === currentVisibleIndexRef.current) {
+
+            return;
+        }
+        if (newIndex < 0 || newIndex >= dataRef.current.length) {
+
+            return;
+        }
 
         currentVisibleIndexRef.current = newIndex;
 
@@ -106,14 +113,17 @@ function ProfileFeedListInner({
 
         // Get the active media for this poll (respects carousel index)
         const activeMediaId = firstMediaId ? getActiveMediaForPoll(firstMediaId) : firstMediaId;
+
         setCurrentPlaying(activeMediaId);
     }, [setCurrentPlaying, getActiveMediaForPoll]);
 
     // TIKTOK-LEVEL: Direct player control via ViewableItemsChanged
     // Using native viewability guarantees accurate index tracking regardless of item height or offset
     const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: any[] }) => {
+
         if (viewableItems && viewableItems.length > 0) {
             const visibleItem = viewableItems[0];
+
             if (visibleItem && typeof visibleItem.index === 'number') {
                 handleVideoChange(visibleItem.index);
             }
@@ -128,8 +138,10 @@ function ProfileFeedListInner({
     }).current;
 
     const handleOnLoad = useCallback(() => {
+
         if (initialScrollIndex > 0 && !hasScrolledRef.current && data.length > 0) {
             hasScrolledRef.current = true;
+
             flashListRef.current?.scrollToIndex({
                 index: initialScrollIndex,
                 animated: false,
@@ -138,6 +150,7 @@ function ProfileFeedListInner({
             const poll = data[initialScrollIndex];
             const firstMediaId = poll?.medias?.[0]?.id ?? poll?.id ?? null;
             const activeMediaId = firstMediaId ? getActiveMediaForPoll(firstMediaId) : firstMediaId;
+
             setCurrentPlaying(activeMediaId);
 
             setTimeout(() => {
@@ -147,12 +160,14 @@ function ProfileFeedListInner({
             const poll = data[0];
             const firstMediaId = poll?.medias?.[0]?.id ?? poll?.id ?? null;
             const activeMediaId = firstMediaId ? getActiveMediaForPoll(firstMediaId) : firstMediaId;
+
             setCurrentPlaying(activeMediaId);
         }
     }, [initialScrollIndex, data, setCurrentPlaying, getActiveMediaForPoll]);
 
     // Handle focus changes - pause when leaving, play when returning
     useEffect(() => {
+
         if (isFocused) {
             // Screen gained focus - resume current video
             if (dataRef.current.length > 0) {
@@ -161,11 +176,13 @@ function ProfileFeedListInner({
                 if (poll) {
                     const firstMediaId = poll.medias?.[0]?.id ?? poll.id;
                     const activeMediaId = getActiveMediaForPoll(firstMediaId);
+
                     setCurrentPlaying(activeMediaId);
                 }
             }
         } else {
             // Screen lost focus - pause all videos and clear image cache
+
             pauseAll();
             Image.clearMemoryCache();
         }
@@ -257,11 +274,10 @@ function ProfileFeedListInner({
                         scrollEventThrottle={16}
                         // @ts-ignore - FlashList specific prop
                         estimatedItemSize={ESTIMATED_ITEM_HEIGHT}
-                        drawDistance={600}
                         removeClippedSubviews={Platform.OS === 'ios'}
                         maxToRenderPerBatch={1}
-                        windowSize={3}
-                        initialNumToRender={2}
+                        windowSize={2}
+                        initialNumToRender={1}
                         estimatedListSize={{
                             height: SCREEN_HEIGHT,
                             width: SCREEN_WIDTH

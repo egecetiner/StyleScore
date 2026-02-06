@@ -6,7 +6,8 @@ import { VideoItemProps } from "@/utils/types";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useIsFocused } from "@react-navigation/native";
 import { Image } from "expo-image";
-import { optimizeVideoUrl, getVideoThumbnailUrl } from "@/utils/optimizeVideoUrl";
+import { optimizeVideoUrl } from "@/utils/optimizeVideoUrl";
+import { optimizePollImageUrl } from "@/utils/optimizeImageUrl";
 import { BLURHASH } from "@/utils/constants/basicConstants";
 import { useVideoPlayerRefsOptional } from "@/context/VideoVisibilityContext";
 
@@ -39,6 +40,8 @@ const ActiveVideoPlayer = memo(
     const isPlayerReleased = useRef(false);
     const playerRefs = useVideoPlayerRefsOptional();
     const isRegistered = useRef(false);
+    // Trigger to force effect re-run when re-registration is needed
+    const [reRegisterTrigger, setReRegisterTrigger] = useState(0);
 
     const player = useVideoPlayer(uri, (player) => {
       try {
@@ -55,70 +58,45 @@ const ActiveVideoPlayer = memo(
       }
     });
 
+    // Subscribe to re-registration requests (when player evicted but became current again)
+    useEffect(() => {
+      if (bypassRegistry || !playerRefs) return;
+
+      return playerRefs.subscribeToReRegister(videoId, () => {
+        // Force effect to re-run by updating trigger
+        setReRegisterTrigger(prev => prev + 1);
+      });
+    }, [bypassRegistry, playerRefs, videoId]);
+
     // Register player with refs - re-register if was evicted
     // Skip registration for bypassed videos (local previews)
     useEffect(() => {
       if (bypassRegistry) {
         // Bypassed videos handle their own playback
         if (isPlaying && isFocused && !isPlayerReleased.current) {
-          try {
-            player.play();
-          } catch (e) { }
-        } else if (!isPlaying || !isFocused) {
-          try {
-            player.pause();
-          } catch (e) { }
+          try { player.play(); } catch (e) { }
+        } else {
+          try { player.pause(); } catch (e) { }
         }
         return;
       }
 
-      if (!playerRefs || isPlayerReleased.current || !isFocused) {
-        if (!isFocused && player) {
-          try {
-            player.pause();
-          } catch (e) { }
-        }
-        return;
-      }
+      if (!playerRefs || isPlayerReleased.current) return;
 
-      // Always try to register - registerPlayer handles duplicates
+      // Register player (FIFO eviction handles limit)
       playerRefs.registerPlayer(videoId, player);
       isRegistered.current = true;
 
-      if (isPlaying && playerRefs.getCurrentPlayingId() === videoId) {
-        try {
-          player.play();
-        } catch (e) { }
-      }
+      // Play/Pause based on current state
+      const currentPlayingId = playerRefs.getCurrentPlayingId();
+      const isCurrentVideo = currentPlayingId === videoId;
 
-      return () => {
-        if (isRegistered.current) {
-          playerRefs.unregisterPlayer(videoId);
-          isRegistered.current = false;
-        }
-      };
-    }, [playerRefs, videoId, player, isFocused, bypassRegistry, isPlaying]);
-
-    // Handle Play/Pause - also re-register if player was evicted
-    // Skip for bypassed videos - they handle playback in the effect above
-    useEffect(() => {
-      if (bypassRegistry) return;
-      if (isPlayerReleased.current || !player || !playerRefs) return;
-
-      const isCurrentVideo = playerRefs.getCurrentPlayingId() === videoId;
-
-      if (isPlaying && isFocused && isCurrentVideo) {
-        // Re-register in case player was evicted while offscreen
-        playerRefs.registerPlayer(videoId, player);
-        try {
-          player.play();
-        } catch (e) { }
+      if (isCurrentVideo && isFocused && isPlaying) {
+        try { player.play(); } catch (e) { }
       } else {
-        try {
-          player.pause();
-        } catch (e) { }
+        try { player.pause(); } catch (e) { }
       }
-    }, [isPlaying, isFocused, player, playerRefs, videoId, bypassRegistry]);
+    }, [playerRefs, videoId, player, isFocused, bypassRegistry, isPlaying, reRegisterTrigger]);
 
     // Cleanup player on unmount
     // Note: expo-video often cleans up the native object before this runs,
@@ -128,7 +106,8 @@ const ActiveVideoPlayer = memo(
         if (isPlayerReleased.current) return;
         try {
           player.pause();
-          player.replace(null);
+          // Use async version to prevent UI freeze on iOS
+          player.replaceAsync(null);
           player.release();
         } catch {
           // Native object already cleaned up by expo-video - this is expected
@@ -173,6 +152,7 @@ function VideoItemComponent({
   isStop,
   smallStyle,
   videoId,
+  thumbnailUrl,
 }: VideoItemProps & { videoId?: string | number }) {
   // Local videos (file://, content://, or expo-cache) bypass registry to avoid MAX_PLAYERS limit
   // These are temporary preview videos in AddContent and Preview pages
@@ -180,8 +160,28 @@ function VideoItemComponent({
   const bypassRegistry = isLocalVideo;
   const isFocused = useIsFocused();
   const [isAppActive, setIsAppActive] = useState(true);
-  const [shouldMount, setShouldMount] = useState(false);
-  const wasMountedRef = useRef(false);
+
+  // Derived values - no state needed
+  const isCarouselActive = itemIndex === currentIndex;
+  const baseMountCondition = !isStop && isAppActive;
+  // Only mount if: 1) Base conditions met, 2) FIRST mount requires isCarouselActive
+  const initialMountCondition = baseMountCondition && isCarouselActive;
+  const [shouldMount, setShouldMount] = useState(initialMountCondition);
+  const wasMountedRef = useRef(initialMountCondition);
+
+  // Compute effective video ID early for recycling detection
+  const currentVideoId = videoId ?? `video_${itemIndex}`;
+  const prevVideoIdRef = useRef(currentVideoId);
+
+  // Reset mount state when videoId changes (FlashList recycling detection)
+  // This ensures each video starts fresh when the component is recycled
+  useEffect(() => {
+    if (prevVideoIdRef.current !== currentVideoId) {
+      prevVideoIdRef.current = currentVideoId;
+      wasMountedRef.current = false;
+      setShouldMount(isCarouselActive && baseMountCondition);
+    }
+  }, [currentVideoId, isCarouselActive, baseMountCondition]);
 
   // AppState listener - optimized with ref to avoid state updates when unchanged
   useEffect(() => {
@@ -193,28 +193,33 @@ function VideoItemComponent({
     return () => subscription.remove();
   }, []);
 
-  // Derived values - no state needed
-  const isCarouselActive = itemIndex === currentIndex;
-  const baseMountCondition = !isStop && isAppActive;
+  // shouldPlay controls playback, isCarouselActive controls mounting
   const shouldPlay = isFocused && baseMountCondition && isCarouselActive
 
-  // Mount/unmount logic - optimized to minimize state updates
-  // Small items should never mount video player - only show thumbnail
+  // Mount/unmount logic - LAZY MOUNTING
+  // Only mount video player when this item becomes active in carousel
   useEffect(() => {
     if (!baseMountCondition) {
       if (shouldMount) setShouldMount(false);
       return;
     }
 
-    if (!shouldMount) {
+    // Once mounted, stay mounted (for smooth swipe back)
+    if (wasMountedRef.current) {
+      if (!shouldMount) setShouldMount(true);
+      return;
+    }
+
+    // First mount: ONLY when this becomes the active carousel item
+    if (isCarouselActive && !shouldMount) {
       setShouldMount(true);
       wasMountedRef.current = true;
     }
-  }, [baseMountCondition, shouldMount]);
+  }, [baseMountCondition, shouldMount, isCarouselActive]);
 
   // Memoize expensive computations
   const optimizedVideoUri = useMemo(() => optimizeVideoUrl(uri), [uri]);
-  const thumbnailUri = useMemo(() => getVideoThumbnailUrl(uri), [uri]);
+  const thumbnailUri = useMemo(() => optimizePollImageUrl(thumbnailUrl), [thumbnailUrl]);
   const effectiveVideoId = useMemo(() => videoId ?? `video_${itemIndex}`, [videoId, itemIndex]);
 
   // Memoize styles - these should be stable

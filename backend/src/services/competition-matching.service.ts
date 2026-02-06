@@ -19,7 +19,8 @@ const QUEUE_OTHER = 'competition:queue:other';
 export async function joinCompetition(
     userId: string,
     mediaUrl: string,
-    caption?: string
+    caption?: string,
+    thumbnailUrl?: string
 ): Promise<{ pollId: string; status: 'joined' | 'waiting' }> {
     // Get user's gender
     const user = await prisma.user.findUnique({
@@ -78,7 +79,7 @@ export async function joinCompetition(
             // Check if poll has space
             if (poll.competitionEntries.length < 4) {
                 // Add user to this poll
-                await addUserToPoll(userId, pollId, mediaUrl);
+                await addUserToPoll(userId, pollId, mediaUrl, thumbnailUrl);
 
                 // Check if poll is now full
                 if (poll.competitionEntries.length + 1 === 4) {
@@ -95,7 +96,7 @@ export async function joinCompetition(
     }
 
     // No compatible poll found, create new one
-    const newPollId = await createAccumulatingPoll(userId, mediaUrl, caption);
+    const newPollId = await createAccumulatingPoll(userId, mediaUrl, caption, thumbnailUrl);
 
     // Add to all compatible queues
     for (const queue of eligibleQueues) {
@@ -179,13 +180,15 @@ function validateGenderCompatibility(
 async function addUserToPoll(
     userId: string,
     pollId: string,
-    mediaUrl: string
+    mediaUrl: string,
+    thumbnailUrl?: string
 ): Promise<void> {
     await prisma.competitionEntry.create({
         data: {
             userId,
             pollId,
             mediaUrl,
+            thumbnailUrl,
         },
     });
 }
@@ -196,7 +199,8 @@ async function addUserToPoll(
 async function createAccumulatingPoll(
     userId: string,
     mediaUrl: string,
-    caption?: string
+    caption?: string,
+    thumbnailUrl?: string
 ): Promise<string> {
     const poll = await prisma.$transaction(async (tx) => {
         // Create poll
@@ -217,6 +221,7 @@ async function createAccumulatingPoll(
                 userId,
                 pollId: newPoll.id,
                 mediaUrl,
+                thumbnailUrl,
             },
         });
 

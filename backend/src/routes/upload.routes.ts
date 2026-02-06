@@ -5,7 +5,7 @@ import { RateLimits } from '../middleware/rateLimiter.js';
 import { z } from 'zod';
 import { validateBody } from '../middleware/validate.js';
 import { parseBuffer } from 'music-metadata';
-import { centerCropTo4x5 } from '../utils/videoProcessor.js';
+import { centerCropTo4x5, extractThumbnail } from '../utils/videoProcessor.js';
 
 const uploadAvatarSchema = z.object({
     image: z.string().min(1), // Base64 encoded image
@@ -136,6 +136,7 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
 
             try {
                 let uploadData = image;
+                let thumbnailUrl: string | undefined;
 
                 // Check video duration and apply center crop
                 if (isVideo) {
@@ -154,6 +155,17 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
                     // Apply 4:5 center crop using ffmpeg
                     const croppedBuffer = await centerCropTo4x5(videoBuffer);
                     uploadData = `data:video/mp4;base64,${croppedBuffer.toString('base64')}`;
+
+                    // Extract and upload thumbnail
+                    try {
+                        const thumbnailBuffer = await extractThumbnail(croppedBuffer);
+                        const thumbnailData = `data:image/webp;base64,${thumbnailBuffer.toString('base64')}`;
+                        const thumbnailResult = await uploadMedia(thumbnailData, 'polls/thumbnails');
+                        thumbnailUrl = thumbnailResult.url;
+                    } catch (thumbError) {
+                        console.error('Thumbnail extraction failed:', thumbError);
+                        // Continue without thumbnail - not critical
+                    }
                 }
 
                 const result = await uploadMedia(uploadData, 'polls');
@@ -164,8 +176,7 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
                         url: result.url,
                         publicId: result.publicId,
                         resourceType: result.resourceType,
-                        // For videos: pre-generated optimized URL that uses Cloudinary cache
-                        optimizedUrl: result.optimizedUrl,
+                        thumbnailUrl, // Video thumbnail URL
                     },
                 });
             } catch (error) {

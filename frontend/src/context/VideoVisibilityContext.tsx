@@ -12,7 +12,7 @@ import type { VideoPlayer } from 'expo-video';
  */
 
 // Maximum number of video players to keep in memory
-const MAX_PLAYERS = 3
+const MAX_PLAYERS = 2
 
 interface VideoPlayerRefsType {
     // Store player reference
@@ -31,6 +31,8 @@ interface VideoPlayerRefsType {
     setCarouselIndex: (pollFirstMediaId: string | number, currentIndex: number, mediaIds: (string | number)[]) => void;
     // Get the active media ID for a poll based on its carousel index
     getActiveMediaForPoll: (pollFirstMediaId: string | number) => string | number | null;
+    // Subscribe to re-registration requests (called when player evicted but needs to play)
+    subscribeToReRegister: (id: string | number, callback: () => void) => () => void;
 }
 
 const VideoPlayerRefsContext = createContext<VideoPlayerRefsType | null>(null);
@@ -46,31 +48,26 @@ export const VideoPlayerRefsProvider = ({ children }: { children: React.ReactNod
     const carouselStateRef = useRef<Map<string | number, { currentIndex: number; mediaIds: (string | number)[] }>>(new Map());
     // Track if playback is paused globally (e.g., tab lost focus)
     const isPausedRef = useRef<boolean>(false);
+    // Track videos that should play when they register (player was evicted but became current again)
+    const pendingPlayRef = useRef<string | number | null>(null);
+    // Subscribers for re-registration notifications
+    const reRegisterSubscribersRef = useRef<Map<string | number, () => void>>(new Map());
 
     const registerPlayer = useCallback((id: string | number, player: VideoPlayer) => {
+
+
         // If already registered, just update the player reference
         if (playersRef.current.has(id)) {
+
             playersRef.current.set(id, player);
             return;
         }
 
-        // Check if we need to evict old players from registry
-        // Note: We only remove from registry, NOT release the player
-        // The component owns the player and will release it on unmount
+        // FIFO eviction - remove oldest player when at limit
         while (playersRef.current.size >= MAX_PLAYERS && playerOrderRef.current.length > 0) {
-            // Find oldest player that is not currently playing
-            let evictedId: string | number | null = null;
-            for (const oldId of playerOrderRef.current) {
-                if (oldId !== currentPlayingIdRef.current) {
-                    evictedId = oldId;
-                    break;
-                }
-            }
+            const evictedId = playerOrderRef.current[0]; // Always first (oldest)
 
-            if (evictedId === null) break; // All players are current, can't evict
-
-            // Just pause and remove from registry - don't release!
-            // The VideoItem component still owns this player and will release on unmount
+            // Just pause and remove from registry
             const oldPlayer = playersRef.current.get(evictedId);
             if (oldPlayer) {
                 try {
@@ -80,18 +77,33 @@ export const VideoPlayerRefsProvider = ({ children }: { children: React.ReactNod
                 }
             }
             playersRef.current.delete(evictedId);
-            playerOrderRef.current = playerOrderRef.current.filter(i => i !== evictedId);
+            playerOrderRef.current.shift(); // Remove first element
+            console.log(`[VideoRegistry] MEMORY CACHE STATUS: ${playersRef.current.size} videos cached. Evicted: ${evictedId}`);
         }
 
         // Register new player
         playersRef.current.set(id, player);
         playerOrderRef.current.push(id);
+        console.log(`[VideoRegistry] MEMORY CACHE STATUS: ${playersRef.current.size} videos cached. Added: ${id}`);
+
+        // Check if this player is pending to play (was evicted but became current again)
+        if (pendingPlayRef.current === id && !isPausedRef.current) {
+            console.log(`[VideoRegistry] Playing pending video: ${id}`);
+            pendingPlayRef.current = null;
+            try {
+                player.play();
+            } catch (e) {
+                // Player error
+            }
+            return;
+        }
 
         // If this is the current playing video AND we're not globally paused, start it
         if (currentPlayingIdRef.current === id && !isPausedRef.current) {
             try {
                 player.play();
             } catch (e) {
+                // Player error
             }
         }
     }, []);
@@ -99,6 +111,7 @@ export const VideoPlayerRefsProvider = ({ children }: { children: React.ReactNod
     const unregisterPlayer = useCallback((id: string | number) => {
         playersRef.current.delete(id);
         playerOrderRef.current = playerOrderRef.current.filter(i => i !== id);
+        console.log(`[VideoRegistry] MEMORY CACHE STATUS: ${playersRef.current.size} videos cached. Removed: ${id}`);
     }, []);
 
     // Direct play - NO setState, NO re-render
@@ -146,11 +159,13 @@ export const VideoPlayerRefsProvider = ({ children }: { children: React.ReactNod
     const setCurrentPlaying = useCallback((newId: string | number | null) => {
         const previousId = currentPlayingIdRef.current;
 
+
         // Clear the global pause flag when explicitly setting a video to play
         isPausedRef.current = false;
 
         // Skip if same video
         if (previousId === newId) {
+
             return;
         }
 
@@ -158,10 +173,14 @@ export const VideoPlayerRefsProvider = ({ children }: { children: React.ReactNod
         if (previousId !== null) {
             const previousPlayer = playersRef.current.get(previousId);
             if (previousPlayer) {
+
                 try {
                     previousPlayer.pause();
                 } catch (e) {
+
                 }
+            } else {
+
             }
         }
 
@@ -172,8 +191,19 @@ export const VideoPlayerRefsProvider = ({ children }: { children: React.ReactNod
                 try {
                     newPlayer.play();
                 } catch (e) {
+                    // Player error
                 }
+                pendingPlayRef.current = null; // Clear any pending
             } else {
+                // Player not in registry (was evicted) - mark as pending and notify subscriber
+                console.log(`[VideoRegistry] Player not found, marking as pending: ${newId}`);
+                pendingPlayRef.current = newId;
+
+                // Notify the component to re-register its player
+                const subscriber = reRegisterSubscribersRef.current.get(newId);
+                if (subscriber) {
+                    subscriber();
+                }
             }
         }
 
@@ -193,6 +223,14 @@ export const VideoPlayerRefsProvider = ({ children }: { children: React.ReactNod
         return state.mediaIds[state.currentIndex] ?? pollFirstMediaId;
     }, []);
 
+    // Subscribe to re-registration requests - called when player needs to re-register after eviction
+    const subscribeToReRegister = useCallback((id: string | number, callback: () => void) => {
+        reRegisterSubscribersRef.current.set(id, callback);
+        return () => {
+            reRegisterSubscribersRef.current.delete(id);
+        };
+    }, []);
+
     const value = useMemo(() => ({
         registerPlayer,
         unregisterPlayer,
@@ -203,7 +241,8 @@ export const VideoPlayerRefsProvider = ({ children }: { children: React.ReactNod
         setCurrentPlaying,
         setCarouselIndex,
         getActiveMediaForPoll,
-    }), [registerPlayer, unregisterPlayer, playVideo, pauseVideo, pauseAll, getCurrentPlayingId, setCurrentPlaying, setCarouselIndex, getActiveMediaForPoll]);
+        subscribeToReRegister,
+    }), [registerPlayer, unregisterPlayer, playVideo, pauseVideo, pauseAll, getCurrentPlayingId, setCurrentPlaying, setCarouselIndex, getActiveMediaForPoll, subscribeToReRegister]);
 
     return (
         <VideoPlayerRefsContext.Provider value={value}>

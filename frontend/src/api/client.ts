@@ -236,6 +236,8 @@ export interface UploadAvatarResult {
     // Pre-generated optimized video URL from Cloudinary eager transformation
     // This URL is cache-friendly and avoids on-demand transformations
     optimizedUrl?: string;
+    // Generated thumbnail URL for videos
+    thumbnailUrl?: string;
 }
 
 /**
@@ -290,7 +292,13 @@ export const validateMedia = async (base64Image: string): Promise<{ success: boo
             throw new UploadError('Request body is too large', 'VIDEO_TOO_LARGE');
         }
         const error = await response.json();
-        throw new UploadError(error.error || 'Failed to validate media', error.errorCode || error.code);
+        let errorMessage = 'Failed to validate media';
+        if (typeof error.error === 'string') {
+            errorMessage = error.error;
+        } else if (typeof error.error === 'object' && error.error?.message) {
+            errorMessage = error.error.message;
+        }
+        throw new UploadError(errorMessage, error.errorCode || error.code);
     }
 
     const json = await response.json();
@@ -351,10 +359,23 @@ export const uploadMedia = (
                     }
                 } else if (xhr.status === 413) {
                     reject(new UploadError('Request body is too large', 'VIDEO_TOO_LARGE'));
+                } else if (xhr.status === 499) {
+                    reject(new UploadError('Request timed out', 'TIMEOUT_ERROR'));
                 } else {
                     try {
-                        const error = JSON.parse(xhr.responseText);
-                        reject(new UploadError(error.error || 'Failed to upload media', error.errorCode || error.code));
+                        const errorResponse = JSON.parse(xhr.responseText);
+                        let errorMessage = 'Failed to upload media';
+                        let errorCode = errorResponse.errorCode || errorResponse.code;
+
+                        if (errorResponse.error) {
+                            if (typeof errorResponse.error === 'string') {
+                                errorMessage = errorResponse.error;
+                            } else if (typeof errorResponse.error === 'object' && errorResponse.error.message) {
+                                errorMessage = errorResponse.error.message;
+                            }
+                        }
+
+                        reject(new UploadError(errorMessage, errorCode));
                     } catch (e) {
                         reject(new Error(`Upload failed with status ${xhr.status}`));
                     }
@@ -382,6 +403,7 @@ export interface CreatePollMedia {
     order?: number;
     userId?: string;
     goProfileAllowed?: boolean;
+    thumbnail?: string;
 }
 
 export interface CreatePollParams {
@@ -414,6 +436,7 @@ export interface PollResponse {
         userId: string | null;
         goProfileAllowed: boolean;
         hasLeft?: boolean;
+        thumbnailUrl?: string;
     }[];
     creator: {
         id: string;
@@ -1270,6 +1293,7 @@ export interface BestStyleEntry {
         url: string;
         type: string;
         order: number;
+        thumbnailUrl?: string;
     }[];
     creator: {
         id: string;
