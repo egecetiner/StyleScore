@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -34,6 +34,7 @@ import { useAuthContext } from "@/context/AuthContext";
 import { routerPathnames } from "@/utils/constants/routes";
 import { styles } from "./Settings.styles";
 import { resetToPath } from "@/utils/helpers/navigationDispatch";
+import { getAuth } from "@react-native-firebase/auth";
 
 export enum SheetStep {
   changePassword,
@@ -45,7 +46,7 @@ export enum SheetStep {
 }
 
 const SettingsComponent = () => {
-  const { logout, deleteAccount } = useAuthContext();
+  const { logout, deleteAccount, forceDeleteAccount } = useAuthContext();
   const navigation = useNavigation();
   const { t } = useTranslation();
 
@@ -54,6 +55,13 @@ const SettingsComponent = () => {
   const borderColor = useThemeColor("borderColor");
   const { colorScheme } = useThemeContext();
   const isDarkMode = colorScheme === "dark";
+
+  // Check if user signed up with email (not Google/social)
+  const isEmailUser = useMemo(() => {
+    const currentUser = getAuth().currentUser;
+    if (!currentUser) return false;
+    return currentUser.providerData.some(provider => provider.providerId === 'password');
+  }, []);
 
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const isSheetOpenRef = useRef(false);
@@ -92,6 +100,18 @@ const SettingsComponent = () => {
     bottomSheetModalRef.current?.dismiss();
   }, []);
 
+  const handleDeleteAccount = useCallback(async (password?: string) => {
+    if (isEmailUser) {
+      // Email users need password re-auth
+      await deleteAccount(password);
+    } else {
+      // Google/social users use Admin SDK force delete
+      await forceDeleteAccount();
+    }
+    handleDismiss();
+    resetToPath(navigation, routerPathnames.signup);
+  }, [isEmailUser, deleteAccount, forceDeleteAccount, handleDismiss, navigation]);
+
   const BottomSheetContent = () => {
     switch (bottomSheetType) {
       case SheetStep.changePassword:
@@ -122,7 +142,15 @@ const SettingsComponent = () => {
         return (
           <DeleteAccountSheet
             onCancel={handleDismiss}
-            onDelete={() => setBottomSheetType(SheetStep.deleteAccountReauth)}
+            onDelete={async () => {
+              if (isEmailUser) {
+                // Email users go to reauth step
+                setBottomSheetType(SheetStep.deleteAccountReauth);
+              } else {
+                // Google/social users delete directly
+                await handleDeleteAccount();
+              }
+            }}
           />
         );
 
@@ -131,9 +159,7 @@ const SettingsComponent = () => {
           <DeleteAccountSheet
             onCancel={handleDismiss}
             onDelete={async (password: any) => {
-              await deleteAccount(password);
-              handleDismiss();
-              resetToPath(navigation, routerPathnames.signup);
+              await handleDeleteAccount(password);
             }}
             requiresPassword
           />

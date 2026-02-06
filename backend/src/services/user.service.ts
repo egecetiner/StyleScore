@@ -6,6 +6,7 @@ import { normalizeUsername } from '../utils/helpers.js';
 import { trackEvent, identifyUser } from '../utils/analytics.js';
 import { deleteResources, extractPublicIdFromUrl } from '../config/storage.js';
 import { logger } from '../utils/logger.js';
+import { firebaseAuth } from '../config/firebase.js';
 import type { Gender } from '@prisma/client';
 
 /**
@@ -399,6 +400,19 @@ export async function deleteUser(userId: string): Promise<void> {
     await prisma.user.delete({
         where: { id: userId },
     });
+
+    // Delete user from Firebase Auth (Admin SDK doesn't require re-authentication)
+    try {
+        await firebaseAuth.deleteUser(userId);
+        logger.info({ userId }, 'Deleted user from Firebase Auth');
+    } catch (firebaseError: any) {
+        // Log but don't fail - user is already deleted from DB
+        // User might not exist in Firebase (e.g., already deleted)
+        if (firebaseError.code !== 'auth/user-not-found') {
+            logger.error({ userId, err: firebaseError },
+                'Failed to delete user from Firebase Auth');
+        }
+    }
 
     // Delete media from Cloudinary (after DB delete to ensure consistency)
     // Do this in parallel but don't fail if Cloudinary delete fails

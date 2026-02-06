@@ -9,6 +9,7 @@ interface SocialButtonProps {
     iconColor?: string;
     containerStyle?: ViewStyle;
     iconStyle?: ViewStyle;
+    disabled?: boolean;
 }
 
 const SocialButton: React.FC<SocialButtonProps> = ({
@@ -18,6 +19,7 @@ const SocialButton: React.FC<SocialButtonProps> = ({
     iconColor,
     containerStyle,
     iconStyle,
+    disabled
 }) => {
     const continueButtonText = useThemeColor("continueButtonText");
     const continueGoogle = useThemeColor("continueGoogle");
@@ -33,6 +35,7 @@ const SocialButton: React.FC<SocialButtonProps> = ({
         <TouchableOpacity
             style={[styles.socialButton, { backgroundColor: continueGoogle }, containerStyle]}
             onPress={onPress}
+            disabled={disabled}
         >
             <Icon {...iconProps} />
             <Text style={[styles.socialText, { color: continueButtonText }]}>

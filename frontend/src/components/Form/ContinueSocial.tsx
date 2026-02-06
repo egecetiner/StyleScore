@@ -1,10 +1,16 @@
-import React from 'react';
-import { StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { StyleSheet, ActivityIndicator, View } from 'react-native';
 import { Entypo, FontAwesome6, MaterialIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import SocialButton from './SocialButton'; // SocialButton component'inin path'ini güncelle/ AppleIcon component'inin path'ini güncelle
+import { useNavigation } from 'expo-router';
+import SocialButton from './SocialButton';
 import GoogleIcon from "@/assets/icons/google.svg";
 import AppleIcon from "@/assets/icons/apple.svg";
+import { useAuthContext } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
+import { routerPathnames } from '@/utils/constants/routes';
+import { resetToPath } from '@/utils/helpers/navigationDispatch';
+import { useThemeColor } from '@/hooks/useThemeColor';
 
 interface SocialLoginButtonsProps {
     setIsEmailLogin: (value: boolean) => void;
@@ -18,24 +24,67 @@ const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
     authType
 }) => {
     const { t } = useTranslation();
+    const { signInWithGoogle } = useAuthContext();
+    const { showToast } = useToast();
+    const navigation = useNavigation();
+    const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+    const continueGoogle = useThemeColor("continueGoogle");
+
+    const handleGoogleSignIn = async () => {
+        if (isGoogleLoading) return;
+        setIsGoogleLoading(true);
+        try {
+            await signInWithGoogle();
+            // Login goes to home, signup goes to lastStep
+            if (authType === "login") {
+                resetToPath(navigation, routerPathnames.home);
+            } else {
+                resetToPath(navigation, routerPathnames.lastStep);
+            }
+        } catch (error: any) {
+            console.error("Google Sign-In error:", error);
+            showToast(error.message || t("auth.errors.networkError"), {
+                variant: "error",
+            });
+        } finally {
+            setIsGoogleLoading(false);
+        }
+    };
+
+    // Centered loading indicator component
+    const CenteredLoading = () => (
+        <View style={styles.loadingContainer}>
+            <ActivityIndicator size="small" color={continueButtonText} />
+        </View>
+    );
+
     return (
         <>
-            <SocialButton
-                onPress={() => console.log("Google login")}
-                text={t("continueGoogle")}
-                icon={GoogleIcon}
-            />
+            {isGoogleLoading ? (
+                <View style={[styles.loadingButton, { backgroundColor: continueGoogle }]}>
+                    <ActivityIndicator size="small" color={continueButtonText} />
+                </View>
+            ) : (
+                <SocialButton
+                    onPress={handleGoogleSignIn}
+                    text={t("continueGoogle")}
+                    icon={GoogleIcon}
+                    disabled={isGoogleLoading}
+                />
+            )}
             <SocialButton
                 onPress={() => console.log("Apple login")}
                 text={t("continueApple")}
                 icon={AppleIcon}
                 iconColor={continueButtonText}
                 iconStyle={styles.appleIcon}
+                disabled={isGoogleLoading}
             />
             <SocialButton
                 onPress={() => console.log("Facebook login")}
                 text={t("continueFacebook")}
                 icon={() => <Entypo name="facebook" size={20} color="#1877F2" />}
+                disabled={isGoogleLoading}
             />
             <SocialButton
                 onPress={() => console.log("X login")}
@@ -47,6 +96,7 @@ const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
                         color={continueButtonText}
                     />
                 )}
+                disabled={isGoogleLoading}
             />
             <SocialButton
                 onPress={() => setIsEmailLogin(true)}
@@ -55,6 +105,7 @@ const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
                     <MaterialIcons name="email" size={20} color={continueButtonText} />
                 )}
                 containerStyle={{ marginBottom: 0 }}
+                disabled={isGoogleLoading}
             />
         </>
     );
@@ -63,6 +114,19 @@ const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
 const styles = StyleSheet.create({
     appleIcon: {
         marginBottom: 1.5,
+    },
+    loadingButton: {
+        flex: 1,
+        height: 48,
+        borderRadius: 10,
+        justifyContent: "center",
+        alignItems: "center",
+        marginBottom: 20,
+        marginHorizontal: 40,
+    },
+    loadingContainer: {
+        justifyContent: "center",
+        alignItems: "center",
     },
 });
 

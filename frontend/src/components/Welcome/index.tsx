@@ -15,10 +15,17 @@ import { getAuth } from "@react-native-firebase/auth";
 export default function WelcomeComponent() {
   const { t } = useTranslation();
   const navigation = useNavigation();
-  const { reloadUser, resendVerificationEmail, updateUserStatus, deleteAccount, logout } = useAuthContext();
+  const { reloadUser, resendVerificationEmail, updateUserStatus, forceDeleteAccount, logout } = useAuthContext();
   const { showToast } = useToast();
   const [loading, setLoading] = useState(false);
   const [resendTimer, setResendTimer] = useState(0);
+
+  // Check if user signed up with email (not Google/social)
+  const isEmailUser = useMemo(() => {
+    const currentUser = getAuth().currentUser;
+    if (!currentUser) return false;
+    return currentUser.providerData.some(provider => provider.providerId === 'password');
+  }, []);
 
   useEffect(() => {
     if (resendTimer > 0) {
@@ -63,7 +70,9 @@ export default function WelcomeComponent() {
       // Get fresh user instance directly from Auth to ensure we have latest status
       const currentUser = getAuth().currentUser;
 
-      if (true) {
+      // For Google/social users, skip email verification check
+      // For email users, check if email is verified
+      if (!isEmailUser || currentUser?.emailVerified) {
         await updateUserStatus({ welcomeDone: true });
         resetToPath(navigation, routerPathnames.home);
       } else {
@@ -110,20 +119,14 @@ export default function WelcomeComponent() {
 
   const handleNewRegistration = async () => {
     try {
-      await deleteAccount();
+      await forceDeleteAccount();
       resetToPath(navigation, routerPathnames.signup);
     } catch (error: any) {
       console.error("Error deleting account:", error);
-      // If requires-recent-login, just logout and redirect to signup
-      if (error.code === 'auth/requires-recent-login') {
-        await logout();
-        resetToPath(navigation, routerPathnames.signup);
-      } else {
-        showToast(t("error"), {
-          variant: "error",
-          duration: 2500,
-        });
-      }
+      showToast(t("error"), {
+        variant: "error",
+        duration: 2500,
+      });
     }
   };
 
@@ -147,28 +150,30 @@ export default function WelcomeComponent() {
           </View>
         ))}
 
-        <View style={styles.linkButtonsContainer}>
-          <TouchableOpacity
-            onPress={handleResendEmail}
-            disabled={resendTimer > 0}
-            style={styles.resendButton}
-          >
-            <Text style={[styles.resendText, { color: resendTimer > 0 ? buttonDisabledText : buttonDisabledText }]}>
-              {resendTimer > 0 ? `${t("resendEmail")} (${resendTimer}s)` : t("resendEmail")}
-            </Text>
-          </TouchableOpacity>
+        {isEmailUser && (
+          <View style={styles.linkButtonsContainer}>
+            <TouchableOpacity
+              onPress={handleResendEmail}
+              disabled={resendTimer > 0}
+              style={styles.resendButton}
+            >
+              <Text style={[styles.resendText, { color: resendTimer > 0 ? buttonDisabledText : buttonDisabledText }]}>
+                {resendTimer > 0 ? `${t("resendEmail")} (${resendTimer}s)` : t("resendEmail")}
+              </Text>
+            </TouchableOpacity>
 
-          <Text style={[styles.separator, { color: buttonDisabledText }]}>|</Text>
+            <Text style={[styles.separator, { color: buttonDisabledText }]}>|</Text>
 
-          <TouchableOpacity
-            onPress={handleNewRegistration}
-            style={styles.resendButton}
-          >
-            <Text style={[styles.resendText, { color: buttonDisabledText }]}>
-              {t("newRegistration")}
-            </Text>
-          </TouchableOpacity>
-        </View>
+            <TouchableOpacity
+              onPress={handleNewRegistration}
+              style={styles.resendButton}
+            >
+              <Text style={[styles.resendText, { color: buttonDisabledText }]}>
+                {t("newRegistration")}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         <TouchableOpacity
           onPress={handleVerifyEmail}
@@ -178,7 +183,9 @@ export default function WelcomeComponent() {
           {loading ? (
             <ActivityIndicator color={buttonText} />
           ) : (
-            <Text style={[styles.buttonText, { color: buttonText }]}>{t("verifyEmailButton")}</Text>
+            <Text style={[styles.buttonText, { color: buttonText }]}>
+              {isEmailUser ? t("verifyEmailButton") : t("startNow")}
+            </Text>
           )}
         </TouchableOpacity>
       </View>

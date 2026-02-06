@@ -12,8 +12,18 @@ import {
   updatePassword,
   reload,
   deleteUser as deleteFirebaseUser,
+  GoogleAuthProvider,
+  signInWithCredential,
 } from "@react-native-firebase/auth";
 import { getApps } from "@react-native-firebase/app";
+import { GoogleSignin, isSuccessResponse, isErrorWithCode, statusCodes } from "@react-native-google-signin/google-signin";
+
+// Configure Google Sign-In
+// iOS uses iosClientId, Android uses webClientId
+GoogleSignin.configure({
+  iosClientId: "439884814059-htiaakt1n9s91jmaurqsanp6lmb2i2o2.apps.googleusercontent.com",
+  webClientId: "439884814059-s7gmqi19sri9n37cl9vsm6mo15tu6nd1.apps.googleusercontent.com", // Web Client ID from google-services.json
+});
 import React, {
   createContext,
   useContext,
@@ -53,6 +63,7 @@ interface AuthContextType {
   authLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
   logout: () => Promise<void>;
   reloadUser: () => Promise<void>;
   resendVerificationEmail: () => Promise<void>;
@@ -65,6 +76,7 @@ interface AuthContextType {
     avatarUrl?: string | null;
   }) => Promise<void>;
   deleteAccount: (password?: string) => Promise<void>;
+  forceDeleteAccount: () => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
   changePassword: (password: string) => Promise<void>;
 }
@@ -212,6 +224,50 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await sendEmailVerification(userCredential.user);
   }, []);
 
+  const signInWithGoogle = useCallback(async () => {
+    // 1. Check backend connectivity first
+    const client = await import("../api/client");
+    const isBackendAlive = await client.checkBackendHealth();
+    if (!isBackendAlive) {
+      throw new Error(`Backend is not reachable at ${client.API_URL}. Please check your connection.`);
+    }
+
+    // 2. Start Google Sign-In flow
+    await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+    const signInResult = await GoogleSignin.signIn();
+
+    // 3. Check if sign-in was successful and get idToken
+    if (!isSuccessResponse(signInResult)) {
+      throw new Error('Google Sign-In cancelled or failed');
+    }
+
+    const idToken = signInResult.data?.idToken;
+    if (!idToken) {
+      throw new Error('No ID token returned from Google Sign-In');
+    }
+
+    // 4. Create Firebase credential and sign in
+    const auth = getAuth();
+    const googleCredential = GoogleAuthProvider.credential(idToken);
+    const userCredential = await signInWithCredential(auth, googleCredential);
+
+    // 5. Sync with backend
+    try {
+      const email = userCredential.user.email!;
+      const username = email.split('@')[0] + Math.floor(Math.random() * 1000);
+      const profile = await syncUserWithBackend({
+        email,
+        username,
+        firebaseCreatedAt: userCredential.user.metadata.creationTime,
+      });
+      setUserData(profile);
+    } catch (e) {
+      console.error("Failed to sync Google user with backend", e);
+      // Note: Don't delete Firebase user here since it might be an existing account
+      throw e;
+    }
+  }, []);
+
   const logout = useCallback(async () => {
     const auth = getAuth();
     await signOut(auth);
@@ -293,6 +349,29 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
+  // Force delete account using Admin SDK - no re-authentication required
+  // Used for "New Registration" flow where we need to delete unverified accounts
+  const forceDeleteAccount = useCallback(async () => {
+    const auth = getAuth();
+    if (auth.currentUser) {
+      try {
+        // Backend handles both DB deletion and Firebase Auth deletion via Admin SDK
+        // Admin SDK doesn't require re-authentication
+        await deleteUser();
+
+        // Sign out locally (Firebase user is already deleted by backend)
+        await signOut(auth).catch(() => { });
+
+        // Clear local state
+        setUser(null);
+        setUserData(null);
+      } catch (error) {
+        console.error("Failed to force delete account", error);
+        throw error;
+      }
+    }
+  }, []);
+
   const sendPasswordReset = useCallback(async (email: string) => {
     const auth = getAuth();
     await sendPasswordResetEmail(auth, email);
@@ -330,17 +409,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const value = useMemo(() => ({
     login,
     signup,
+    signInWithGoogle,
     logout,
     reloadUser,
     resendVerificationEmail,
     updateUserStatus,
     deleteAccount,
+    forceDeleteAccount,
     sendPasswordReset,
     changePassword,
     authLoading,
     user,
     userData
-  }), [login, signup, logout, reloadUser, resendVerificationEmail, updateUserStatus, deleteAccount, sendPasswordReset, changePassword, authLoading, user, userData]);
+  }), [login, signup, signInWithGoogle, logout, reloadUser, resendVerificationEmail, updateUserStatus, deleteAccount, forceDeleteAccount, sendPasswordReset, changePassword, authLoading, user, userData]);
 
   return (
     <AuthContext.Provider value={value}>
