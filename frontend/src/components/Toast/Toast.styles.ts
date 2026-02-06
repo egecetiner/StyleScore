@@ -1,5 +1,8 @@
 import { StyleSheet } from "react-native";
 
+export const TOAST_HEIGHT = 56; // Approximate height of a toast
+export const TOAST_GAP = 8; // Gap between stacked toasts
+
 export const styles = StyleSheet.create({
     container: {
         position: "absolute",

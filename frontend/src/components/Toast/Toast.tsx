@@ -9,7 +9,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { Ionicons } from "@expo/vector-icons";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { styles } from "./Toast.styles";
+import { styles, TOAST_HEIGHT, TOAST_GAP } from "./Toast.styles";
 
 export type ToastVariant = "success" | "error" | "info";
 
@@ -21,6 +21,7 @@ interface ToastProps {
     duration?: number;
     onHide: () => void;
     persistent?: boolean; // If true, toast won't auto-hide
+    index?: number; // Position in the toast stack
 }
 
 const ICON_MAP: Record<ToastVariant, keyof typeof Ionicons.glyphMap> = {
@@ -37,6 +38,7 @@ export default function Toast({
     duration = 3000,
     onHide,
     persistent = false,
+    index = 0,
 }: ToastProps) {
     const translateY = useSharedValue(-100);
     const opacity = useSharedValue(0);
@@ -57,9 +59,12 @@ export default function Toast({
 
     const colors = colorMap[variant];
 
+    // Calculate vertical offset based on index
+    const verticalOffset = index * (TOAST_HEIGHT + TOAST_GAP);
+
     useEffect(() => {
         if (visible) {
-            translateY.value = withTiming(0, { duration: 300 });
+            translateY.value = withTiming(verticalOffset, { duration: 300 });
             opacity.value = withTiming(1, { duration: 300 });
 
             // Only auto-hide if not persistent
@@ -77,7 +82,14 @@ export default function Toast({
                 return () => clearTimeout(timer);
             }
         }
-    }, [visible, duration, onHide, translateY, opacity, persistent]);
+    }, [visible, duration, onHide, translateY, opacity, persistent, verticalOffset]);
+
+    // Update position when index changes (other toasts removed)
+    useEffect(() => {
+        if (visible) {
+            translateY.value = withTiming(verticalOffset, { duration: 200 });
+        }
+    }, [verticalOffset, visible, translateY]);
 
     const animatedStyle = useAnimatedStyle(() => ({
         transform: [{ translateY: translateY.value }],
