@@ -11,7 +11,7 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { registerRateLimiter } from './middleware/rateLimiter.js';
 import { registerRoutes } from './routes/index.js';
 import { setupSocketIO } from './sockets/index.js';
-import { scheduleCleanupJobs, cleanupWorker } from './jobs/cleanup.job.js';
+
 import { scheduleLeaderboardJobs, cleanupLeaderboardWorker } from './jobs/leaderboard.job.js';
 import { startChatCleanupJob } from './jobs/chatCleanup.js';
 
@@ -85,8 +85,7 @@ async function start() {
         // Initialize analytics
         initAnalytics();
 
-        // Schedule cleanup jobs
-        await scheduleCleanupJobs();
+
 
         // Schedule leaderboard calculation jobs
         await scheduleLeaderboardJobs();
@@ -116,7 +115,7 @@ async function start() {
                 disconnectDatabase(),
                 disconnectRedis(),
                 shutdownAnalytics(),
-                cleanupWorker.close(),
+
                 cleanupLeaderboardWorker(),
             ]);
 
