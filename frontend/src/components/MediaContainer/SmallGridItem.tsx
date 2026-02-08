@@ -1,43 +1,28 @@
 import { memo, useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { PollType, CompetitionPoll } from "@/utils/types";
+import { PollType } from "@/utils/types";
 import { Image } from "expo-image";
 import EvilIcons from "@expo/vector-icons/EvilIcons";
 import { useTranslation } from "react-i18next";
 import { BLURHASH } from "@/utils/constants/basicConstants";
 
-function SmallGridItem({ item, size, width, height }: any) {
+function SmallGridItem({ item, size, width, height, profileUserId }: any) {
   const { t } = useTranslation();
 
   // Use width/height if provided, otherwise fallback to size
   const itemWidth = width ?? size;
   const itemHeight = height ?? size;
 
-  let maxIndex = 0;
-  if (item.pollType === PollType.Competition && item.votes) {
-    // Find the participant with the highest score
-    const poll = item as CompetitionPoll;
-    const choiceKeys = ["choice0", "choice1", "choice2", "choice3"] as const;
+  let showIndex = 0;
 
-    // Calculate score for each choice (Borda count: 4, 3, 2, 1)
-    const scores = choiceKeys.map(key => {
-      const choiceData = poll.votes[key]?.all;
-      // Handle case where 'all' is a number (total points) vs object with placement breakdown
-      if (typeof choiceData === 'number') {
-        return choiceData;
-      }
-      // Type assertion needed because TypeScript can't narrow the union type properly
-      const stats = (choiceData as { first: number; second: number; third: number; fourth: number } | undefined)
-        || { first: 0, second: 0, third: 0, fourth: 0 };
-      return (stats.first * 4) + (stats.second * 3) + (stats.third * 2) + (stats.fourth * 1);
-    });
-
-    const maxScore = Math.max(...scores);
-    if (maxScore > 0) {
-      maxIndex = scores.indexOf(maxScore);
+  // If this is a competition poll, try to find the profile owner's media
+  if (item.pollType === PollType.Competition && profileUserId) {
+    const userIndex = item.medias?.findIndex((m: any) => m.userId?.toString() === profileUserId?.toString());
+    if (userIndex !== -1) {
+      showIndex = userIndex;
     }
   }
-  const media = item.medias[maxIndex] || item.medias[0];
+  const media = item.medias[showIndex]
   const containerStyle = useMemo(() => ({ width: itemWidth, height: itemHeight }), [itemWidth, itemHeight]);
 
   // Check if this is a competition poll that's still waiting for participants

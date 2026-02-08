@@ -521,7 +521,7 @@ export async function getPollById(pollId: string): Promise<PollWithMedia | null>
 
 /**
  * Get polls by user (includes competitions they're participating in)
- * If viewerId is provided and blocked, only shows COMPETITION polls (exempt from block)
+ * If viewerId is blocked by userId, returns empty (user cannot view profile)
  * Competition polls are sorted by user's join date, not poll creation date
  */
 export async function getPollsByUser(
@@ -530,8 +530,11 @@ export async function getPollsByUser(
     cursor?: string,
     limit = 20
 ): Promise<{ polls: PollWithMedia[]; nextCursor: string | null }> {
-    // Check if blocked (either direction)
+    // Check if blocked (either direction) - blocked users cannot view profile polls
     const isBlockedStatus = viewerId ? await isBlocked(viewerId, userId) : false;
+    if (isBlockedStatus) {
+        return { polls: [], nextCursor: null };
+    }
 
     // Get competition entries with their join dates
     const competitionEntries = await prisma.competitionEntry.findMany({
@@ -540,70 +543,6 @@ export async function getPollsByUser(
     });
     const competitionPollIds = competitionEntries.map(e => e.pollId);
     const competitionJoinDates = new Map(competitionEntries.map(e => [e.pollId, e.joinedAt]));
-
-    // For blocked users, only show competition polls
-    if (isBlockedStatus) {
-        const competitionPolls = await prisma.poll.findMany({
-            where: {
-                type: 'COMPETITION',
-                id: { in: competitionPollIds },
-            },
-            include: {
-                media: { orderBy: { order: 'asc' } },
-                creator: {
-                    select: { id: true, username: true, avatarUrl: true },
-                },
-                votes: {
-                    select: { choice: true, voterGender: true, weight: true },
-                },
-            },
-        });
-
-        // Sort by user's join date (desc)
-        const sortedPolls = competitionPolls.sort((a, b) => {
-            const aDate = competitionJoinDates.get(a.id) || a.createdAt;
-            const bDate = competitionJoinDates.get(b.id) || b.createdAt;
-            return bDate.getTime() - aDate.getTime();
-        });
-
-        // Apply pagination
-        const startIndex = cursor ? sortedPolls.findIndex(p => p.id === cursor) + 1 : 0;
-        const paginatedPolls = sortedPolls.slice(startIndex, startIndex + limit + 1);
-        const hasMore = paginatedPolls.length > limit;
-        const items = hasMore ? paginatedPolls.slice(0, -1) : paginatedPolls;
-
-        const pollsWithStats = items.map(poll => {
-            const voteStats = calculateVotes(poll.type, poll.votes);
-            const { votes: _rawVotes, ...pollWithoutRawVotes } = poll;
-
-            // For COMPETITION polls, shuffle media order randomly for fair voting
-            let processedMedia = poll.media;
-            if (viewerId) {
-                // Add originalIndex to each media item before shuffling
-                const mediaWithIndices = poll.media.map((m: any, idx: number) => ({
-                    ...m,
-                    originalIndex: idx,
-                }));
-                // Simple Fisher-Yates shuffle
-                for (let i = mediaWithIndices.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [mediaWithIndices[i], mediaWithIndices[j]] = [mediaWithIndices[j], mediaWithIndices[i]];
-                }
-                processedMedia = mediaWithIndices;
-            }
-
-            return {
-                ...pollWithoutRawVotes,
-                media: processedMedia,
-                votes: voteStats,
-            };
-        });
-
-        return {
-            polls: pollsWithStats as any,
-            nextCursor: hasMore ? items[items.length - 1].id : null,
-        };
-    }
 
     // Get user's own non-competition polls
     const ownPolls = await prisma.poll.findMany({
@@ -659,26 +598,16 @@ export async function getPollsByUser(
     const hasMore = paginatedPolls.length > limit;
     const items = hasMore ? paginatedPolls.slice(0, -1) : paginatedPolls;
 
-    // Calculate vote statistics for each poll and shuffle competition media per-viewer
+    // Calculate vote statistics for each poll
     const pollsWithStats = items.map(poll => {
         const voteStats = calculateVotes(poll.type, poll.votes);
         const { votes: _rawVotes, _sortDate: _ignore, ...pollWithoutRawVotes } = poll as any;
 
-        // For COMPETITION polls, shuffle media order randomly for fair voting
-        let processedMedia = poll.media;
-        if (poll.type === 'COMPETITION') {
-            // Add originalIndex to each media item before shuffling
-            const mediaWithIndices = poll.media.map((m: any, idx: number) => ({
-                ...m,
-                originalIndex: idx,
-            }));
-            // Simple Fisher-Yates shuffle
-            for (let i = mediaWithIndices.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [mediaWithIndices[i], mediaWithIndices[j]] = [mediaWithIndices[j], mediaWithIndices[i]];
-            }
-            processedMedia = mediaWithIndices;
-        }
+        // For COMPETITION polls, move profile owner's media to index 0
+        let processedMedia = poll.media.map((m: any, idx: number) => ({
+            ...m,
+            originalIndex: idx,
+        }));
 
         return {
             ...pollWithoutRawVotes,

@@ -109,6 +109,7 @@ export default function GridPoll({ onItemPress, onPollsLoaded, refreshTrigger, u
                     item={item}
                     width={ITEM_WIDTH}
                     height={ITEM_HEIGHT}
+                    profileUserId={queryUserId}
                 />
             </TouchableOpacity>
         )
