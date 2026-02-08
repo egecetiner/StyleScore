@@ -64,6 +64,11 @@ function FollowUserItem({
         : BlankProfile;
 
     const handlePress = () => {
+        // If navigating to self, replace to profile tab instead of otherProfile
+        if (isSelf) {
+            router.replace(routerPathnames.profile);
+            return;
+        }
         router.navigate({
             pathname: "/otherProfile",
             params: { id: user.id },

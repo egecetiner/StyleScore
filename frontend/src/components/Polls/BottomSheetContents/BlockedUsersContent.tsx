@@ -73,7 +73,7 @@ export default function BlockedUsersContent({ handleDismiss }: Props) {
                     style={styles.leftContent}
                     onPress={() => {
                         handleDismiss?.();
-                        router.push({
+                        router.navigate({
                             pathname: routerPathnames.otherProfile,
                             params: { id: item.id },
                         });

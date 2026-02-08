@@ -5,6 +5,7 @@ import { router } from "expo-router";
 import GridPoll from "@/components/Polls/GridPoll";
 import { TabView } from "react-native-tab-view";
 import { useCallback, useRef, useState, useMemo, useEffect } from "react";
+import { useFocusEffect } from "expo-router";
 import TrophyIcon from "@/assets/icons/trophy.svg";
 import GridIcon from "@/assets/icons/grid.svg";
 import TrophyFilledIcon from "@/assets/icons/trophy-fill.svg";
@@ -24,6 +25,7 @@ import { usePostHog } from "posthog-react-native";
 import { useUserProfileById } from "@/api/queries/useUserQueries";
 import { useToast } from "@/context/ToastContext";
 import { useBlockStatus } from "@/api/queries/useBlockQueries";
+import { useProfileContext } from "@/context/ProfileContext";
 
 interface Props {
     userId?: string;
@@ -59,18 +61,28 @@ export default function OtherProfileComponent({ userId }: Props) {
         });
     }, [routes]);
 
-    // View mode state for grid/feed toggle
-    const [viewMode, setViewMode] = useState<"grid" | "feed">("grid");
+    // Use context for view mode so it can be reset from GoProfileContent
+    const { otherProfileViewMode: viewMode, setOtherProfileViewMode: setViewMode, resetOtherProfileToGrid, setCurrentViewingProfileId } = useProfileContext();
     const [selectedIndex, setSelectedIndex] = useState<number>(0);
+
+    // Set current viewing profile ID for GoProfileContent to filter
+    useEffect(() => {
+        if (userId) {
+            setCurrentViewingProfileId(userId);
+        }
+        return () => {
+            setCurrentViewingProfileId(null);
+        };
+    }, [userId, setCurrentViewingProfileId]);
 
     const handleGridItemPress = useCallback((item: Poll, itemIndex: number) => {
         setSelectedIndex(itemIndex);
         setViewMode("feed");
-    }, []);
+    }, [setViewMode]);
 
     const handleBackToGrid = useCallback(() => {
-        setViewMode("grid");
-    }, []);
+        resetOtherProfileToGrid();
+    }, [resetOtherProfileToGrid]);
 
     const bottomSheetModalRef = useRef<BottomSheetModal>(null);
     const isSheetOpenRef = useRef(false);
@@ -278,7 +290,8 @@ export default function OtherProfileComponent({ userId }: Props) {
                         initialScrollIndex={selectedIndex}
                         onBack={handleBackToGrid}
                         isOtherProfile={true}
-                        allowProfileNavigation={false}
+                        allowProfileNavigation={true}
+                        headerTitle={userProfile?.username}
                     />
                 </View>
             )}

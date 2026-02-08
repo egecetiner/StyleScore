@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { MediaItemType, Poll } from "@/utils/types";
-import { useState } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { BottomSheetView } from "@gorhom/bottom-sheet";
 import SmallMediaItem from "@/components/MediaContainer/SmallMediaItem";
@@ -9,90 +9,109 @@ import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 import { useTranslation } from "react-i18next";
 import { useAuthContext } from "@/context/AuthContext";
+import { useProfileContext } from "@/context/ProfileContext";
 
-const GoProfileContent = ({
-    bottomSheetPollItem,
-    handleDismiss,
-}: {
+interface GoProfileContentProps {
     bottomSheetPollItem: Poll | undefined;
-    handleDismiss: any
-}) => {
+    handleDismiss: () => void;
+}
 
+const GoProfileContent = ({ bottomSheetPollItem, handleDismiss }: GoProfileContentProps) => {
     const [selectedIndex, setSelectedIndex] = useState<number | undefined>(undefined);
+
+    // Theme colors
     const competitionBorderColor = useThemeColor("competitionBorderColor");
     const textColor = useThemeColor("text");
     const borderColor = useThemeColor("borderColor");
+
+    // Hooks
     const { t } = useTranslation();
     const { userData } = useAuthContext();
+    const { resetOtherProfileToGrid, currentViewingProfileId } = useProfileContext();
+
+    // Filter media items: exclude left users, current user, currently viewed profile, and users with goProfileAllowed=false
+    const filteredMedias = useMemo(() => {
+        if (!bottomSheetPollItem?.medias) return [];
+
+        return bottomSheetPollItem.medias.filter((media: MediaItemType) => {
+            if (media.hasLeft) return false;
+            if (media.userId === userData?.id) return false;
+            if (media.userId?.toString() === currentViewingProfileId) return false;
+            if (!(media.goProfileAllowed ?? true)) return false;
+            return true;
+        });
+    }, [bottomSheetPollItem?.medias, userData?.id, currentViewingProfileId]);
+
+    // Determine layout based on item count
+    const containerJustify = filteredMedias.length === 4 ? "space-between" : "space-evenly";
+
+    // Handle navigation to selected profile
+    const handleGoPress = useCallback(() => {
+        handleDismiss();
+
+        if (selectedIndex === undefined) return;
+
+        const selectedMedia = filteredMedias[selectedIndex];
+        if (!selectedMedia?.userId) return;
+
+        resetOtherProfileToGrid();
+        router.push({
+            pathname: routerPathnames.otherProfile,
+            params: { id: selectedMedia.userId },
+        });
+    }, [selectedIndex, filteredMedias, handleDismiss, resetOtherProfileToGrid]);
 
     return (
         <BottomSheetView>
+            {/* Header */}
             <View style={[styles.headerContainer, { borderColor }]}>
                 <Text style={[styles.headerText, { color: textColor }]}>
                     {t("goProfileHeader")}
                 </Text>
             </View>
+
             <View>
+                {/* Label */}
                 <Text style={[styles.labelText, { color: textColor }]}>
                     {t("selectProfileToVisit")}
                 </Text>
 
-                <View style={[styles.mediaContainer, { justifyContent: bottomSheetPollItem?.medias.filter((media: MediaItemType) => !media.hasLeft && media.userId !== userData?.id && (media.goProfileAllowed ?? true)).length === 4 ? 'space-between' : 'space-evenly' }]}>
-                    {bottomSheetPollItem?.medias
-                        .filter((media: MediaItemType) => !media.hasLeft && media.userId !== userData?.id && (media.goProfileAllowed ?? true))
-                        .map(
-                            (media: MediaItemType, index: number) => (
-                                <TouchableOpacity
-                                    key={index}
-                                    activeOpacity={1}
-                                    style={[
-                                        styles.mediaItem,
-                                        {
-                                            borderWidth:
-                                                selectedIndex === index
-                                                    ? 1.5
-                                                    : 0,
-                                            borderColor: competitionBorderColor,
-                                        },
-                                    ]}
-                                    onPress={() => setSelectedIndex(index)}
-                                >
-                                    <SmallMediaItem
-                                        media={media}
-                                        width={75}
-                                        height={94}
-                                    />
-                                </TouchableOpacity>
-                            )
-                        )}
+                {/* Media Grid */}
+                <View style={[styles.mediaContainer, { justifyContent: containerJustify }]}>
+                    {filteredMedias.map((media, index) => {
+                        const isSelected = selectedIndex === index;
+
+                        return (
+                            <TouchableOpacity
+                                key={media.id ?? index}
+                                activeOpacity={1}
+                                style={[
+                                    styles.mediaItem,
+                                    {
+                                        borderWidth: isSelected ? 1.5 : 0,
+                                        borderColor: competitionBorderColor,
+                                    },
+                                ]}
+                                onPress={() => setSelectedIndex(index)}
+                            >
+                                <SmallMediaItem
+                                    media={media}
+                                    width={75}
+                                    height={94}
+                                />
+                            </TouchableOpacity>
+                        );
+                    })}
                 </View>
 
+                {/* Go Button */}
                 <GenericButton
                     disabled={selectedIndex === undefined}
                     containerStyle={styles.buttonContainer}
-                    handlePress={() => {
-                        handleDismiss()
-                        if (selectedIndex !== undefined && bottomSheetPollItem?.medias) {
-                            // Since we filtered out left users in map, we need to map back to original array if needed
-                            // But actually filtered list indices might not match!
-                            // Wait, the map index is from the filtered list.
-                            // So we just need to get the media object from the filtered list.
-                            const filteredMedias = bottomSheetPollItem?.medias.filter((media: MediaItemType) => !media.hasLeft && media.userId !== userData?.id && (media.goProfileAllowed ?? true));
-                            const selectedMedia = filteredMedias[selectedIndex];
-                            if (selectedMedia?.userId) {
-                                router.navigate({
-                                    pathname: routerPathnames.otherProfile,
-                                    params: { id: selectedMedia.userId },
-                                })
-                            }
-                        }
-                    }
-
-                    }
+                    handlePress={handleGoPress}
                     text={t("go")}
                 />
             </View>
-
         </BottomSheetView>
     );
 };
@@ -119,7 +138,6 @@ const styles = StyleSheet.create({
     mediaContainer: {
         marginTop: 16,
         flexDirection: "row",
-        justifyContent: "space-between",
         marginHorizontal: 24,
     },
     mediaItem: {
@@ -135,18 +153,6 @@ const styles = StyleSheet.create({
         alignItems: "center",
         marginTop: 20,
         marginBottom: 20,
-    },
-    infoContainer: {
-        justifyContent: "center",
-    },
-    infoText: {
-        marginTop: 20,
-        textAlign: "center",
-        fontFamily: "sen-regular",
-        fontSize: 16,
-        marginHorizontal: 24,
-        marginBottom: 10,
-        lineHeight: 25,
     },
 });
 
