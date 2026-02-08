@@ -3,7 +3,7 @@ import * as Sentry from '@sentry/react-native';
 export const initExternalServices = () => {
     // Sentry Initialization
     Sentry.init({
-        dsn: 'https://2b0c1cf1815a421cf7434e9351fa301f@o4510748639690752.ingest.de.sentry.io/4510748646178896',
+        dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
         environment: __DEV__ ? 'development' : 'production',
         tracesSampleRate: __DEV__ ? 0 : 0.1,
         enableAutoSessionTracking: !__DEV__,
@@ -38,9 +38,9 @@ export const initExternalServices = () => {
 
 // PostHog Config (RootLayout'taki Provider için sabitleri buradan çekebilirsin)
 export const POSTHOG_CONFIG = {
-    apiKey: "phc_dEhk2qDUw37Fh4W791XwE8tBImHWRH9Bior0ZqzfjCQ",
+    apiKey: process.env.EXPO_PUBLIC_POSTHOG_API_KEY || "",
     options: {
-        host: "https://eu.i.posthog.com",
+        host: process.env.EXPO_PUBLIC_POSTHOG_HOST || "https://eu.i.posthog.com",
         enableSessionReplay: false,
         flushAt: 20, // Her 20 event'te flush et (varsayılan: 100)
         flushInterval: 10000, // 10 saniyede bir flush (varsayılan: 30000)

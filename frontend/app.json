@@ -93,6 +93,7 @@
         }
       ],
       "@react-native-firebase/app",
+      "@react-native-twitter-signin/twitter-signin",
       "./plugins/withPodfileConfig",
       "@sentry/react-native"
     ],

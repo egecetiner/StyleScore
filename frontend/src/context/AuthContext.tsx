@@ -13,17 +13,28 @@ import {
   reload,
   deleteUser as deleteFirebaseUser,
   GoogleAuthProvider,
+  TwitterAuthProvider,
   signInWithCredential,
 } from "@react-native-firebase/auth";
 import { getApps } from "@react-native-firebase/app";
 import { GoogleSignin, isSuccessResponse, isErrorWithCode, statusCodes } from "@react-native-google-signin/google-signin";
+import { NativeModules } from "react-native";
+
+const { RNTwitterSignIn } = NativeModules;
 
 // Configure Google Sign-In
 // iOS uses iosClientId, Android uses webClientId
 GoogleSignin.configure({
-  iosClientId: "439884814059-htiaakt1n9s91jmaurqsanp6lmb2i2o2.apps.googleusercontent.com",
-  webClientId: "439884814059-s7gmqi19sri9n37cl9vsm6mo15tu6nd1.apps.googleusercontent.com", // Web Client ID from google-services.json
+  iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
+  webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
 });
+
+// Configure Twitter/X Sign-In
+// Get these from X Developer Portal
+RNTwitterSignIn?.init(
+  process.env.EXPO_PUBLIC_TWITTER_CONSUMER_KEY || '',
+  process.env.EXPO_PUBLIC_TWITTER_CONSUMER_SECRET || ''
+).catch((e: any) => console.log('Twitter SDK init skipped or failed:', e?.message));
 import React, {
   createContext,
   useContext,
@@ -64,6 +75,7 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
+  signInWithX: () => Promise<void>;
   logout: () => Promise<void>;
   reloadUser: () => Promise<void>;
   resendVerificationEmail: () => Promise<void>;
@@ -268,6 +280,42 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
+  const signInWithX = useCallback(async () => {
+    // 1. Check backend connectivity first
+    const client = await import("../api/client");
+    const isBackendAlive = await client.checkBackendHealth();
+    if (!isBackendAlive) {
+      throw new Error(`Backend is not reachable at ${client.API_URL}. Please check your connection.`);
+    }
+
+    // 2. Start X Sign-In flow
+    if (!RNTwitterSignIn) {
+      throw new Error('Twitter Sign-In is not available on this device');
+    }
+    const { authToken, authTokenSecret } = await RNTwitterSignIn.logIn();
+
+    // 3. Create Firebase credential and sign in
+    const auth = getAuth();
+    const twitterCredential = TwitterAuthProvider.credential(authToken, authTokenSecret);
+    const userCredential = await signInWithCredential(auth, twitterCredential);
+
+    // 4. Sync with backend
+    try {
+      const email = userCredential.user.email || `${userCredential.user.uid}@twitter.user`;
+      const displayName = userCredential.user.displayName?.replace(/\s/g, '') || 'user';
+      const username = displayName + Math.floor(Math.random() * 1000);
+      const profile = await syncUserWithBackend({
+        email,
+        username,
+        firebaseCreatedAt: userCredential.user.metadata.creationTime,
+      });
+      setUserData(profile);
+    } catch (e) {
+      console.error("Failed to sync X user with backend", e);
+      throw e;
+    }
+  }, []);
+
   const logout = useCallback(async () => {
     const auth = getAuth();
     await signOut(auth);
@@ -410,6 +458,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     login,
     signup,
     signInWithGoogle,
+    signInWithX,
     logout,
     reloadUser,
     resendVerificationEmail,
@@ -421,7 +470,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     authLoading,
     user,
     userData
-  }), [login, signup, signInWithGoogle, logout, reloadUser, resendVerificationEmail, updateUserStatus, deleteAccount, forceDeleteAccount, sendPasswordReset, changePassword, authLoading, user, userData]);
+  }), [login, signup, signInWithGoogle, signInWithX, logout, reloadUser, resendVerificationEmail, updateUserStatus, deleteAccount, forceDeleteAccount, sendPasswordReset, changePassword, authLoading, user, userData]);
 
   return (
     <AuthContext.Provider value={value}>

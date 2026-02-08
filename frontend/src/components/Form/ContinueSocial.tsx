@@ -24,10 +24,11 @@ const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
     authType
 }) => {
     const { t } = useTranslation();
-    const { signInWithGoogle } = useAuthContext();
+    const { signInWithGoogle, signInWithX } = useAuthContext();
     const { showToast } = useToast();
     const navigation = useNavigation();
     const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+    const [isXLoading, setIsXLoading] = useState(false);
     const continueGoogle = useThemeColor("continueGoogle");
 
     const handleGoogleSignIn = async () => {
@@ -51,12 +52,35 @@ const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
         }
     };
 
+    const handleXSignIn = async () => {
+        if (isXLoading) return;
+        setIsXLoading(true);
+        try {
+            await signInWithX();
+            // Login goes to home, signup goes to lastStep
+            if (authType === "login") {
+                resetToPath(navigation, routerPathnames.home);
+            } else {
+                resetToPath(navigation, routerPathnames.lastStep);
+            }
+        } catch (error: any) {
+            console.error("X Sign-In error:", error);
+            showToast(error.message || t("auth.errors.networkError"), {
+                variant: "error",
+            });
+        } finally {
+            setIsXLoading(false);
+        }
+    };
+
     // Centered loading indicator component
     const CenteredLoading = () => (
         <View style={styles.loadingContainer}>
             <ActivityIndicator size="small" color={continueButtonText} />
         </View>
     );
+
+    const isSocialLoading = isGoogleLoading || isXLoading;
 
     return (
         <>
@@ -69,7 +93,7 @@ const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
                     onPress={handleGoogleSignIn}
                     text={t("continueGoogle")}
                     icon={GoogleIcon}
-                    disabled={isGoogleLoading}
+                    disabled={isSocialLoading}
                 />
             )}
             <SocialButton
@@ -78,26 +102,32 @@ const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
                 icon={AppleIcon}
                 iconColor={continueButtonText}
                 iconStyle={styles.appleIcon}
-                disabled={isGoogleLoading}
+                disabled={isSocialLoading}
             />
             <SocialButton
                 onPress={() => console.log("Facebook login")}
                 text={t("continueFacebook")}
                 icon={() => <Entypo name="facebook" size={20} color="#1877F2" />}
-                disabled={isGoogleLoading}
+                disabled={isSocialLoading}
             />
-            <SocialButton
-                onPress={() => console.log("X login")}
-                text={t("continueX")}
-                icon={() => (
-                    <FontAwesome6
-                        name="square-x-twitter"
-                        size={20}
-                        color={continueButtonText}
-                    />
-                )}
-                disabled={isGoogleLoading}
-            />
+            {isXLoading ? (
+                <View style={[styles.loadingButton, { backgroundColor: continueGoogle }]}>
+                    <ActivityIndicator size="small" color={continueButtonText} />
+                </View>
+            ) : (
+                <SocialButton
+                    onPress={handleXSignIn}
+                    text={t("continueX")}
+                    icon={() => (
+                        <FontAwesome6
+                            name="square-x-twitter"
+                            size={20}
+                            color={continueButtonText}
+                        />
+                    )}
+                    disabled={isSocialLoading}
+                />
+            )}
             <SocialButton
                 onPress={() => setIsEmailLogin(true)}
                 text={t("continueEmail")}
@@ -105,7 +135,7 @@ const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
                     <MaterialIcons name="email" size={20} color={continueButtonText} />
                 )}
                 containerStyle={{ marginBottom: 0 }}
-                disabled={isGoogleLoading}
+                disabled={isSocialLoading}
             />
         </>
     );
