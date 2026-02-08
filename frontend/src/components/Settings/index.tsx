@@ -187,6 +187,7 @@ const SettingsComponent = () => {
       title: t("changePassword"),
       icon: <ChangePasswordIcon width={ICON_SIZE} height={ICON_SIZE} color={textColor} />,
       onPress: () => openSheet(SheetStep.changePassword),
+      isEmailOnly: true,
     },
     {
       title: t("changeLanguage"),
@@ -230,21 +231,23 @@ const SettingsComponent = () => {
     <View
       style={[styles.container, { backgroundColor: background }]}
     >
-      {items.map(({ title, icon, onPress, containerStyle }, index) => (
-        <TouchableOpacity
-          key={index}
-          activeOpacity={1}
-          onPress={onPress}
-          style={[styles.row, { borderColor }, containerStyle]}
-        >
-          <Text style={[styles.containerTitle, { color: textColor }]}>
-            {title}
-          </Text>
-          <View style={{ width: ICON_SIZE, height: ICON_SIZE, alignItems: 'center', justifyContent: 'center' }}>
-            {icon}
-          </View>
-        </TouchableOpacity>
-      ))}
+      {items
+        .filter(item => !item.isEmailOnly || isEmailUser)
+        .map(({ title, icon, onPress, containerStyle }, index) => (
+          <TouchableOpacity
+            key={index}
+            activeOpacity={1}
+            onPress={onPress}
+            style={[styles.row, { borderColor }, containerStyle]}
+          >
+            <Text style={[styles.containerTitle, { color: textColor }]}>
+              {title}
+            </Text>
+            <View style={{ width: ICON_SIZE, height: ICON_SIZE, alignItems: 'center', justifyContent: 'center' }}>
+              {icon}
+            </View>
+          </TouchableOpacity>
+        ))}
 
       <CustomBottomSheet
         ref={bottomSheetModalRef}
