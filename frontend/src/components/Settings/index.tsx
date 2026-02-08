@@ -31,6 +31,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { languages } from "@/utils/scripts/localization";
 import i18n from "@/i18n";
 import { useAuthContext } from "@/context/AuthContext";
+import { useFeedFilters } from "@/context/FeedFilterContext";
 import { routerPathnames } from "@/utils/constants/routes";
 import { styles } from "./Settings.styles";
 import { resetToPath } from "@/utils/helpers/navigationDispatch";
@@ -47,6 +48,7 @@ export enum SheetStep {
 
 const SettingsComponent = () => {
   const { logout, deleteAccount, forceDeleteAccount } = useAuthContext();
+  const { resetFilters } = useFeedFilters();
   const navigation = useNavigation();
   const { t } = useTranslation();
 
@@ -108,9 +110,11 @@ const SettingsComponent = () => {
       // Google/social users use Admin SDK force delete
       await forceDeleteAccount();
     }
+    // Clear filters on account deletion
+    resetFilters();
     handleDismiss();
     resetToPath(navigation, routerPathnames.signup);
-  }, [isEmailUser, deleteAccount, forceDeleteAccount, handleDismiss, navigation]);
+  }, [isEmailUser, deleteAccount, forceDeleteAccount, resetFilters, handleDismiss, navigation]);
 
   const BottomSheetContent = () => {
     switch (bottomSheetType) {
@@ -209,6 +213,8 @@ const SettingsComponent = () => {
       icon: <LogOutIcon width={ICON_SIZE} height={ICON_SIZE} color={textColor} />,
       onPress: async () => {
         await logout();
+        // Clear filters on logout
+        resetFilters();
         resetToPath(navigation, routerPathnames.login);
       },
     },

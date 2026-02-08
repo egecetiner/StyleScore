@@ -12,6 +12,7 @@ export interface FeedFilters {
 interface FeedFilterContextType {
     filters: FeedFilters;
     setFilters: (filters: FeedFilters) => void;
+    resetFilters: () => void;
 }
 
 // Default values
@@ -32,10 +33,15 @@ export function FeedFilterProvider({ children }: { children: ReactNode }) {
         setFiltersState(newFilters);
     }, []);
 
+    const resetFilters = useCallback(() => {
+        setFiltersState(defaultFilters);
+    }, []);
+
     const value = useMemo(() => ({
         filters,
         setFilters,
-    }), [filters, setFilters]);
+        resetFilters,
+    }), [filters, setFilters, resetFilters]);
 
     return (
         <FeedFilterContext.Provider value={value}>
