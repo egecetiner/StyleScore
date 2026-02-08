@@ -10,7 +10,7 @@
 - [x] Add `Poll.lastVoteAt`
 - [x] Add `Poll.ratingAverage`, `Poll.ratingSum`
 - [x] Add `Poll.resultsByGender` (JSONB)
-- [x] Add `Poll.pollData` (JSONB)
+
 - [x] Add `Poll.archivedAt`
 - [x] Change `PollStatus.ENDED` to `ARCHIVED`
 - [x] Add `Vote.source` field

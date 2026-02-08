@@ -21,7 +21,7 @@
 - ✅ Added `lastVoteAt` (DateTime) - archive system support
 - ✅ Added `ratingAverage`, `ratingSum` - Rate It poll analytics
 - ✅ Added `resultsByGender` (JSONB) - aggregated results by gender
-- ✅ Added `pollData` (JSONB) - flexible poll-specific data
+
 - ✅ Added `archivedAt` (DateTime) - soft archive timestamp
 - ✅ Changed `PollStatus.ENDED` → `PollStatus.ARCHIVED`
 - ✅ Removed `participants` array (replaced with CompetitionEntry model)

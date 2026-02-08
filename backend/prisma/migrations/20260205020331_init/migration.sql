@@ -70,7 +70,7 @@ CREATE TABLE "Poll" (
     "ratingAverage" DOUBLE PRECISION,
     "ratingSum" INTEGER,
     "resultsByGender" JSONB,
-    "pollData" JSONB,
+
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
     "expiresAt" TIMESTAMP(3),

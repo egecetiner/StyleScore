@@ -93,7 +93,7 @@ backend/
   lastVoteAt: DateTime        // NEW - for archive
   ratingAverage: number       // NEW - for Rate It
   resultsByGender: JSON       // NEW - aggregated results
-  pollData: JSON              // NEW - flexible storage
+
   archivedAt: DateTime        // NEW - soft archive
   status: ACCUMULATING | ACTIVE | ARCHIVED  // UPDATED
   // ... existing fields

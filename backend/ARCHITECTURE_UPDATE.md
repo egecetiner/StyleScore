@@ -18,7 +18,7 @@ StyleScore is a social polling application with 4 poll types, real-time chat, le
    - Added `lastVoteAt` - for archive job tracking
    - Added `ratingAverage`, `ratingSum` - for Rate It polls
    - Added `resultsByGender` (JSONB) - aggregated results by gender
-   - Added `pollData` (JSONB) - flexible poll-specific data
+
    - Added `archivedAt` - soft archive timestamp
    - Changed status from `ENDED` to `ARCHIVED`
 

@@ -68,7 +68,7 @@ model Poll {
   ratingAverage      Float?
   ratingSum          Int?
   resultsByGender    Json?
-  pollData           Json?
+
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
   expiresAt          DateTime?
