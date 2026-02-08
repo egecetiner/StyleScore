@@ -84,7 +84,7 @@ const LeaderboardRulesContent: React.FC<Props> = () => {
                         <RateItIcon width={ICON_SIZE} height={ICON_SIZE} />
                     </View>
                     <Text style={[styles.ruleText, { color: textColor }]}>
-                        <Text style={[styles.ruleText, { color: textColor, fontWeight: "bold" }]}> {t("rateIt")}:</Text> {t("leaderboardRules.rateItRule")}
+                        <Text style={[styles.ruleText, { color: textColor, fontWeight: "bold" }]}>{t("rateIt")}:</Text> {t("leaderboardRules.rateItRule")}
                     </Text>
                 </View>
 
@@ -94,7 +94,7 @@ const LeaderboardRulesContent: React.FC<Props> = () => {
                         <CompetitionIcon width={ICON_SIZE} height={ICON_SIZE} />
                     </View>
                     <Text style={[styles.ruleText, { color: textColor }]}>
-                        <Text style={[styles.ruleText, { color: textColor, fontWeight: "bold" }]}> {t("competition")}:</Text> {t("leaderboardRules.competitionRule") + " " + t("leaderboardRules.competitionFairness")}
+                        <Text style={[styles.ruleText, { color: textColor, fontWeight: "bold" }]}>{t("competition")}:</Text> {t("leaderboardRules.competitionRule") + " " + t("leaderboardRules.competitionFairness")}
                     </Text>
                 </View>
 
