@@ -243,11 +243,9 @@ export async function updateUser(
 
 
 /**
- * Delete user and all associated Cloudinary media
  * Also leaves all competitions the user is participating in
  */
 export async function deleteUser(userId: string): Promise<void> {
-    // First, get the user and their media to delete from Cloudinary
     const user = await prisma.user.findUnique({
         where: { id: userId },
         include: {
@@ -341,7 +339,6 @@ export async function deleteUser(userId: string): Promise<void> {
         trackEvent(userId, 'competition_left', { pollId: competition.id, wasActive: isActiveCompetition, reason: 'account_deleted' });
     }
 
-    // Collect all Cloudinary public IDs to delete
     const imagePublicIds: string[] = [];
     const videoPublicIds: string[] = [];
 
@@ -414,19 +411,17 @@ export async function deleteUser(userId: string): Promise<void> {
         }
     }
 
-    // Delete media from Cloudinary (after DB delete to ensure consistency)
-    // Do this in parallel but don't fail if Cloudinary delete fails
     try {
         await Promise.all([
             imagePublicIds.length > 0 ? deleteResources(imagePublicIds, 'image') : Promise.resolve(),
             videoPublicIds.length > 0 ? deleteResources(videoPublicIds, 'video') : Promise.resolve(),
         ]);
         logger.info({ userId, imageCount: imagePublicIds.length, videoCount: videoPublicIds.length },
-            'Deleted user media from Cloudinary');
-    } catch (cloudinaryError) {
+            'Deleted user media from GCS');
+    } catch (googleError) {
         // Log but don't fail - user is already deleted from DB
-        logger.error({ userId, err: cloudinaryError },
-            'Failed to delete some media from Cloudinary during user deletion');
+        logger.error({ userId, err: googleError },
+            'Failed to delete some media from Google during user deletion');
     }
 
     // Track deletion event

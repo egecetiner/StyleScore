@@ -43,7 +43,6 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
             }
 
             try {
-                // Upload to Cloudinary with user ID as public ID for easy replacement
                 const result = await uploadImage(image, 'avatars', `user_${uid}`);
 
                 return reply.send({

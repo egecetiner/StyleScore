@@ -64,7 +64,7 @@ function SmallMediaItem({ media, size, width, height }: MediaItemProps) {
   }
 
   // For videos:
-  // 1. If it's a remote URL (Cloudinary), show thumbnail to save bandwidth
+  // 1. If it's a remote URL (GCS), show thumbnail to save bandwidth
   // 2. If it's a local file (preview during creation), play the video
   if (media.type?.toLowerCase() === "video") {
     // Check if it's a remote URL

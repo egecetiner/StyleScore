@@ -231,12 +231,6 @@ export function extractPublicIdFromUrl(url: string): string | null {
             return gcsMatch[1];
         }
 
-        // Also handle Cloudinary URLs for backward compatibility during migration
-        const cloudinaryMatch = url.match(/\/upload\/(?:v\d+\/)?(.+?)(?:\.[^.]+)?$/);
-        if (cloudinaryMatch) {
-            return cloudinaryMatch[1];
-        }
-
         return null;
     } catch {
         return null;
@@ -245,7 +239,7 @@ export function extractPublicIdFromUrl(url: string): string | null {
 
 /**
  * Optimize image URL
- * For GCS, we don't have on-the-fly transformations like Cloudinary
+ * For GCS,
  * Images are already optimized during upload, so we just return the URL as-is
  */
 export function optimizeImageUrl(url: string): string {

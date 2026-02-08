@@ -40,7 +40,6 @@ Node.js REST API server.
 - PostgreSQL
 - Redis for caching
 - Socket.io for real-time features
-- Cloudinary for image storage
 
 ### Getting Started
 
@@ -60,9 +59,6 @@ REDIS_URL=
 FIREBASE_PROJECT_ID=
 FIREBASE_PRIVATE_KEY=
 FIREBASE_CLIENT_EMAIL=
-CLOUDINARY_CLOUD_NAME=
-CLOUDINARY_API_KEY=
-CLOUDINARY_API_SECRET=
 SENTRY_DSN=
 ```
 

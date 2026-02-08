@@ -233,10 +233,7 @@ export interface UploadAvatarResult {
     url: string;
     publicId: string;
     resourceType?: 'image' | 'video';
-    // Pre-generated optimized video URL from Cloudinary eager transformation
-    // This URL is cache-friendly and avoids on-demand transformations
     optimizedUrl?: string;
-    // Generated thumbnail URL for videos
     thumbnailUrl?: string;
 }
 

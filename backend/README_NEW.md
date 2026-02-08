@@ -130,7 +130,7 @@ Top 3 receive badges automatically!
 - **Cache/Queue:** Redis 7+ with BullMQ
 - **Real-time:** Socket.io with Redis adapter
 - **Auth:** Firebase Admin SDK
-- **Media:** Cloudinary SDK
+- **Media:** Gcs
 - **Jobs:** BullMQ (Redis-based)
 - **Logging:** Pino
 - **Monitoring:** Sentry + PostHog
@@ -267,11 +267,6 @@ REDIS_PORT="6379"
 FIREBASE_PROJECT_ID="your-project"
 FIREBASE_CLIENT_EMAIL="..."
 FIREBASE_PRIVATE_KEY="..."
-
-# Cloudinary
-CLOUDINARY_CLOUD_NAME="..."
-CLOUDINARY_API_KEY="..."
-CLOUDINARY_API_SECRET="..."
 
 # Server
 PORT=3000
