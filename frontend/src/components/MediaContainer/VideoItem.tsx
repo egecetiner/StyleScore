@@ -140,11 +140,18 @@ const ActiveVideoPlayer = memo(
 
       if (!playerRefs || isPlayerReleased.current) return;
 
-      // Register player (FIFO eviction handles limit)
-      // NOTE: Don't call play() here - video might not be ready yet
-      // The readyToPlay listener will handle playing when video is ready
+      // IMPORTANT: Order matters!
+      // 1. First register/re-register player to ensure it's in registry
+      // 2. Then call setCurrentPlaying which will find it and play
       playerRefs.registerPlayer(videoId, player);
       isRegistered.current = true;
+
+      // When this video should be playing (visible && active), notify the context
+      // This handles: 1) tab navigation (focus change), 2) returning to evicted video
+      // Now that player is in registry, setCurrentPlaying will find it and play directly
+      if (isPlaying && isFocused) {
+        playerRefs.setCurrentPlaying(videoId);
+      }
     }, [playerRefs, videoId, player, isFocused, bypassRegistry, isPlaying, reRegisterTrigger]);
 
     // Cleanup player on unmount

@@ -136,12 +136,20 @@ function MediaContainer({
         index: nextUnratedIndex,
         animated: true,
       });
+
+      // Programatik scroll sonrasında yeni videoyu oynat (kullanıcı scroll'undaki mantık)
+      const nextMedia = medias[nextUnratedIndex];
+      if (nextMedia?.id && playerRefs) {
+        playerRefs.setCurrentPlaying(nextMedia.id);
+        // Carousel index'i de güncelle
+        playerRefs.setCarouselIndex(firstMediaId, nextUnratedIndex, mediaIds);
+      }
     }
 
     setTimeout(() => {
       isSelectingRef.current = false;
     }, 500);
-  }, [selectCondition, selectMedia, medias, currentIndex, rateMedias, width]);
+  }, [selectCondition, selectMedia, medias, currentIndex, rateMedias, width, playerRefs, firstMediaId, mediaIds]);
 
   // Render item for FlatList
   const renderItem = useCallback(({ item: media, index }: { item: any; index: number }) => {
