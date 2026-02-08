@@ -693,16 +693,8 @@ export async function getVotedPollsByUser(
         const pollVoteStats = calculateVotesForPoll(vote.poll.type, (vote.poll as any).votes); // Type assertion for compatibility
         const { votes: _rawVotes, ...pollWithoutRawVotes } = vote.poll;
 
-        // Add originalIndex to media items (matching DB order)
-        // This ensures frontend treats them as unshuffled / original order
-        const processedMedia = vote.poll.media.map((m: any, idx: number) => ({
-            ...m,
-            originalIndex: idx,
-        }));
-
         return {
             ...pollWithoutRawVotes,
-            media: processedMedia,
             hasVoted: true,
             votedChoice: vote.choice,
             votes: pollVoteStats,

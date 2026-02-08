@@ -377,10 +377,10 @@ const Competition = memo(
         rateMedias.forEach((media: any, rankIndex: number) => {
           if (media && media !== 0 && rankIndex < 4) {
             // Get which choice index this media corresponds to
-            // Use originalIndex if available (from backend shuffle), otherwise find by URI
+            // Use 'order' field if available (from DB), otherwise find by URI
             let mediaIndex: number;
-            if (typeof media.originalIndex === 'number') {
-              mediaIndex = media.originalIndex;
+            if (typeof media.order === 'number') {
+              mediaIndex = media.order;
             } else {
               mediaIndex = item.medias.findIndex((m: any) =>
                 m.uri === media.uri || (m.userId && media.userId && m.userId === media.userId)
@@ -526,8 +526,8 @@ const Competition = memo(
         return padded;
       }
 
-      // Media is now shuffled by backend per-user for fair voting
-      // Backend adds originalIndex to each media item for vote counting
+      // Media is shuffled by backend per-user for fair voting
+      // Each media item has 'order' field from DB for vote counting
       return item.medias;
     }, [item.medias, item.pollType, item.isReady, item.id]);
 

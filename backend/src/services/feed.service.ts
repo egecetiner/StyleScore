@@ -443,20 +443,17 @@ export async function getDiscoverFeed(
         const { votes: _rawVotes, ...pollWithoutRawVotes } = poll;
 
         // For COMPETITION polls, shuffle media order randomly for fair voting
-        // Vote counting uses original media indices via originalIndex field
+        // Vote counting uses original media indices via 'order' field (from DB)
         let processedMedia = poll.media;
         if (poll.type === 'COMPETITION') {
-            // Add originalIndex to each media item before shuffling
-            const mediaWithIndices = poll.media.map((m, idx) => ({
-                ...m,
-                originalIndex: idx,
-            }));
+            // Media already has 'order' field from DB, just shuffle
+            const mediaToShuffle = [...poll.media];
             // Simple Fisher-Yates shuffle
-            for (let i = mediaWithIndices.length - 1; i > 0; i--) {
+            for (let i = mediaToShuffle.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
-                [mediaWithIndices[i], mediaWithIndices[j]] = [mediaWithIndices[j], mediaWithIndices[i]];
+                [mediaToShuffle[i], mediaToShuffle[j]] = [mediaToShuffle[j], mediaToShuffle[i]];
             }
-            processedMedia = mediaWithIndices;
+            processedMedia = mediaToShuffle;
         }
 
         return {

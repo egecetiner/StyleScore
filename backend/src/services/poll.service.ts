@@ -603,15 +603,8 @@ export async function getPollsByUser(
         const voteStats = calculateVotes(poll.type, poll.votes);
         const { votes: _rawVotes, _sortDate: _ignore, ...pollWithoutRawVotes } = poll as any;
 
-        // For COMPETITION polls, move profile owner's media to index 0
-        let processedMedia = poll.media.map((m: any, idx: number) => ({
-            ...m,
-            originalIndex: idx,
-        }));
-
         return {
             ...pollWithoutRawVotes,
-            media: processedMedia,
             votes: voteStats,
         };
     });
