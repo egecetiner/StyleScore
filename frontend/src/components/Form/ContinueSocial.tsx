@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet, ActivityIndicator, View } from 'react-native';
-import { Entypo, FontAwesome6, MaterialIcons } from '@expo/vector-icons';
+import { Entypo, MaterialIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from 'expo-router';
 import SocialButton from './SocialButton';
@@ -24,11 +24,10 @@ const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
     authType
 }) => {
     const { t } = useTranslation();
-    const { signInWithGoogle, signInWithX } = useAuthContext();
+    const { signInWithGoogle } = useAuthContext();
     const { showToast } = useToast();
     const navigation = useNavigation();
     const [isGoogleLoading, setIsGoogleLoading] = useState(false);
-    const [isXLoading, setIsXLoading] = useState(false);
     const continueGoogle = useThemeColor("continueGoogle");
 
     const handleGoogleSignIn = async () => {
@@ -52,35 +51,7 @@ const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
         }
     };
 
-    const handleXSignIn = async () => {
-        if (isXLoading) return;
-        setIsXLoading(true);
-        try {
-            await signInWithX();
-            // Login goes to home, signup goes to lastStep
-            if (authType === "login") {
-                resetToPath(navigation, routerPathnames.home);
-            } else {
-                resetToPath(navigation, routerPathnames.lastStep);
-            }
-        } catch (error: any) {
-            console.error("X Sign-In error:", error);
-            showToast(error.message || t("auth.errors.networkError"), {
-                variant: "error",
-            });
-        } finally {
-            setIsXLoading(false);
-        }
-    };
-
-    // Centered loading indicator component
-    const CenteredLoading = () => (
-        <View style={styles.loadingContainer}>
-            <ActivityIndicator size="small" color={continueButtonText} />
-        </View>
-    );
-
-    const isSocialLoading = isGoogleLoading || isXLoading;
+    const isSocialLoading = isGoogleLoading;
 
     return (
         <>
@@ -110,24 +81,6 @@ const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
                 icon={() => <Entypo name="facebook" size={20} color="#1877F2" />}
                 disabled={isSocialLoading}
             />
-            {isXLoading ? (
-                <View style={[styles.loadingButton, { backgroundColor: continueGoogle }]}>
-                    <ActivityIndicator size="small" color={continueButtonText} />
-                </View>
-            ) : (
-                <SocialButton
-                    onPress={handleXSignIn}
-                    text={t("continueX")}
-                    icon={() => (
-                        <FontAwesome6
-                            name="square-x-twitter"
-                            size={20}
-                            color={continueButtonText}
-                        />
-                    )}
-                    disabled={isSocialLoading}
-                />
-            )}
             <SocialButton
                 onPress={() => setIsEmailLogin(true)}
                 text={t("continueEmail")}
