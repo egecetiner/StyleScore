@@ -96,6 +96,7 @@ export interface MediaItemType {
   id?: string; // Unique media ID from backend for video player control
   uri: string;
   type: "image" | "video";
+  order?: number; // Database order - represents the true position in the original (unshuffled) media list
   userId?: string | number
   hasLeft?: boolean; // Indicates if contestant has left the competition
   isWaiting?: boolean; // Indicates if the slot is waiting for a participant

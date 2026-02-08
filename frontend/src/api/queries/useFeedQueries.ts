@@ -14,9 +14,11 @@ export const transformFeedItemToPoll = (item: FeedItem): Poll => {
         id: m.id, // Unique media ID for video player control
         uri: m.url,
         type: m.type.toLowerCase() as 'image' | 'video',
+        order: m.order, // Database order - true position in original media list
         userId: m.userId || undefined,
         goProfileAllowed: m.goProfileAllowed ?? true,
         hasLeft: m.hasLeft ?? false,
+        thumbnailUrl: m.thumbnailUrl,
     }));
 
     const basePoll = {

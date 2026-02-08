@@ -330,18 +330,15 @@ const Competition = memo(
           voted_item_id: rateMedias.map((m: any) => m?.id || 0),
         });
 
-        // Convert rateMedias to rankings array (indices of medias in original order)
-        // Backend provides originalIndex for shuffled media, use it if available
         const rankings = rateMedias.map((media: any) => {
           if (!media || media === 0) return -1;
-          // Use originalIndex if available (from backend shuffle), otherwise find by URI
-          if (typeof media.originalIndex === 'number') {
-            return media.originalIndex;
+          // Use order property which represents the database position
+          if (typeof media.order === 'number') {
+            return media.order;
           }
-          const mediaIndex = item.medias.findIndex((m: any) =>
-            m.uri === media.uri || (m.userId && media.userId && m.userId === media.userId)
-          );
-          return mediaIndex;
+          // Fallback: shouldn't happen but log warning
+          console.warn('Media missing order property:', media);
+          return -1;
         }).filter((idx: number) => idx !== -1);
 
         // Optimistic update - add points to each choice based on ranking
