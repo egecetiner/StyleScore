@@ -20,7 +20,7 @@ import PollsGridSkeleton from "./PollsGridSkeleton";
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 // Item size calculation - 3 columns with 2px total gap
-const ITEM_WIDTH = (SCREEN_WIDTH - 2) / 3;
+const ITEM_WIDTH = (SCREEN_WIDTH - 3) / 3;
 const ITEM_HEIGHT = ITEM_WIDTH * 1.25; // 4:5 aspect ratio
 
 // Page size for infinite scroll
