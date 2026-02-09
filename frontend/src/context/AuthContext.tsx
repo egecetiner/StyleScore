@@ -13,6 +13,7 @@ import {
   reload,
   deleteUser as deleteFirebaseUser,
   GoogleAuthProvider,
+  GithubAuthProvider,
   signInWithCredential,
 } from "@react-native-firebase/auth";
 import { getApps } from "@react-native-firebase/app";
@@ -65,6 +66,7 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
+  signInWithGitHub: () => Promise<void>;
   logout: () => Promise<void>;
   reloadUser: () => Promise<void>;
   resendVerificationEmail: () => Promise<void>;
@@ -269,6 +271,80 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
+  const signInWithGitHub = useCallback(async () => {
+    // 1. Check backend connectivity first
+    const isBackendAlive = await checkBackendHealth();
+    if (!isBackendAlive) {
+      throw new Error('Backend is not reachable. Please check your connection.');
+    }
+
+    // 2. Configure GitHub OAuth
+    const clientId = process.env.EXPO_PUBLIC_GITHUB_CLIENT_ID;
+    if (!clientId) {
+      throw new Error('GitHub Client ID is not configured');
+    }
+
+    // 3. Import WebBrowser and build OAuth URL
+    const WebBrowser = await import('expo-web-browser');
+    const { makeRedirectUri } = await import('expo-auth-session');
+
+    const redirectUri = makeRedirectUri({ scheme: 'stylescore' });
+    console.log('GitHub OAuth redirect URI:', redirectUri);
+
+    const githubAuthUrl = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=read:user%20user:email`;
+
+    // 4. Open GitHub OAuth in browser
+    const result = await WebBrowser.openAuthSessionAsync(githubAuthUrl, redirectUri);
+
+    if (result.type !== 'success') {
+      throw new Error('GitHub login was cancelled');
+    }
+
+    // 5. Extract authorization code from URL
+    const url = new URL(result.url);
+    const code = url.searchParams.get('code');
+    const error = url.searchParams.get('error');
+
+    if (error) {
+      throw new Error(url.searchParams.get('error_description') || 'GitHub authentication failed');
+    }
+
+    if (!code) {
+      throw new Error('No authorization code received from GitHub');
+    }
+
+    console.log('GitHub authorization code received');
+
+    // 6. Exchange code for access token via backend
+    const { exchangeGitHubCode } = await import('../api/client');
+    const { accessToken } = await exchangeGitHubCode(code, redirectUri);
+
+    // 7. Create GitHub credential and sign in with Firebase
+    const auth = getAuth();
+    const githubCredential = GithubAuthProvider.credential(accessToken);
+    const userCredential = await signInWithCredential(auth, githubCredential);
+    console.log('Signed in with GitHub provider:', userCredential.user.uid);
+
+    // 8. Sync user with backend
+    try {
+      const email = userCredential.user.email || `${userCredential.user.uid}@github.user`;
+      // Sanitize displayName to only allow letters, numbers, and underscores
+      const rawDisplayName = userCredential.user.displayName || 'user';
+      const sanitizedName = rawDisplayName.replace(/[^a-zA-Z0-9_]/g, '');
+      const displayName = sanitizedName.length > 0 ? sanitizedName : 'user';
+      const username = displayName + Math.floor(Math.random() * 1000);
+      const profile = await syncUserWithBackend({
+        email,
+        username,
+        firebaseCreatedAt: userCredential.user.metadata.creationTime,
+      });
+      setUserData(profile);
+    } catch (e) {
+      console.error('Failed to sync GitHub user with backend', e);
+      throw e;
+    }
+  }, []);
+
   const logout = useCallback(async () => {
     const auth = getAuth();
     await signOut(auth);
@@ -411,6 +487,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     login,
     signup,
     signInWithGoogle,
+    signInWithGitHub,
     logout,
     reloadUser,
     resendVerificationEmail,
@@ -422,7 +499,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     authLoading,
     user,
     userData
-  }), [login, signup, signInWithGoogle, logout, reloadUser, resendVerificationEmail, updateUserStatus, deleteAccount, forceDeleteAccount, sendPasswordReset, changePassword, authLoading, user, userData]);
+  }), [login, signup, signInWithGoogle, signInWithGitHub, logout, reloadUser, resendVerificationEmail, updateUserStatus, deleteAccount, forceDeleteAccount, sendPasswordReset, changePassword, authLoading, user, userData]);
 
   return (
     <AuthContext.Provider value={value}>

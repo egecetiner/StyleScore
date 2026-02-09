@@ -24,10 +24,11 @@ const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
     authType
 }) => {
     const { t } = useTranslation();
-    const { signInWithGoogle } = useAuthContext();
+    const { signInWithGoogle, signInWithGitHub } = useAuthContext();
     const { showToast } = useToast();
     const navigation = useNavigation();
     const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+    const [isGitHubLoading, setIsGitHubLoading] = useState(false);
     const continueGoogle = useThemeColor("continueGoogle");
 
     const handleGoogleSignIn = async () => {
@@ -51,7 +52,28 @@ const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
         }
     };
 
-    const isSocialLoading = isGoogleLoading;
+    const handleGitHubSignIn = async () => {
+        if (isGitHubLoading) return;
+        setIsGitHubLoading(true);
+        try {
+            await signInWithGitHub();
+            // Login goes to home, signup goes to lastStep
+            if (authType === "login") {
+                resetToPath(navigation, routerPathnames.home);
+            } else {
+                resetToPath(navigation, routerPathnames.lastStep);
+            }
+        } catch (error: any) {
+            console.error("GitHub Sign-In error:", error);
+            showToast(error.message || t("auth.errors.networkError"), {
+                variant: "error",
+            });
+        } finally {
+            setIsGitHubLoading(false);
+        }
+    };
+
+    const isSocialLoading = isGoogleLoading || isGitHubLoading;
 
     return (
         <>
@@ -81,6 +103,18 @@ const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
                 icon={() => <Entypo name="facebook" size={20} color="#1877F2" />}
                 disabled={isSocialLoading}
             />
+            {isGitHubLoading ? (
+                <View style={[styles.loadingButton, { backgroundColor: continueGoogle }]}>
+                    <ActivityIndicator size="small" color={continueButtonText} />
+                </View>
+            ) : (
+                <SocialButton
+                    onPress={handleGitHubSignIn}
+                    text={t("continueGitHub")}
+                    icon={() => <Entypo name="github" size={20} color={continueButtonText} />}
+                    disabled={isSocialLoading}
+                />
+            )}
             <SocialButton
                 onPress={() => setIsEmailLogin(true)}
                 text={t("continueEmail")}

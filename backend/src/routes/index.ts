@@ -9,6 +9,7 @@ import { leaderboardRoutes } from './leaderboards.routes.js';
 import { competitionRoutes } from './competitions.routes.js';
 import { chatRoutes } from './chat.routes.js';
 import { reportRoutes } from './report.routes.js';
+import { authRoutes } from './auth.routes.js';
 
 export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
     // Health check endpoint
@@ -51,5 +52,8 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
 
         // Report routes
         api.register(reportRoutes, { prefix: '/reports' });
+
+        // Auth routes (GitHub OAuth, etc.)
+        api.register(authRoutes, { prefix: '/auth' });
     }, { prefix: '/api/v1' });
 }

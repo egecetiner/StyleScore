@@ -27,7 +27,7 @@
       <dict>
         <key>CFBundleURLSchemes</key>
         <array>
-          <string>myapp</string>
+          <string>stylescore</string>
           <string>com.anonymous.StyleScore</string>
         </array>
       </dict>
