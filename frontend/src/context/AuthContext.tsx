@@ -15,10 +15,13 @@ import {
   GoogleAuthProvider,
   GithubAuthProvider,
   FacebookAuthProvider,
+  AppleAuthProvider,
   signInWithCredential,
 } from "@react-native-firebase/auth";
 import { getApps } from "@react-native-firebase/app";
 import { GoogleSignin, isSuccessResponse } from "@react-native-google-signin/google-signin";
+import * as AppleAuthentication from "expo-apple-authentication";
+import * as Crypto from "expo-crypto";
 
 // Configure Google Sign-In
 // iOS uses iosClientId, Android uses webClientId
@@ -69,6 +72,7 @@ interface AuthContextType {
   signInWithGoogle: () => Promise<void>;
   signInWithGitHub: () => Promise<void>;
   signInWithFacebook: () => Promise<void>;
+  signInWithApple: () => Promise<void>;
   logout: () => Promise<void>;
   reloadUser: () => Promise<void>;
   resendVerificationEmail: () => Promise<void>;
@@ -419,6 +423,79 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
+  const signInWithApple = useCallback(async () => {
+    // 1. Check backend connectivity first
+    const isBackendAlive = await checkBackendHealth();
+    if (!isBackendAlive) {
+      throw new Error('Backend is not reachable. Please check your connection.');
+    }
+
+    // 2. Generate a random nonce for security
+    const rawNonce = Math.random().toString(36).substring(2, 10) +
+      Math.random().toString(36).substring(2, 10);
+    const hashedNonce = await Crypto.digestStringAsync(
+      Crypto.CryptoDigestAlgorithm.SHA256,
+      rawNonce
+    );
+
+    // 3. Request Apple authentication
+    const appleCredential = await AppleAuthentication.signInAsync({
+      requestedScopes: [
+        AppleAuthentication.AppleAuthenticationScope.EMAIL,
+        AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+      ],
+      nonce: hashedNonce,
+    });
+
+    // 4. Check if we got the identity token
+    if (!appleCredential.identityToken) {
+      throw new Error('No identity token returned from Apple Sign-In');
+    }
+
+    console.log('Apple authentication successful');
+
+    // 5. Create Firebase credential using AppleAuthProvider (static method)
+    const auth = getAuth();
+    const credential = AppleAuthProvider.credential(
+      appleCredential.identityToken,
+      rawNonce
+    );
+
+    // 6. Sign in with Firebase
+    const userCredential = await signInWithCredential(auth, credential);
+    console.log('Signed in with Apple provider:', userCredential.user.uid);
+
+    // 7. Sync user with backend
+    try {
+      // Apple may not always return email (only on first sign-in)
+      const email = appleCredential.email || userCredential.user.email || `${userCredential.user.uid}@privaterelay.appleid.com`;
+
+      // Get display name from Apple credential or fallback
+      let displayName = 'user';
+      if (appleCredential.fullName?.givenName) {
+        displayName = appleCredential.fullName.givenName;
+        if (appleCredential.fullName?.familyName) {
+          displayName += appleCredential.fullName.familyName;
+        }
+      }
+
+      // Sanitize displayName to only allow letters, numbers, and underscores
+      const sanitizedName = displayName.replace(/[^a-zA-Z0-9_]/g, '');
+      const finalDisplayName = sanitizedName.length > 0 ? sanitizedName : 'user';
+      const username = finalDisplayName + Math.floor(Math.random() * 1000);
+
+      const profile = await syncUserWithBackend({
+        email,
+        username,
+        firebaseCreatedAt: userCredential.user.metadata.creationTime,
+      });
+      setUserData(profile);
+    } catch (e) {
+      console.error('Failed to sync Apple user with backend', e);
+      throw e;
+    }
+  }, []);
+
   const logout = useCallback(async () => {
     const auth = getAuth();
     await signOut(auth);
@@ -563,6 +640,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     signInWithGoogle,
     signInWithFacebook,
     signInWithGitHub,
+    signInWithApple,
     logout,
     reloadUser,
     resendVerificationEmail,
@@ -574,7 +652,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     authLoading,
     user,
     userData
-  }), [login, signup, signInWithGoogle, signInWithFacebook, signInWithGitHub, logout, reloadUser, resendVerificationEmail, updateUserStatus, deleteAccount, forceDeleteAccount, sendPasswordReset, changePassword, authLoading, user, userData]);
+  }), [login, signup, signInWithGoogle, signInWithFacebook, signInWithGitHub, signInWithApple, logout, reloadUser, resendVerificationEmail, updateUserStatus, deleteAccount, forceDeleteAccount, sendPasswordReset, changePassword, authLoading, user, userData]);
 
   return (
     <AuthContext.Provider value={value}>

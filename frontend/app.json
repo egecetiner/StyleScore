@@ -12,6 +12,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.stylescore.app",
+      "usesAppleSignIn": true,
       "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "This app needs access to your photo library to upload media."
@@ -93,6 +94,7 @@
         }
       ],
       "@react-native-firebase/app",
+      "expo-apple-authentication",
       "./plugins/withPodfileConfig",
       "@sentry/react-native"
     ],

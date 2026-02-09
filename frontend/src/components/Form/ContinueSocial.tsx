@@ -24,12 +24,13 @@ const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
     authType
 }) => {
     const { t } = useTranslation();
-    const { signInWithGoogle, signInWithGitHub, signInWithFacebook } = useAuthContext();
+    const { signInWithGoogle, signInWithGitHub, signInWithFacebook, signInWithApple } = useAuthContext();
     const { showToast } = useToast();
     const navigation = useNavigation();
     const [isGoogleLoading, setIsGoogleLoading] = useState(false);
     const [isGitHubLoading, setIsGitHubLoading] = useState(false);
     const [isFacebookLoading, setIsFacebookLoading] = useState(false);
+    const [isAppleLoading, setIsAppleLoading] = useState(false);
     const continueGoogle = useThemeColor("continueGoogle");
 
     const handleGoogleSignIn = async () => {
@@ -95,7 +96,31 @@ const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
         }
     };
 
-    const isSocialLoading = isGoogleLoading || isGitHubLoading || isFacebookLoading;
+    const handleAppleSignIn = async () => {
+        if (isAppleLoading) return;
+        setIsAppleLoading(true);
+        try {
+            await signInWithApple();
+            // Login goes to home, signup goes to lastStep
+            if (authType === "login") {
+                resetToPath(navigation, routerPathnames.home);
+            } else {
+                resetToPath(navigation, routerPathnames.lastStep);
+            }
+        } catch (error: any) {
+            // Don't show error for user cancellation
+            if (error.code !== 'ERR_CANCELED') {
+                console.error("Apple Sign-In error:", error);
+                showToast(error.message || t("auth.errors.networkError"), {
+                    variant: "error",
+                });
+            }
+        } finally {
+            setIsAppleLoading(false);
+        }
+    };
+
+    const isSocialLoading = isGoogleLoading || isGitHubLoading || isFacebookLoading || isAppleLoading;
 
     return (
         <>
@@ -111,14 +136,20 @@ const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
                     disabled={isSocialLoading}
                 />
             )}
-            <SocialButton
-                onPress={() => console.log("Apple login")}
-                text={t("continueApple")}
-                icon={AppleIcon}
-                iconColor={continueButtonText}
-                iconStyle={styles.appleIcon}
-                disabled={isSocialLoading}
-            />
+            {isAppleLoading ? (
+                <View style={[styles.loadingButton, { backgroundColor: continueGoogle }]}>
+                    <ActivityIndicator size="small" color={continueButtonText} />
+                </View>
+            ) : (
+                <SocialButton
+                    onPress={handleAppleSignIn}
+                    text={t("continueApple")}
+                    icon={AppleIcon}
+                    iconColor={continueButtonText}
+                    iconStyle={styles.appleIcon}
+                    disabled={isSocialLoading}
+                />
+            )}
             {isFacebookLoading ? (
                 <View style={[styles.loadingButton, { backgroundColor: continueGoogle }]}>
                     <ActivityIndicator size="small" color={continueButtonText} />
