@@ -24,11 +24,12 @@ const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
     authType
 }) => {
     const { t } = useTranslation();
-    const { signInWithGoogle, signInWithGitHub } = useAuthContext();
+    const { signInWithGoogle, signInWithGitHub, signInWithFacebook } = useAuthContext();
     const { showToast } = useToast();
     const navigation = useNavigation();
     const [isGoogleLoading, setIsGoogleLoading] = useState(false);
     const [isGitHubLoading, setIsGitHubLoading] = useState(false);
+    const [isFacebookLoading, setIsFacebookLoading] = useState(false);
     const continueGoogle = useThemeColor("continueGoogle");
 
     const handleGoogleSignIn = async () => {
@@ -73,7 +74,28 @@ const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
         }
     };
 
-    const isSocialLoading = isGoogleLoading || isGitHubLoading;
+    const handleFacebookSignIn = async () => {
+        if (isFacebookLoading) return;
+        setIsFacebookLoading(true);
+        try {
+            await signInWithFacebook();
+            // Login goes to home, signup goes to lastStep
+            if (authType === "login") {
+                resetToPath(navigation, routerPathnames.home);
+            } else {
+                resetToPath(navigation, routerPathnames.lastStep);
+            }
+        } catch (error: any) {
+            console.error("Facebook Sign-In error:", error);
+            showToast(error.message || t("auth.errors.networkError"), {
+                variant: "error",
+            });
+        } finally {
+            setIsFacebookLoading(false);
+        }
+    };
+
+    const isSocialLoading = isGoogleLoading || isGitHubLoading || isFacebookLoading;
 
     return (
         <>
@@ -97,12 +119,18 @@ const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
                 iconStyle={styles.appleIcon}
                 disabled={isSocialLoading}
             />
-            <SocialButton
-                onPress={() => console.log("Facebook login")}
-                text={t("continueFacebook")}
-                icon={() => <Entypo name="facebook" size={20} color="#1877F2" />}
-                disabled={isSocialLoading}
-            />
+            {isFacebookLoading ? (
+                <View style={[styles.loadingButton, { backgroundColor: continueGoogle }]}>
+                    <ActivityIndicator size="small" color={continueButtonText} />
+                </View>
+            ) : (
+                <SocialButton
+                    onPress={handleFacebookSignIn}
+                    text={t("continueFacebook")}
+                    icon={() => <Entypo name="facebook" size={20} color="#1877F2" />}
+                    disabled={isSocialLoading}
+                />
+            )}
             {isGitHubLoading ? (
                 <View style={[styles.loadingButton, { backgroundColor: continueGoogle }]}>
                     <ActivityIndicator size="small" color={continueButtonText} />

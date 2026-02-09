@@ -199,6 +199,29 @@ export const exchangeGitHubCode = async (code: string, redirectUri: string): Pro
     return json;
 };
 
+// Exchange Facebook authorization code for access token
+export const exchangeFacebookCode = async (code: string, redirectUri: string): Promise<{
+    accessToken: string;
+}> => {
+    console.log('Exchanging Facebook code for access token...');
+    const response = await fetch(`${API_URL}/auth/facebook/token`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ code, redirectUri }),
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        console.error('exchangeFacebookCode error:', response.status, errorData);
+        throw new Error(errorData.message || errorData.error || `Facebook authentication failed: ${response.status}`);
+    }
+
+    const json = await response.json();
+    return json;
+};
+
 export const deleteUser = async (token?: string): Promise<void> => {
     // Use provided token or get fresh one
     // Don't include Content-Type for DELETE without body

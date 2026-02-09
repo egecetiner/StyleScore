@@ -14,6 +14,7 @@ import {
   deleteUser as deleteFirebaseUser,
   GoogleAuthProvider,
   GithubAuthProvider,
+  FacebookAuthProvider,
   signInWithCredential,
 } from "@react-native-firebase/auth";
 import { getApps } from "@react-native-firebase/app";
@@ -39,7 +40,7 @@ import React, {
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../api/queries/queryKeys";
 
-import { getUserProfile, updateUserProfile, syncUserWithBackend, deleteUser, checkBackendHealth } from "../api/client";
+import { getUserProfile, updateUserProfile, syncUserWithBackend, deleteUser, checkBackendHealth, exchangeFacebookCode } from "../api/client";
 
 interface UserProfile {
   id: string;
@@ -67,6 +68,7 @@ interface AuthContextType {
   signup: (email: string, password: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   signInWithGitHub: () => Promise<void>;
+  signInWithFacebook: () => Promise<void>;
   logout: () => Promise<void>;
   reloadUser: () => Promise<void>;
   resendVerificationEmail: () => Promise<void>;
@@ -345,6 +347,78 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
+  const signInWithFacebook = useCallback(async () => {
+    // 1. Check backend connectivity first
+    const isBackendAlive = await checkBackendHealth();
+    if (!isBackendAlive) {
+      throw new Error('Backend is not reachable. Please check your connection.');
+    }
+
+    // 2. Configure Facebook OAuth
+    const appId = process.env.EXPO_PUBLIC_FACEBOOK_APP_ID;
+    if (!appId) {
+      throw new Error('Facebook App ID is not configured');
+    }
+
+    // 3. Import WebBrowser and build OAuth URL
+    const WebBrowser = await import('expo-web-browser');
+    const { makeRedirectUri } = await import('expo-auth-session');
+
+    const redirectUri = makeRedirectUri({ scheme: 'stylescore' });
+    console.log('Facebook OAuth redirect URI:', redirectUri);
+
+    const facebookAuthUrl = `https://www.facebook.com/v18.0/dialog/oauth?client_id=${appId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=email,public_profile&response_type=code`;
+
+    // 4. Open Facebook OAuth in browser
+    const result = await WebBrowser.openAuthSessionAsync(facebookAuthUrl, redirectUri);
+
+    if (result.type !== 'success') {
+      throw new Error('Facebook login was cancelled');
+    }
+
+    // 5. Extract authorization code from URL
+    const url = new URL(result.url);
+    const code = url.searchParams.get('code');
+    const error = url.searchParams.get('error');
+
+    if (error) {
+      throw new Error(url.searchParams.get('error_description') || 'Facebook authentication failed');
+    }
+
+    if (!code) {
+      throw new Error('No authorization code received from Facebook');
+    }
+
+    console.log('Facebook authorization code received');
+
+    // 6. Exchange code for access token via backend
+    const { accessToken } = await exchangeFacebookCode(code, redirectUri);
+
+    // 7. Create Facebook credential and sign in with Firebase
+    const auth = getAuth();
+    const facebookCredential = FacebookAuthProvider.credential(accessToken);
+    const userCredential = await signInWithCredential(auth, facebookCredential);
+    console.log('Signed in with Facebook provider:', userCredential.user.uid);
+
+    // 8. Sync user with backend
+    try {
+      const email = userCredential.user.email || `${userCredential.user.uid}@facebook.user`;
+      const rawDisplayName = userCredential.user.displayName || 'user';
+      const sanitizedName = rawDisplayName.replace(/[^a-zA-Z0-9_]/g, '');
+      const displayName = sanitizedName.length > 0 ? sanitizedName : 'user';
+      const username = displayName + Math.floor(Math.random() * 1000);
+      const profile = await syncUserWithBackend({
+        email,
+        username,
+        firebaseCreatedAt: userCredential.user.metadata.creationTime,
+      });
+      setUserData(profile);
+    } catch (e) {
+      console.error('Failed to sync Facebook user with backend', e);
+      throw e;
+    }
+  }, []);
+
   const logout = useCallback(async () => {
     const auth = getAuth();
     await signOut(auth);
@@ -487,6 +561,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     login,
     signup,
     signInWithGoogle,
+    signInWithFacebook,
     signInWithGitHub,
     logout,
     reloadUser,
@@ -499,7 +574,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     authLoading,
     user,
     userData
-  }), [login, signup, signInWithGoogle, signInWithGitHub, logout, reloadUser, resendVerificationEmail, updateUserStatus, deleteAccount, forceDeleteAccount, sendPasswordReset, changePassword, authLoading, user, userData]);
+  }), [login, signup, signInWithGoogle, signInWithFacebook, signInWithGitHub, logout, reloadUser, resendVerificationEmail, updateUserStatus, deleteAccount, forceDeleteAccount, sendPasswordReset, changePassword, authLoading, user, userData]);
 
   return (
     <AuthContext.Provider value={value}>

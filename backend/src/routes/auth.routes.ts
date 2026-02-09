@@ -76,4 +76,67 @@ export async function authRoutes(fastify: FastifyInstance): Promise<void> {
             });
         }
     });
+
+    // Facebook OAuth token exchange - returns access token for Firebase auth
+    fastify.post<{ Body: { code: string; redirectUri: string } }>('/facebook/token', async (request, reply) => {
+        const { code, redirectUri } = request.body;
+
+        if (!code) {
+            return reply.status(400).send({ error: 'Authorization code is required' });
+        }
+
+        const appId = process.env.FACEBOOK_APP_ID;
+        const appSecret = process.env.FACEBOOK_APP_SECRET;
+
+        if (!appId || !appSecret) {
+            fastify.log.error('Facebook OAuth credentials not configured');
+            return reply.status(500).send({ error: 'Facebook OAuth not configured' });
+        }
+
+        try {
+            // Exchange code for access token
+            fastify.log.info('Exchanging Facebook code for access token...');
+            const tokenUrl = new URL('https://graph.facebook.com/v18.0/oauth/access_token');
+            tokenUrl.searchParams.set('client_id', appId);
+            tokenUrl.searchParams.set('client_secret', appSecret);
+            tokenUrl.searchParams.set('redirect_uri', redirectUri);
+            tokenUrl.searchParams.set('code', code);
+
+            const tokenResponse = await fetch(tokenUrl.toString());
+            const tokenData = await tokenResponse.json() as {
+                access_token?: string;
+                token_type?: string;
+                expires_in?: number;
+                error?: { message: string; type: string; code: number };
+            };
+
+            if (tokenData.error) {
+                fastify.log.error(`Facebook token error: ${tokenData.error.message}`);
+                return reply.status(400).send({
+                    error: tokenData.error.type,
+                    message: tokenData.error.message
+                });
+            }
+
+            if (!tokenData.access_token) {
+                fastify.log.error('No access token in Facebook response');
+                return reply.status(400).send({ error: 'Failed to get access token' });
+            }
+
+            fastify.log.info('Facebook access token obtained successfully');
+
+            // Return access token - frontend will use it with FacebookAuthProvider.credential
+            return reply.send({
+                accessToken: tokenData.access_token,
+            });
+
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+            fastify.log.error(`Facebook OAuth error: ${errorMessage}`);
+            return reply.status(500).send({
+                error: 'Authentication failed',
+                message: errorMessage
+            });
+        }
+    });
 }
