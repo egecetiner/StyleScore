@@ -11,7 +11,7 @@
     "jsEngine": "hermes",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.anonymous.StyleScore",
+      "bundleIdentifier": "com.stylescore.app",
       "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "This app needs access to your photo library to upload media."
@@ -22,7 +22,7 @@
         "foregroundImage": "./src/assets/images/androidFavIcon.png",
         "backgroundColor": "#F3F1E6"
       },
-      "package": "com.anonymous.StyleScore",
+      "package": "com.stylescore.app",
       "googleServicesFile": "./google-services.json",
       "permissions": [
         "READ_EXTERNAL_STORAGE",

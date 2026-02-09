@@ -28,13 +28,13 @@
         <key>CFBundleURLSchemes</key>
         <array>
           <string>stylescore</string>
-          <string>com.anonymous.StyleScore</string>
+          <string>com.stylescore.app</string>
         </array>
       </dict>
       <dict>
         <key>CFBundleURLSchemes</key>
         <array>
-          <string>com.googleusercontent.apps.439884814059-htiaakt1n9s91jmaurqsanp6lmb2i2o2</string>
+          <string>com.googleusercontent.apps.439884814059-heefkhjcp82rl9drr3tp2nbkkt9m8o64</string>
         </array>
       </dict>
     </array>

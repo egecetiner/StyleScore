@@ -1,4 +1,4 @@
-package com.anonymous.StyleScore
+package com.stylescore.app
 
 import android.app.Application
 import android.content.res.Configuration

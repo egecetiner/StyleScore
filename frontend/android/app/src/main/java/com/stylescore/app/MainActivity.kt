@@ -1,4 +1,4 @@
-package com.anonymous.StyleScore
+package com.stylescore.app
 import expo.modules.splashscreen.SplashScreenManager
 
 import android.os.Build

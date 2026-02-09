@@ -89,9 +89,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.anonymous.StyleScore'
+    namespace 'com.stylescore.app'
     defaultConfig {
-        applicationId 'com.anonymous.StyleScore'
+        applicationId 'com.stylescore.app'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

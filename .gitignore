@@ -54,6 +54,8 @@ yarn-error.*
 # Firebase credentials (keep these private!)
 frontend/google-services.json
 frontend/GoogleService-Info.plist
+frontend/android/app/google-services.json
+frontend/ios/StyleScore/GoogleService-Info.plist
 
 # iOS build artifacts
 frontend/ios/Pods/
