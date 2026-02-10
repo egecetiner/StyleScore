@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
+import { Image } from "expo-image";
 import Animated, {
     useSharedValue,
     useAnimatedStyle,
@@ -24,6 +25,7 @@ interface ToastProps {
     persistent?: boolean; // If true, toast won't auto-hide
     index?: number; // Position in the toast stack
     totalToasts?: number; // Total number of toasts currently showing
+    image?: string | null;
 }
 
 const ICON_MAP: Record<ToastVariant, keyof typeof Ionicons.glyphMap> = {
@@ -43,6 +45,7 @@ export default function Toast({
     persistent = false,
     index = 0,
     totalToasts = 1,
+    image,
 }: ToastProps) {
     const translateY = useSharedValue(-100);
     const opacity = useSharedValue(0);
@@ -110,8 +113,17 @@ export default function Toast({
                 animatedStyle,
             ]}
         >
-            <View style={[styles.iconContainer, { backgroundColor: colors.text + "20" }]}>
-                <Ionicons name={ICON_MAP[variant]} size={18} color={colors.text} />
+            <View style={[styles.iconContainer, { backgroundColor: colors.text + "20", overflow: 'hidden' }]}>
+                {image ? (
+                    <Image
+                        source={{ uri: image }}
+                        style={{ width: '100%', height: '100%', borderRadius: 999 }}
+                        contentFit="cover"
+                        transition={200}
+                    />
+                ) : (
+                    <Ionicons name={ICON_MAP[variant]} size={18} color={colors.text} />
+                )}
             </View>
             <View style={styles.textContainer}>
                 {title && (

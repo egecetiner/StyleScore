@@ -20,12 +20,13 @@ export async function queueChatNotification(
     conversationId?: string
 ): Promise<void> {
     try {
-        // Fetch sender username for notification text
+        // Fetch sender username and avatar for notification
         const sender = await prisma.user.findUnique({
             where: { id: senderId },
-            select: { username: true },
+            select: { username: true, avatarUrl: true },
         });
         const senderName = sender?.username || 'Birisi';
+        const senderAvatar = sender?.avatarUrl;
 
         const batchActiveKey = RedisKeys.chatBatchActive(receiverId);
         const sendersKey = RedisKeys.chatBatchSenders(receiverId);
@@ -36,11 +37,13 @@ export async function queueChatNotification(
         // Store/increment sender info in Redis hash
         const existingData = await redis.hget(sendersKey, senderId);
         if (existingData) {
-            const parsed = JSON.parse(existingData) as { name: string; count: number };
+            const parsed = JSON.parse(existingData) as { name: string; avatar?: string | null; count: number };
             parsed.count += 1;
+            // Update avatar if not present (or just keep existing)
+            if (!parsed.avatar && senderAvatar) parsed.avatar = senderAvatar;
             await redis.hset(sendersKey, senderId, JSON.stringify(parsed));
         } else {
-            await redis.hset(sendersKey, senderId, JSON.stringify({ name: senderName, count: 1 }));
+            await redis.hset(sendersKey, senderId, JSON.stringify({ name: senderName, avatar: senderAvatar, count: 1 }));
         }
         // Safety TTL on senders hash (auto-cleanup)
         await redis.expire(sendersKey, BATCH_WINDOW_SECONDS + 10);
@@ -56,7 +59,13 @@ export async function queueChatNotification(
                 userId: receiverId,
                 title: senderName,
                 body: 'size mesaj gönderdi',
-                data: { type: 'single_chat', senderId, senderUsername: senderName, conversationId: conversationId || '' },
+                data: {
+                    type: 'single_chat',
+                    senderId,
+                    senderUsername: senderName,
+                    senderAvatarUrl: senderAvatar,
+                    conversationId: conversationId || ''
+                },
                 collapseId: `chat:${receiverId}`,
             });
 
@@ -103,7 +112,7 @@ export async function processChatNotificationBatch(receiverId: string): Promise<
             .filter(([id]) => id !== '__meta__')
             .map(([id, data]) => ({
                 id,
-                ...(JSON.parse(data) as { name: string; count: number }),
+                ...(JSON.parse(data) as { name: string; avatar?: string | null; count: number }),
             }));
 
         // Get stored conversation metadata
@@ -127,7 +136,13 @@ export async function processChatNotificationBatch(receiverId: string): Promise<
             // Single sender, multiple messages
             title = senders[0].name;
             body = `size ${totalMessages} mesaj gönderdi`;
-            data = { type: 'single_chat', senderId: senders[0].id, senderUsername: senders[0].name, conversationId: meta.conversationId || '' };
+            data = {
+                type: 'single_chat',
+                senderId: senders[0].id,
+                senderUsername: senders[0].name,
+                senderAvatarUrl: senders[0].avatar,
+                conversationId: meta.conversationId || ''
+            };
         } else if (uniqueSenderCount === 2) {
             title = 'Yeni Mesajlar';
             body = `${senders[0].name} ve ${senders[1].name} mesaj gönderdi`;

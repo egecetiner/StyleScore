@@ -8,6 +8,7 @@ interface ToastOptions {
     persistent?: boolean; // If true, toast won't auto-hide
     onPress?: () => void; // Callback when toast is tapped
     category?: string; // To prevent stacking: if provided, removes other toasts with same category
+    image?: string | null; // URL for the toast image (e.g. user avatar)
 }
 
 interface ToastContextType {
@@ -27,6 +28,7 @@ export interface ToastItem {
     persistent: boolean;
     onPress?: () => void;
     category?: string;
+    image?: string | null;
 }
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
@@ -43,6 +45,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             persistent: options?.persistent ?? false,
             onPress: options?.onPress,
             category: options?.category,
+            image: options?.image,
         };
 
         setToasts((prev) => {
@@ -90,6 +93,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                     persistent={toast.persistent}
                     index={index}
                     totalToasts={toasts.length}
+                    image={toast.image}
                 />
             ))}
         </ToastContext.Provider>

@@ -34,6 +34,7 @@ export default function NotificationHandler() {
                 type?: string;
                 senderId?: string;
                 senderUsername?: string;
+                senderAvatarUrl?: string;
                 conversationId?: string;
             } | undefined;
 
@@ -54,6 +55,7 @@ export default function NotificationHandler() {
                 variant: 'info',
                 duration: 4000,
                 category: 'chat_message', // Prevent stacking: replace existing chat toast
+                image: data?.senderAvatarUrl,
                 onPress: () => {
                     if (data?.type === 'single_chat' && data?.senderId) {
                         router.push({
