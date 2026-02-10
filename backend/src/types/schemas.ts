@@ -45,7 +45,6 @@ export const createPollSchema = z.object({
     commentsAllowed: z.boolean().optional().default(true),
     goProfileAllowed: z.boolean().optional().default(true),
     media: z.array(createMediaSchema).min(1).max(4),
-    expiresAt: z.string().datetime().optional(),
 });
 
 // Vote choice schemas

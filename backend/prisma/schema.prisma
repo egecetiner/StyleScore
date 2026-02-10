@@ -71,8 +71,7 @@ model Poll {
 
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
-  expiresAt          DateTime?
-  archivedAt         DateTime?
+
   comments           Comment[]
   competitionEntries CompetitionEntry[]
   media              Media[]
@@ -311,8 +310,6 @@ enum PollType {
 enum PollStatus {
   ACCUMULATING
   ACTIVE
-  ENDED
-  ARCHIVED
 }
 
 enum MediaType {
@@ -342,7 +339,7 @@ enum NotificationType {
   NEW_FOLLOWER
   NEW_VOTE
   NEW_COMMENT
-  POLL_ENDED
+
   BADGE_EARNED
   COMPETITION_READY
   NEW_MESSAGE

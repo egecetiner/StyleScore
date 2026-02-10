@@ -427,7 +427,6 @@ export interface CreatePollParams {
     commentsAllowed?: boolean;
     goProfileAllowed?: boolean;
     media: CreatePollMedia[];
-    expiresAt?: string;
 }
 
 export interface PollResponse {
@@ -442,7 +441,6 @@ export interface PollResponse {
     commentCount: number;
     createdAt: string;
     updatedAt: string;
-    expiresAt: string | null;
     media: {
         id: string;
         url: string;

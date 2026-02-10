@@ -94,7 +94,6 @@ backend/
   ratingAverage: number       // NEW - for Rate It
   resultsByGender: JSON       // NEW - aggregated results
 
-  archivedAt: DateTime        // NEW - soft archive
   status: ACCUMULATING | ACTIVE | ARCHIVED  // UPDATED
   // ... existing fields
 }

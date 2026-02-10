@@ -35,7 +35,6 @@ export async function createPoll(
                 commentsAllowed: input.commentsAllowed ?? true,
                 goProfileAllowed: input.goProfileAllowed ?? true,
                 status: 'ACTIVE',
-                expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
                 media: {
                     create: input.media.map((m, index) => ({
                         url: m.url,
@@ -331,7 +330,6 @@ async function createNewCompetition(
                 commentsAllowed: input.commentsAllowed ?? true,
                 goProfileAllowed: input.goProfileAllowed ?? true,
                 status: 'ACCUMULATING', // Waiting for more participants
-                expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
                 media: {
                     create: [{
                         url: input.media[0].url,
@@ -702,19 +700,7 @@ async function fanOutPollToFollowers(
     await pipeline.exec();
 }
 
-/**
- * Get expired polls that need to be closed
- */
-export async function getExpiredPolls(): Promise<Poll[]> {
-    return prisma.poll.findMany({
-        where: {
-            status: 'ACTIVE',
-            expiresAt: {
-                lte: new Date(),
-            },
-        },
-    });
-}
+
 
 /**
  * Get waiting competitions count (for analytics)

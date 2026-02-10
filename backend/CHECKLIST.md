@@ -11,7 +11,6 @@
 - [x] Add `Poll.ratingAverage`, `Poll.ratingSum`
 - [x] Add `Poll.resultsByGender` (JSONB)
 
-- [x] Add `Poll.archivedAt`
 - [x] Change `PollStatus.ENDED` to `ARCHIVED`
 - [x] Add `Vote.source` field
 - [x] Add `Vote.pointsEarned` field
@@ -132,23 +131,6 @@
 - [ ] Update existing notification handler
 - [ ] Add competition room management
 - [ ] Add leaderboard update broadcasts
-
-## Phase 5: Archive System 🚧 PENDING
-
-### Archive Job
-- [ ] Create `archive.job.ts`
-  - [ ] Schedule daily check
-  - [ ] Find polls with no votes for 6 months
-  - [ ] Update status to ARCHIVED
-  - [ ] Set archivedAt timestamp
-- [ ] Integrate into server startup
-- [ ] Add to graceful shutdown
-
-### Archive Logic
-- [ ] Exclude archived polls from feed
-- [ ] Keep archived polls on user profile
-- [ ] Exclude from leaderboards
-- [ ] Preserve earned badges
 
 ## Phase 6: Validation & Error Handling 🚧 PENDING
 

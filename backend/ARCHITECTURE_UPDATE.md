@@ -19,9 +19,6 @@ StyleScore is a social polling application with 4 poll types, real-time chat, le
    - Added `ratingAverage`, `ratingSum` - for Rate It polls
    - Added `resultsByGender` (JSONB) - aggregated results by gender
 
-   - Added `archivedAt` - soft archive timestamp
-   - Changed status from `ENDED` to `ARCHIVED`
-
 3. **Vote Model Enhancements**
    - Added `source` - tracks if vote came from "home_feed" (required for stylist points)
    - Added `pointsEarned` - stylist points earned from this vote
@@ -210,34 +207,6 @@ Users rank participants 1st-4th:
 - 4th place → 0 points
 
 Points accumulate in `CompetitionEntry.totalPoints` for leaderboard rankings.
-
-## 🚨 Archive System
-
-Polls that receive no votes for 6 consecutive months:
-- Status changes to `ARCHIVED`
-- `archivedAt` timestamp set
-- Removed from home feed
-- Still visible on user profiles
-- Excluded from leaderboards
-- Earned badges preserved
-
-Implementation via cron job (to be added):
-```typescript
-// Run daily
-const sixMonthsAgo = new Date();
-sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
-
-await prisma.poll.updateMany({
-  where: {
-    status: 'ACTIVE',
-    lastVoteAt: { lt: sixMonthsAgo }
-  },
-  data: {
-    status: 'ARCHIVED',
-    archivedAt: new Date()
-  }
-});
-```
 
 ## 📊 Database Indexes
 

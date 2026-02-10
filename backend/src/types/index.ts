@@ -70,7 +70,6 @@ export interface CreatePollInput {
     commentsAllowed?: boolean;
     goProfileAllowed?: boolean;
     media: CreateMediaInput[];
-    expiresAt?: Date;
 }
 
 export interface CreateMediaInput {

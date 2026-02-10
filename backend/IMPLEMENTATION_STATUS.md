@@ -9,7 +9,7 @@
 - ✅ Added vote source tracking for anti-gaming protection
 - ✅ Created CompetitionEntry model for proper competition tracking
 - ✅ Restructured Badge system with new categories and types
-- ✅ Added archive system fields (`archivedAt`, `lastVoteAt`)
+- ✅ Added archive system fields ( `lastVoteAt`)
 - ✅ Fixed Block model relations
 
 ### 2. New Services Created
