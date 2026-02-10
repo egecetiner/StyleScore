@@ -1,6 +1,7 @@
 import { initI18n } from "@/i18n";
 import { initExternalServices, POSTHOG_CONFIG } from "@/utils/helpers/initServices";
 import { OneSignal, LogLevel } from 'react-native-onesignal';
+import { setPendingNotification } from '@/utils/pendingNotification';
 import { QueryClient, QueryClientProvider, QueryCache, MutationCache } from "@tanstack/react-query";
 import { Image } from "expo-image";
 
@@ -35,7 +36,7 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo, useState, useCallback, memo } from "react";
-import { useColorScheme, StyleSheet } from "react-native";
+import { useColorScheme, StyleSheet, AppState } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
@@ -196,22 +197,36 @@ export default function RootLayout() {
 
       if (!data) return;
 
-      // Delay navigation slightly to ensure app is ready
-      setTimeout(() => {
-        const { router } = require('expo-router');
-        if (data.type === 'single_chat' && data.senderId) {
-          router.push({
-            pathname: '/(chats)/messages',
-            params: {
-              conversationId: data.conversationId || '',
-              username: data.senderUsername || '',
-              userId: data.senderId,
-            },
+      const isWarmStart = AppState.currentState === 'active' || AppState.currentState === 'background';
+
+      if (isWarmStart) {
+        // App is already running → navigate immediately
+        setTimeout(() => {
+          const { router } = require('expo-router');
+          if (data.type === 'single_chat' && data.senderId) {
+            router.push({
+              pathname: '/(chats)/messages',
+              params: {
+                conversationId: data.conversationId || '',
+                username: data.senderUsername || '',
+                userId: data.senderId,
+              },
+            });
+          } else if (data.type === 'multi_chat') {
+            router.push('/(chats)/chat');
+          }
+        }, 300);
+      } else {
+        // Cold start → store for index.tsx to consume after routing
+        if (data.type === 'single_chat' || data.type === 'multi_chat') {
+          setPendingNotification({
+            type: data.type,
+            senderId: data.senderId,
+            senderUsername: data.senderUsername,
+            conversationId: data.conversationId,
           });
-        } else if (data.type === 'multi_chat') {
-          router.push('/(chats)/chat');
         }
-      }, 500);
+      }
     });
 
     return () => {

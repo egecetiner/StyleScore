@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { SplashScreen, useNavigation } from "expo-router";
+import { SplashScreen, useNavigation, router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { View } from "react-native";
 import Onboarding from "@/components/Onboarding";
@@ -7,6 +7,7 @@ import { useAuthContext } from "@/context/AuthContext";
 import { routerPathnames } from "@/utils/constants/routes";
 import { resetToPath } from "@/utils/helpers/navigationDispatch";
 import { CustomLoader } from "@/components/CustomLoader";
+import { consumePendingNotification } from "@/utils/pendingNotification";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -92,6 +93,26 @@ export default function Index() {
           resetToPath(navigation, routerPathnames.welcome);
         } else {
           resetToPath(navigation, routerPathnames.home);
+
+          // After routing to home, check if app was opened from a notification tap.
+          // Navigate to the correct chat screen after navigation stack settles.
+          const pending = consumePendingNotification();
+          if (pending) {
+            setTimeout(() => {
+              if (pending.type === 'single_chat' && pending.senderId) {
+                router.push({
+                  pathname: '/(chats)/messages',
+                  params: {
+                    conversationId: pending.conversationId || '',
+                    username: pending.senderUsername || '',
+                    userId: pending.senderId,
+                  },
+                });
+              } else if (pending.type === 'multi_chat') {
+                router.push('/(chats)/chat');
+              }
+            }, 300);
+          }
         }
 
         // If we reached here, we have redirected. We can hide splash screen logic via ready state?
