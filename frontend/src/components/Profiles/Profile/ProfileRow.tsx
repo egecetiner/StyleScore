@@ -1,4 +1,5 @@
-import { View, StyleSheet } from "react-native";
+import { View, StyleSheet, Pressable } from "react-native";
+import { useState } from "react";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -9,6 +10,7 @@ import ProfileStats from "../ProfileStats";
 import ProfileActionButton from "../ProfileActionButton";
 import { useTranslation } from "react-i18next";
 import BlankProfile from "@/assets/images/blank-profile.webp";
+import ProfilePhotoViewer from "@/components/ProfilePhotoViewer";
 
 export default function ProfileRow() {
   const { t } = useTranslation();
@@ -22,6 +24,7 @@ export default function ProfileRow() {
 
   const textColor = useThemeColor("text");
   const buttonBg = useThemeColor("buttonDisabledBackground");
+  const [photoViewerVisible, setPhotoViewerVisible] = useState(false);
 
   const getAvatarSource = () => {
     if (userData?.avatarUrl) {
@@ -32,11 +35,23 @@ export default function ProfileRow() {
 
   return (
     <View style={styles.profileRow}>
-      <Image
-        source={getAvatarSource()}
-        contentFit="cover"
-        style={styles.avatar}
-      />
+      <Pressable
+        onPress={userData?.avatarUrl ? () => setPhotoViewerVisible(true) : undefined}
+      >
+        <Image
+          source={getAvatarSource()}
+          contentFit="cover"
+          style={styles.avatar}
+        />
+      </Pressable>
+
+      {userData?.avatarUrl ? (
+        <ProfilePhotoViewer
+          visible={photoViewerVisible}
+          imageUri={userData.avatarUrl}
+          onClose={() => setPhotoViewerVisible(false)}
+        />
+      ) : null}
 
       <View style={styles.profileContent}>
         <ProfileStats

@@ -80,7 +80,7 @@ async function uploadBuffer(
 
 /**
  * Upload image from base64 string
- * Images are converted to WebP for smaller file size
+ * Profile images are stored as JPEG for compatibility
  */
 export async function uploadImage(
     base64Data: string,
@@ -91,22 +91,22 @@ export async function uploadImage(
     const base64Content = base64Data.replace(/^data:image\/\w+;base64,/, '');
     const buffer = Buffer.from(base64Content, 'base64');
 
-    // Process image with sharp - convert to WebP and resize
+    // Process image with sharp - convert to JPEG and resize
     const processedImage = sharp(buffer)
-        .resize(500, 500, { fit: 'cover', position: 'centre' })
-        .webp({ quality: 85 });
+        .resize(800, 800, { fit: 'cover', position: 'centre' })
+        .jpeg({ quality: 90 });
 
     const processedBuffer = await processedImage.toBuffer();
     const metadata = await processedImage.metadata();
 
-    const filePath = generateFilename(folder, 'webp', publicId);
-    const url = await uploadBuffer(processedBuffer, filePath, 'image/webp');
+    const filePath = generateFilename(folder, 'jpg', publicId);
+    const url = await uploadBuffer(processedBuffer, filePath, 'image/jpeg');
 
     return {
         url,
         publicId: filePath,
-        width: metadata.width || 500,
-        height: metadata.height || 500,
+        width: metadata.width || 800,
+        height: metadata.height || 800,
     };
 }
 

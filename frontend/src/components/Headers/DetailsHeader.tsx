@@ -1,21 +1,27 @@
-import { View, Text, TouchableOpacity, StyleSheet, Platform } from "react-native";
+import { View, Text, TouchableOpacity, Pressable, StyleSheet, Platform } from "react-native";
+import { Image } from "expo-image";
+import { useState } from "react";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import BackIcon from "@/assets/icons/back.svg";
 import { router } from "expo-router";
 import { Genders } from "@/utils/types";
 import { genderIcons } from "@/utils/constants/basicConstants";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import BlankProfile from "@/assets/images/blank-profile.webp";
+import ProfilePhotoViewer from "@/components/ProfilePhotoViewer";
 
 const DetailsHeader = ({
   title,
   gender,
   onBackPress,
-  onTitlePress
+  onTitlePress,
+  avatarUrl,
 }: {
   title: string;
   gender?: Genders;
   onBackPress?: () => void;
   onTitlePress?: () => void;
+  avatarUrl?: string;
 }) => {
   const textColor = useThemeColor("text");
   const borderColor = useThemeColor("borderColor");
@@ -24,6 +30,8 @@ const DetailsHeader = ({
   const insets = useSafeAreaInsets();
   const headerHeight = Platform.OS === 'android' && insets.top < 30 ? 45 : 40;
   const headerPaddingTop = Platform.OS === 'android' && insets.top < 30 ? 5 : 0;
+  const [photoViewerVisible, setPhotoViewerVisible] = useState(false);
+
   return (
     <View
       style={[
@@ -63,6 +71,27 @@ const DetailsHeader = ({
           </View>
         )}
       </View>
+
+      {avatarUrl !== undefined && (
+        <Pressable
+          onPress={avatarUrl ? () => setPhotoViewerVisible(true) : undefined}
+          style={styles.headerAvatar}
+        >
+          <Image
+            source={avatarUrl ? { uri: avatarUrl } : BlankProfile}
+            style={styles.headerAvatarImage}
+            contentFit="cover"
+          />
+        </Pressable>
+      )}
+
+      {avatarUrl ? (
+        <ProfilePhotoViewer
+          visible={photoViewerVisible}
+          imageUri={avatarUrl}
+          onClose={() => setPhotoViewerVisible(false)}
+        />
+      ) : null}
     </View>
   );
 };
@@ -96,5 +125,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     height: 45,
     paddingBottom: 10,
+  },
+  headerAvatar: {
+    marginRight: 16,
+    paddingBottom: 6,
+  },
+  headerAvatarImage: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
   },
 });

@@ -142,6 +142,7 @@ export default function ChatComponent() {
                             conversationId: item.id,
                             username: item.otherUser.username,
                             userId: item.otherUser.id,
+                            avatarUrl: item.otherUser.avatarUrl || "",
                         },
                     });
                 }}

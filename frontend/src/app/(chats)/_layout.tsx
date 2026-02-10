@@ -21,9 +21,11 @@ export default function ChatsLayout() {
       <Stack.Screen name="messages" options={{
         header: (props) => {
           const userId = props?.route?.params?.userId as string | undefined;
+          const avatarUrl = props?.route?.params?.avatarUrl as string | undefined;
           return (
             <DetailsHeader
               title={props?.route?.params?.username}
+              avatarUrl={avatarUrl ?? ""}
               onTitlePress={userId ? () => router.navigate({
                 pathname: "/otherProfile",
                 params: { id: userId }
