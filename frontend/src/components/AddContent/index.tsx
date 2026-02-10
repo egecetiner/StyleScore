@@ -25,6 +25,7 @@ import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import ArrowDown from "@/assets/icons/arrow-down.svg";
 import { routerPathnames } from "@/utils/constants/routes";
 import { useToast } from "@/context/ToastContext";
+import { useGalleryPermission } from "@/hooks/useGalleryPermission";
 
 
 
@@ -49,6 +50,7 @@ export default function AddContentComponent() {
   const params = useLocalSearchParams();
   const { t } = useTranslation();
   const { showToast } = useToast();
+  const { showPermissionAlert } = useGalleryPermission();
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const isSheetOpenRef = useRef(false);
   const pendingOpenRef = useRef<string | null>(null);
@@ -193,6 +195,10 @@ export default function AddContentComponent() {
       }
     } catch (error: any) {
       if (error?.code === 'E_PICKER_CANCELLED' || error?.message?.includes('cancelled')) return;
+      if (error?.code === 'E_NO_LIBRARY_PERMISSION') {
+        showPermissionAlert();
+        return;
+      }
       console.error('Media picker error:', error);
 
       // Check for video processing error

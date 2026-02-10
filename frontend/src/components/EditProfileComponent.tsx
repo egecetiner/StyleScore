@@ -16,6 +16,7 @@ import { useToast } from "@/context/ToastContext";
 import BlankProfile from "@/assets/images/blank-profile.webp";
 import { uploadAvatar, checkUsernameAvailability } from "@/api/client";
 import DetailsHeader from "@/components/Headers/DetailsHeader";
+import { useGalleryPermission } from "@/hooks/useGalleryPermission";
 
 // Debounce helper
 const debounce = <T extends (...args: any[]) => any>(fn: T, delay: number) => {
@@ -31,6 +32,7 @@ const debounce = <T extends (...args: any[]) => any>(fn: T, delay: number) => {
 export default function EditProfileComponent() {
     const { t } = useTranslation();
     const { showToast } = useToast();
+    const { showPermissionAlert } = useGalleryPermission();
     const { userData, updateUserStatus } = useAuthContext();
 
     const [bio, setBio] = useState(userData?.bio || "");
@@ -135,6 +137,10 @@ export default function EditProfileComponent() {
             setNewAvatarUri(webpUri);
         } catch (error: any) {
             if (error?.code === 'E_PICKER_CANCELLED') return;
+            if (error?.code === 'E_NO_LIBRARY_PERMISSION') {
+                showPermissionAlert();
+                return;
+            }
             console.error('Image picker error:', error);
         }
     };
