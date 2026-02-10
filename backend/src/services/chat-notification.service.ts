@@ -13,7 +13,7 @@ export async function queueChatNotification(
     conversationId?: string
 ): Promise<void> {
     try {
-        const [sender, receiver] = await Promise.all([
+        const [sender, receiver, conversation] = await Promise.all([
             prisma.user.findUnique({
                 where: { id: senderId },
                 select: { username: true, avatarUrl: true },
@@ -22,7 +22,23 @@ export async function queueChatNotification(
                 where: { id: receiverId },
                 select: { language: true },
             }),
+            conversationId ? prisma.conversation.findUnique({
+                where: { id: conversationId },
+                select: { participantA: true, participantB: true, mutedA: true, mutedB: true },
+            }) as Promise<{ participantA: string; participantB: string; mutedA: boolean; mutedB: boolean } | null> : Promise.resolve(null),
         ]);
+
+        // Check if conversation is muted for the receiver
+        if (conversation) {
+            const isMuted = (conversation.participantA === receiverId && conversation.mutedA) ||
+                (conversation.participantB === receiverId && conversation.mutedB);
+
+            if (isMuted) {
+                logger.debug({ receiverId, senderId, conversationId }, 'Chat notification suppressed (muted)');
+                return;
+            }
+        }
+
         const lang = receiver?.language || 'en';
         const senderName = sender?.username || getNotificationText(lang, 'someone');
         const senderAvatar = sender?.avatarUrl;

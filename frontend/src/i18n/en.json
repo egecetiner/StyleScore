@@ -179,7 +179,9 @@
   "copyMessage": "Copy Message",
   "deleteMessage": "Delete the Message for Everyone",
   "reportMessage": "Report the Message",
-  "deleteConversation": "Delete the Conversation",
+  "deleteConversation": "Delete Chat",
+  "muteChat": "Mute Chat",
+  "unmuteChat": "Unmute Chat",
   "blockUser": "Block User",
   "blockUserConfirmation": "Are you sure you want to block this user?",
   "block": "Block",
@@ -289,6 +291,7 @@
   "invalidFormatError": "Invalid file format.",
   "chat": {
     "now": "Now",
+    "messages": "Messages",
     "minutesAgo": "{{count}}m",
     "hoursAgo": "{{count}}h",
     "daysAgo": "{{count}}d",

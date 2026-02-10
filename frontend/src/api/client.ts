@@ -1031,6 +1031,7 @@ export interface Conversation {
     createdAt: string;
     otherUser: ConversationUser;
     unreadCount: number;
+    isMuted?: boolean;
 }
 
 export interface Message {
@@ -1184,6 +1185,23 @@ export const deleteConversation = async (conversationId: string): Promise<void> 
     if (!response.ok) {
         const error = await response.json();
         throw new Error(error.error || i18next.t('apiErrors.deleteConversation'));
+    }
+};
+
+/**
+ * Mute/Unmute a conversation
+ */
+export const muteConversation = async (conversationId: string, muted: boolean): Promise<void> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/chat/conversations/${conversationId}/mute`, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({ muted }),
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || i18next.t('apiErrors.muteConversation'));
     }
 };
 

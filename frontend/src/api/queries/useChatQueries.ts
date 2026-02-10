@@ -7,6 +7,7 @@ import {
     createOrGetConversation,
     sendMessage,
     getUnreadChatCount,
+    muteConversation,
     Conversation,
     Message,
 } from '../client';
@@ -142,6 +143,22 @@ export function useSendMessage() {
             // Refetch messages to get correct data
             queryClient.invalidateQueries({ queryKey: queryKeys.chat.messages(conversationId) });
             // Also invalidate conversations to update lastMessage
+            queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
+        },
+    });
+}
+
+/**
+ * Hook to mute/unmute a conversation
+ */
+export function useMuteConversation() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ({ conversationId, muted }: { conversationId: string; muted: boolean }) =>
+            muteConversation(conversationId, muted),
+        onSuccess: () => {
+            // Invalidate conversations list to update mute status
             queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
         },
     });

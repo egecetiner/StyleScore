@@ -63,7 +63,7 @@ export async function chatRoutes(fastify: FastifyInstance): Promise<void> {
 
             // Get other participant details for each conversation
             const conversationsWithDetails = await Promise.all(
-                items.map(async (conv) => {
+                items.map(async (conv: any) => {
                     const otherUserId = conv.participantA === userId ? conv.participantB : conv.participantA;
                     const otherUser = await prisma.user.findUnique({
                         where: { id: otherUserId },
@@ -79,8 +79,11 @@ export async function chatRoutes(fastify: FastifyInstance): Promise<void> {
                         },
                     });
 
+                    const isMuted = conv.participantA === userId ? conv.mutedA : conv.mutedB;
+
                     return {
                         ...conv,
+                        isMuted,
                         otherUser,
                         unreadCount,
                     };
@@ -394,12 +397,31 @@ export async function chatRoutes(fastify: FastifyInstance): Promise<void> {
         async (request, reply) => {
             const userId = request.user!.uid;
 
+            // Get IDs of users whose conversation is muted by the current user
+            const mutedConversations = await prisma.conversation.findMany({
+                where: {
+                    OR: [
+                        { participantA: userId, mutedA: true },
+                        { participantB: userId, mutedB: true },
+                    ],
+                },
+                select: {
+                    participantA: true,
+                    participantB: true,
+                },
+            });
+
+            const mutedSenderIds = mutedConversations.map(c =>
+                c.participantA === userId ? c.participantB : c.participantA
+            );
+
             // Count unique senders with unread messages (count conversations, not messages)
             const unreadConversations = await prisma.message.groupBy({
                 by: ['senderId'],
                 where: {
                     receiverId: userId,
                     isRead: false,
+                    senderId: { notIn: mutedSenderIds },
                 },
             });
 
@@ -442,6 +464,49 @@ export async function chatRoutes(fastify: FastifyInstance): Promise<void> {
             return reply.send({
                 success: true,
                 message: 'Conversation deleted',
+            });
+        }
+    );
+
+    // Mute/Unmute a conversation
+    fastify.put(
+        '/conversations/:id/mute',
+        { preHandler: [authMiddleware, validateParams(idParamSchema)] },
+        async (request, reply) => {
+            const userId = request.user!.uid;
+            const { id } = request.params as { id: string };
+            const { muted } = request.body as { muted: boolean };
+
+            if (typeof muted !== 'boolean') {
+                return reply.status(400).send({
+                    success: false,
+                    error: 'Muted status must be a boolean',
+                });
+            }
+
+            // Verify conversation exists and user is part of it
+            const conversation = await prisma.conversation.findUnique({
+                where: { id },
+            });
+
+            if (!conversation || (conversation.participantA !== userId && conversation.participantB !== userId)) {
+                return reply.status(403).send({
+                    success: false,
+                    error: 'Not authorized to update this conversation',
+                });
+            }
+
+            const isParticipantA = conversation.participantA === userId;
+            const updateData = isParticipantA ? { mutedA: muted } : { mutedB: muted };
+
+            await prisma.conversation.update({
+                where: { id },
+                data: updateData,
+            });
+
+            return reply.send({
+                success: true,
+                message: `Conversation ${muted ? 'muted' : 'unmuted'}`,
             });
         }
     );

@@ -22,7 +22,8 @@ import { useCallback, useRef, useMemo, useState, useEffect } from "react";
 import * as Haptics from "expo-haptics";
 import { routerPathnames } from "@/utils/constants/routes";
 import { BottomSheetSettingsType } from "@/utils/types";
-import { useConversations, getAllConversations, useInvalidateChat } from "@/api/queries/useChatQueries";
+import { MaterialCommunityIcons, Octicons } from "@expo/vector-icons";
+import { useConversations, getAllConversations, useInvalidateChat, useMuteConversation } from "@/api/queries/useChatQueries";
 import { Conversation, deleteConversation } from "@/api/client";
 import BlankProfile from "@/assets/images/blank-profile.webp";
 import { useBlockStatus } from "@/api/queries/useBlockQueries";
@@ -39,10 +40,12 @@ export default function ChatComponent() {
     const chatRef = useRef<BottomSheetModal>(null);
     const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
     const [selectedPartnerId, setSelectedPartnerId] = useState<string | null>(null);
+    const [selectedIsMuted, setSelectedIsMuted] = useState<boolean>(false);
 
     const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useConversations();
     const conversations = useMemo(() => getAllConversations(data), [data]);
     const { invalidateConversations, invalidateUnreadCount } = useInvalidateChat();
+    const { mutate: muteConversation } = useMuteConversation();
     const { data: isPartnerBlocked } = useBlockStatus(selectedPartnerId || undefined);
 
     // Refresh conversations and unread count when entering chat list
@@ -59,6 +62,7 @@ export default function ChatComponent() {
         chatRef.current?.dismiss();
         setSelectedConversationId(null);
         setSelectedPartnerId(null);
+        setSelectedIsMuted(false);
     };
 
     const handleDeleteConversation = async (id: string) => {
@@ -69,6 +73,15 @@ export default function ChatComponent() {
         } catch (error) {
             console.error("Failed to delete conversation", error);
         }
+    };
+
+    const handleMuteConversation = async (muted: boolean) => {
+        if (!selectedConversationId) return;
+        muteConversation({ conversationId: selectedConversationId, muted }, {
+            onSuccess: () => {
+                handleDismissReport();
+            }
+        });
     };
 
     const renderBackdrop = useCallback(
@@ -109,6 +122,7 @@ export default function ChatComponent() {
     const renderItem = ({ item }: { item: Conversation }) => {
         const initials = getInitials(item.otherUser.username);
         const isRead = item.unreadCount === 0;
+        const isMuted = item.isMuted;
 
         return (
             <TouchableOpacity
@@ -118,6 +132,7 @@ export default function ChatComponent() {
                     }
                     setSelectedConversationId(item.id);
                     setSelectedPartnerId(item.otherUser.id);
+                    setSelectedIsMuted(!!item.isMuted);
                     chatRef.current?.present();
                 }}
                 onPress={() => {
@@ -156,18 +171,25 @@ export default function ChatComponent() {
                 <View style={styles.contentContainer}>
                     {/* Username and timestamp on top */}
                     <View style={styles.topRow}>
-                        <Text
-                            style={[
-                                styles.username,
-                                {
-                                    color: textColor,
-                                    fontFamily: isRead ? "sen-regular" : "sen-bold"
-                                },
-                            ]}
-                            numberOfLines={1}
-                        >
-                            {item.otherUser.username}
-                        </Text>
+                        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
+                            <Text
+                                style={[
+                                    styles.username,
+                                    {
+                                        color: textColor,
+                                        fontFamily: isRead ? "sen-regular" : "sen-bold"
+                                    },
+                                ]}
+                                numberOfLines={1}
+                            >
+                                {item.otherUser.username}
+                            </Text>
+                            {isMuted && (
+                                <View style={{ marginLeft: 4, opacity: 0.6 }}>
+                                    <Octicons name={"mute"} size={14} color={textColor} />
+                                </View>
+                            )}
+                        </View>
                         <Text
                             style={[
                                 styles.timestamp,
@@ -287,7 +309,11 @@ export default function ChatComponent() {
                             conversationId={selectedConversationId || undefined}
                             chatPartnerId={selectedPartnerId || undefined}
                             isBlocked={isPartnerBlocked}
+                            chatPartnerId={selectedPartnerId || undefined}
+                            isBlocked={isPartnerBlocked}
                             onDelete={handleDeleteConversation}
+                            isMuted={selectedIsMuted}
+                            onMute={handleMuteConversation}
                         />
                     }
                 </BottomSheetView>

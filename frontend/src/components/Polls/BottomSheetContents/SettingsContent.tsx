@@ -27,6 +27,7 @@ import { useToast } from "@/context/ToastContext";
 import { routerPathnames } from "@/utils/constants/routes";
 import { useInvalidateFeed } from "@/api/queries/useFeedQueries";
 import { useSocket } from "@/context/SocketContext";
+import Octicons from '@expo/vector-icons/Octicons';
 
 enum SettingsStep {
   Main,
@@ -46,6 +47,8 @@ const SettingsContent = ({
   userId,
   chatPartnerId,
   isBlocked,
+  isMuted,
+  onMute,
 }: {
   handleDismiss?: any;
   commentItem?: any
@@ -58,6 +61,8 @@ const SettingsContent = ({
   userId?: string
   chatPartnerId?: string
   isBlocked?: boolean
+  isMuted?: boolean
+  onMute?: (muted: boolean) => void
 }) => {
   const { t } = useTranslation();
   const { userData } = useAuthContext();
@@ -226,6 +231,19 @@ const SettingsContent = ({
 
   const chatSettingsItems = [
     {
+      label: isMuted ? t("unmuteChat") : t("muteChat"),
+      icon: (props: any) => (
+
+        <Octicons name={isMuted ? "unmute" : "mute"} size={props.width || 24} color={textColor} />
+      ),
+      onPress: () => {
+        if (onMute) {
+          onMute(!isMuted);
+          handleDismiss?.();
+        }
+      },
+    },
+    {
       label: t("deleteConversation"),
       icon: DeletePollIcon,
       onPress: () => {
@@ -240,6 +258,7 @@ const SettingsContent = ({
       iconColor: "#C02F2F",
       onPress: () => handleBlockUser(chatPartnerId),
     },
+
   ];
 
 

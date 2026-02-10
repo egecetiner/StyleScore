@@ -244,6 +244,8 @@ model Conversation {
   lastMessage   String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
+  mutedA        Boolean   @default(false)
+  mutedB        Boolean   @default(false)
   deletedAtA    DateTime?
   deletedAtB    DateTime?
   userA         User      @relation("UserA", fields: [participantA], references: [id], onDelete: Cascade)
