@@ -2,6 +2,7 @@ import { prisma } from '../config/database.js';
 import { redis, RedisKeys } from '../config/redis.js';
 import type { Poll, Media, PollType, Gender } from '@prisma/client';
 import { decodeCursor, encodeCursor } from '../utils/helpers.js';
+import { getErrorText, getUserLanguage } from '../utils/error-i18n.js';
 
 // Gender map for vote counts
 type GenderVoteMap = {
@@ -482,7 +483,8 @@ export async function getDiscoverFeed(
 export async function blockUser(blockerId: string, blockedId: string): Promise<void> {
     // Can't block yourself
     if (blockerId === blockedId) {
-        throw new Error('Cannot block yourself');
+        const lang = await getUserLanguage(blockerId);
+        throw new Error(getErrorText(lang, 'cannotBlockSelf'));
     }
 
     await prisma.$transaction(async (tx) => {

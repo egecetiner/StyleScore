@@ -3,6 +3,7 @@ import { redis, RedisKeys } from '../config/redis.js';
 import { VoteInput, HotOrNotChoice, BestPieceChoice, RateItChoice, CompetitionChoice } from '../types/index.js';
 import { BadRequestError, ConflictError, NotFoundError, ForbiddenError } from '../middleware/errorHandler.js';
 import { trackEvent } from '../utils/analytics.js';
+import { getErrorText, getUserLanguage } from '../utils/error-i18n.js';
 import { calculateVotes as calculateVotesForPoll } from './feed.service.js';
 import type { Vote, Gender, PollType } from '@prisma/client';
 
@@ -35,12 +36,14 @@ export async function castVote(
     }
 
     if (poll.status !== 'ACTIVE') {
-        throw BadRequestError('Poll is not active');
+        const lang = await getUserLanguage(voterId);
+        throw BadRequestError(getErrorText(lang, 'pollNotActive'));
     }
 
     // Check if user is voting on their own poll
     if (poll.creatorId === voterId) {
-        throw ForbiddenError('You cannot vote on your own poll');
+        const lang = await getUserLanguage(voterId);
+        throw ForbiddenError(getErrorText(lang, 'cannotVoteOwnPoll'));
     }
 
     // Check if user is a participant in this competition
@@ -49,7 +52,8 @@ export async function castVote(
             where: { pollId, userId: voterId, hasLeft: false },
         });
         if (isParticipant) {
-            throw ForbiddenError('You cannot vote on a competition you are participating in');
+            const lang = await getUserLanguage(voterId);
+            throw ForbiddenError(getErrorText(lang, 'cannotVoteOwnCompetition'));
         }
     }
 
@@ -67,7 +71,8 @@ export async function castVote(
     });
 
     if (existingVote) {
-        throw ConflictError('Already voted on this poll');
+        const lang = await getUserLanguage(voterId);
+        throw ConflictError(getErrorText(lang, 'alreadyVoted'));
     }
 
     // Calculate stylist points (ONLY if source is home_feed and poll has 20+ votes)

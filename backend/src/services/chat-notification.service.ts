@@ -3,6 +3,7 @@ import { prisma } from '../config/database.js';
 import { sendPushNotification } from './push.service.js';
 import { chatNotificationQueue } from '../jobs/queue.js';
 import { logger } from '../utils/logger.js';
+import { getNotificationText } from '../utils/notification-i18n.js';
 
 const BATCH_WINDOW_SECONDS = 10;
 
@@ -12,11 +13,18 @@ export async function queueChatNotification(
     conversationId?: string
 ): Promise<void> {
     try {
-        const sender = await prisma.user.findUnique({
-            where: { id: senderId },
-            select: { username: true, avatarUrl: true },
-        });
-        const senderName = sender?.username || 'Birisi';
+        const [sender, receiver] = await Promise.all([
+            prisma.user.findUnique({
+                where: { id: senderId },
+                select: { username: true, avatarUrl: true },
+            }),
+            prisma.user.findUnique({
+                where: { id: receiverId },
+                select: { language: true },
+            }),
+        ]);
+        const lang = receiver?.language || 'en';
+        const senderName = sender?.username || getNotificationText(lang, 'someone');
         const senderAvatar = sender?.avatarUrl;
 
         const batchActiveKey = RedisKeys.chatBatchActive(receiverId);
@@ -52,7 +60,7 @@ export async function queueChatNotification(
             await sendPushNotification({
                 userId: receiverId,
                 title: senderName,
-                body: 'size mesaj gönderdi',
+                body: getNotificationText(lang, 'chatSingle'),
                 data: {
                     type: 'single_chat',
                     senderId,
@@ -110,8 +118,16 @@ export async function processChatNotificationBatch(receiverId: string): Promise<
     try {
         const sendersKey = RedisKeys.chatBatchSenders(receiverId);
 
-        // Get all senders from the batch window
-        const sendersData = await redis.hgetall(sendersKey);
+        // Get receiver language preference and sender data in parallel
+        const [sendersData, receiverUser] = await Promise.all([
+            redis.hgetall(sendersKey),
+            prisma.user.findUnique({
+                where: { id: receiverId },
+                select: { language: true },
+            }),
+        ]);
+        const lang = receiverUser?.language || 'en';
+
         if (!sendersData || Object.keys(sendersData).length === 0) {
             return;
         }
@@ -162,7 +178,9 @@ export async function processChatNotificationBatch(receiverId: string): Promise<
             // Single sender, multiple messages
             title = activeSenders[0].name;
             const cnt = activeSenders[0].count; // Used filtered count
-            body = cnt === 1 ? 'size mesaj gönderdi' : `size ${cnt} mesaj gönderdi`;
+            body = cnt === 1
+                ? getNotificationText(lang, 'chatSingle')
+                : getNotificationText(lang, 'chatMultiple', { count: cnt });
 
             data = {
                 type: 'single_chat',
@@ -172,16 +190,17 @@ export async function processChatNotificationBatch(receiverId: string): Promise<
                 conversationId: meta.conversationId || ''
             };
         } else if (uniqueSenderCount === 2) {
-            title = 'Yeni Mesajlar';
-            body = `${activeSenders[0].name} ve ${activeSenders[1].name} mesaj gönderdi`;
+            title = getNotificationText(lang, 'newMessages');
+            body = getNotificationText(lang, 'twoSenders', { a: activeSenders[0].name, b: activeSenders[1].name });
             data = { type: 'multi_chat' };
         } else if (uniqueSenderCount <= 5) {
-            title = 'Yeni Mesajlar';
-            body = `${activeSenders[0].name}, ${activeSenders[1].name} ve ${uniqueSenderCount - 2} kişi daha mesaj gönderdi`;
+            title = getNotificationText(lang, 'newMessages');
+            body = getNotificationText(lang, 'twoSenders', { a: activeSenders[0].name, b: activeSenders[1].name }) +
+                ` +${uniqueSenderCount - 2}`;
             data = { type: 'multi_chat' };
         } else {
-            title = 'Yeni Mesajlar';
-            body = `${uniqueSenderCount} kişiden yeni mesaj ✉️`;
+            title = getNotificationText(lang, 'newMessages');
+            body = getNotificationText(lang, 'manySenders', { count: uniqueSenderCount });
             data = { type: 'multi_chat' };
         }
 

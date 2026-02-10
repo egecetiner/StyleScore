@@ -63,4 +63,7 @@ export const RedisKeys = {
     chatBatchActive: (receiverId: string) => `chat:batch:${receiverId}:active`,
     chatBatchSenders: (receiverId: string) => `chat:batch:${receiverId}:senders`,
     chatLastPush: (receiverId: string, senderId: string) => `chat:last_push:${receiverId}:${senderId}`,
+
+    // User language preference
+    userLanguage: (userId: string) => `user:${userId}:language`,
 } as const;

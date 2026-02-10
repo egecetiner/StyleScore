@@ -1,6 +1,7 @@
 import { prisma } from '../config/database.js';
 import { NotFoundError } from '../middleware/errorHandler.js';
 import { trackEvent } from '../utils/analytics.js';
+import { getErrorText, getUserLanguage } from '../utils/error-i18n.js';
 import { decodeCursor, encodeCursor } from '../utils/helpers.js';
 
 interface CreateCommentInput {
@@ -41,7 +42,8 @@ export async function createComment(
     }
 
     if (!poll.commentsAllowed) {
-        throw new Error('Comments are turned off for this poll');
+        const lang = await getUserLanguage(userId);
+        throw new Error(getErrorText(lang, 'commentsDisabled'));
     }
 
     // Check if there is a block relationship
@@ -194,7 +196,8 @@ export async function deleteComment(
     // Allow deletion if user is the commentor
     // TODO: Also allow if user is the poll creator?
     if (comment.commentorId !== userId) {
-        throw new Error('Not authorized to delete this comment');
+        const lang = await getUserLanguage(userId);
+        throw new Error(getErrorText(lang, 'notAuthorized'));
     }
 
     await prisma.$transaction(async (tx) => {

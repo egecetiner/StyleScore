@@ -136,6 +136,13 @@ const SettingsComponent = () => {
               toggleSelection={async (item: any) => {
                 await AsyncStorage.setItem("language", item.value);
                 i18n.changeLanguage(item.value);
+                // Sync language preference to backend for localized notifications
+                try {
+                  const { updateUserProfile } = await import("@/api/client");
+                  await updateUserProfile({ language: item.value });
+                } catch (e) {
+                  console.error("Failed to sync language preference:", e);
+                }
                 handleDismiss();
               }}
             />

@@ -2,6 +2,7 @@ import { prisma } from '../config/database.js';
 import { redis, RedisKeys } from '../config/redis.js';
 import { NotFoundError } from '../middleware/errorHandler.js';
 import { trackEvent } from '../utils/analytics.js';
+import { getErrorText, getUserLanguage } from '../utils/error-i18n.js';
 import { chunkArray } from '../utils/helpers.js';
 
 /**
@@ -12,7 +13,8 @@ export async function followUser(
     followingId: string
 ): Promise<{ success: boolean }> {
     if (followerId === followingId) {
-        throw new Error('Cannot follow yourself');
+        const lang = await getUserLanguage(followerId);
+        throw new Error(getErrorText(lang, 'cannotFollowSelf'));
     }
 
     // Check if target user exists

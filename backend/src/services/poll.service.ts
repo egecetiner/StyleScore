@@ -3,6 +3,7 @@ import { redis, RedisKeys } from '../config/redis.js';
 import { CreatePollInput } from '../types/index.js';
 import { NotFoundError } from '../middleware/errorHandler.js';
 import { trackEvent } from '../utils/analytics.js';
+import { getErrorText, getUserLanguage } from '../utils/error-i18n.js';
 import { chunkArray } from '../utils/helpers.js';
 import { calculateVotes, isBlocked } from './feed.service.js';
 import type { Poll, Media, PollType, PollStatus, Gender, Prisma } from '@prisma/client';
@@ -91,7 +92,8 @@ async function createOrJoinCompetition(
     });
 
     if (!user) {
-        throw new Error('User not found');
+        const lang = await getUserLanguage(creatorId);
+        throw new Error(getErrorText(lang, 'userNotFound'));
     }
 
     const userGender = user.gender;
@@ -229,20 +231,29 @@ async function joinCompetition(
         });
 
         if (!competition) {
-            throw new Error('Competition not found');
+            if (!competition) {
+                const lang = await getUserLanguage(userId);
+                throw new Error(getErrorText(lang, 'competitionNotFound'));
+            }
         }
 
         const currentParticipantCount = competition.competitionEntries.length;
 
         // Check if already full
         if (currentParticipantCount >= COMPETITION_REQUIRED_PARTICIPANTS) {
-            throw new Error('Competition is already full');
+            if (currentParticipantCount >= COMPETITION_REQUIRED_PARTICIPANTS) {
+                const lang = await getUserLanguage(userId);
+                throw new Error(getErrorText(lang, 'competitionFull'));
+            }
         }
 
         // Check if user already in competition
         const existingEntry = competition.competitionEntries.find(e => e.userId === userId);
         if (existingEntry) {
-            throw new Error('User already in this competition');
+            if (existingEntry) {
+                const lang = await getUserLanguage(userId);
+                throw new Error(getErrorText(lang, 'alreadyInCompetition'));
+            }
         }
 
         // Add user's media to competition
@@ -425,13 +436,19 @@ export async function leaveCompetition(
     }
 
     if (competition.type !== 'COMPETITION') {
-        throw new Error('Not a competition poll');
+        if (competition.type !== 'COMPETITION') {
+            const lang = await getUserLanguage(userId);
+            throw new Error(getErrorText(lang, 'notCompetitionPoll'));
+        }
     }
 
     // Check if user is in this competition
     const userEntry = competition.competitionEntries.find(e => e.userId === userId);
     if (!userEntry) {
-        throw new Error('User not in this competition');
+        if (!userEntry) {
+            const lang = await getUserLanguage(userId);
+            throw new Error(getErrorText(lang, 'userNotInCompetition'));
+        }
     }
 
     const remainingParticipants = competition.competitionEntries.filter(e => e.userId !== userId);
@@ -652,11 +669,13 @@ export async function deletePoll(pollId: string, userId: string): Promise<void> 
         if (isParticipant) {
             return leaveCompetition(userId, pollId);
         }
-        throw new Error('Not authorized to delete this poll');
+        const lang = await getUserLanguage(userId);
+        throw new Error(getErrorText(lang, 'notAuthorized'));
     }
 
     if (poll.creatorId !== userId) {
-        throw new Error('Not authorized to delete this poll');
+        const lang = await getUserLanguage(userId);
+        throw new Error(getErrorText(lang, 'notAuthorized'));
     }
 
     await prisma.$transaction(async (tx) => {
@@ -744,7 +763,8 @@ export async function updatePoll(
     if (poll.type === 'COMPETITION') {
         const isParticipant = poll.competitionEntries.some(e => e.userId === userId);
         if (!isParticipant) {
-            throw new Error('Not authorized to update this poll');
+            const lang = await getUserLanguage(userId);
+            throw new Error(getErrorText(lang, 'notAuthorized'));
         }
 
         // Only goProfileAllowed can be updated for competitions (on media level)
@@ -773,7 +793,8 @@ export async function updatePoll(
 
     // For non-competition polls, only creator can update
     if (poll.creatorId !== userId) {
-        throw new Error('Not authorized to update this poll');
+        const lang = await getUserLanguage(userId);
+        throw new Error(getErrorText(lang, 'notAuthorized'));
     }
 
     return prisma.poll.update({

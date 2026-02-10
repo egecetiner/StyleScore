@@ -1,4 +1,5 @@
 import { getAuth, getIdToken } from "@react-native-firebase/auth";
+import i18next from 'i18next';
 
 // TODO: Move to environment variable
 // Use your local network IP for development (find with `ifconfig | grep inet`)
@@ -77,6 +78,7 @@ interface UpdateUserParams {
     gender?: string;
     lastStepDone?: boolean;
     welcomeDone?: boolean;
+    language?: string;
 }
 
 const getHeaders = async () => {
@@ -101,7 +103,7 @@ export const getUserProfile = async (): Promise<UserProfile | null> => {
             if (response.status === 404) return null;
             const errorText = await response.text();
             console.error('getUserProfile error response:', response.status, errorText);
-            throw new Error(`Failed to fetch user profile: ${response.status}`);
+            throw new Error(i18next.t('apiErrors.fetchUserProfile'));
         }
 
         const json = await response.json();
@@ -124,7 +126,7 @@ export const getUserProfileById = async (userId: string): Promise<UserProfile | 
             if (response.status === 404) return null;
             const errorText = await response.text();
             console.error('getUserProfileById error response:', response.status, errorText);
-            throw new Error(`Failed to fetch user profile: ${response.status}`);
+            throw new Error(i18next.t('apiErrors.fetchUserProfile'));
         }
 
         const json = await response.json();
@@ -144,7 +146,7 @@ export const updateUserProfile = async (data: UpdateUserParams): Promise<UserPro
     });
 
     if (!response.ok) {
-        throw new Error('Failed to update user profile');
+        throw new Error(i18next.t('apiErrors.updateUserProfile'));
     }
 
     const json = await response.json();
@@ -157,6 +159,7 @@ export const syncUserWithBackend = async (data: {
     gender?: string;
     avatarUrl?: string;
     firebaseCreatedAt?: string;  // ISO date string
+    language?: string;
 }) => {
     const headers = await getHeaders();
     console.log('Syncing user with backend:', data);
@@ -169,7 +172,7 @@ export const syncUserWithBackend = async (data: {
     if (!response.ok) {
         const errorText = await response.text();
         console.error('syncUserWithBackend error response:', response.status, errorText);
-        throw new Error(`Failed to sync user with backend: ${response.status} - ${errorText}`);
+        throw new Error(i18next.t('apiErrors.syncUser'));
     }
 
     const json = await response.json();
@@ -192,7 +195,7 @@ export const exchangeGitHubCode = async (code: string, redirectUri: string): Pro
     if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         console.error('exchangeGitHubCode error:', response.status, errorData);
-        throw new Error(errorData.message || errorData.error || `GitHub authentication failed: ${response.status}`);
+        throw new Error(errorData.message || errorData.error || i18next.t('auth.errors.githubFailed'));
     }
 
     const json = await response.json();
@@ -215,7 +218,7 @@ export const exchangeFacebookCode = async (code: string, redirectUri: string): P
     if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         console.error('exchangeFacebookCode error:', response.status, errorData);
-        throw new Error(errorData.message || errorData.error || `Facebook authentication failed: ${response.status}`);
+        throw new Error(errorData.message || errorData.error || i18next.t('auth.errors.facebookFailed'));
     }
 
     const json = await response.json();
@@ -242,7 +245,7 @@ export const deleteUser = async (token?: string): Promise<void> => {
     if (!response.ok) {
         const errorText = await response.text();
         console.error('deleteUser error response:', response.status, errorText);
-        throw new Error(`Failed to delete user: ${response.status} - ${errorText}`);
+        throw new Error(i18next.t('apiErrors.deleteUser'));
     }
 };
 
@@ -262,7 +265,7 @@ export const checkUsernameAvailability = async (username: string): Promise<boole
 
             const errorText = await response.text();
             console.error('checkUsernameAvailability error response:', response.status, errorText);
-            throw new Error(`Failed to check username availability: ${response.status}`);
+            throw new Error(i18next.t('apiErrors.checkUsername'));
         }
 
         const json = await response.json();
@@ -298,7 +301,7 @@ export const uploadAvatar = async (base64Image: string): Promise<UploadAvatarRes
     if (!response.ok) {
         const error = await response.json();
         console.error('Upload avatar error response:', error);
-        throw new Error(error.error || error.details || 'Failed to upload avatar');
+        throw new Error(error.error || error.details || i18next.t('apiErrors.uploadAvatar'));
     }
 
     const json = await response.json();
@@ -360,7 +363,7 @@ export const uploadMedia = (
 
             // Timeout handler
             xhr.ontimeout = () => {
-                reject(new UploadError('Request timed out', 'TIMEOUT_ERROR'));
+                reject(new UploadError(i18next.t('apiErrors.requestTimeout'), 'TIMEOUT_ERROR'));
             };
 
             // Response handler
@@ -373,9 +376,9 @@ export const uploadMedia = (
                         reject(new Error('Failed to parse response'));
                     }
                 } else if (xhr.status === 413) {
-                    reject(new UploadError('Request body is too large', 'VIDEO_TOO_LARGE'));
+                    reject(new UploadError(i18next.t('apiErrors.videoTooLarge'), 'VIDEO_TOO_LARGE'));
                 } else if (xhr.status === 499) {
-                    reject(new UploadError('Request timed out', 'TIMEOUT_ERROR'));
+                    reject(new UploadError(i18next.t('apiErrors.requestTimeout'), 'TIMEOUT_ERROR'));
                 } else {
                     try {
                         const errorResponse = JSON.parse(xhr.responseText);
@@ -399,7 +402,7 @@ export const uploadMedia = (
 
             // Error handler
             xhr.onerror = () => {
-                reject(new Error('Network error during upload'));
+                reject(new Error(i18next.t('apiErrors.networkError')));
             };
 
             xhr.send(JSON.stringify({ image: base64Image }));
@@ -472,7 +475,7 @@ export const createPoll = async (data: CreatePollParams): Promise<PollResponse> 
     if (!response.ok) {
         const error = await response.json();
         console.error('Create poll error response:', error);
-        throw new Error(error.error || 'Failed to create poll');
+        throw new Error(error.error || i18next.t('apiErrors.createPoll'));
     }
 
     const json = await response.json();
@@ -499,7 +502,7 @@ export const getUserPolls = async (userId: string, cursor?: string, limit = 20):
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to fetch user polls');
+        throw new Error(error.error || i18next.t('apiErrors.fetchPolls'));
     }
 
     const json = await response.json();
@@ -522,7 +525,7 @@ export const getPollById = async (pollId: string): Promise<PollResponse & { hasV
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to fetch poll');
+        throw new Error(error.error || i18next.t('apiErrors.fetchPoll'));
     }
 
     const json = await response.json();
@@ -544,7 +547,7 @@ export const deletePoll = async (pollId: string): Promise<void> => {
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to delete poll');
+        throw new Error(error.error || i18next.t('apiErrors.deletePoll'));
     }
 };
 
@@ -564,7 +567,7 @@ export const updatePoll = async (
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to update poll');
+        throw new Error(error.error || i18next.t('apiErrors.updatePoll'));
     }
 
     const json = await response.json();
@@ -591,7 +594,7 @@ export const getVotedPolls = async (userId: string, cursor?: string, limit = 20)
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to fetch voted polls');
+        throw new Error(error.error || i18next.t('apiErrors.fetchVotedPolls'));
     }
 
     const json = await response.json();
@@ -665,7 +668,7 @@ export const getDiscoverFeed = async (
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to fetch discover feed');
+        throw new Error(error.error || i18next.t('apiErrors.fetchFeed'));
     }
 
     const json = await response.json();
@@ -698,7 +701,7 @@ export const castVote = async (data: VoteParams): Promise<void> => {
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.message || error.error || 'Failed to cast vote');
+        throw new Error(error.message || error.error || i18next.t('apiErrors.castVote'));
     }
 };
 
@@ -739,7 +742,7 @@ export const getPollComments = async (pollId: string, cursor?: string, limit = 2
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to fetch comments');
+        throw new Error(error.error || i18next.t('apiErrors.fetchComments'));
     }
 
     const json = await response.json();
@@ -765,9 +768,9 @@ export const createComment = async (pollId: string, content: string): Promise<Co
         const error = await response.json();
         // Handle 404 specifically for poll not found or blocked user scenarios
         if (response.status === 404 || response.status === 403) {
-            throw new Error('Poll not found');
+            throw new Error(i18next.t('apiErrors.pollNotFound'));
         }
-        throw new Error(error.error || 'Failed to create comment');
+        throw new Error(error.error || i18next.t('apiErrors.createComment'));
     }
 
     const json = await response.json();
@@ -789,7 +792,7 @@ export const deleteComment = async (pollId: string, commentId: string): Promise<
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to delete comment');
+        throw new Error(error.error || i18next.t('apiErrors.deleteComment'));
     }
 };
 
@@ -806,7 +809,7 @@ export const likeComment = async (pollId: string, commentId: string): Promise<vo
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to like comment');
+        throw new Error(error.error || i18next.t('apiErrors.likeComment'));
     }
 };
 
@@ -825,7 +828,7 @@ export const unlikeComment = async (pollId: string, commentId: string): Promise<
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to unlike comment');
+        throw new Error(error.error || i18next.t('apiErrors.unlikeComment'));
     }
 };
 
@@ -844,7 +847,7 @@ export const followUser = async (userId: string): Promise<void> => {
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to follow user');
+        throw new Error(error.error || i18next.t('apiErrors.followUser'));
     }
 };
 
@@ -861,7 +864,7 @@ export const unfollowUser = async (userId: string): Promise<void> => {
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to unfollow user');
+        throw new Error(error.error || i18next.t('apiErrors.unfollowUser'));
     }
 };
 
@@ -885,7 +888,7 @@ export const getFollowers = async (userId: string, cursor?: string, limit = 20):
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to fetch followers');
+        throw new Error(error.error || i18next.t('apiErrors.fetchFollowers'));
     }
 
     const json = await response.json();
@@ -916,7 +919,7 @@ export const getFollowing = async (userId: string, cursor?: string, limit = 20):
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to fetch following');
+        throw new Error(error.error || i18next.t('apiErrors.fetchFollowing'));
     }
 
     const json = await response.json();
@@ -950,7 +953,7 @@ export const blockUser = async (userId: string): Promise<void> => {
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to block user');
+        throw new Error(error.error || i18next.t('apiErrors.blockUser'));
     }
 };
 
@@ -969,7 +972,7 @@ export const unblockUser = async (userId: string): Promise<void> => {
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to unblock user');
+        throw new Error(error.error || i18next.t('apiErrors.unblockUser'));
     }
 };
 
@@ -985,7 +988,7 @@ export const getBlockedUsers = async (): Promise<BlockedUser[]> => {
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to fetch blocked users');
+        throw new Error(error.error || i18next.t('apiErrors.fetchBlockedUsers'));
     }
 
     const json = await response.json();
@@ -1004,7 +1007,7 @@ export const checkBlockStatus = async (userId: string): Promise<boolean> => {
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to check block status');
+        throw new Error(error.error || i18next.t('apiErrors.checkBlockStatus'));
     }
 
     const json = await response.json();
@@ -1061,7 +1064,7 @@ export const getConversations = async (cursor?: string, limit = 20): Promise<{
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to fetch conversations');
+        throw new Error(error.error || i18next.t('apiErrors.fetchConversations'));
     }
 
     const json = await response.json();
@@ -1092,7 +1095,7 @@ export const getMessages = async (conversationId: string, cursor?: string, limit
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to fetch messages');
+        throw new Error(error.error || i18next.t('apiErrors.fetchMessages'));
     }
 
     const json = await response.json();
@@ -1119,7 +1122,7 @@ export const createOrGetConversation = async (userId: string): Promise<{
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to create conversation');
+        throw new Error(error.error || i18next.t('apiErrors.createConversation'));
     }
 
     const json = await response.json();
@@ -1139,7 +1142,7 @@ export const sendMessage = async (conversationId: string, content: string): Prom
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to send message');
+        throw new Error(error.error || i18next.t('apiErrors.sendMessage'));
     }
 
     const json = await response.json();
@@ -1158,7 +1161,7 @@ export const getUnreadChatCount = async (): Promise<number> => {
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to fetch unread count');
+        throw new Error(error.error || i18next.t('apiErrors.fetchUnreadCount'));
     }
 
     const json = await response.json();
@@ -1180,7 +1183,7 @@ export const deleteConversation = async (conversationId: string): Promise<void> 
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to delete conversation');
+        throw new Error(error.error || i18next.t('apiErrors.deleteConversation'));
     }
 };
 
@@ -1212,7 +1215,7 @@ export const submitReport = async (data: SubmitReportParams): Promise<SubmitRepo
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to submit report');
+        throw new Error(error.error || i18next.t('apiErrors.submitReport'));
     }
 
     const json = await response.json();
@@ -1265,7 +1268,7 @@ export const getStylistLeaderboard = async (
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to fetch stylist leaderboard');
+        throw new Error(error.error || i18next.t('apiErrors.fetchLeaderboard'));
     }
 
     const json = await response.json();
@@ -1284,7 +1287,7 @@ export const getTopStylistsPreview = async (): Promise<LeaderboardEntry[]> => {
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to fetch top stylists preview');
+        throw new Error(error.error || i18next.t('apiErrors.fetchLeaderboard'));
     }
 
     const json = await response.json();
@@ -1344,7 +1347,7 @@ export const getBestStylesLeaderboard = async (
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to fetch best styles leaderboard');
+        throw new Error(error.error || i18next.t('apiErrors.fetchLeaderboard'));
     }
 
     const json = await response.json();
@@ -1363,7 +1366,7 @@ export const getTopStylesPreview = async (): Promise<BestStyleEntry[]> => {
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to fetch top styles preview');
+        throw new Error(error.error || i18next.t('apiErrors.fetchLeaderboard'));
     }
 
     const json = await response.json();
@@ -1406,7 +1409,7 @@ export const getCompetitionChampionshipLeaderboard = async (
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to fetch championship leaderboard');
+        throw new Error(error.error || i18next.t('apiErrors.fetchLeaderboard'));
     }
 
     const json = await response.json();
@@ -1425,7 +1428,7 @@ export const getTopChampionsPreview = async (): Promise<LeaderboardEntry[]> => {
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to fetch top champions preview');
+        throw new Error(error.error || i18next.t('apiErrors.fetchLeaderboard'));
     }
 
     const json = await response.json();

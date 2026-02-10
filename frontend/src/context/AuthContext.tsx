@@ -23,6 +23,7 @@ import { getApps } from "@react-native-firebase/app";
 import { GoogleSignin, isSuccessResponse } from "@react-native-google-signin/google-signin";
 import * as AppleAuthentication from "expo-apple-authentication";
 import * as Crypto from "expo-crypto";
+import i18next from "@/i18n";
 
 // Configure Google Sign-In
 // iOS uses iosClientId, Android uses webClientId
@@ -207,7 +208,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const client = await import("../api/client");
     const isBackendAlive = await client.checkBackendHealth();
     if (!isBackendAlive) {
-      throw new Error(`Backend is not reachable at ${client.API_URL}. Please check your connection.`);
+      throw new Error(i18next.t('auth.errors.backendUnreachable'));
     }
 
     const auth = getAuth();
@@ -217,10 +218,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // 3. Sync with backend
     try {
       const username = email.split('@')[0] + Math.floor(Math.random() * 1000);
+      const language = i18next.language?.startsWith('tr') ? 'tr' : 'en';
       const profile = await syncUserWithBackend({
         email,
         username,
         firebaseCreatedAt: userCredential.user.metadata.creationTime,
+        language,
       });
       setUserData(profile);
     } catch (e) {
@@ -242,7 +245,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const client = await import("../api/client");
     const isBackendAlive = await client.checkBackendHealth();
     if (!isBackendAlive) {
-      throw new Error(`Backend is not reachable at ${client.API_URL}. Please check your connection.`);
+      throw new Error(i18next.t('auth.errors.backendUnreachable'));
     }
 
     // 2. Start Google Sign-In flow
@@ -251,12 +254,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     // 3. Check if sign-in was successful and get idToken
     if (!isSuccessResponse(signInResult)) {
-      throw new Error('Google Sign-In cancelled or failed');
+      throw new Error(i18next.t('auth.errors.googleCancelled'));
     }
 
     const idToken = signInResult.data?.idToken;
     if (!idToken) {
-      throw new Error('No ID token returned from Google Sign-In');
+      throw new Error(i18next.t('auth.errors.googleNoToken'));
     }
 
     // 4. Create Firebase credential and sign in
@@ -268,10 +271,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       const email = userCredential.user.email!;
       const username = email.split('@')[0] + Math.floor(Math.random() * 1000);
+      const language = i18next.language?.startsWith('tr') ? 'tr' : 'en';
       const profile = await syncUserWithBackend({
         email,
         username,
         firebaseCreatedAt: userCredential.user.metadata.creationTime,
+        language,
       });
       setUserData(profile);
     } catch (e) {
@@ -285,13 +290,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // 1. Check backend connectivity first
     const isBackendAlive = await checkBackendHealth();
     if (!isBackendAlive) {
-      throw new Error('Backend is not reachable. Please check your connection.');
+      throw new Error(i18next.t('auth.errors.backendUnreachable'));
     }
 
     // 2. Configure GitHub OAuth
     const clientId = process.env.EXPO_PUBLIC_GITHUB_CLIENT_ID;
     if (!clientId) {
-      throw new Error('GitHub Client ID is not configured');
+      throw new Error(i18next.t('auth.errors.configMissing'));
     }
 
     // 3. Import WebBrowser and build OAuth URL
@@ -307,7 +312,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const result = await WebBrowser.openAuthSessionAsync(githubAuthUrl, redirectUri);
 
     if (result.type !== 'success') {
-      throw new Error('GitHub login was cancelled');
+      throw new Error(i18next.t('auth.errors.githubCancelled'));
     }
 
     // 5. Extract authorization code from URL
@@ -316,11 +321,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const error = url.searchParams.get('error');
 
     if (error) {
-      throw new Error(url.searchParams.get('error_description') || 'GitHub authentication failed');
+      throw new Error(url.searchParams.get('error_description') || i18next.t('auth.errors.githubFailed'));
     }
 
     if (!code) {
-      throw new Error('No authorization code received from GitHub');
+      throw new Error(i18next.t('auth.errors.githubNoCode'));
     }
 
     console.log('GitHub authorization code received');
@@ -343,10 +348,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const sanitizedName = rawDisplayName.replace(/[^a-zA-Z0-9_]/g, '');
       const displayName = sanitizedName.length > 0 ? sanitizedName : 'user';
       const username = displayName + Math.floor(Math.random() * 1000);
+      const language = i18next.language?.startsWith('tr') ? 'tr' : 'en';
       const profile = await syncUserWithBackend({
         email,
         username,
         firebaseCreatedAt: userCredential.user.metadata.creationTime,
+        language,
       });
       setUserData(profile);
     } catch (e) {
@@ -359,13 +366,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // 1. Check backend connectivity first
     const isBackendAlive = await checkBackendHealth();
     if (!isBackendAlive) {
-      throw new Error('Backend is not reachable. Please check your connection.');
+      throw new Error(i18next.t('auth.errors.backendUnreachable'));
     }
 
     // 2. Configure Facebook OAuth
     const appId = process.env.EXPO_PUBLIC_FACEBOOK_APP_ID;
     if (!appId) {
-      throw new Error('Facebook App ID is not configured');
+      throw new Error(i18next.t('auth.errors.configMissing'));
     }
 
     // 3. Import WebBrowser and build OAuth URL
@@ -381,7 +388,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const result = await WebBrowser.openAuthSessionAsync(facebookAuthUrl, redirectUri);
 
     if (result.type !== 'success') {
-      throw new Error('Facebook login was cancelled');
+      throw new Error(i18next.t('auth.errors.facebookCancelled'));
     }
 
     // 5. Extract authorization code from URL
@@ -390,11 +397,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const error = url.searchParams.get('error');
 
     if (error) {
-      throw new Error(url.searchParams.get('error_description') || 'Facebook authentication failed');
+      throw new Error(url.searchParams.get('error_description') || i18next.t('auth.errors.facebookFailed'));
     }
 
     if (!code) {
-      throw new Error('No authorization code received from Facebook');
+      throw new Error(i18next.t('auth.errors.facebookNoCode'));
     }
 
     console.log('Facebook authorization code received');
@@ -415,10 +422,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const sanitizedName = rawDisplayName.replace(/[^a-zA-Z0-9_]/g, '');
       const displayName = sanitizedName.length > 0 ? sanitizedName : 'user';
       const username = displayName + Math.floor(Math.random() * 1000);
+      const language = i18next.language?.startsWith('tr') ? 'tr' : 'en';
       const profile = await syncUserWithBackend({
         email,
         username,
         firebaseCreatedAt: userCredential.user.metadata.creationTime,
+        language,
       });
       setUserData(profile);
     } catch (e) {
@@ -431,7 +440,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // 1. Check backend connectivity first
     const isBackendAlive = await checkBackendHealth();
     if (!isBackendAlive) {
-      throw new Error('Backend is not reachable. Please check your connection.');
+      throw new Error(i18next.t('auth.errors.backendUnreachable'));
     }
 
     // 2. Generate a random nonce for security
@@ -453,7 +462,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     // 4. Check if we got the identity token
     if (!appleCredential.identityToken) {
-      throw new Error('No identity token returned from Apple Sign-In');
+      throw new Error(i18next.t('auth.errors.appleCancelled'));
     }
 
     console.log('Apple authentication successful');
@@ -488,10 +497,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const finalDisplayName = sanitizedName.length > 0 ? sanitizedName : 'user';
       const username = finalDisplayName + Math.floor(Math.random() * 1000);
 
+      const language = i18next.language?.startsWith('tr') ? 'tr' : 'en';
       const profile = await syncUserWithBackend({
         email,
         username,
         firebaseCreatedAt: userCredential.user.metadata.creationTime,
+        language,
       });
       setUserData(profile);
     } catch (e) {

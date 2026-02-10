@@ -34,6 +34,7 @@ export interface CreateUserInput {
     username: string;
     gender?: Gender;
     avatarUrl?: string;
+    language?: string;
 }
 
 export interface UpdateUserInput {
@@ -41,6 +42,7 @@ export interface UpdateUserInput {
     bio?: string;
     avatarUrl?: string;
     gender?: Gender;
+    language?: string;
 }
 
 export interface UserProfile {
@@ -60,6 +62,7 @@ export interface UserProfile {
     badges: Badge[];
     votesCount: number;
     usernameChangedAt: Date | null;
+    language: string;
 }
 
 // ============ Poll Types ============

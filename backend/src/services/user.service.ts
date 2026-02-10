@@ -6,6 +6,7 @@ import { normalizeUsername } from '../utils/helpers.js';
 import { trackEvent, identifyUser } from '../utils/analytics.js';
 import { deleteResources, extractPublicIdFromUrl } from '../config/storage.js';
 import { logger } from '../utils/logger.js';
+import { getErrorText, getUserLanguage } from '../utils/error-i18n.js';
 import { firebaseAuth } from '../config/firebase.js';
 import type { Gender } from '@prisma/client';
 
@@ -20,7 +21,7 @@ function getRandomAvatar(gender: Gender, seed?: string): string {
     // Using v9 API: https://api.dicebear.com/9.x/avataaars/svg
     const baseUrl = 'https://api.dicebear.com/9.x/avataaars/svg';
 
-    let options: string[] = [`seed=${randomSeed}`];
+    let options: string[] = [`seed = ${randomSeed} `];
 
     if (gender === 'MEN') {
         // Masculine options
@@ -54,7 +55,7 @@ function getRandomAvatar(gender: Gender, seed?: string): string {
         'backgroundType=gradientLinear',
     );
 
-    return `${baseUrl}?${options.join('&')}`;
+    return `${baseUrl}?${options.join('&')} `;
 }
 
 
@@ -85,7 +86,8 @@ export async function createUser(input: CreateUserInput & { id: string; firebase
     });
 
     if (existingUsername) {
-        throw ConflictError('Username already taken');
+        const lang = input.language || 'en';
+        throw ConflictError(getErrorText(lang, 'usernameAlreadyTaken'));
     }
 
     // Check if email is taken by another user
@@ -97,7 +99,8 @@ export async function createUser(input: CreateUserInput & { id: string; firebase
     });
 
     if (existingEmail) {
-        throw ConflictError('Email already registered');
+        const lang = input.language || 'en';
+        throw ConflictError(getErrorText(lang, 'emailAlreadyRegistered'));
     }
 
     // Check if this is a returning user (Firebase account created more than 1 minute ago)
@@ -113,6 +116,7 @@ export async function createUser(input: CreateUserInput & { id: string; firebase
             username: normalizedUsername,
             gender: input.gender || 'OTHER',
             avatarUrl: input.avatarUrl || null,  // Avatar will be generated after gender selection
+            language: input.language || 'en',
             // If returning user (DB was reset), skip onboarding
             lastStepDone: isReturningUser ? true : false,
             welcomeDone: isReturningUser ? true : false,
@@ -174,7 +178,8 @@ export async function updateUser(
         });
 
         if (!currentUser) {
-            throw NotFoundError('User not found');
+            const lang = await getUserLanguage(userId);
+            throw NotFoundError(getErrorText(lang, 'userNotFound'));
         }
 
         // Check if username is actually being changed
@@ -186,7 +191,8 @@ export async function updateUser(
                 );
                 if (daysSinceChange < 7) {
                     const daysRemaining = 7 - daysSinceChange;
-                    throw BadRequestError(`Username can only be changed once per week. Try again in ${daysRemaining} days.`);
+                    const lang = await getUserLanguage(userId);
+                    throw BadRequestError(getErrorText(lang, 'usernameChangeLimit', { days: daysRemaining }));
                 }
             }
 
@@ -199,7 +205,8 @@ export async function updateUser(
             });
 
             if (existing) {
-                throw ConflictError('Username already taken');
+                const lang = await getUserLanguage(userId);
+                throw ConflictError(getErrorText(lang, 'usernameAlreadyTaken'));
             }
 
             input.username = normalizedUsername;
@@ -237,6 +244,11 @@ export async function updateUser(
         data: input,
         include: { badges: true },
     });
+
+    // Invalidate language cache if language was updated
+    if (input.language) {
+        await redis.del(RedisKeys.userLanguage(userId));
+    }
 
     return mapToUserProfile(user);
 }
@@ -516,6 +528,7 @@ function mapToUserProfile(user: {
     badges?: Badge[];
     votesCount: number;
     usernameChangedAt: Date | null;
+    language: string;
 }): UserProfile {
     return {
         id: user.id,
@@ -533,5 +546,6 @@ function mapToUserProfile(user: {
         badges: user.badges || [],
         votesCount: user.votesCount,
         usernameChangedAt: user.usernameChangedAt,
+        language: user.language,
     };
 }

@@ -13,6 +13,7 @@ export const createUserSchema = z.object({
     gender: z.nativeEnum(Gender).optional(),
     avatarUrl: z.string().url().nullable().optional(),
     firebaseCreatedAt: z.string().datetime().optional(),  // ISO date string
+    language: z.string().min(2).max(5).optional(),
 });
 
 export const updateUserSchema = z.object({
@@ -27,6 +28,7 @@ export const updateUserSchema = z.object({
     gender: z.nativeEnum(Gender).optional(),
     lastStepDone: z.boolean().optional(),
     welcomeDone: z.boolean().optional(),
+    language: z.string().min(2).max(5).optional(),
 });
 
 // ============ Poll Schemas ============
