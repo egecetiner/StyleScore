@@ -1,7 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { authMiddleware } from '../middleware/auth.js';
 import { prisma } from '../config/database.js';
-import { redis, RedisKeys } from '../config/redis.js';
+
 import { validateParams, validateQuery } from '../middleware/validate.js';
 import { z } from 'zod';
 import { decodeCursor, encodeCursor } from '../utils/helpers.js';
@@ -375,25 +375,10 @@ export async function chatRoutes(fastify: FastifyInstance): Promise<void> {
                 });
             }
 
-            // Create notification for offline/out-of-chat user
-            // Check if receiver is in the chat conversation logic
-            const receiverPresence = await redis.get(RedisKeys.chatPresence(receiverId));
-            const isReceiverInChat = receiverPresence === id; // id is conversationId
-
-            // Create notification ONLY if receiver is NOT in the chat
-            if (!isReceiverInChat) {
-                try {
-                    // DB notification NOT created for chat messages (frontend uses Message table)
-
-
-                    // Push notification via OneSignal (batched)
-                    queueChatNotification(receiverId, userId, id).catch((err) => {
-                        logger.error({ err, receiverId, senderId: userId }, 'Failed to queue push notification');
-                    });
-                } catch (error) {
-                    logger.error({ err: error, receiverId }, 'Failed to create message notification');
-                }
-            }
+            // Always send push notification — frontend handles in-app suppression
+            queueChatNotification(receiverId, userId, id).catch((err) => {
+                logger.error({ err, receiverId, senderId: userId }, 'Failed to queue push notification');
+            });
 
             return reply.status(201).send({
                 success: true,

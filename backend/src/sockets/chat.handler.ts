@@ -1,7 +1,7 @@
 import { Server } from 'socket.io';
 import { AuthenticatedSocket } from './index.js';
 import { prisma } from '../config/database.js';
-import { redis, RedisKeys } from '../config/redis.js';
+
 import { logger } from '../utils/logger.js';
 import { getConversationId } from '../utils/helpers.js';
 import { trackEvent } from '../utils/analytics.js';
@@ -122,22 +122,11 @@ export function chatHandler(io: Server, socket: AuthenticatedSocket): void {
                 tempId,
             });
 
-            // Check if receiver is in the chat conversation
+            // Always send push notification — frontend handles in-app suppression
             const conversationId = getConversationId(userId, receiverId);
-            const receiverPresence = await redis.get(RedisKeys.chatPresence(receiverId));
-            const isReceiverInChat = receiverPresence === conversationId;
-
-            // Create notification ONLY if receiver is NOT in the chat
-            if (!isReceiverInChat) {
-                // DB notification NOT created for chat messages (frontend uses Message table)
-                // await prisma.notification.create({...}) removed to save DB space
-
-
-                // Push notification via OneSignal (batched)
-                queueChatNotification(receiverId, userId, conversationId).catch((err) => {
-                    logger.error({ err, receiverId, senderId: userId }, 'Failed to queue push notification');
-                });
-            }
+            queueChatNotification(receiverId, userId, conversationId).catch((err) => {
+                logger.error({ err, receiverId, senderId: userId }, 'Failed to queue push notification');
+            });
 
             trackEvent(userId, 'message_sent', { receiverId });
 
@@ -205,16 +194,6 @@ export function chatHandler(io: Server, socket: AuthenticatedSocket): void {
             logger.debug({ userId, senderId, messageIds }, 'Messages marked as delivered');
         } catch (error) {
             logger.error({ err: error }, 'Error marking messages as delivered');
-        }
-    });
-
-    // Enter chat room (mark as present)
-    socket.on('chat:enter', async (payload: { conversationId: string }) => {
-        try {
-            const { conversationId } = payload;
-            await redis.set(RedisKeys.chatPresence(userId), conversationId, 'EX', 300); // 5 min expiry, refreshed by heartbeat or re-enter
-        } catch (error) {
-            logger.error({ err: error }, 'Error entering chat');
         }
     });
 
@@ -287,24 +266,6 @@ export function chatHandler(io: Server, socket: AuthenticatedSocket): void {
         } catch (error) {
             logger.error({ err: error }, 'Error deleting message');
             ack?.({ success: false, error: 'Failed to delete message' });
-        }
-    });
-
-    // Leave chat room
-    socket.on('chat:leave', async () => {
-        try {
-            await redis.del(RedisKeys.chatPresence(userId));
-        } catch (error) {
-            logger.error({ err: error }, 'Error leaving chat');
-        }
-    });
-
-    // Handle disconnect to clear presence
-    socket.on('disconnect', async () => {
-        try {
-            await redis.del(RedisKeys.chatPresence(userId));
-        } catch (error) {
-            logger.error({ err: error }, 'Error clearing presence on disconnect');
         }
     });
 

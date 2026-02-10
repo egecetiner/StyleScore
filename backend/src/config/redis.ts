@@ -59,9 +59,6 @@ export const RedisKeys = {
     // Typing indicators
     typing: (conversationId: string) => `typing:${conversationId}`,
 
-    // Chat presence (active conversation)
-    chatPresence: (userId: string) => `chat:presence:${userId}`,
-
     // Chat notification batching
     chatBatchActive: (receiverId: string) => `chat:batch:${receiverId}:active`,
     chatBatchSenders: (receiverId: string) => `chat:batch:${receiverId}:senders`,
