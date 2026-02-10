@@ -6,6 +6,8 @@ interface ToastOptions {
     variant?: ToastVariant;
     duration?: number;
     persistent?: boolean; // If true, toast won't auto-hide
+    onPress?: () => void; // Callback when toast is tapped
+    category?: string; // To prevent stacking: if provided, removes other toasts with same category
 }
 
 interface ToastContextType {
@@ -23,6 +25,8 @@ export interface ToastItem {
     variant: ToastVariant;
     duration: number;
     persistent: boolean;
+    onPress?: () => void;
+    category?: string;
 }
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
@@ -37,9 +41,17 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             variant: options?.variant ?? "info",
             duration: options?.duration ?? 3000,
             persistent: options?.persistent ?? false,
+            onPress: options?.onPress,
+            category: options?.category,
         };
 
-        setToasts((prev) => [...prev, newToast]);
+        setToasts((prev) => {
+            // If category is provided, remove existing toasts with same category
+            const filtered = options?.category
+                ? prev.filter((t) => t.category !== options.category)
+                : prev;
+            return [...filtered, newToast];
+        });
     }, []);
 
     const updateToast = useCallback((message: string) => {
@@ -74,6 +86,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                     variant={toast.variant}
                     duration={toast.persistent ? 0 : toast.duration}
                     onHide={() => removeToast(toast.id)}
+                    onPress={toast.onPress}
                     persistent={toast.persistent}
                     index={index}
                     totalToasts={toasts.length}

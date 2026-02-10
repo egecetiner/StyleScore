@@ -26,6 +26,7 @@ import { useConversations, getAllConversations, useInvalidateChat } from "@/api/
 import { Conversation, deleteConversation } from "@/api/client";
 import BlankProfile from "@/assets/images/blank-profile.webp";
 import { useBlockStatus } from "@/api/queries/useBlockQueries";
+import { setChatScreenState } from "@/utils/chatScreenState";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
@@ -45,9 +46,12 @@ export default function ChatComponent() {
     const { data: isPartnerBlocked } = useBlockStatus(selectedPartnerId || undefined);
 
     // Refresh conversations and unread count when entering chat list
+    // Also mark screen state for push notification suppression
     useEffect(() => {
+        setChatScreenState({ screen: 'chats' });
         invalidateConversations();
         invalidateUnreadCount();
+        return () => setChatScreenState(null);
     }, []);
 
 

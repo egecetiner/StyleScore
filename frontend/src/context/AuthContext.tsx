@@ -18,6 +18,7 @@ import {
   AppleAuthProvider,
   signInWithCredential,
 } from "@react-native-firebase/auth";
+import { OneSignal } from 'react-native-onesignal';
 import { getApps } from "@react-native-firebase/app";
 import { GoogleSignin, isSuccessResponse } from "@react-native-google-signin/google-signin";
 import * as AppleAuthentication from "expo-apple-authentication";
@@ -131,6 +132,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           return;
         }
         lastFetchedUserId.current = firebaseUser.uid;
+
+        // Associate this device with the user's Firebase UID for push notifications
+        OneSignal.login(firebaseUser.uid);
 
         try {
           // Verify if user still exists in Firebase (in case they were deleted from console)
@@ -503,6 +507,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     lastFetchedUserId.current = null;
     // Clear ALL query cache to prevent old user's data from appearing for new user
     queryClient.clear();
+    // Disassociate device from user for push notifications
+    OneSignal.logout();
   }, [queryClient]);
 
   const reloadUser = useCallback(async () => {

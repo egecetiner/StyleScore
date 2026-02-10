@@ -1,0 +1,164 @@
+import { redis, RedisKeys } from '../config/redis.js';
+import { prisma } from '../config/database.js';
+import { sendPushNotification } from './push.service.js';
+import { chatNotificationQueue } from '../jobs/queue.js';
+import { logger } from '../utils/logger.js';
+
+const BATCH_WINDOW_SECONDS = 10;
+
+/**
+ * Queue a chat notification for batching.
+ *
+ * Rules:
+ * - First message → immediate push ("Ahmet size mesaj gönderdi")
+ * - Subsequent messages within 30s → just accumulate in Redis
+ * - After 30s → BullMQ job sends grouped notification that replaces the first
+ */
+export async function queueChatNotification(
+    receiverId: string,
+    senderId: string,
+    conversationId?: string
+): Promise<void> {
+    try {
+        // Fetch sender username for notification text
+        const sender = await prisma.user.findUnique({
+            where: { id: senderId },
+            select: { username: true },
+        });
+        const senderName = sender?.username || 'Birisi';
+
+        const batchActiveKey = RedisKeys.chatBatchActive(receiverId);
+        const sendersKey = RedisKeys.chatBatchSenders(receiverId);
+
+        // Check if batch window is already active
+        const isActive = await redis.exists(batchActiveKey);
+
+        // Store/increment sender info in Redis hash
+        const existingData = await redis.hget(sendersKey, senderId);
+        if (existingData) {
+            const parsed = JSON.parse(existingData) as { name: string; count: number };
+            parsed.count += 1;
+            await redis.hset(sendersKey, senderId, JSON.stringify(parsed));
+        } else {
+            await redis.hset(sendersKey, senderId, JSON.stringify({ name: senderName, count: 1 }));
+        }
+        // Safety TTL on senders hash (auto-cleanup)
+        await redis.expire(sendersKey, BATCH_WINDOW_SECONDS + 10);
+
+        // Store conversation metadata for batch processor routing
+        if (conversationId) {
+            await redis.hset(sendersKey, '__meta__', JSON.stringify({ conversationId }));
+        }
+
+        if (!isActive) {
+            // ── First message: send immediate push ──
+            await sendPushNotification({
+                userId: receiverId,
+                title: senderName,
+                body: 'size mesaj gönderdi',
+                data: { type: 'single_chat', senderId, senderUsername: senderName, conversationId: conversationId || '' },
+                collapseId: `chat:${receiverId}`,
+            });
+
+            // Start 30s batch window
+            await redis.set(batchActiveKey, '1', 'EX', BATCH_WINDOW_SECONDS);
+
+            // Schedule batch job (deduplicates by jobId)
+            await chatNotificationQueue.add(
+                'process-chat-batch',
+                { receiverId },
+                {
+                    delay: BATCH_WINDOW_SECONDS * 1000,
+                    jobId: `chat-batch-${receiverId}`,
+                    removeOnComplete: true,
+                    removeOnFail: true,
+                }
+            );
+
+            logger.debug({ receiverId, senderId }, 'Immediate push sent, batch window started');
+        } else {
+            logger.debug({ receiverId, senderId }, 'Message added to active batch window');
+        }
+    } catch (error) {
+        logger.error({ err: error, receiverId, senderId }, 'Failed to queue chat notification');
+    }
+}
+
+/**
+ * Process a batched chat notification after the 30s window expires.
+ * Only sends a grouped notification if there were additional messages
+ * beyond the first (which was sent immediately).
+ */
+export async function processChatNotificationBatch(receiverId: string): Promise<void> {
+    try {
+        const sendersKey = RedisKeys.chatBatchSenders(receiverId);
+
+        // Get all senders from the batch window
+        const sendersData = await redis.hgetall(sendersKey);
+        if (!sendersData || Object.keys(sendersData).length === 0) {
+            return;
+        }
+
+        const senders = Object.entries(sendersData)
+            .filter(([id]) => id !== '__meta__')
+            .map(([id, data]) => ({
+                id,
+                ...(JSON.parse(data) as { name: string; count: number }),
+            }));
+
+        // Get stored conversation metadata
+        const metaRaw = sendersData['__meta__'];
+        const meta = metaRaw ? JSON.parse(metaRaw) as { conversationId?: string } : {};
+
+        const totalMessages = senders.reduce((sum, s) => sum + s.count, 0);
+
+        // If only 1 message total, the immediate push already covered it
+        if (totalMessages <= 1) {
+            await redis.del(sendersKey);
+            return;
+        }
+
+        const uniqueSenderCount = senders.length;
+        let title: string;
+        let body: string;
+        let data: Record<string, unknown>;
+
+        if (uniqueSenderCount === 1) {
+            // Single sender, multiple messages
+            title = senders[0].name;
+            body = `size ${totalMessages} mesaj gönderdi`;
+            data = { type: 'single_chat', senderId: senders[0].id, senderUsername: senders[0].name, conversationId: meta.conversationId || '' };
+        } else if (uniqueSenderCount === 2) {
+            title = 'Yeni Mesajlar';
+            body = `${senders[0].name} ve ${senders[1].name} mesaj gönderdi`;
+            data = { type: 'multi_chat' };
+        } else if (uniqueSenderCount <= 5) {
+            title = 'Yeni Mesajlar';
+            body = `${senders[0].name}, ${senders[1].name} ve ${uniqueSenderCount - 2} kişi daha mesaj gönderdi`;
+            data = { type: 'multi_chat' };
+        } else {
+            title = 'Yeni Mesajlar';
+            body = `${uniqueSenderCount} kişiden yeni mesaj ✉️`;
+            data = { type: 'multi_chat' };
+        }
+
+        // Send grouped push (replaces the immediate one via collapse_id)
+        await sendPushNotification({
+            userId: receiverId,
+            title,
+            body,
+            data,
+            collapseId: `chat:${receiverId}`,
+        });
+
+        // Clear batch data
+        await redis.del(sendersKey);
+
+        logger.info(
+            { receiverId, uniqueSenderCount, totalMessages },
+            'Batched chat notification sent'
+        );
+    } catch (error) {
+        logger.error({ err: error, receiverId }, 'Failed to process chat notification batch');
+    }
+}

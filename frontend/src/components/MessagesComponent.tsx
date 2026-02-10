@@ -30,8 +30,9 @@ import { BottomSheetSettingsType } from "@/utils/types";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useMessages, useSendMessage, getAllMessages, useInvalidateChat, useCreateConversation } from "@/api/queries/useChatQueries";
 import { useAuthContext } from "@/context/AuthContext";
-import { Message } from "@/api/client";
+import { Message, createOrGetConversation } from "@/api/client";
 import { useSocket } from "@/context/SocketContext";
+import { setChatScreenState } from "@/utils/chatScreenState";
 
 // Extended message type for optimistic updates with status
 interface MessageWithStatus extends Message {
@@ -67,6 +68,28 @@ export default function MessagesComponent() {
     const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage, error } = useMessages(conversationId);
     const sendMessageMutation = useSendMessage();
     const createConversationMutation = useCreateConversation();
+
+    // Auto-fetch conversationId when navigating from Other Profile (no conversationId passed)
+    useEffect(() => {
+        if (!conversationId && otherUserId) {
+            createOrGetConversation(otherUserId)
+                .then((conversation) => {
+                    setConversationId(conversation.id);
+                })
+                .catch((err) => {
+                    // Conversation doesn't exist yet — that's fine, will be created on first message
+                    console.debug('No existing conversation found:', err);
+                });
+        }
+    }, []);
+
+    // Track messages screen for push notification suppression
+    useEffect(() => {
+        if (otherUserId) {
+            setChatScreenState({ screen: 'messages', userId: otherUserId });
+        }
+        return () => setChatScreenState(null);
+    }, [otherUserId]);
 
     const messages = useMemo(() => {
         let allMessages = getAllMessages(data) as MessageWithStatus[];

@@ -34,6 +34,10 @@ const envSchema = z.object({
 
     // Socket.io
     SOCKET_CORS_ORIGINS: z.string().default('http://localhost:8081'),
+
+    // OneSignal
+    ONESIGNAL_APP_ID: z.string(),
+    ONESIGNAL_API_KEY: z.string(),
 });
 
 const parseEnv = () => {

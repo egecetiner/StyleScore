@@ -14,6 +14,7 @@ import { setupSocketIO } from './sockets/index.js';
 
 import { scheduleLeaderboardJobs, cleanupLeaderboardWorker } from './jobs/leaderboard.job.js';
 import { startChatCleanupJob } from './jobs/chatCleanup.js';
+import { initializeWorkers, scheduleRecurringJobs } from './jobs/queue.js';
 
 // Initialize Sentry first
 initSentry();
@@ -92,6 +93,10 @@ async function start() {
 
         // Schedule chat cleanup job
         startChatCleanupJob();
+
+        // Initialize BullMQ workers and schedule recurring jobs
+        initializeWorkers();
+        await scheduleRecurringJobs();
 
         // Build and start server
         const app = await buildServer();

@@ -6,6 +6,7 @@ import { logger } from '../utils/logger.js';
 import { getConversationId } from '../utils/helpers.js';
 import { trackEvent } from '../utils/analytics.js';
 import * as feedService from '../services/feed.service.js';
+import { queueChatNotification } from '../services/chat-notification.service.js';
 
 interface SendMessagePayload {
     receiverId: string;
@@ -128,6 +129,7 @@ export function chatHandler(io: Server, socket: AuthenticatedSocket): void {
 
             // Create notification ONLY if receiver is NOT in the chat
             if (!isReceiverInChat) {
+                // DB notification for in-app notification list
                 await prisma.notification.create({
                     data: {
                         userId: receiverId,
@@ -136,6 +138,11 @@ export function chatHandler(io: Server, socket: AuthenticatedSocket): void {
                         body: content.substring(0, 50) + (content.length > 50 ? '...' : ''),
                         data: { senderId: userId, messageId: message.id },
                     },
+                });
+
+                // Push notification via OneSignal (batched)
+                queueChatNotification(receiverId, userId, conversationId).catch((err) => {
+                    logger.error({ err, receiverId, senderId: userId }, 'Failed to queue push notification');
                 });
             }
 

@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { View, Text } from "react-native";
+import { View, Text, TouchableOpacity } from "react-native";
 import Animated, {
     useSharedValue,
     useAnimatedStyle,
@@ -20,6 +20,7 @@ interface ToastProps {
     variant?: ToastVariant;
     duration?: number;
     onHide: () => void;
+    onPress?: () => void;
     persistent?: boolean; // If true, toast won't auto-hide
     index?: number; // Position in the toast stack
     totalToasts?: number; // Total number of toasts currently showing
@@ -38,6 +39,7 @@ export default function Toast({
     variant = "info",
     duration = 3000,
     onHide,
+    onPress,
     persistent = false,
     index = 0,
     totalToasts = 1,
@@ -100,25 +102,35 @@ export default function Toast({
 
     if (!visible) return null;
 
+    const toastContent = (
+        <Animated.View
+            style={[
+                styles.toast,
+                { backgroundColor: colors.bg },
+                animatedStyle,
+            ]}
+        >
+            <View style={[styles.iconContainer, { backgroundColor: colors.text + "20" }]}>
+                <Ionicons name={ICON_MAP[variant]} size={18} color={colors.text} />
+            </View>
+            <View style={styles.textContainer}>
+                {title && (
+                    <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
+                )}
+                <Text style={[styles.message, { color: colors.text }]}>{message}</Text>
+            </View>
+        </Animated.View>
+    );
+
     return (
-        <View style={styles.container} pointerEvents="none">
-            <Animated.View
-                style={[
-                    styles.toast,
-                    { backgroundColor: colors.bg },
-                    animatedStyle,
-                ]}
-            >
-                <View style={[styles.iconContainer, { backgroundColor: colors.text + "20" }]}>
-                    <Ionicons name={ICON_MAP[variant]} size={18} color={colors.text} />
-                </View>
-                <View style={styles.textContainer}>
-                    {title && (
-                        <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
-                    )}
-                    <Text style={[styles.message, { color: colors.text }]}>{message}</Text>
-                </View>
-            </Animated.View>
+        <View style={styles.container} pointerEvents="box-none">
+            {onPress ? (
+                <TouchableOpacity activeOpacity={1} onPress={() => { onPress(); onHide(); }}>
+                    {toastContent}
+                </TouchableOpacity>
+            ) : (
+                toastContent
+            )}
         </View>
     );
 }

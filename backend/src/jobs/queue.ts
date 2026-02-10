@@ -2,10 +2,12 @@ import { Queue, Worker, Job } from 'bullmq';
 import { config } from '../config/index.js';
 import { logger } from '../utils/logger.js';
 import { feedRefreshProcessor } from './feed-refresh.job.js';
+import { processChatNotificationBatch } from '../services/chat-notification.service.js';
 
 // Queue names
 export const QueueNames = {
     FEED_REFRESH: 'feed-refresh',
+    CHAT_NOTIFICATION: 'chat-notification',
 } as const;
 
 // Parse Redis URL for BullMQ connection options
@@ -34,6 +36,7 @@ const defaultQueueOptions = {
 
 // Create queues
 export const feedRefreshQueue = new Queue(QueueNames.FEED_REFRESH, defaultQueueOptions);
+export const chatNotificationQueue = new Queue(QueueNames.CHAT_NOTIFICATION, defaultQueueOptions);
 
 // Worker options - Workers require maxRetriesPerRequest: null
 const workerOptions = {
@@ -59,6 +62,24 @@ export function initializeWorkers(): void {
 
     feedRefreshWorker.on('failed', (job: Job | undefined, err: Error) => {
         logger.error({ jobId: job?.id, err }, 'Feed refresh job failed');
+    });
+
+    // Chat notification batch worker
+    const chatNotificationWorker = new Worker(
+        QueueNames.CHAT_NOTIFICATION,
+        async (job: Job) => {
+            const { receiverId } = job.data as { receiverId: string };
+            await processChatNotificationBatch(receiverId);
+        },
+        workerOptions
+    );
+
+    chatNotificationWorker.on('completed', (job: Job) => {
+        logger.debug({ jobId: job.id }, 'Chat notification batch job completed');
+    });
+
+    chatNotificationWorker.on('failed', (job: Job | undefined, err: Error) => {
+        logger.error({ jobId: job?.id, err }, 'Chat notification batch job failed');
     });
 
     logger.info('BullMQ workers initialized');

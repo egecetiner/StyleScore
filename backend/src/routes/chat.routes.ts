@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { decodeCursor, encodeCursor } from '../utils/helpers.js';
 import { logger } from '../utils/logger.js';
 import * as feedService from '../services/feed.service.js';
+import { queueChatNotification } from '../services/chat-notification.service.js';
 
 const idParamSchema = z.object({
     id: z.string().min(1),
@@ -382,6 +383,7 @@ export async function chatRoutes(fastify: FastifyInstance): Promise<void> {
             // Create notification ONLY if receiver is NOT in the chat
             if (!isReceiverInChat) {
                 try {
+                    // DB notification for in-app notification list
                     await prisma.notification.create({
                         data: {
                             userId: receiverId,
@@ -390,6 +392,11 @@ export async function chatRoutes(fastify: FastifyInstance): Promise<void> {
                             body: content.trim().substring(0, 50) + (content.trim().length > 50 ? '...' : ''),
                             data: { senderId: userId, messageId: message.id },
                         },
+                    });
+
+                    // Push notification via OneSignal (batched)
+                    queueChatNotification(receiverId, userId, id).catch((err) => {
+                        logger.error({ err, receiverId, senderId: userId }, 'Failed to queue push notification');
                     });
                 } catch (error) {
                     logger.error({ err: error, receiverId }, 'Failed to create message notification');

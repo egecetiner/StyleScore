@@ -43,6 +43,7 @@ import { PostHogProvider } from "posthog-react-native";
 import { CombinedProvider } from "@/context/CombinedProvider";
 import PostHogTracker from "@/components/PostHogTracker";
 import DetailsHeader from "@/components/Headers/DetailsHeader";
+import NotificationHandler from "@/components/NotificationHandler";
 
 SplashScreen.preventAutoHideAsync().catch((e) => {
   console.warn('Error preventing auto hide splash screen', e);
@@ -97,6 +98,8 @@ function RootLayoutContent() {
             <NavigationThemeProvider value={themeValue}>
               {/* PostHog tracking ayrı component */}
               <PostHogTracker />
+              {/* Handle foreground notifications as in-app toasts */}
+              <NotificationHandler />
 
               <Stack>
                 <Stack.Screen name="index" options={{ headerShown: false }} />
@@ -181,6 +184,39 @@ export default function RootLayout() {
     OneSignal.initialize(process.env.EXPO_PUBLIC_ONESIGNAL_APP_ID!);
     // Request push notification permission
     OneSignal.Notifications.requestPermission(false);
+
+    // Handle notification click → navigate to correct chat
+    OneSignal.Notifications.addEventListener('click', (event) => {
+      const data = event.notification.additionalData as {
+        type?: string;
+        senderId?: string;
+        senderUsername?: string;
+        conversationId?: string;
+      } | undefined;
+
+      if (!data) return;
+
+      // Delay navigation slightly to ensure app is ready
+      setTimeout(() => {
+        const { router } = require('expo-router');
+        if (data.type === 'single_chat' && data.senderId) {
+          router.push({
+            pathname: '/(chats)/messages',
+            params: {
+              conversationId: data.conversationId || '',
+              username: data.senderUsername || '',
+              userId: data.senderId,
+            },
+          });
+        } else if (data.type === 'multi_chat') {
+          router.push('/(chats)/chat');
+        }
+      }, 500);
+    });
+
+    return () => {
+      OneSignal.Notifications.removeEventListener('click');
+    };
   }, []);
 
   useEffect(() => {
