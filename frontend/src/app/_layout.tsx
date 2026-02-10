@@ -1,5 +1,6 @@
 import { initI18n } from "@/i18n";
 import { initExternalServices, POSTHOG_CONFIG } from "@/utils/helpers/initServices";
+import { OneSignal, LogLevel } from 'react-native-onesignal';
 import { QueryClient, QueryClientProvider, QueryCache, MutationCache } from "@tanstack/react-query";
 import { Image } from "expo-image";
 
@@ -170,6 +171,16 @@ export default function RootLayout() {
     };
 
     initializeI18n();
+  }, []);
+
+  // OneSignal initialization
+  useEffect(() => {
+    // Enable verbose logging for debugging (remove in production)
+    OneSignal.Debug.setLogLevel(LogLevel.Verbose);
+    // Initialize with OneSignal App ID
+    OneSignal.initialize(process.env.EXPO_PUBLIC_ONESIGNAL_APP_ID!);
+    // Request push notification permission
+    OneSignal.Notifications.requestPermission(false);
   }, []);
 
   useEffect(() => {

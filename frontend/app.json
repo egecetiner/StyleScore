@@ -15,7 +15,16 @@
       "usesAppleSignIn": true,
       "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": {
-        "NSPhotoLibraryUsageDescription": "This app needs access to your photo library to upload media."
+        "NSPhotoLibraryUsageDescription": "This app needs access to your photo library to upload media.",
+        "UIBackgroundModes": [
+          "remote-notification"
+        ]
+      },
+      "entitlements": {
+        "aps-environment": "development",
+        "com.apple.security.application-groups": [
+          "group.com.stylescore.app.onesignal"
+        ]
       }
     },
     "android": {
@@ -41,6 +50,12 @@
       "favicon": "./src/assets/images/icon.png"
     },
     "plugins": [
+      [
+        "onesignal-expo-plugin",
+        {
+          "mode": "development"
+        }
+      ],
       [
         "expo-video",
         {
