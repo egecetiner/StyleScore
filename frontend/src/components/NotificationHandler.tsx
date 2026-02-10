@@ -43,8 +43,14 @@ export default function NotificationHandler() {
             // On chats list → suppress completely
             if (chatState?.screen === 'chats') return;
 
-            // On any messages screen → suppress completely (no toast overlay while chatting)
-            if (chatState?.screen === 'messages') return;
+            // On messages screen:
+            // Suppress ONLY if the notification comes from the person we are currently chatting with.
+            // Let notifications from OTHER users show as toasts.
+            if (chatState?.screen === 'messages') {
+                if (data?.senderId && chatState.userId === data?.senderId) {
+                    return;
+                }
+            }
 
             // Show in-app toast with tap-to-navigate
             const title = event.notification.title || '';

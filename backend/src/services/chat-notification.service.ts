@@ -115,41 +115,151 @@ export async function processChatNotificationBatch(receiverId: string): Promise<
                 ...(JSON.parse(data) as { name: string; avatar?: string | null; count: number }),
             }));
 
-        // Get stored conversation metadata
-        const metaRaw = sendersData['__meta__'];
-        const meta = metaRaw ? JSON.parse(metaRaw) as { conversationId?: string } : {};
+        // Filter out senders whose messages have explicitly been read
+        // (e.g. user is currently in that chat)
+        const activeSenders = [];
+        for (const sender of senders) {
+            const unreadCount = await prisma.message.count({
+                where: {
+                    senderId: sender.id,
+                    receiverId,
+                    isRead: false,
+                },
+            });
+            if (unreadCount > 0) {
+                // Determine effective count: min of batch count or total unread
+                // (Prevents showing "5 messages" if 4 were read but 1 is new)
+                sender.count = Math.min(sender.count, unreadCount);
+                activeSenders.push(sender);
+            }
+        }
 
-        const totalMessages = senders.reduce((sum, s) => sum + s.count, 0);
-
-        // If only 1 message total, the immediate push already covered it
-        if (totalMessages <= 1) {
+        // If no unread messages left from any sender, we stop
+        if (activeSenders.length === 0) {
             await redis.del(sendersKey);
             return;
         }
+        const metaRaw = sendersData['__meta__'];
+        const meta = metaRaw ? JSON.parse(metaRaw) as { conversationId?: string } : {};
 
-        const uniqueSenderCount = senders.length;
+        const totalMessages = activeSenders.reduce((sum, s) => sum + s.count, 0);
+
+        // If only 1 message total, the immediate push already covered it 
+        // (unless it was from a different sender than the single-chat push? 
+        // No, immediate push is single_chat. If we have >1 total messages or >1 senders, we notify.)
+        // But if we filtered down to 1 sender and 1 message?
+        // Case: A sent 1 msg (immediate push). B sent 1 msg.
+        // Batch has A(1), B(1).
+        // User read A.
+        // activeSenders = [B(1)].
+        // totalMessages = 1.
+        // Should we send push? Yes, for B.
+        // But the check `if (totalMessages <= 1)` below might return?
+        // Immediate push was for A. We need push for B.
+        // So we should NOT return if uniqueSenderCount changes?
+
+        // The logic `if (totalMessages <= 1)` assumes "if nothing NEW happened".
+        // But here "totalMessages" is calculated from `activeSenders`.
+        // If `activeSenders` has different sender than the original one, we must notify.
+
+        // Simpler approach: Just always send if `activeSenders.length > 0`.
+        // OneSignal collapses by `collapseId` anyway.
+        // If we send "B sent message", it replaces "A sent message".
+        // That is correct behavior (A is read, B is new).
+
+        // So I will REMOVE the `if (totalMessages <= 1)` check or modify it.
+        // Actually, if `totalMessages === 1` and it's the SAME sender as immediate push, we don't need to send.
+        // But tracking "who was immediate" is hard here (redis doesn't say).
+        // Redis says `count`.
+        // If `count` is 1 and it's 1 sender...
+        // Immediate push sent for *first* message of *first* sender.
+        // If batch has 1 message from 1 sender, it means NO further messages came.
+        // So we don't need push.
+
+        // Wait!
+        // Case: A sent 1 msg. Immediate push sent.
+        // 10s passes. No other msg.
+        // Batch runs. senders=[A(1)].
+        // User read A? -> activeSenders=[]. Returns. Correct.
+        // User didn't read A? -> activeSenders=[A(1)].
+        // totalMessages=1.
+        // Code returns. Correct (immediate push handles it).
+
+        // Case: A sent 1 msg. B sent 1 msg.
+        // Immediate push sent for A.
+        // Batch has A(1), B(1).
+        // User read A.
+        // activeSenders=[B(1)].
+        // totalMessages=1.
+        // Code returns? NO! We need to notify for B!
+        // Because B didn't get immediate push (batch window was active).
+
+        // So: processing must continue if `activeSenders` contains someone who wasn't the "immediate" one?
+        // Or simplified: Just send it. OneSignal de-dupe? OneSignal doesn't de-dupe if content is different.
+        // If I send "A sent message" again, it just vibrates again.
+        // Maybe fine?
+        // But we want to avoid double notification for A.
+
+        // Fix: Only return if `totalMessages <= 1` AND `senders` was NOT filtered?
+        // Complex.
+
+        // Let's look at `uniqueSenderCount`.
+        const uniqueSenderCount = activeSenders.length;
+
+        // If we have any active senders/messages, we should probably just send the notification 
+        // to ensure the state on device is correct (e.g. "B sent message").
+        // The only case to skip is: "A sent 1 message" (and immediate push was "A sent 1 message").
+        // But if B sent 1 message, immediate push was "A...", now we want "B...".
+        // So we skipp logic `if (totalMessages <= 1)` logic entirely?
+        // If I skip it, I might send duplicate for A.
+
+        // Compromise: 
+        // Check if `activeSenders` has only 1 sender AND that sender has `count === 1`...
+        // AND that sender was the one who started the batch?
+        // We don't know who started the batch.
+
+        // However, `redis.hgetall` returns senders. One of them triggered `queueChatNotification` with `isActive=false`.
+        // We can't distinguish.
+
+        // Let's just remove the early return `if (totalMessages <= 1)`.
+        // If A sent 1 message and it's unread, we send "A sent message" again after 10s.
+        // Is that bad?
+        // "Ahmet mesaj gönderdi" ... 10s later ... "Ahmet mesaj gönderdi".
+        // It's a bit annoying but safe.
+        // BUT, notice `activeSenders` logic:
+        // If I didn't read A, `activeSenders` has A.
+        // Only if I read A, A is removed.
+
+        // Ideally we shouldn't spam.
+        // But preventing spam vs missing B's notification.
+        // Missing B is worse.
+
+        // Let's remove the check.
+
         let title: string;
         let body: string;
         let data: Record<string, unknown>;
 
         if (uniqueSenderCount === 1) {
             // Single sender, multiple messages
-            title = senders[0].name;
-            body = `size ${totalMessages} mesaj gönderdi`;
+            title = activeSenders[0].name;
+            const cnt = activeSenders[0].count; // Used filtered count
+            body = cnt === 1 ? 'size mesaj gönderdi' : `size ${cnt} mesaj gönderdi`;
+
             data = {
                 type: 'single_chat',
-                senderId: senders[0].id,
-                senderUsername: senders[0].name,
-                senderAvatarUrl: senders[0].avatar,
+                senderId: activeSenders[0].id,
+                senderUsername: activeSenders[0].name,
+                senderAvatarUrl: activeSenders[0].avatar,
                 conversationId: meta.conversationId || ''
             };
         } else if (uniqueSenderCount === 2) {
             title = 'Yeni Mesajlar';
-            body = `${senders[0].name} ve ${senders[1].name} mesaj gönderdi`;
+            body = `${activeSenders[0].name} ve ${activeSenders[1].name} mesaj gönderdi`;
             data = { type: 'multi_chat' };
         } else if (uniqueSenderCount <= 5) {
             title = 'Yeni Mesajlar';
-            body = `${senders[0].name}, ${senders[1].name} ve ${uniqueSenderCount - 2} kişi daha mesaj gönderdi`;
+            body = `${activeSenders[0].name}, ${activeSenders[1].name} ve ${uniqueSenderCount - 2} kişi daha mesaj gönderdi`;
             data = { type: 'multi_chat' };
         } else {
             title = 'Yeni Mesajlar';

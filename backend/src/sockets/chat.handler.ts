@@ -129,16 +129,9 @@ export function chatHandler(io: Server, socket: AuthenticatedSocket): void {
 
             // Create notification ONLY if receiver is NOT in the chat
             if (!isReceiverInChat) {
-                // DB notification for in-app notification list
-                await prisma.notification.create({
-                    data: {
-                        userId: receiverId,
-                        type: 'NEW_MESSAGE',
-                        title: 'New Message',
-                        body: content.substring(0, 50) + (content.length > 50 ? '...' : ''),
-                        data: { senderId: userId, messageId: message.id },
-                    },
-                });
+                // DB notification NOT created for chat messages (frontend uses Message table)
+                // await prisma.notification.create({...}) removed to save DB space
+
 
                 // Push notification via OneSignal (batched)
                 queueChatNotification(receiverId, userId, conversationId).catch((err) => {

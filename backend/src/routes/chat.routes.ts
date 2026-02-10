@@ -383,16 +383,8 @@ export async function chatRoutes(fastify: FastifyInstance): Promise<void> {
             // Create notification ONLY if receiver is NOT in the chat
             if (!isReceiverInChat) {
                 try {
-                    // DB notification for in-app notification list
-                    await prisma.notification.create({
-                        data: {
-                            userId: receiverId,
-                            type: 'NEW_MESSAGE',
-                            title: 'New Message',
-                            body: content.trim().substring(0, 50) + (content.trim().length > 50 ? '...' : ''),
-                            data: { senderId: userId, messageId: message.id },
-                        },
-                    });
+                    // DB notification NOT created for chat messages (frontend uses Message table)
+
 
                     // Push notification via OneSignal (batched)
                     queueChatNotification(receiverId, userId, id).catch((err) => {
