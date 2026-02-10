@@ -53,8 +53,11 @@ export async function queueChatNotification(
             await redis.hset(sendersKey, '__meta__', JSON.stringify({ conversationId }));
         }
 
-        if (!isActive) {
-            // ── First message: send immediate push ──
+        const lastPushKey = RedisKeys.chatLastPush(receiverId, senderId);
+        const wasThrottled = await redis.exists(lastPushKey);
+
+        if (!isActive && !wasThrottled) {
+            // ── First message (and not throttled): send immediate push ──
             await sendPushNotification({
                 userId: receiverId,
                 title: senderName,
@@ -68,6 +71,9 @@ export async function queueChatNotification(
                 },
                 collapseId: `chat:${receiverId}`,
             });
+
+            // Set throttle key for this sender (13s to overlap with batch window)
+            await redis.set(lastPushKey, '1', 'EX', BATCH_WINDOW_SECONDS + 3);
 
             // Start 30s batch window
             await redis.set(batchActiveKey, '1', 'EX', BATCH_WINDOW_SECONDS);
@@ -86,7 +92,23 @@ export async function queueChatNotification(
 
             logger.debug({ receiverId, senderId }, 'Immediate push sent, batch window started');
         } else {
-            logger.debug({ receiverId, senderId }, 'Message added to active batch window');
+            // If throttled but no active batch window, we must start one!
+            if (!isActive && wasThrottled) {
+                await redis.set(batchActiveKey, '1', 'EX', BATCH_WINDOW_SECONDS);
+                await chatNotificationQueue.add(
+                    'process-chat-batch',
+                    { receiverId },
+                    {
+                        delay: BATCH_WINDOW_SECONDS * 1000,
+                        jobId: `chat-batch-${receiverId}`,
+                        removeOnComplete: true,
+                        removeOnFail: true,
+                    }
+                );
+                logger.debug({ receiverId, senderId }, 'Immediate push throttled, batch window started');
+            } else {
+                logger.debug({ receiverId, senderId }, 'Message added to active batch window');
+            }
         }
     } catch (error) {
         logger.error({ err: error, receiverId, senderId }, 'Failed to queue chat notification');
@@ -143,6 +165,16 @@ export async function processChatNotificationBatch(receiverId: string): Promise<
         const meta = metaRaw ? JSON.parse(metaRaw) as { conversationId?: string } : {};
 
         const totalMessages = activeSenders.reduce((sum, s) => sum + s.count, 0);
+
+        // If it's the exact same single message that triggered the immediate push, don't send again.
+        // Condition: 
+        // 1. Only 1 active sender
+        // 2. That sender has only 1 message
+        // 3. No other senders were filtered out (senders.length === 1)
+        if (activeSenders.length === 1 && activeSenders[0].count === 1 && senders.length === 1) {
+            await redis.del(sendersKey);
+            return;
+        }
 
         // If only 1 message total, the immediate push already covered it 
         // (unless it was from a different sender than the single-chat push? 
@@ -275,6 +307,14 @@ export async function processChatNotificationBatch(receiverId: string): Promise<
             data,
             collapseId: `chat:${receiverId}`,
         });
+
+        // Set throttle key for all included senders
+        // Use a slightly longer window (13s) to prevent race conditions where
+        // a new message arrives exactly when the previous batch ends.
+        for (const sender of activeSenders) {
+            const throttleKey = RedisKeys.chatLastPush(receiverId, sender.id);
+            await redis.set(throttleKey, '1', 'EX', BATCH_WINDOW_SECONDS + 3);
+        }
 
         // Clear batch data
         await redis.del(sendersKey);
