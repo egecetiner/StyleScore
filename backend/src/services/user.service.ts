@@ -21,7 +21,7 @@ function getRandomAvatar(gender: Gender, seed?: string): string {
     // Using v9 API: https://api.dicebear.com/9.x/avataaars/svg
     const baseUrl = 'https://api.dicebear.com/9.x/avataaars/svg';
 
-    let options: string[] = [`seed = ${randomSeed} `];
+    let options: string[] = [`seed=${randomSeed}`];
 
     if (gender === 'MEN') {
         // Masculine options
@@ -55,7 +55,7 @@ function getRandomAvatar(gender: Gender, seed?: string): string {
         'backgroundType=gradientLinear',
     );
 
-    return `${baseUrl}?${options.join('&')} `;
+    return `${baseUrl}?${options.join('&')}`;
 }
 
 

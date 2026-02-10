@@ -223,6 +223,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         email,
         username,
         firebaseCreatedAt: userCredential.user.metadata.creationTime,
+        avatarUrl: userCredential.user.photoURL || undefined,
         language,
       });
       setUserData(profile);
@@ -276,6 +277,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         email,
         username,
         firebaseCreatedAt: userCredential.user.metadata.creationTime,
+        avatarUrl: userCredential.user.photoURL || undefined,
         language,
       });
       setUserData(profile);
@@ -353,6 +355,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         email,
         username,
         firebaseCreatedAt: userCredential.user.metadata.creationTime,
+        avatarUrl: userCredential.user.photoURL || undefined,
         language,
       });
       setUserData(profile);
@@ -427,6 +430,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         email,
         username,
         firebaseCreatedAt: userCredential.user.metadata.creationTime,
+        avatarUrl: userCredential.user.photoURL || undefined,
         language,
       });
       setUserData(profile);
@@ -502,6 +506,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         email,
         username,
         firebaseCreatedAt: userCredential.user.metadata.creationTime,
+        avatarUrl: userCredential.user.photoURL || undefined,
         language,
       });
       setUserData(profile);
