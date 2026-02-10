@@ -16,7 +16,7 @@ import BackIcon from "@/assets/icons/back.svg";
 import CopyIcon from "@/assets/icons/copy.svg";
 import { useReportItems } from "@/utils/constants/basicConstants";
 import * as Clipboard from "expo-clipboard";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useAuthContext } from "@/context/AuthContext";
 import { useDeletePoll, useUpdatePoll } from "@/api/queries/usePollQueries";
 import { useBlockUser, useUnblockUser, useBlockStatus } from "@/api/queries/useBlockQueries";
@@ -27,7 +27,6 @@ import { useToast } from "@/context/ToastContext";
 import { routerPathnames } from "@/utils/constants/routes";
 import { useInvalidateFeed } from "@/api/queries/useFeedQueries";
 import { useSocket } from "@/context/SocketContext";
-import Octicons from '@expo/vector-icons/Octicons';
 
 enum SettingsStep {
   Main,
@@ -233,8 +232,7 @@ const SettingsContent = ({
     {
       label: isMuted ? t("unmuteChat") : t("muteChat"),
       icon: (props: any) => (
-
-        <Octicons name={isMuted ? "unmute" : "mute"} size={props.width || 24} color={textColor} />
+        <Ionicons name={isMuted ? "notifications" : "notifications-off"} size={props.width || 24} color={textColor} />
       ),
       onPress: () => {
         if (onMute) {

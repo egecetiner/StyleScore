@@ -22,7 +22,7 @@ import { useCallback, useRef, useMemo, useState, useEffect } from "react";
 import * as Haptics from "expo-haptics";
 import { routerPathnames } from "@/utils/constants/routes";
 import { BottomSheetSettingsType } from "@/utils/types";
-import { MaterialCommunityIcons, Octicons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { useConversations, getAllConversations, useInvalidateChat, useMuteConversation } from "@/api/queries/useChatQueries";
 import { Conversation, deleteConversation } from "@/api/client";
 import BlankProfile from "@/assets/images/blank-profile.webp";
@@ -186,7 +186,7 @@ export default function ChatComponent() {
                             </Text>
                             {isMuted && (
                                 <View style={{ marginLeft: 4, opacity: 0.6 }}>
-                                    <Octicons name={"mute"} size={14} color={textColor} />
+                                    <Ionicons name={"notifications-off"} size={14} color={textColor} />
                                 </View>
                             )}
                         </View>
