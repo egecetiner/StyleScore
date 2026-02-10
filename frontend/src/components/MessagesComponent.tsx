@@ -298,13 +298,13 @@ export default function MessagesComponent() {
             );
         }
 
-        // Message is sent but not delivered - single checkmark
+        // Message is sent but not delivered - now showing double checkmark as per request
         return (
             <Ionicons
-                name="checkmark-outline"
+                name="checkmark-done-outline"
                 size={14}
                 color={textColor}
-                style={styles.statusIcon}
+                style={[styles.statusIcon, { opacity: 0.6 }]}
             />
         );
     };
