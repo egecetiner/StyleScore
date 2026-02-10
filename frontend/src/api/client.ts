@@ -1039,7 +1039,6 @@ export interface Message {
     senderId: string;
     receiverId: string;
     content: string;
-    isDelivered: boolean;
     isRead: boolean;
     createdAt: string;
     sender?: ConversationUser;

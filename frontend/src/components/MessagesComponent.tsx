@@ -286,19 +286,7 @@ export default function MessagesComponent() {
             );
         }
 
-        // Message is delivered but not read - gray double checkmark
-        if (item.isDelivered) {
-            return (
-                <Ionicons
-                    name="checkmark-done-outline"
-                    size={14}
-                    color={textColor}
-                    style={[styles.statusIcon, { opacity: 0.6 }]}
-                />
-            );
-        }
-
-        // Message is sent but not delivered - now showing double checkmark as per request
+        // Message is sent - gray double checkmark
         return (
             <Ionicons
                 name="checkmark-done-outline"

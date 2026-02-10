@@ -94,45 +94,6 @@ export async function chatRoutes(fastify: FastifyInstance): Promise<void> {
                 ? encodeCursor({ lastMessageAt: items[items.length - 1].lastMessageAt })
                 : null;
 
-            // Mark all undelivered messages to this user as delivered
-            const undeliveredMessages = await prisma.message.findMany({
-                where: {
-                    receiverId: userId,
-                    isDelivered: false,
-                },
-                select: { id: true, senderId: true },
-            });
-
-            if (undeliveredMessages.length > 0) {
-                // Mark as delivered
-                await prisma.message.updateMany({
-                    where: {
-                        receiverId: userId,
-                        isDelivered: false,
-                    },
-                    data: { isDelivered: true },
-                });
-
-                // Group by sender and notify each
-                const bySender = undeliveredMessages.reduce((acc, msg) => {
-                    if (!acc[msg.senderId]) acc[msg.senderId] = [];
-                    acc[msg.senderId].push(msg.id);
-                    return acc;
-                }, {} as Record<string, string[]>);
-
-                // Notify each sender via socket
-                if (fastify.io) {
-                    for (const [senderId, messageIds] of Object.entries(bySender)) {
-                        fastify.io.to(`user:${senderId}`).emit('chat:delivered', {
-                            deliveredTo: userId,
-                            messageIds,
-                        });
-                    }
-                }
-
-                logger.debug({ userId, count: undeliveredMessages.length }, 'Marked messages as delivered on conversations fetch');
-            }
-
             return reply.send({
                 success: true,
                 data: conversationsWithDetails,
@@ -191,34 +152,15 @@ export async function chatRoutes(fastify: FastifyInstance): Promise<void> {
                 },
             });
 
-            // First, get undelivered message IDs to notify sender
-            const undeliveredMessages = await prisma.message.findMany({
-                where: {
-                    senderId: otherUserId,
-                    receiverId: userId,
-                    isDelivered: false,
-                },
-                select: { id: true },
-            });
-            const undeliveredMessageIds = undeliveredMessages.map(m => m.id);
-
-            // Mark messages as delivered and read
+            // Mark messages as read
             await prisma.message.updateMany({
                 where: {
                     senderId: otherUserId,
                     receiverId: userId,
                     isRead: false,
                 },
-                data: { isRead: true, isDelivered: true },
+                data: { isRead: true },
             });
-
-            // Notify sender about delivery via socket
-            if (fastify.io && undeliveredMessageIds.length > 0) {
-                fastify.io.to(`user:${otherUserId}`).emit('chat:delivered', {
-                    deliveredTo: userId,
-                    messageIds: undeliveredMessageIds,
-                });
-            }
 
             // Notify sender that messages were read
             if (fastify.io) {

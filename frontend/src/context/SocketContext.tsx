@@ -97,11 +97,6 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
 
             // Handle incoming chat messages
             newSocket.on('chat:message', (message: any) => {
-                newSocket.emit('chat:delivered', {
-                    senderId: message.senderId,
-                    messageIds: [message.id]
-                });
-
                 DeviceEventEmitter.emit('chat:newMessage', { senderId: message.senderId });
 
                 queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
@@ -109,26 +104,6 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                 queryClient.invalidateQueries({ queryKey: queryKeys.chat.all });
             });
 
-            // Handle delivery confirmation
-            newSocket.on('chat:delivered', (data: { deliveredTo: string; messageIds: string[] }) => {
-                queryClient.setQueriesData(
-                    { queryKey: queryKeys.chat.all },
-                    (old: any) => {
-                        if (!old?.pages) return old;
-                        return {
-                            ...old,
-                            pages: old.pages.map((page: any) => ({
-                                ...page,
-                                data: page.data?.map((msg: any) =>
-                                    data.messageIds.includes(msg.id)
-                                        ? { ...msg, isDelivered: true }
-                                        : msg
-                                ),
-                            })),
-                        };
-                    }
-                );
-            });
 
             newSocket.on('chat:read', (data: { readerId: string }) => {
                 queryClient.setQueriesData(
@@ -141,7 +116,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                                 ...page,
                                 data: page.data?.map((msg: any) =>
                                     msg.receiverId === data.readerId
-                                        ? { ...msg, isRead: true, isDelivered: true }
+                                        ? { ...msg, isRead: true }
                                         : msg
                                 ),
                             })),

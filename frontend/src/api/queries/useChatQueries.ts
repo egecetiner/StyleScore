@@ -111,7 +111,6 @@ export function useSendMessage() {
                     receiverId: '',
                     content,
                     isRead: false, // Not read by receiver yet
-                    isDelivered: false, // Not delivered yet
                     createdAt: new Date().toISOString(),
                     status: 'sending'
                 };
