@@ -4,7 +4,7 @@ import BackIcon from "@/assets/icons/back.svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ProfileHeaderProps } from "@/utils/types";
 
-const ProfileHeader = ({ title, icon, onPressIcon, onPressBack }: ProfileHeaderProps) => {
+const ProfileHeader = ({ title, icon, onPressIcon, onPressBack, secondaryIcon, onPressSecondaryIcon }: ProfileHeaderProps) => {
   const textColor = useThemeColor("text");
   const headerBackground = useThemeColor("background");
   const insets = useSafeAreaInsets();
@@ -45,11 +45,18 @@ const ProfileHeader = ({ title, icon, onPressIcon, onPressBack }: ProfileHeaderP
           {title}
         </Text>
       </View>
-      {icon && (
-        <TouchableOpacity onPress={onPressIcon} style={styles.rightIconContainer}>
-          {icon}
-        </TouchableOpacity>
-      )}
+      <View style={styles.rightContainer}>
+        {secondaryIcon && (
+          <TouchableOpacity onPress={onPressSecondaryIcon} style={styles.leftIconContainer}>
+            {secondaryIcon}
+          </TouchableOpacity>
+        )}
+        {icon && (
+          <TouchableOpacity onPress={onPressIcon} style={styles.rightIconContainer}>
+            {icon}
+          </TouchableOpacity>
+        )}
+      </View>
     </View>
   );
 };
@@ -63,6 +70,10 @@ const styles = StyleSheet.create({
   },
   leftContainer: {
     height: 45,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  rightContainer: {
     flexDirection: "row",
     alignItems: "center",
   },
@@ -81,7 +92,14 @@ const styles = StyleSheet.create({
   rightIconContainer: {
     height: 45,
     justifyContent: "center",
-    paddingRight: 16,
-    paddingLeft: 8,
+    paddingRight: 20,
+    paddingLeft: 10,
+  },
+  leftIconContainer: {
+    height: 45,
+    justifyContent: "center",
+    paddingRight: 10,
+    paddingLeft: 16,
   },
 });
+

@@ -41,6 +41,7 @@ export async function getUserNotifications(
         prisma.notification.findMany({
             where: {
                 userId,
+                type: { not: 'NEW_MESSAGE' },
                 ...(unreadOnly && { isRead: false }),
             },
             orderBy: { createdAt: 'desc' },
@@ -51,7 +52,11 @@ export async function getUserNotifications(
             }),
         }),
         prisma.notification.count({
-            where: { userId, isRead: false },
+            where: {
+                userId,
+                isRead: false,
+                type: { not: 'NEW_MESSAGE' }
+            },
         }),
     ]);
 
@@ -111,6 +116,10 @@ export async function deleteNotification(
  */
 export async function getUnreadCount(userId: string): Promise<number> {
     return prisma.notification.count({
-        where: { userId, isRead: false },
+        where: {
+            userId,
+            isRead: false,
+            type: { not: 'NEW_MESSAGE' }
+        },
     });
 }

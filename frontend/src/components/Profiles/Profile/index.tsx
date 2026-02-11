@@ -11,6 +11,7 @@ import TrophyFilledIcon from "@/assets/icons/trophy-fill.svg";
 import GridFilledIcon from "@/assets/icons/grid-fill.svg";
 import ResponsesIcon from "@/assets/icons/responses.svg";
 import ResponsesFillIcon from "@/assets/icons/responses-fill.svg";
+import { Ionicons } from "@expo/vector-icons";
 
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { routerPathnames } from "@/utils/constants/routes";
@@ -28,6 +29,7 @@ import { useProfileContext } from "@/context/AppContext";
 import { usePostHog } from "posthog-react-native";
 import { FC } from "react";
 import { SvgProps } from "react-native-svg";
+import { useUnreadNotificationCount } from "@/api/queries/useNotificationQueries";
 
 type ProfileRoute = Route & {
   iconComponent: FC<SvgProps>;
@@ -51,6 +53,7 @@ export default function ProfileComponent() {
   const { user, userData } = useAuthContext();
   const { profileViewMode, setProfileViewMode } = useProfileContext();
   const posthog = usePostHog();
+  const { data: unreadCount = 0, refetch: refetchUnreadCount } = useUnreadNotificationCount();
 
   // Use context viewMode
   const viewMode = profileViewMode;
@@ -81,7 +84,10 @@ export default function ProfileComponent() {
       setIndex(0);
       setViewMode("grid");
       setTabKey(prev => prev + 1); // Force remount for instant switch
-    }, [])
+
+      // Refetch unread notification count
+      refetchUnreadCount();
+    }, [refetchUnreadCount])
   );
 
   // Callback when GridPoll loads/updates polls
@@ -169,6 +175,15 @@ export default function ProfileComponent() {
     return outfitPagination;
   }, [index, votedPagination, outfitPagination]);
 
+  const notificationBellIcon = (
+    <View>
+      <Ionicons name="notifications-outline" size={24} color={textColor} />
+      {unreadCount > 0 && (
+        <View style={styles.notificationBadge} />
+      )}
+    </View>
+  );
+
   return (
     <View style={[styles.container, { backgroundColor: background }]}>
       {/* Grid View - always mounted */}
@@ -178,6 +193,10 @@ export default function ProfileComponent() {
           icon={<Hamburger width={24} height={24} color={textColor} />}
           onPressIcon={() => {
             router.navigate(routerPathnames.settings);
+          }}
+          secondaryIcon={notificationBellIcon}
+          onPressSecondaryIcon={() => {
+            router.navigate(routerPathnames.notifications);
           }}
         />
 
@@ -248,6 +267,15 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     fontFamily: "ibmplexsans-regular",
     fontSize: 16,
+  },
+  notificationBadge: {
+    position: "absolute",
+    top: 3,
+    right: 3,
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    backgroundColor: "#E74C4C",
   },
 });
 

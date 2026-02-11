@@ -37,6 +37,7 @@ export const routerPathnames = {
   editProfile: "/editProfile",
   followers: "/followers",
   following: "/following",
+  notifications: "/notifications",
 } as const;
 
 export type RouterPathname =

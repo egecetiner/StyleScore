@@ -334,6 +334,11 @@
     "errorTitle": "Hata",
     "errorDescription": "Mesaj gönderilemedi. Lütfen tekrar deneyin."
   },
+  "notifications": {
+    "title": "Bildirimler",
+    "empty": "Henüz bildirim yok",
+    "markAllRead": "Tümünü okundu olarak işaretle"
+  },
   "tryAgain": "Tekrar Dene",
   "profilePage": {
     "bioPlaceholder": "Bekleyiniz",
@@ -460,6 +465,7 @@
     "notAuthorized": "Bu işlemi yapmaya yetkiniz yok.",
     "competitionFull": "Yarışma dolu.",
     "alreadyInCompetition": "Zaten bekleyen bir yarışmanız var.",
-    "cannotVoteOwnCompetition": "Katıldığınız yarışmaya oy veremezsiniz."
+    "cannotVoteOwnCompetition": "Katıldığınız yarışmaya oy veremezsiniz.",
+    "fetchNotifications": "Bildirimler alınamadı."
   }
 }

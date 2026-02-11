@@ -414,6 +414,8 @@ export type ProfileHeaderProps = {
   icon?: any;
   onPressIcon?: () => void;
   onPressBack?: () => void;
+  secondaryIcon?: any;
+  onPressSecondaryIcon?: () => void;
 };
 
 export interface ProfileActionButtonProps {

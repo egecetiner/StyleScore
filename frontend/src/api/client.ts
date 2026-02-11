@@ -1451,3 +1451,100 @@ export const getTopChampionsPreview = async (): Promise<LeaderboardEntry[]> => {
     const json = await response.json();
     return json.data;
 };
+
+// ============ NOTIFICATION API ============
+
+export interface NotificationItem {
+    id: string;
+    userId: string;
+    type: string;
+    title: string;
+    body: string;
+    data: Record<string, unknown> | null;
+    isRead: boolean;
+    createdAt: string;
+}
+
+/**
+ * Get user's notifications (paginated)
+ */
+export const getNotifications = async (cursor?: string, limit = 20): Promise<{
+    data: NotificationItem[];
+    nextCursor: string | null;
+    unreadCount: number;
+}> => {
+    const headers = await getHeaders();
+    const params = new URLSearchParams();
+    if (cursor) params.append('cursor', cursor);
+    if (limit) params.append('limit', limit.toString());
+
+    const response = await fetch(`${API_URL}/notifications?${params.toString()}`, {
+        method: 'GET',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || i18next.t('apiErrors.fetchNotifications'));
+    }
+
+    const json = await response.json();
+    return {
+        data: json.data,
+        nextCursor: json.nextCursor,
+        unreadCount: json.unreadCount,
+    };
+};
+
+/**
+ * Get unread notification count
+ */
+export const getUnreadNotificationCount = async (): Promise<number> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/notifications/unread-count`, {
+        method: 'GET',
+        headers,
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || i18next.t('apiErrors.fetchNotifications'));
+    }
+
+    const json = await response.json();
+    return json.data.count;
+};
+
+/**
+ * Mark a single notification as read
+ */
+export const markNotificationRead = async (notificationId: string): Promise<void> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/notifications/${notificationId}/read`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({}),
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || i18next.t('apiErrors.fetchNotifications'));
+    }
+};
+
+/**
+ * Mark all notifications as read
+ */
+export const markAllNotificationsRead = async (): Promise<void> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/notifications/read-all`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({}),
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || i18next.t('apiErrors.fetchNotifications'));
+    }
+};

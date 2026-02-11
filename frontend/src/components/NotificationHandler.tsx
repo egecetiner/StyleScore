@@ -64,7 +64,7 @@ export default function NotificationHandler() {
                 image: data?.senderAvatarUrl,
                 onPress: () => {
                     if (data?.type === 'single_chat' && data?.senderId) {
-                        router.push({
+                        router.navigate({
                             pathname: '/(chats)/messages',
                             params: {
                                 conversationId: data.conversationId || '',
@@ -73,7 +73,7 @@ export default function NotificationHandler() {
                             },
                         });
                     } else if (data?.type === 'multi_chat') {
-                        router.push('/(chats)/chat');
+                        router.navigate('/(chats)/chat');
                     }
                 },
             });

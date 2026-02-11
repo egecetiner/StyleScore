@@ -140,6 +140,12 @@ function RootLayoutContent() {
                   name="editProfile"
                   options={headerOptions.editProfile}
                 />
+                <Stack.Screen
+                  name="notifications"
+                  options={{
+                    headerShown: false
+                  }}
+                />
               </Stack>
               <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
             </NavigationThemeProvider>

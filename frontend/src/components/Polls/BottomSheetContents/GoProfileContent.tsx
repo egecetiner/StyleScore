@@ -55,7 +55,7 @@ const GoProfileContent = ({ bottomSheetPollItem, handleDismiss }: GoProfileConte
         if (!selectedMedia?.userId) return;
 
         resetOtherProfileToGrid();
-        router.push({
+        router.navigate({
             pathname: routerPathnames.otherProfile,
             params: { id: selectedMedia.userId },
         });

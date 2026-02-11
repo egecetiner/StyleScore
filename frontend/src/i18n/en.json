@@ -334,6 +334,11 @@
     "errorTitle": "Error",
     "errorDescription": "Failed to send message. Please try again."
   },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "No notifications yet",
+    "markAllRead": "Mark all as read"
+  },
   "tryAgain": "Try Again",
   "profilePage": {
     "bioPlaceholder": "Wait for it",
@@ -460,6 +465,7 @@
     "notAuthorized": "Not authorized to perform this action.",
     "competitionFull": "Competition is already full.",
     "alreadyInCompetition": "You already have a pending competition.",
-    "cannotVoteOwnCompetition": "You cannot vote on a competition you are participating in."
+    "cannotVoteOwnCompetition": "You cannot vote on a competition you are participating in.",
+    "fetchNotifications": "Failed to fetch notifications."
   }
 }

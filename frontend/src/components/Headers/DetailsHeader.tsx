@@ -22,6 +22,7 @@ const DetailsHeader = ({
   onBackPress?: () => void;
   onTitlePress?: () => void;
   avatarUrl?: string;
+  rightComponent?: React.ReactNode;
 }) => {
   const textColor = useThemeColor("text");
   const borderColor = useThemeColor("borderColor");
