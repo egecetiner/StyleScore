@@ -1,7 +1,7 @@
 import { prisma } from '../config/database.js';
 import { redis, RedisKeys } from '../config/redis.js';
 import { sendPushNotification } from './push.service.js';
-import { isUserOnline, emitToUser } from '../sockets/index.js';
+import { emitToUser } from '../sockets/index.js';
 import { getNotificationText } from '../utils/notification-i18n.js';
 import { logger } from '../utils/logger.js';
 import type { Server } from 'socket.io';
@@ -151,7 +151,9 @@ async function processInstantNotification(event: NotificationEvent): Promise<voi
 
 async function addToBatch(event: NotificationEvent): Promise<void> {
     const queueKey = RedisKeys.notifBatchQueue(event.targetUserId);
+    const scheduledFlagKey = `batch_job_scheduled:${event.targetUserId}`;
 
+    // 1. Add event to Redis list
     const payload = JSON.stringify({
         type: event.type,
         actorId: event.actorId,
@@ -164,6 +166,35 @@ async function addToBatch(event: NotificationEvent): Promise<void> {
 
     await redis.rpush(queueKey, payload);
     await redis.expire(queueKey, BATCH_QUEUE_TTL);
+
+    // 2. Check if job is already scheduled
+    const isScheduled = await redis.get(scheduledFlagKey);
+
+    if (!isScheduled) {
+        // Schedule new batch job (15 mins delay)
+        // We import queue dynamically or move queue import to avoid circular dep if needed, 
+        // but typically queue imports are fine if structured correctly. 
+        // Assuming `notificationBatchQueue` is available from '../jobs/queue.js'
+        const { notificationBatchQueue } = await import('../jobs/queue.js');
+
+        await notificationBatchQueue.add(
+            'user-batch-process',
+            { type: 'user-batch', userId: event.targetUserId },
+            {
+                delay: 15 * 60 * 1000, // 15 minutes
+                jobId: `batch-${event.targetUserId}-${Date.now()}`, // Unique job ID
+                removeOnComplete: true,
+                removeOnFail: true
+            }
+        );
+
+        // Set flag with 16 min TTL (slightly more than delay to be safe)
+        await redis.set(scheduledFlagKey, '1', 'EX', 16 * 60);
+
+        logger.debug({ userId: event.targetUserId }, 'Scheduled new batch job for user');
+    } else {
+        logger.debug({ userId: event.targetUserId }, 'Batch job already scheduled, skipping');
+    }
 
     logger.debug({ userId: event.targetUserId, type: event.type }, 'Event added to batch queue');
 }

@@ -1,8 +1,7 @@
 import { redis, RedisKeys } from '../config/redis.js';
 import { prisma } from '../config/database.js';
 import { sendPushNotification } from '../services/push.service.js';
-import { isUserOnline, emitToUser } from '../sockets/index.js';
-import { buildBatchNotificationText } from '../services/notification-engine.service.js';
+import { emitToUser } from '../sockets/index.js';
 import { getNotificationText } from '../utils/notification-i18n.js';
 import { logger } from '../utils/logger.js';
 import type { Server } from 'socket.io';
@@ -28,39 +27,21 @@ export function setBatchJobIOInstance(io: Server): void {
     ioRef = io;
 }
 
-// ─── 15 Minute Batch Job ─────────────────────────────────────────────
+// ─── Per-User Scheduled Batch Job ─────────────────────────────────────
 
-export async function run15MinBatchJob(): Promise<void> {
-    logger.info('Notification batch job started');
+// logic moved from run15MinBatchJob to per-user trigger in notification-engine
+// This function is now called directly by the worker for a specific user
 
-    try {
-        // SCAN for all batch queue keys
-        const keys = await scanKeys('notif:batch:*');
-
-        if (keys.length === 0) {
-            logger.debug('No batch queues to process');
-            return;
-        }
-
-        for (const key of keys) {
-            const userId = key.replace('notif:batch:', '');
-            await processUserBatchQueue(userId);
-        }
-
-        logger.info({ userCount: keys.length }, 'Notification batch job completed');
-    } catch (error) {
-        logger.error({ err: error }, 'Notification batch job failed');
-    }
-}
-
-async function processUserBatchQueue(userId: string): Promise<void> {
+export async function processUserBatchQueue(userId: string): Promise<void> {
     const queueKey = RedisKeys.notifBatchQueue(userId);
+    const scheduledFlagKey = `batch_job_scheduled:${userId}`;
 
     try {
         // Get all events from queue
         const rawEvents = await redis.lrange(queueKey, 0, -1);
         if (rawEvents.length === 0) {
             await redis.del(queueKey);
+            await redis.del(scheduledFlagKey); // Cleanup flag
             return;
         }
 
@@ -102,6 +83,7 @@ async function processUserBatchQueue(userId: string): Promise<void> {
         // If all events were already seen, clean up and return
         if (unseenEvents.length === 0) {
             await redis.del(queueKey);
+            await redis.del(scheduledFlagKey); // Cleanup flag
             // Update badge count
             if (ioRef) {
                 const unreadCount = await prisma.notification.count({
@@ -112,87 +94,69 @@ async function processUserBatchQueue(userId: string): Promise<void> {
             return;
         }
 
-        // ── STEP 2: Online/Offline Check ──
-        const online = await isUserOnline(userId);
+        // ── STEP 2: Process Unseen Events (Push / Throttle) ──
+        // Since we filtered by lastActiveAt, we assume these are unseen.
 
-        if (online && ioRef) {
-            // ONLINE: Send summary toast via socket, save to DB, clear queue
+        // Check daily push limit
+        const pushCountKey = RedisKeys.dailyPushCount(userId);
+        const currentCount = parseInt(await redis.get(pushCountKey) || '0', 10);
+
+        if (currentCount < MAX_DAILY_PUSHES) {
+            // Under limit → send push
             const { title, body } = buildBatchText(unseenEvents, lang);
-            await saveEventsToDB(unseenEvents, lang, false);
 
-            await emitToUser(ioRef, userId, 'notifications:new', {
-                id: 'batch',
-                type: 'BATCH_SUMMARY',
+            await sendPushNotification({
+                userId,
                 title,
                 body,
-                data: { count: unseenEvents.length },
-                createdAt: new Date(),
+                data: {
+                    type: 'batch_notification',
+                    count: unseenEvents.length,
+                },
+                collapseId: `notif:batch:${userId}`,
             });
 
-            // Update badge count
-            const unreadCount = await prisma.notification.count({
-                where: { userId, isRead: false, type: { not: 'NEW_MESSAGE' } },
-            });
-            await emitToUser(ioRef, userId, 'notifications:count', { count: unreadCount });
+            // Save to DB with isPushed = true
+            await saveEventsToDB(unseenEvents, lang, true);
+
+            // Increment daily push counter
+            await redis.incr(pushCountKey);
+            // Set TTL to expire at midnight (rough: 24h from now)
+            const ttl = await redis.ttl(pushCountKey);
+            if (ttl < 0) {
+                // Calculate seconds until midnight
+                const now = new Date();
+                const midnight = new Date(now);
+                midnight.setHours(24, 0, 0, 0);
+                const secondsUntilMidnight = Math.floor((midnight.getTime() - now.getTime()) / 1000);
+                await redis.expire(pushCountKey, secondsUntilMidnight);
+            }
 
             await redis.del(queueKey);
-            logger.debug({ userId, count: unseenEvents.length }, 'Batch: in-app toast sent (online)');
+            await redis.del(scheduledFlagKey); // Cleanup flag
+            logger.debug({ userId, count: unseenEvents.length }, 'Batch: push sent (offline, under limit)');
         } else {
-            // OFFLINE: Check daily push limit
-            const pushCountKey = RedisKeys.dailyPushCount(userId);
-            const currentCount = parseInt(await redis.get(pushCountKey) || '0', 10);
+            // Over limit → save to DB, move to throttled queue
+            await saveEventsToDB(unseenEvents, lang, false);
 
-            if (currentCount < MAX_DAILY_PUSHES) {
-                // Under limit → send push
-                const { title, body } = buildBatchText(unseenEvents, lang);
-
-                await sendPushNotification({
-                    userId,
-                    title,
-                    body,
-                    data: {
-                        type: 'batch_notification',
-                        count: unseenEvents.length,
-                    },
-                    collapseId: `notif:batch:${userId}`,
-                });
-
-                // Save to DB with isPushed = true
-                await saveEventsToDB(unseenEvents, lang, true);
-
-                // Increment daily push counter
-                await redis.incr(pushCountKey);
-                // Set TTL to expire at midnight (rough: 24h from now)
-                const ttl = await redis.ttl(pushCountKey);
-                if (ttl < 0) {
-                    // Calculate seconds until midnight
-                    const now = new Date();
-                    const midnight = new Date(now);
-                    midnight.setHours(24, 0, 0, 0);
-                    const secondsUntilMidnight = Math.floor((midnight.getTime() - now.getTime()) / 1000);
-                    await redis.expire(pushCountKey, secondsUntilMidnight);
-                }
-
-                await redis.del(queueKey);
-                logger.debug({ userId, count: unseenEvents.length }, 'Batch: push sent (offline, under limit)');
-            } else {
-                // Over limit → save to DB, move to throttled queue
-                await saveEventsToDB(unseenEvents, lang, false);
-
-                const throttledKey = RedisKeys.notifThrottledQueue(userId);
-                const pipeline = redis.pipeline();
-                for (const event of unseenEvents) {
-                    pipeline.rpush(throttledKey, JSON.stringify(event));
-                }
-                pipeline.expire(throttledKey, 24 * 60 * 60); // 24h TTL
-                await pipeline.exec();
-
-                await redis.del(queueKey);
-                logger.debug({ userId, count: unseenEvents.length }, 'Batch: throttled (daily limit exceeded)');
+            const throttledKey = RedisKeys.notifThrottledQueue(userId);
+            const pipeline = redis.pipeline();
+            for (const event of unseenEvents) {
+                pipeline.rpush(throttledKey, JSON.stringify(event));
             }
+            pipeline.expire(throttledKey, 24 * 60 * 60); // 24h TTL
+            await pipeline.exec();
+
+            await redis.del(queueKey);
+            await redis.del(scheduledFlagKey); // Cleanup flag
+            logger.debug({ userId, count: unseenEvents.length }, 'Batch: throttled (daily limit exceeded)');
         }
     } catch (error) {
         logger.error({ err: error, userId }, 'Failed to process user batch queue');
+        // Even on error, we might want to clear flag to allow retry later? 
+        // Or keep it to prevent spam? 
+        // Logic: if it fails, maybe we should clear flag so it tries again next time event comes in.
+        await redis.del(scheduledFlagKey).catch(() => { });
     }
 }
 

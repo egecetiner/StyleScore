@@ -3,7 +3,7 @@ import { config } from '../config/index.js';
 import { logger } from '../utils/logger.js';
 import { feedRefreshProcessor } from './feed-refresh.job.js';
 import { processChatNotificationBatch } from '../services/chat-notification.service.js';
-import { run15MinBatchJob, runEveningDigest } from './notification-batch.job.js';
+import { runEveningDigest, processUserBatchQueue } from './notification-batch.job.js';
 
 // Queue names
 export const QueueNames = {
@@ -89,9 +89,11 @@ export function initializeWorkers(): void {
     const notificationBatchWorker = new Worker(
         QueueNames.NOTIFICATION_BATCH,
         async (job: Job) => {
-            const { jobType } = job.data as { jobType: string };
-            if (jobType === 'batch') {
-                await run15MinBatchJob();
+            const { jobType, userId } = job.data as { jobType: string; userId?: string };
+
+            if (jobType === 'user-batch' && userId) {
+                // Per-user batch processing (triggered by event)
+                await processUserBatchQueue(userId);
             } else if (jobType === 'evening-digest') {
                 await runEveningDigest();
             }
@@ -128,16 +130,7 @@ export async function scheduleRecurringJobs(): Promise<void> {
 
 // Schedule notification-specific recurring jobs
 export async function scheduleNotificationJobs(): Promise<void> {
-    // 15-minute batch processing
-    await notificationBatchQueue.add(
-        'notification-batch-15min',
-        { jobType: 'batch' },
-        {
-            repeat: {
-                every: 15 * 60 * 1000, // Every 15 minutes
-            },
-        }
-    );
+    // Note: 15-minute global batch job is REMOVED in favor of per-user event-triggered scheduling.
 
     // Evening digest at 21:00 daily
     // Uses cron pattern: minute hour * * *
@@ -151,5 +144,5 @@ export async function scheduleNotificationJobs(): Promise<void> {
         }
     );
 
-    logger.info('Notification recurring jobs scheduled (15-min batch + 21:00 evening digest)');
+    logger.info('Notification recurring jobs scheduled (Evening digest only)');
 }

@@ -120,11 +120,3 @@ export async function emitToUser(
 ): Promise<void> {
     io.to(`user:${userId}`).emit(event, data);
 }
-
-/**
- * Check if a user is online
- */
-export async function isUserOnline(userId: string): Promise<boolean> {
-    const status = await redis.get(RedisKeys.userOnline(userId));
-    return status === '1';
-}
