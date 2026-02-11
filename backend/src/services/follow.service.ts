@@ -4,7 +4,7 @@ import { NotFoundError } from '../middleware/errorHandler.js';
 import { trackEvent } from '../utils/analytics.js';
 import { getErrorText, getUserLanguage } from '../utils/error-i18n.js';
 import { chunkArray } from '../utils/helpers.js';
-import { processNotificationEvent, FOLLOWER_MILESTONES } from './notification-engine.service.js';
+import { processNotificationEvent } from './notification-engine.service.js';
 
 /**
  * Follow a user
@@ -98,17 +98,6 @@ export async function followUser(
             type: 'NEW_FOLLOWER',
             actorId: followerId,
             targetUserId: followingId,
-            createdAt: now,
-        });
-    }
-
-    // Follower milestone check → Tier 2 (batch)
-    if (FOLLOWER_MILESTONES.includes(newFollowerCount)) {
-        await processNotificationEvent({
-            type: 'FOLLOWER_MILESTONE',
-            actorId: followerId,
-            targetUserId: followingId,
-            data: { milestoneCount: newFollowerCount },
             createdAt: now,
         });
     }

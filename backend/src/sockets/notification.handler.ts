@@ -1,22 +1,34 @@
 import { Server } from 'socket.io';
 import { AuthenticatedSocket } from './index.js';
+import { redis, RedisKeys } from '../config/redis.js';
 import { prisma } from '../config/database.js';
 import { logger } from '../utils/logger.js';
 
 export function notificationHandler(io: Server, socket: AuthenticatedSocket): void {
     const userId = socket.userId;
 
-    // Get unread notification count
+    // Get unread notification count (uses DB count)
     socket.on('notifications:count', async (_, ack) => {
         try {
             const count = await prisma.notification.count({
-                where: { userId, isRead: false },
+                where: { userId, isRead: false, type: { not: 'NEW_MESSAGE' } },
             });
 
             ack?.({ success: true, data: { count } });
         } catch (error) {
             logger.error({ err: error }, 'Error getting notification count');
             ack?.({ success: false, error: 'Failed to get count' });
+        }
+    });
+
+    // Get badge status (Redis-based, fast)
+    socket.on('notifications:getBadge', async (_, ack) => {
+        try {
+            const hasBadge = await redis.get(RedisKeys.hasUnreadBadge(userId));
+            ack?.({ success: true, data: { hasUnread: !!hasBadge } });
+        } catch (error) {
+            logger.error({ err: error }, 'Error getting badge status');
+            ack?.({ success: false, error: 'Failed to get badge' });
         }
     });
 
@@ -31,12 +43,18 @@ export function notificationHandler(io: Server, socket: AuthenticatedSocket): vo
                 data: { isRead: true },
             });
 
-            // Emit updated count
+            // Check if any unread remain
             const count = await prisma.notification.count({
-                where: { userId, isRead: false },
+                where: { userId, isRead: false, type: { not: 'NEW_MESSAGE' } },
             });
 
             socket.emit('notifications:count', { count });
+
+            // If no unread, clear badge
+            if (count === 0) {
+                await redis.del(RedisKeys.hasUnreadBadge(userId));
+                socket.emit('notifications:badge', { hasUnread: false });
+            }
         } catch (error) {
             logger.error({ err: error }, 'Error marking notification as read');
         }
@@ -51,6 +69,8 @@ export function notificationHandler(io: Server, socket: AuthenticatedSocket): vo
             });
 
             socket.emit('notifications:count', { count: 0 });
+            await redis.del(RedisKeys.hasUnreadBadge(userId));
+            socket.emit('notifications:badge', { hasUnread: false });
         } catch (error) {
             logger.error({ err: error }, 'Error marking all notifications as read');
         }

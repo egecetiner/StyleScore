@@ -263,10 +263,11 @@ model Notification {
   type      NotificationType
   title     String
   body      String
+  content   Json?
   data      Json?
   isRead    Boolean          @default(false)
   isPushed  Boolean          @default(false)
-  batchId   String?
+  throttled Boolean          @default(false)
   createdAt DateTime         @default(now())
   user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -353,10 +354,7 @@ enum NotificationType {
   FIRST_COMMENT
   FIRST_VOTE
   VIP_COMMENT
-  FOLLOWER_MILESTONE
-  COMMENT_MILESTONE
   VOTE_MILESTONE
-  COMMENT_LIKE_MILESTONE
 }
 
 enum ReportTargetType {

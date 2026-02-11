@@ -3,7 +3,7 @@ import { NotFoundError } from '../middleware/errorHandler.js';
 import { trackEvent } from '../utils/analytics.js';
 import { getErrorText, getUserLanguage } from '../utils/error-i18n.js';
 import { decodeCursor, encodeCursor } from '../utils/helpers.js';
-import { processNotificationEvent, COMMENT_MILESTONES, COMMENT_LIKE_MILESTONES } from './notification-engine.service.js';
+import { processNotificationEvent } from './notification-engine.service.js';
 
 interface CreateCommentInput {
     pollId: string;
@@ -130,18 +130,6 @@ export async function createComment(
                     createdAt: now,
                 });
             }
-        }
-
-        // Comment milestone check → Tier 2 (batch)
-        if (COMMENT_MILESTONES.includes(commentCount)) {
-            await processNotificationEvent({
-                type: 'COMMENT_MILESTONE',
-                actorId: userId,
-                targetUserId: poll.creatorId,
-                pollId: input.pollId,
-                data: { milestoneCount: commentCount },
-                createdAt: now,
-            });
         }
     }
 
@@ -295,24 +283,7 @@ export async function likeComment(
         });
     });
 
-    // Check comment like milestone → Tier 2 (batch)
-    const updatedComment = await prisma.comment.findUnique({
-        where: { id: commentId },
-        select: { likeCount: true, commentorId: true },
-    });
 
-    if (updatedComment && updatedComment.commentorId !== userId) {
-        if (COMMENT_LIKE_MILESTONES.includes(updatedComment.likeCount)) {
-            await processNotificationEvent({
-                type: 'COMMENT_LIKE_MILESTONE',
-                actorId: userId,
-                targetUserId: updatedComment.commentorId,
-                commentId,
-                data: { milestoneCount: updatedComment.likeCount },
-                createdAt: new Date(),
-            });
-        }
-    }
 }
 
 /**

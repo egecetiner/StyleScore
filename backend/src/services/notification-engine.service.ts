@@ -19,6 +19,17 @@ export interface NotificationEvent {
     createdAt: Date;
 }
 
+export interface AggregatedContent {
+    [eventType: string]: {
+        count: number;
+        users: string[];
+        metadata: {
+            pollIds?: string[];
+            [key: string]: unknown;
+        };
+    };
+}
+
 // Tier 1 (instant) types - never queued
 const INSTANT_TYPES: Set<NotificationType> = new Set([
     'FIRST_FOLLOWER',
@@ -30,16 +41,7 @@ const INSTANT_TYPES: Set<NotificationType> = new Set([
 ]);
 
 // Milestone thresholds
-export const FOLLOWER_MILESTONES = [25, 50, 100, 250, 500, 1000];
-export const COMMENT_MILESTONES = [25, 50, 100, 250, 500, 1000];
-export const VOTE_MILESTONES = [10, 50, 100, 250, 500];
-export const COMMENT_LIKE_MILESTONES = [25, 50, 100, 250, 500, 1000];
-
-// Daily push limit
-const MAX_DAILY_PUSHES = 6;
-
-// Batch queue TTL (safety cleanup)
-const BATCH_QUEUE_TTL = 20 * 60; // 20 minutes
+export const VOTE_MILESTONES = [25, 50, 100, 250, 500];
 
 // Store io reference (set during server startup)
 let ioInstance: Server | null = null;
@@ -113,8 +115,6 @@ async function processInstantNotification(event: NotificationEvent): Promise<voi
     });
 
     // Always send push notification for Tier 1 (instant) events.
-    // The frontend's OneSignal foreground handler will show it as an in-app toast
-    // if the user is in the app, or as a native push if the app is backgrounded.
     await sendPushNotification({
         userId: event.targetUserId,
         title,
@@ -138,68 +138,246 @@ async function processInstantNotification(event: NotificationEvent): Promise<voi
 
     logger.debug({ userId: event.targetUserId, type: event.type }, 'Instant notification: push sent');
 
-    // Emit updated badge count via socket (if user is online)
+    // Set badge + emit via socket
+    await redis.set(RedisKeys.hasUnreadBadge(event.targetUserId), '1');
     if (ioInstance) {
-        const unreadCount = await prisma.notification.count({
-            where: { userId: event.targetUserId, isRead: false, type: { not: 'NEW_MESSAGE' } },
-        });
-        await emitToUser(ioInstance, event.targetUserId, 'notifications:count', { count: unreadCount });
+        await emitToUser(ioInstance, event.targetUserId, 'notifications:badge', { hasUnread: true });
     }
 }
 
-// ─── Tier 2: Add to Batch Queue ──────────────────────────────────────
+// ─── Tier 2: Batch Processing (Online/Offline Split) ─────────────────
 
 async function addToBatch(event: NotificationEvent): Promise<void> {
-    const queueKey = RedisKeys.notifBatchQueue(event.targetUserId);
-    const scheduledFlagKey = `batch_job_scheduled:${event.targetUserId}`;
+    const userId = event.targetUserId;
 
-    // 1. Add event to Redis list
+    // Resolve actor username for storage in queue
+    const actor = await prisma.user.findUnique({
+        where: { id: event.actorId },
+        select: { username: true },
+    });
+
     const payload = JSON.stringify({
         type: event.type,
         actorId: event.actorId,
-        targetUserId: event.targetUserId,
+        actorUsername: actor?.username || 'someone',
+        targetUserId: userId,
         pollId: event.pollId || null,
         commentId: event.commentId || null,
         data: event.data || {},
         createdAt: event.createdAt.toISOString(),
     });
 
-    await redis.rpush(queueKey, payload);
-    await redis.expire(queueKey, BATCH_QUEUE_TTL);
+    const isOnline = await redis.get(RedisKeys.userOnline(userId));
 
-    // 2. Check if job is already scheduled
-    const isScheduled = await redis.get(scheduledFlagKey);
+    if (isOnline) {
+        // ── ONLINE PATH ──
+        // Add to online batch queue (Redis only, NO DB write)
+        await redis.rpush(RedisKeys.onlineBatchQueue(userId), payload);
+        await redis.expire(RedisKeys.onlineBatchQueue(userId), 86400); // 24h TTL
 
-    if (!isScheduled) {
-        // Schedule new batch job (15 mins delay)
-        // We import queue dynamically or move queue import to avoid circular dep if needed, 
-        // but typically queue imports are fine if structured correctly. 
-        // Assuming `notificationBatchQueue` is available from '../jobs/queue.js'
-        const { notificationBatchQueue } = await import('../jobs/queue.js');
+        // Set badge flag + emit via socket
+        await redis.set(RedisKeys.hasUnreadBadge(userId), '1');
+        if (ioInstance) {
+            await emitToUser(ioInstance, userId, 'notifications:badge', { hasUnread: true });
+        }
 
-        await notificationBatchQueue.add(
-            'user-batch-process',
-            { type: 'user-batch', userId: event.targetUserId },
-            {
-                delay: 15 * 60 * 1000, // 15 minutes
-                jobId: `batch-${event.targetUserId}-${Date.now()}`, // Unique job ID
-                removeOnComplete: true,
-                removeOnFail: true
-            }
-        );
-
-        // Set flag with 16 min TTL (slightly more than delay to be safe)
-        await redis.set(scheduledFlagKey, '1', 'EX', 16 * 60);
-
-        logger.debug({ userId: event.targetUserId }, 'Scheduled new batch job for user');
+        logger.debug({ userId, type: event.type }, 'Batch event: user online → Redis only');
     } else {
-        logger.debug({ userId: event.targetUserId }, 'Batch job already scheduled, skipping');
+        // ── OFFLINE PATH ──
+        // Add to offline batch queue
+        await redis.rpush(RedisKeys.offlineBatchQueue(userId), payload);
+
+        // Schedule cron job if not already scheduled
+        const isScheduled = await redis.get(RedisKeys.cronScheduled(userId));
+        if (!isScheduled) {
+            const { notificationBatchQueue } = await import('../jobs/queue.js');
+
+            await notificationBatchQueue.add(
+                'user-batch-process',
+                { jobType: 'user-batch', userId },
+                {
+                    delay: 15 * 60 * 1000, // 15 minutes
+                    jobId: `batch-${userId}-${Date.now()}`,
+                    removeOnComplete: true,
+                    removeOnFail: true,
+                }
+            );
+
+            await redis.set(RedisKeys.cronScheduled(userId), Date.now().toString(), 'EX', 900); // 15 min TTL
+            logger.debug({ userId }, 'Scheduled batch job (15 min delay)');
+        }
+
+        logger.debug({ userId, type: event.type }, 'Batch event: user offline → queued');
+    }
+}
+
+// ─── Aggregation Function ────────────────────────────────────────────
+
+export function aggregateEvents(rawEvents: Array<{
+    type: string;
+    actorUsername: string;
+    pollId?: string | null;
+    data?: Record<string, unknown>;
+}>): AggregatedContent {
+    const grouped: AggregatedContent = {};
+
+    for (const event of rawEvents) {
+        const eventType = event.type;
+
+        if (!grouped[eventType]) {
+            grouped[eventType] = { count: 0, users: [], metadata: {} };
+        }
+
+        grouped[eventType].count += 1;
+
+        // Add unique usernames (max 5)
+        if (!grouped[eventType].users.includes(event.actorUsername)) {
+            if (grouped[eventType].users.length < 5) {
+                grouped[eventType].users.push(event.actorUsername);
+            }
+        }
+
+        // Track poll IDs for comment/vote types
+        if (event.pollId) {
+            if (!grouped[eventType].metadata.pollIds) {
+                grouped[eventType].metadata.pollIds = [];
+            }
+            const pollIds = grouped[eventType].metadata.pollIds!;
+            if (!pollIds.includes(event.pollId) && pollIds.length < 3) {
+                pollIds.push(event.pollId);
+            }
+        }
+
+        // Keep milestone count if present
+        if (event.data?.milestoneCount) {
+            grouped[eventType].metadata.milestoneCount = event.data.milestoneCount;
+        }
     }
 
-    logger.debug({ userId: event.targetUserId, type: event.type }, 'Event added to batch queue');
+    return grouped;
+}
+
+// ─── Flush Queue to DB ──────────────────────────────────────────────
+
+export async function flushQueueToDB(
+    userId: string,
+    queueKey: string,
+    isPushed: boolean,
+    throttled: boolean
+): Promise<{ content: AggregatedContent; title: string; body: string } | null> {
+    // Atomically read and delete
+    const rawEvents = await redis.lrange(queueKey, 0, -1);
+    if (rawEvents.length === 0) return null;
+
+    await redis.del(queueKey);
+
+    const events = rawEvents.map((e) => JSON.parse(e));
+    const aggregated = aggregateEvents(events);
+
+    // Get user language
+    const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { language: true },
+    });
+    const lang = user?.language || 'en';
+
+    // Build title and body from aggregated content
+    const { title, body } = buildAggregatedText(aggregated, lang);
+
+    // Save single aggregated notification to DB
+    await prisma.notification.create({
+        data: {
+            userId,
+            type: getAggregatedType(aggregated),
+            title,
+            body,
+            content: aggregated as object,
+            isRead: false,
+            isPushed,
+            throttled,
+        },
+    });
+
+    logger.debug({ userId, eventCount: rawEvents.length, isPushed, throttled }, 'Flushed batch queue to DB');
+
+    return { content: aggregated, title, body };
 }
 
 // ─── Text Builders ───────────────────────────────────────────────────
+
+function getAggregatedType(content: AggregatedContent): NotificationType {
+    const types = Object.keys(content);
+    if (types.length === 1) return types[0] as NotificationType;
+    // Mixed types → use the most common batch type as primary
+    return 'NEW_COMMENT' as NotificationType;
+}
+
+export function buildAggregatedText(
+    content: AggregatedContent,
+    lang: string
+): { title: string; body: string } {
+    const types = Object.keys(content);
+
+    if (types.length === 0) return { title: 'StyleScore', body: '' };
+
+    // Multiple types → mixed batch
+    if (types.length > 1) {
+        const parts: string[] = [];
+        for (const type of types) {
+            const group = content[type];
+            parts.push(buildGroupLine(type, group, lang));
+        }
+        return {
+            title: getNotificationText(lang, 'mixedBatchTitle'),
+            body: parts.join(' '),
+        };
+    }
+
+    // Single type
+    const type = types[0];
+    const group = content[type];
+    return {
+        title: 'StyleScore',
+        body: buildGroupLine(type, group, lang),
+    };
+}
+
+function buildGroupLine(
+    type: string,
+    group: { count: number; users: string[]; metadata: Record<string, unknown> },
+    lang: string
+): string {
+    const firstUser = group.users[0] || getNotificationText(lang, 'someone');
+    const othersCount = group.count - 1;
+
+    switch (type) {
+        case 'NEW_FOLLOWER':
+            if (othersCount === 0) {
+                return getNotificationText(lang, 'newFollowerBody', { actor: firstUser });
+            }
+            return getNotificationText(lang, 'batchFollowers', { actor: firstUser, count: othersCount });
+
+        case 'NEW_COMMENT':
+            if (othersCount === 0) {
+                return getNotificationText(lang, 'newCommentBody', { actor: firstUser });
+            }
+            return getNotificationText(lang, 'batchComments', { actor: firstUser, count: othersCount });
+
+        case 'NEW_VOTE':
+            if (othersCount === 0) {
+                return getNotificationText(lang, 'newFollowerBody', { actor: firstUser }); // reuse follower text shape
+            }
+            return getNotificationText(lang, 'batchFollowersSimple', { count: group.count });
+
+        case 'VOTE_MILESTONE':
+            return getNotificationText(lang, 'voteMilestone', {
+                count: (group.metadata.milestoneCount as number) || 0,
+            });
+
+        default:
+            return `${group.count} new notifications`;
+    }
+}
 
 function buildInstantNotificationText(
     type: NotificationType,
@@ -240,68 +418,5 @@ function buildInstantNotificationText(
             };
         default:
             return { title: 'Notification', body: '' };
-    }
-}
-
-export function buildBatchNotificationText(
-    lang: string,
-    events: Array<{ type: NotificationType; actorName: string; data?: Record<string, unknown> }>
-): { title: string; body: string } {
-    if (events.length === 0) return { title: '', body: '' };
-
-    // Group events by type
-    const typeGroups = new Map<string, typeof events>();
-    for (const e of events) {
-        const group = typeGroups.get(e.type) || [];
-        group.push(e);
-        typeGroups.set(e.type, group);
-    }
-
-    const typeCount = typeGroups.size;
-
-    // Mixed content (multiple types) → creative message
-    if (typeCount > 1) {
-        return {
-            title: getNotificationText(lang, 'mixedBatchTitle'),
-            body: getNotificationText(lang, 'mixedBatchBody'),
-        };
-    }
-
-    // Single type batch
-    const [type, groupEvents] = [...typeGroups.entries()][0];
-    const firstActor = groupEvents[0].actorName;
-    const othersCount = groupEvents.length - 1;
-
-    switch (type) {
-        case 'NEW_FOLLOWER':
-            if (othersCount === 0) {
-                return { title: 'StyleScore', body: getNotificationText(lang, 'newFollowerBody', { actor: firstActor }) };
-            }
-            return { title: 'StyleScore', body: getNotificationText(lang, 'batchFollowers', { actor: firstActor, count: othersCount }) };
-
-        case 'NEW_COMMENT':
-            if (othersCount === 0) {
-                return { title: 'StyleScore', body: getNotificationText(lang, 'newCommentBody', { actor: firstActor }) };
-            }
-            return { title: 'StyleScore', body: getNotificationText(lang, 'batchComments', { actor: firstActor, count: othersCount }) };
-
-        case 'FOLLOWER_MILESTONE': {
-            const count = groupEvents[0].data?.milestoneCount || 0;
-            return { title: 'StyleScore', body: getNotificationText(lang, 'followerMilestone', { count: count as number }) };
-        }
-        case 'COMMENT_MILESTONE': {
-            const count = groupEvents[0].data?.milestoneCount || 0;
-            return { title: 'StyleScore', body: getNotificationText(lang, 'commentMilestone', { count: count as number }) };
-        }
-        case 'VOTE_MILESTONE': {
-            const count = groupEvents[0].data?.milestoneCount || 0;
-            return { title: 'StyleScore', body: getNotificationText(lang, 'voteMilestone', { count: count as number }) };
-        }
-        case 'COMMENT_LIKE_MILESTONE': {
-            const count = groupEvents[0].data?.milestoneCount || 0;
-            return { title: 'StyleScore', body: getNotificationText(lang, 'commentLikeMilestone', { count: count as number }) };
-        }
-        default:
-            return { title: 'StyleScore', body: `${events.length} new notifications` };
     }
 }

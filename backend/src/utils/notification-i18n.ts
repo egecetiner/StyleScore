@@ -26,20 +26,24 @@ type TranslationKey =
     | 'vipCommentBody'
     | 'newFollowerBody'
     | 'batchFollowers'
-    | 'followerMilestone'
+    | 'batchFollowersSimple'
     | 'newCommentBody'
     | 'batchComments'
-    | 'commentMilestone'
+    | 'batchCommentsSimple'
     | 'voteMilestone'
-    | 'commentLikeMilestone'
     | 'mixedBatchTitle'
     | 'mixedBatchBody'
+    // Evening digest
     | 'eveningDigestTitle'
     | 'eveningDigestBody'
+    // Re-engagement
+    | 'weMissedYouTitle'
+    | 'weMissedYouBody'
     | 'batchToastSummary';
 
 const translations: Record<string, Record<TranslationKey, string>> = {
     en: {
+        // ... (previous keys preserved via context, but safer to just append to specific blocks)
         // Chat
         chatSingle: 'sent you a message',
         chatMultiple: 'sent you {{count}} messages',
@@ -63,14 +67,13 @@ const translations: Record<string, Record<TranslationKey, string>> = {
         vipCommentBody: '{{actor}} commented on your poll',
 
         // Tier 2: Batch
-        newFollowerBody: '{{actor}} started following you',
-        batchFollowers: '{{actor}} and {{count}} others followed you',
-        followerMilestone: '🎯 You reached {{count}} followers!',
-        newCommentBody: '{{actor}} commented on your poll',
-        batchComments: '{{actor}} and {{count}} others commented on your poll',
-        commentMilestone: '💬 Your poll reached {{count}} comments!',
-        voteMilestone: '🗳️ Your poll reached {{count}} votes!',
-        commentLikeMilestone: '❤️ Your comment reached {{count}} likes!',
+        newFollowerBody: '{{actor}} started following you. 👤',
+        batchFollowers: '{{actor}} and {{count}} others followed you. 👥',
+        batchFollowersSimple: '{{count}} new followers 👥',
+        newCommentBody: '{{actor}} commented on your poll. 💬',
+        batchComments: '{{actor}} and {{count}} others commented on your poll. 🗣️',
+        batchCommentsSimple: '{{count}} new comments 💬',
+        voteMilestone: '🚀 You are on fire! Your poll received {{count}} votes!',
 
         // Mixed batch
         mixedBatchTitle: '🔥 Something cool is happening!',
@@ -79,6 +82,10 @@ const translations: Record<string, Record<TranslationKey, string>> = {
         // Evening digest
         eveningDigestTitle: '📬 Daily Summary',
         eveningDigestBody: 'You missed {{count}}+ notifications today. See what happened!',
+
+        // Re-engagement
+        weMissedYouTitle: 'We missed you! 🥹',
+        weMissedYouBody: 'The community needs you to roast everyone! 🔥',
 
         // In-app toast summary
         batchToastSummary: '{{count}} new notifications',
@@ -107,14 +114,13 @@ const translations: Record<string, Record<TranslationKey, string>> = {
         vipCommentBody: '{{actor}} anketine yorum yaptı',
 
         // Tier 2: Batch
-        newFollowerBody: '{{actor}} seni takip etmeye başladı',
-        batchFollowers: '{{actor}} ve {{count}} diğer kişi seni takip etti',
-        followerMilestone: '🎯 {{count}} takipçiye ulaştın!',
-        newCommentBody: '{{actor}} anketine yorum yaptı',
-        batchComments: '{{actor}} ve {{count}} diğer kişi anketine yorum yaptı',
-        commentMilestone: '💬 Anketin {{count}} yoruma ulaştı!',
-        voteMilestone: '🗳️ Anketin {{count}} oya ulaştı!',
-        commentLikeMilestone: '❤️ Yorumun {{count}} beğeniye ulaştı!',
+        newFollowerBody: '{{actor}} seni takip etti. 👤',
+        batchFollowers: '{{actor}} ve {{count}} diğer kişi seni takip etti. 👥',
+        batchFollowersSimple: '{{count}} yeni takipçi 👥',
+        newCommentBody: '{{actor}} sana yorum yaptı. 💬',
+        batchComments: '{{actor}} ve {{count}} diğer kişi sana yorum yaptı. 🗣️',
+        batchCommentsSimple: '{{count}} yeni yorum 💬',
+        voteMilestone: '🚀 Olaysın! Anketin {{count}} oy aldı.',
 
         // Mixed batch
         mixedBatchTitle: '🔥 Havalı bir şeyler oluyor!',
@@ -123,6 +129,10 @@ const translations: Record<string, Record<TranslationKey, string>> = {
         // Evening digest
         eveningDigestTitle: '📬 Günlük Özet',
         eveningDigestBody: 'Bugün {{count}}+ bildirimi kaçırdın. Neler olduğunu gör!',
+
+        // Re-engagement
+        weMissedYouTitle: 'Seni özledik! 🥹',
+        weMissedYouBody: 'Topluluğun yargı dağıtmana ihtiyacı var! 🔥',
 
         // In-app toast summary
         batchToastSummary: '{{count}} yeni bildirim',

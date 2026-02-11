@@ -8,6 +8,7 @@ import { logger } from '../utils/logger.js';
 import { config } from '../config/index.js';
 import { chatHandler } from './chat.handler.js';
 import { notificationHandler } from './notification.handler.js';
+import { flushQueueToDB } from '../services/notification-engine.service.js';
 import Redis from 'ioredis';
 
 export interface AuthenticatedSocket extends Socket {
@@ -57,11 +58,9 @@ export function setupSocketIO(server: HttpServer): Server {
 
         // Store socket ID in Redis for user
         await redis.sadd(RedisKeys.userSockets(userId), socket.id);
-        await redis.set(RedisKeys.userOnline(userId), '1', 'EX', 300); // 5 min expiry
+        await redis.set(RedisKeys.userOnline(userId), '1', 'EX', 3600); // 1 hour
 
-        // Track last active time in Redis for notification seen-filter
-        await redis.set(RedisKeys.userLastActive(userId), Date.now().toString());
-        // Also update DB (fire-and-forget)
+        // Update lastActiveAt in DB (fire-and-forget)
         prisma.user.update({
             where: { id: userId },
             data: { lastActiveAt: new Date() },
@@ -74,38 +73,80 @@ export function setupSocketIO(server: HttpServer): Server {
         chatHandler(io, authSocket);
         notificationHandler(io, authSocket);
 
-        // Handle disconnection
-        socket.on('disconnect', async () => {
-            logger.info({ userId, socketId: socket.id }, 'Socket disconnected');
+        // ─── Scenario 3: Flush offline queue on connect ──────────
+        try {
+            const offlineQueueKey = RedisKeys.offlineBatchQueue(userId);
+            const offlineEvents = await redis.lrange(offlineQueueKey, 0, -1);
 
-            // Remove socket from user's socket set
-            await redis.srem(RedisKeys.userSockets(userId), socket.id);
+            if (offlineEvents.length > 0) {
+                // Aggregate + save to DB (no push — user is now online)
+                await flushQueueToDB(userId, offlineQueueKey, false, false);
 
-            // Check if user has any other active sockets
-            const remainingSockets = await redis.scard(RedisKeys.userSockets(userId));
-            if (remainingSockets === 0) {
-                await redis.del(RedisKeys.userOnline(userId));
-                // Flush last active time to DB on full disconnect
-                const lastActiveStr = await redis.get(RedisKeys.userLastActive(userId));
-                if (lastActiveStr) {
-                    prisma.user.update({
-                        where: { id: userId },
-                        data: { lastActiveAt: new Date(parseInt(lastActiveStr, 10)) },
-                    }).catch(() => { /* ignore */ });
+                // Clear cron timer
+                await redis.del(RedisKeys.cronScheduled(userId));
+
+                // Set badge + emit
+                await redis.set(RedisKeys.hasUnreadBadge(userId), '1');
+                await emitToUser(io, userId, 'notifications:badge', { hasUnread: true });
+
+                logger.debug({ userId, count: offlineEvents.length }, 'Flushed offline queue on connect (Scenario 3)');
+            }
+        } catch (err) {
+            logger.error({ err, userId }, 'Failed to flush offline queue on connect');
+        }
+
+        // Send current badge status on connect
+        const hasBadge = await redis.get(RedisKeys.hasUnreadBadge(userId));
+        if (hasBadge) {
+            await emitToUser(io, userId, 'notifications:badge', { hasUnread: true });
+        }
+
+        // Refresh online status on native ping packets (every 30 min)
+        let lastRefresh = Date.now();
+        socket.conn.on('packet', async (packet: any) => {
+            if (packet.type === 'ping') {
+                const now = Date.now();
+                if (now - lastRefresh >= 1800000) { // 30 min
+                    await redis.expire(RedisKeys.userOnline(userId), 3600);
+                    lastRefresh = now;
                 }
             }
         });
 
-        // Heartbeat to keep online status updated
-        socket.on('heartbeat', async () => {
-            await redis.set(RedisKeys.userOnline(userId), '1', 'EX', 300);
-            // Update last active time in Redis for notification seen-filter
-            await redis.set(RedisKeys.userLastActive(userId), Date.now().toString());
+        // ─── Scenario 2: Flush online queue on disconnect ────────
+        socket.on('disconnect', async () => {
+            logger.info({ userId, socketId: socket.id }, 'Socket disconnected');
+
+            await redis.srem(RedisKeys.userSockets(userId), socket.id);
+
+            const count = await redis.scard(RedisKeys.userSockets(userId));
+            if (count === 0) {
+                // All sockets gone → user is fully offline
+                await redis.del(RedisKeys.userOnline(userId));
+
+                // Save lastActiveAt to DB
+                prisma.user.update({
+                    where: { id: userId },
+                    data: { lastActiveAt: new Date() },
+                }).catch(() => { /* ignore */ });
+
+                // Flush online batch queue to DB (no push — these were online events)
+                try {
+                    const onlineQueueKey = RedisKeys.onlineBatchQueue(userId);
+                    const onlineEvents = await redis.lrange(onlineQueueKey, 0, -1);
+
+                    if (onlineEvents.length > 0) {
+                        await flushQueueToDB(userId, onlineQueueKey, false, false);
+                        logger.debug({ userId, count: onlineEvents.length }, 'Flushed online queue on disconnect (Scenario 2)');
+                    }
+                } catch (err) {
+                    logger.error({ err, userId }, 'Failed to flush online queue on disconnect');
+                }
+            }
         });
     });
 
     logger.info('Socket.io server initialized with Redis adapter');
-
     return io;
 }
 

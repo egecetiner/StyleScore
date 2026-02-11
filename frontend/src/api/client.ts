@@ -1460,6 +1460,7 @@ export interface NotificationItem {
     type: string;
     title: string;
     body: string;
+    content?: any;
     data: Record<string, unknown> | null;
     isRead: boolean;
     createdAt: string;

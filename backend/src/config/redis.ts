@@ -67,12 +67,10 @@ export const RedisKeys = {
     // User language preference
     userLanguage: (userId: string) => `user:${userId}:language`,
 
-    // Notification batch queue (15-min window)
-    notifBatchQueue: (userId: string) => `notif:batch:${userId}`,
-    // Throttled queue (evening digest)
-    notifThrottledQueue: (userId: string) => `notif:throttled:${userId}`,
-    // Daily push counter (TTL resets at midnight)
-    dailyPushCount: (userId: string) => `notif:daily_push:${userId}`,
-    // User last active timestamp for seen-filter
-    userLastActive: (userId: string) => `user:last_active:${userId}`,
+    // Batch notification queues
+    onlineBatchQueue: (userId: string) => `online_batch:${userId}`,
+    offlineBatchQueue: (userId: string) => `offline_batch:${userId}`,
+    cronScheduled: (userId: string) => `cron_scheduled:${userId}`,
+    dailyPush: (userId: string) => `daily_push:${userId}`,
+    hasUnreadBadge: (userId: string) => `has_unread_badge:${userId}`,
 } as const;

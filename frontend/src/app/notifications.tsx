@@ -1,21 +1,17 @@
-import React, { useCallback, useMemo } from "react";
+import React, { useCallback, useMemo, useRef } from "react";
 import {
     View,
     Text,
-    FlatList,
-    TouchableOpacity,
     StyleSheet,
     ActivityIndicator,
-    Platform,
 } from "react-native";
-import { router } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
+import { FlashList } from "@shopify/flash-list";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import {
     useNotifications,
-    useMarkNotificationRead,
     useMarkAllNotificationsRead,
 } from "@/api/queries/useNotificationQueries";
 import { NotificationItem } from "@/api/client";
@@ -25,20 +21,14 @@ const getNotificationIcon = (type: string): keyof typeof Ionicons.glyphMap => {
     switch (type) {
         case "NEW_FOLLOWER":
         case "FIRST_FOLLOWER":
-        case "FOLLOWER_MILESTONE":
-            return "person-add-outline";
         case "NEW_VOTE":
         case "FIRST_VOTE":
         case "VOTE_MILESTONE":
             return "thumbs-up-outline";
         case "NEW_COMMENT":
         case "FIRST_COMMENT":
-        case "COMMENT_MILESTONE":
-            return "chatbubble-outline";
         case "VIP_COMMENT":
             return "star-outline";
-        case "COMMENT_LIKE_MILESTONE":
-            return "heart-outline";
         case "BADGE_EARNED":
             return "trophy-outline";
         case "COMPETITION_READY":
@@ -56,7 +46,6 @@ export default function NotificationsScreen() {
     const background = useThemeColor("background");
     const borderColor = useThemeColor("borderColor");
     const inputBackground = useThemeColor("inputBackground");
-    const insets = useSafeAreaInsets();
 
     const {
         data,
@@ -66,16 +55,24 @@ export default function NotificationsScreen() {
         isLoading,
     } = useNotifications();
 
-    const markReadMutation = useMarkNotificationRead();
     const markAllReadMutation = useMarkAllNotificationsRead();
+    const markAllReadRef = useRef(markAllReadMutation);
+    markAllReadRef.current = markAllReadMutation;
+
+    // Mark all notifications as read when leaving the page
+    useFocusEffect(
+        useCallback(() => {
+            return () => {
+                markAllReadRef.current.mutate();
+            };
+        }, [])
+    );
 
     // Backend does the filtering now, so no need to filter on frontend
     const notifications = useMemo(
         () => data?.pages.flatMap((page) => page.data) ?? [],
         [data]
     );
-
-    const unreadCount = data?.pages[0]?.unreadCount ?? 0;
 
     const getTimeAgo = useCallback(
         (timestamp: string) => {
@@ -95,24 +92,9 @@ export default function NotificationsScreen() {
         [t]
     );
 
-    const handleNotificationPress = useCallback(
-        (item: NotificationItem) => {
-            if (!item.isRead) {
-                markReadMutation.mutate(item.id);
-            }
-        },
-        [markReadMutation]
-    );
-
-    const handleMarkAllRead = useCallback(() => {
-        markAllReadMutation.mutate();
-    }, [markAllReadMutation]);
-
     const renderItem = useCallback(
         ({ item }: { item: NotificationItem }) => (
-            <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={() => handleNotificationPress(item)}
+            <View
                 style={[
                     styles.notificationItem,
                     { borderBottomColor: borderColor },
@@ -152,9 +134,9 @@ export default function NotificationsScreen() {
                 <Text style={[styles.timeText, { color: textColor, opacity: 0.5 }]}>
                     {getTimeAgo(item.createdAt)}
                 </Text>
-            </TouchableOpacity>
+            </View>
         ),
-        [handleNotificationPress, textColor, borderColor, inputBackground, getTimeAgo]
+        [textColor, borderColor, inputBackground, getTimeAgo]
     );
 
     const renderFooter = useCallback(() => {
@@ -182,23 +164,6 @@ export default function NotificationsScreen() {
         <View style={[styles.container, { backgroundColor: background }]}>
             <DetailsHeader
                 title={t("notifications.title")}
-                rightComponent={
-                    unreadCount > 0 ? (
-                        <TouchableOpacity
-                            onPress={handleMarkAllRead}
-                            disabled={markAllReadMutation.isPending}
-                            style={{ padding: 4 }}
-                        >
-                            {markAllReadMutation.isPending ? (
-                                <ActivityIndicator size="small" color={textColor} />
-                            ) : (
-                                <Text style={{ color: textColor, fontFamily: 'ibmplexsans-medium', fontSize: 12 }}>
-                                    {t("notifications.markAllRead")}
-                                </Text>
-                            )}
-                        </TouchableOpacity>
-                    ) : null
-                }
             />
 
             {isLoading ? (
@@ -206,7 +171,7 @@ export default function NotificationsScreen() {
                     <ActivityIndicator size="large" color={textColor} />
                 </View>
             ) : (
-                <FlatList
+                <FlashList
                     data={notifications}
                     keyExtractor={(item) => item.id}
                     renderItem={renderItem}
@@ -218,6 +183,7 @@ export default function NotificationsScreen() {
                         }
                     }}
                     onEndReachedThreshold={0.3}
+                    estimatedItemSize={70}
                     contentContainerStyle={notifications.length === 0 ? styles.emptyListContainer : undefined}
                 />
             )}

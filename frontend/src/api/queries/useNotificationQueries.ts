@@ -3,7 +3,6 @@ import { queryKeys } from './queryKeys';
 import {
     getNotifications,
     getUnreadNotificationCount,
-    markNotificationRead,
     markAllNotificationsRead,
     NotificationItem,
 } from '../client';
@@ -28,22 +27,6 @@ export const useUnreadNotificationCount = () => {
     return useQuery({
         queryKey: queryKeys.notifications.unread(),
         queryFn: getUnreadNotificationCount,
-        queryFn: getUnreadNotificationCount,
-    });
-};
-
-/**
- * Mark a single notification as read
- */
-export const useMarkNotificationRead = () => {
-    const queryClient = useQueryClient();
-
-    return useMutation({
-        mutationFn: (notificationId: string) => markNotificationRead(notificationId),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all });
-            queryClient.invalidateQueries({ queryKey: queryKeys.notifications.unread() });
-        },
     });
 };
 
