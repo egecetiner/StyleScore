@@ -4,8 +4,8 @@ import { CreatePollInput } from '../types/index.js';
 import { NotFoundError } from '../middleware/errorHandler.js';
 import { trackEvent } from '../utils/analytics.js';
 import { getErrorText, getUserLanguage } from '../utils/error-i18n.js';
-import { chunkArray } from '../utils/helpers.js';
 import { calculateVotes, isBlocked } from './feed.service.js';
+import { processNotificationEvent } from './notification-engine.service.js';
 import type { Poll, Media, PollType, PollStatus, Gender, Prisma } from '@prisma/client';
 
 type PollWithMedia = Poll & { media: Media[]; creator: { id: string; username: string; avatarUrl: string | null } };
@@ -317,7 +317,25 @@ async function joinCompetition(
 
         trackEvent(userId, 'competition_activated', { pollId: competitionId });
 
-        // TODO: Notify all participants that competition is ready
+        // ── Notification Engine: COMPETITION_READY (Tier 1) ──
+        const entries = await prisma.competitionEntry.findMany({
+            where: { pollId: competitionId, hasLeft: false },
+            select: { userId: true },
+        });
+
+
+        const now = new Date();
+        for (const entry of entries) {
+            if (entry.userId) {
+                await processNotificationEvent({
+                    type: 'COMPETITION_READY',
+                    actorId: 'system',
+                    targetUserId: entry.userId,
+                    pollId: competitionId,
+                    createdAt: now,
+                });
+            }
+        }
     }
 
     trackEvent(userId, 'competition_joined', { pollId: competitionId });

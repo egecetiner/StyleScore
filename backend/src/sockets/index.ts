@@ -3,6 +3,7 @@ import { Server, Socket } from 'socket.io';
 import { createAdapter } from '@socket.io/redis-adapter';
 import { redis, RedisKeys } from '../config/redis.js';
 import { verifyFirebaseToken } from '../config/firebase.js';
+import { prisma } from '../config/database.js';
 import { logger } from '../utils/logger.js';
 import { config } from '../config/index.js';
 import { chatHandler } from './chat.handler.js';
@@ -58,6 +59,14 @@ export function setupSocketIO(server: HttpServer): Server {
         await redis.sadd(RedisKeys.userSockets(userId), socket.id);
         await redis.set(RedisKeys.userOnline(userId), '1', 'EX', 300); // 5 min expiry
 
+        // Track last active time in Redis for notification seen-filter
+        await redis.set(RedisKeys.userLastActive(userId), Date.now().toString());
+        // Also update DB (fire-and-forget)
+        prisma.user.update({
+            where: { id: userId },
+            data: { lastActiveAt: new Date() },
+        }).catch(() => { /* ignore */ });
+
         // Join user's personal room
         socket.join(`user:${userId}`);
 
@@ -76,12 +85,22 @@ export function setupSocketIO(server: HttpServer): Server {
             const remainingSockets = await redis.scard(RedisKeys.userSockets(userId));
             if (remainingSockets === 0) {
                 await redis.del(RedisKeys.userOnline(userId));
+                // Flush last active time to DB on full disconnect
+                const lastActiveStr = await redis.get(RedisKeys.userLastActive(userId));
+                if (lastActiveStr) {
+                    prisma.user.update({
+                        where: { id: userId },
+                        data: { lastActiveAt: new Date(parseInt(lastActiveStr, 10)) },
+                    }).catch(() => { /* ignore */ });
+                }
             }
         });
 
         // Heartbeat to keep online status updated
         socket.on('heartbeat', async () => {
             await redis.set(RedisKeys.userOnline(userId), '1', 'EX', 300);
+            // Update last active time in Redis for notification seen-filter
+            await redis.set(RedisKeys.userLastActive(userId), Date.now().toString());
         });
     });
 

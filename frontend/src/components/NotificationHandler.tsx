@@ -10,10 +10,12 @@ import { getChatScreenState } from '@/utils/chatScreenState';
  *
  * Rules:
  * - Always suppress the OS push banner when app is in foreground
- * - On chats list screen → no toast
- * - On messages screen with sender X → no toast from X, but toast from others
- * - On any other screen → show toast
- * - Tapping toast → navigate to that chat
+ * - Chat notifications:
+ *   - On chats list screen → no toast
+ *   - On messages screen with sender X → no toast from X, but toast from others
+ *   - On any other screen → show toast
+ * - Non-chat notifications (follow, comment, vote, competition, badge):
+ *   - Always show toast → tap navigates to notifications screen
  */
 export default function NotificationHandler() {
     const { showToast } = useToast();
@@ -36,23 +38,59 @@ export default function NotificationHandler() {
                 senderUsername?: string;
                 senderAvatarUrl?: string;
                 conversationId?: string;
+                // Non-chat notification fields
+                actorId?: string;
+                actorUsername?: string;
+                actorAvatarUrl?: string;
+                notificationId?: string;
+                pollId?: string;
+                commentId?: string;
             } | undefined;
 
-            const chatState = getChatScreenState();
+            const notificationType = data?.type || '';
 
-            // On chats list → suppress completely
-            if (chatState?.screen === 'chats') return;
+            // ─── Chat Notifications ───
+            if (notificationType === 'single_chat' || notificationType === 'multi_chat' || notificationType === 'NEW_MESSAGE') {
+                const chatState = getChatScreenState();
 
-            // On messages screen:
-            // Suppress ONLY if the notification comes from the person we are currently chatting with.
-            // Let notifications from OTHER users show as toasts.
-            if (chatState?.screen === 'messages') {
-                if (data?.senderId && chatState.userId === data?.senderId) {
-                    return;
+                // On chats list → suppress completely
+                if (chatState?.screen === 'chats') return;
+
+                // On messages screen: suppress only if from same sender
+                if (chatState?.screen === 'messages') {
+                    if (data?.senderId && chatState.userId === data?.senderId) {
+                        return;
+                    }
                 }
+
+                const title = event.notification.title || '';
+                const body = event.notification.body || '';
+
+                showToast(body, {
+                    title,
+                    variant: 'info',
+                    duration: 4000,
+                    category: 'chat_message',
+                    image: data?.senderAvatarUrl,
+                    onPress: () => {
+                        if (data?.type === 'single_chat' && data?.senderId) {
+                            router.navigate({
+                                pathname: '/(chats)/messages',
+                                params: {
+                                    conversationId: data.conversationId || '',
+                                    username: data.senderUsername || '',
+                                    userId: data.senderId,
+                                },
+                            });
+                        } else if (data?.type === 'multi_chat') {
+                            router.navigate('/(chats)/chat');
+                        }
+                    },
+                });
+                return;
             }
 
-            // Show in-app toast with tap-to-navigate
+            // ─── Non-Chat Notifications (follow, comment, vote, competition, badge) ───
             const title = event.notification.title || '';
             const body = event.notification.body || '';
 
@@ -60,21 +98,10 @@ export default function NotificationHandler() {
                 title,
                 variant: 'info',
                 duration: 4000,
-                category: 'chat_message', // Prevent stacking: replace existing chat toast
-                image: data?.senderAvatarUrl,
+                category: 'notification',
+                image: data?.actorAvatarUrl,
                 onPress: () => {
-                    if (data?.type === 'single_chat' && data?.senderId) {
-                        router.navigate({
-                            pathname: '/(chats)/messages',
-                            params: {
-                                conversationId: data.conversationId || '',
-                                username: data.senderUsername || '',
-                                userId: data.senderId,
-                            },
-                        });
-                    } else if (data?.type === 'multi_chat') {
-                        router.navigate('/(chats)/chat');
-                    }
+                    router.navigate('/notifications');
                 },
             });
         };

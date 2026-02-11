@@ -5,6 +5,7 @@ import { BadRequestError, ConflictError, NotFoundError, ForbiddenError } from '.
 import { trackEvent } from '../utils/analytics.js';
 import { getErrorText, getUserLanguage } from '../utils/error-i18n.js';
 import { calculateVotes as calculateVotesForPoll } from './feed.service.js';
+import { processNotificationEvent, VOTE_MILESTONES } from './notification-engine.service.js';
 import type { Vote, Gender, PollType } from '@prisma/client';
 
 /**
@@ -159,31 +160,40 @@ export async function castVote(
         // Update results by gender
         await updateResultsByGender(pollId, poll.type, choice, voterGender, tx, voteWeight);
 
-        // Create notification for poll creator (if not self-vote)
-        // Check for notification milestones
-        const previousVoteCount = poll.voteCount;
+        return newVote;
+    });
+
+    // ── Notification Engine Integration (outside transaction) ──
+    if (poll.creatorId !== voterId) {
+        const now = new Date();
         const newVoteCount = poll.voteCount + voteWeight;
-        const milestones = [10, 50, 200, 500, 1000, 2000, 5000];
 
-        const shouldNotify = milestones.some(milestone =>
-            previousVoteCount < milestone && newVoteCount >= milestone
-        );
-
-        // Create notification for poll creator (if not self-vote and milestone reached)
-        if (poll.creatorId !== voterId && shouldNotify) {
-            await tx.notification.create({
-                data: {
-                    userId: poll.creatorId,
-                    type: 'NEW_VOTE',
-                    title: 'Vote Milestone Reached!',
-                    body: `Your poll has reached ${newVoteCount} votes!`,
-                    data: { pollId, voterId },
-                },
+        if (newVoteCount === 1) {
+            // First vote → Tier 1 (instant)
+            await processNotificationEvent({
+                type: 'FIRST_VOTE',
+                actorId: voterId,
+                targetUserId: poll.creatorId,
+                pollId,
+                createdAt: now,
             });
         }
 
-        return newVote;
-    });
+        // Vote milestone check → Tier 2 (batch)
+        for (const milestone of VOTE_MILESTONES) {
+            if (poll.voteCount < milestone && newVoteCount >= milestone) {
+                await processNotificationEvent({
+                    type: 'VOTE_MILESTONE',
+                    actorId: voterId,
+                    targetUserId: poll.creatorId,
+                    pollId,
+                    data: { milestoneCount: milestone },
+                    createdAt: now,
+                });
+                break; // Only one milestone per vote
+            }
+        }
+    }
 
     // Update real-time vote cache
     await updateVoteCache(pollId, poll.type, choice, voterGender, voteWeight);

@@ -3,6 +3,7 @@ import { redis } from '../config/redis.js';
 import type { Gender } from '@prisma/client';
 import { BadRequestError } from '../middleware/errorHandler.js';
 import { trackEvent } from '../utils/analytics.js';
+import { processNotificationEvent } from './notification-engine.service.js';
 
 // Redis keys for matchmaking queues
 const QUEUE_MEN = 'competition:queue:men';
@@ -80,6 +81,7 @@ export async function joinCompetition(
             if (poll.competitionEntries.length < 4) {
                 // Add user to this poll
                 await addUserToPoll(userId, pollId, mediaUrl, thumbnailUrl);
+
 
                 // Check if poll is now full
                 if (poll.competitionEntries.length + 1 === 4) {
@@ -257,26 +259,27 @@ async function activatePoll(pollId: string): Promise<void> {
             });
         }
 
-        // Create notifications for all participants
-        const entries = await tx.competitionEntry.findMany({
-            where: { pollId },
-            select: { userId: true },
-        });
-
-        const notifications = entries
-            .filter((entry): entry is { userId: string } => entry.userId !== null)
-            .map(entry => ({
-                userId: entry.userId,
-                type: 'COMPETITION_READY' as const,
-                title: 'Competition Ready!',
-                body: 'Your competition poll is now live with 4 participants!',
-                data: { pollId },
-            }));
-
-        await tx.notification.createMany({
-            data: notifications,
-        });
     });
+
+    // ── Notification Engine: COMPETITION_READY (Tier 1) ──
+    const entries = await prisma.competitionEntry.findMany({
+        where: { pollId },
+        select: { userId: true },
+    });
+
+
+    const now = new Date();
+    for (const entry of entries) {
+        if (entry.userId) {
+            await processNotificationEvent({
+                type: 'COMPETITION_READY',
+                actorId: 'system',
+                targetUserId: entry.userId,
+                pollId,
+                createdAt: now,
+            });
+        }
+    }
 
     // Remove from all queues
     await redis.lrem(QUEUE_MEN, 0, pollId);

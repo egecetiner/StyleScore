@@ -265,6 +265,8 @@ model Notification {
   body      String
   data      Json?
   isRead    Boolean          @default(false)
+  isPushed  Boolean          @default(false)
+  batchId   String?
   createdAt DateTime         @default(now())
   user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -346,6 +348,15 @@ enum NotificationType {
   BADGE_EARNED
   COMPETITION_READY
   NEW_MESSAGE
+
+  FIRST_FOLLOWER
+  FIRST_COMMENT
+  FIRST_VOTE
+  VIP_COMMENT
+  FOLLOWER_MILESTONE
+  COMMENT_MILESTONE
+  VOTE_MILESTONE
+  COMMENT_LIKE_MILESTONE
 }
 
 enum ReportTargetType {

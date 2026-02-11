@@ -24,11 +24,21 @@ import DetailsHeader from "@/components/Headers/DetailsHeader";
 const getNotificationIcon = (type: string): keyof typeof Ionicons.glyphMap => {
     switch (type) {
         case "NEW_FOLLOWER":
+        case "FIRST_FOLLOWER":
+        case "FOLLOWER_MILESTONE":
             return "person-add-outline";
         case "NEW_VOTE":
+        case "FIRST_VOTE":
+        case "VOTE_MILESTONE":
             return "thumbs-up-outline";
         case "NEW_COMMENT":
+        case "FIRST_COMMENT":
+        case "COMMENT_MILESTONE":
             return "chatbubble-outline";
+        case "VIP_COMMENT":
+            return "star-outline";
+        case "COMMENT_LIKE_MILESTONE":
+            return "heart-outline";
         case "BADGE_EARNED":
             return "trophy-outline";
         case "COMPETITION_READY":

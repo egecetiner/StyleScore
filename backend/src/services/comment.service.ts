@@ -3,6 +3,7 @@ import { NotFoundError } from '../middleware/errorHandler.js';
 import { trackEvent } from '../utils/analytics.js';
 import { getErrorText, getUserLanguage } from '../utils/error-i18n.js';
 import { decodeCursor, encodeCursor } from '../utils/helpers.js';
+import { processNotificationEvent, COMMENT_MILESTONES, COMMENT_LIKE_MILESTONES } from './notification-engine.service.js';
 
 interface CreateCommentInput {
     pollId: string;
@@ -60,7 +61,7 @@ export async function createComment(
         throw NotFoundError('Poll');
     }
 
-    const comment = await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
         const newComment = await tx.comment.create({
             data: {
                 pollId: input.pollId,
@@ -80,34 +81,74 @@ export async function createComment(
             data: { commentCount: { increment: 1 } }
         });
 
-        // Create notification for poll creator if it's not their own comment
-        if (poll.creatorId !== userId) {
-            const commentCount = updatedPoll.commentCount;
-            const milestones = [20, 50, 200, 500, 1000, 2000, 5000, 10000];
+        return { comment: newComment, commentCount: updatedPoll.commentCount };
+    });
 
-            // Notify for first 5 comments, or at specific milestones
-            const shouldNotify = commentCount <= 5 || milestones.includes(commentCount);
+    // ── Notification Engine Integration (outside transaction) ──
+    if (poll.creatorId !== userId) {
+        const now = new Date();
+        const commentCount = result.commentCount;
 
-            if (shouldNotify) {
-                await tx.notification.create({
-                    data: {
-                        userId: poll.creatorId,
-                        type: 'NEW_COMMENT',
-                        title: 'New Comment',
-                        body: `${newComment.commentor.username} commented on your poll`,
-                        data: { pollId: input.pollId, commentId: newComment.id }
-                    }
+        if (commentCount === 1) {
+            // First comment → Tier 1 (instant)
+            await processNotificationEvent({
+                type: 'FIRST_COMMENT',
+                actorId: userId,
+                targetUserId: poll.creatorId,
+                pollId: input.pollId,
+                commentId: result.comment.id,
+                createdAt: now,
+            });
+        } else {
+            // Check if commentor is followed by poll creator → VIP comment (Tier 1)
+            const isFollowed = await prisma.follow.findUnique({
+                where: {
+                    followerId_followingId: {
+                        followerId: poll.creatorId,
+                        followingId: userId,
+                    },
+                },
+            });
+
+            if (isFollowed) {
+                await processNotificationEvent({
+                    type: 'VIP_COMMENT',
+                    actorId: userId,
+                    targetUserId: poll.creatorId,
+                    pollId: input.pollId,
+                    commentId: result.comment.id,
+                    createdAt: now,
+                });
+            } else {
+                // Normal comment → Tier 2 (batch)
+                await processNotificationEvent({
+                    type: 'NEW_COMMENT',
+                    actorId: userId,
+                    targetUserId: poll.creatorId,
+                    pollId: input.pollId,
+                    commentId: result.comment.id,
+                    createdAt: now,
                 });
             }
         }
 
-        return newComment;
-    });
+        // Comment milestone check → Tier 2 (batch)
+        if (COMMENT_MILESTONES.includes(commentCount)) {
+            await processNotificationEvent({
+                type: 'COMMENT_MILESTONE',
+                actorId: userId,
+                targetUserId: poll.creatorId,
+                pollId: input.pollId,
+                data: { milestoneCount: commentCount },
+                createdAt: now,
+            });
+        }
+    }
 
     trackEvent(userId, 'comment_added', { pollId: input.pollId });
 
     return {
-        ...comment,
+        ...result.comment,
         isLiked: false
     };
 }
@@ -253,6 +294,25 @@ export async function likeComment(
             data: { likeCount: { increment: 1 } }
         });
     });
+
+    // Check comment like milestone → Tier 2 (batch)
+    const updatedComment = await prisma.comment.findUnique({
+        where: { id: commentId },
+        select: { likeCount: true, commentorId: true },
+    });
+
+    if (updatedComment && updatedComment.commentorId !== userId) {
+        if (COMMENT_LIKE_MILESTONES.includes(updatedComment.likeCount)) {
+            await processNotificationEvent({
+                type: 'COMMENT_LIKE_MILESTONE',
+                actorId: userId,
+                targetUserId: updatedComment.commentorId,
+                commentId,
+                data: { milestoneCount: updatedComment.likeCount },
+                createdAt: new Date(),
+            });
+        }
+    }
 }
 
 /**

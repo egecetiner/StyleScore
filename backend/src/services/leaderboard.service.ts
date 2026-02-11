@@ -2,6 +2,7 @@ import { prisma } from '../config/database.js';
 import { redis } from '../config/redis.js';
 import type { BadgePeriod } from '@prisma/client';
 import { logger } from '../utils/logger.js';
+import { processNotificationEvent } from './notification-engine.service.js';
 
 const RESET_HOUR = 17; // 17:00 UTC = 20:00 Turkey time (UTC+3) - daily reset at this hour
 
@@ -518,19 +519,18 @@ async function awardBadge(params: {
         },
     });
 
-    // Create notification
-    await prisma.notification.create({
+    // ── Notification Engine: BADGE_EARNED (Tier 1) ──
+    await processNotificationEvent({
+        type: 'BADGE_EARNED',
+        actorId: 'system',
+        targetUserId: params.userId,
         data: {
-            userId: params.userId,
-            type: 'BADGE_EARNED',
-            title: 'New Badge Earned! 🏆',
-            body: `You earned ${badgeType.replace('_', ' ')} in ${params.category}!`,
-            data: {
-                category: params.category,
-                period: params.period,
-                placement: params.placement,
-            },
+            category: params.category,
+            period: params.period,
+            placement: params.placement,
+            badgeType,
         },
+        createdAt: new Date(),
     });
 
     logger.info(`Badge awarded to ${params.userId}: ${params.category} ${badgeType}`);

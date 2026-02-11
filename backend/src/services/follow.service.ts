@@ -4,6 +4,7 @@ import { NotFoundError } from '../middleware/errorHandler.js';
 import { trackEvent } from '../utils/analytics.js';
 import { getErrorText, getUserLanguage } from '../utils/error-i18n.js';
 import { chunkArray } from '../utils/helpers.js';
+import { processNotificationEvent, FOLLOWER_MILESTONES } from './notification-engine.service.js';
 
 /**
  * Follow a user
@@ -56,7 +57,7 @@ export async function followUser(
     }
 
     // Use transaction to ensure consistency
-    await prisma.$transaction(async (tx) => {
+    const newFollowerCount = await prisma.$transaction(async (tx) => {
         // Create follow relationship
         await tx.follow.create({
             data: {
@@ -77,25 +78,40 @@ export async function followUser(
             data: { followersCount: { increment: 1 } },
         });
 
-        // Check notification logic
-        const followerCount = updatedFollowingUser.followersCount;
-        const milestones = [100, 500, 1000, 2000, 5000, 10000];
-
-        const shouldNotify = followerCount <= 20 || milestones.includes(followerCount);
-
-        // Create notification
-        if (shouldNotify) {
-            await tx.notification.create({
-                data: {
-                    userId: followingId,
-                    type: 'NEW_FOLLOWER',
-                    title: 'New Follower',
-                    body: 'You have a new follower!',
-                    data: { userId: followerId },
-                },
-            });
-        }
+        return updatedFollowingUser.followersCount;
     });
+
+    // ── Notification Engine Integration ──
+    const now = new Date();
+
+    if (newFollowerCount === 1) {
+        // First follower → Tier 1 (instant)
+        await processNotificationEvent({
+            type: 'FIRST_FOLLOWER',
+            actorId: followerId,
+            targetUserId: followingId,
+            createdAt: now,
+        });
+    } else {
+        // Normal follow → Tier 2 (batch)
+        await processNotificationEvent({
+            type: 'NEW_FOLLOWER',
+            actorId: followerId,
+            targetUserId: followingId,
+            createdAt: now,
+        });
+    }
+
+    // Follower milestone check → Tier 2 (batch)
+    if (FOLLOWER_MILESTONES.includes(newFollowerCount)) {
+        await processNotificationEvent({
+            type: 'FOLLOWER_MILESTONE',
+            actorId: followerId,
+            targetUserId: followingId,
+            data: { milestoneCount: newFollowerCount },
+            createdAt: now,
+        });
+    }
 
     // Add recent polls from following to follower's feed
     await addFollowingPollsToFeed(followerId, followingId);

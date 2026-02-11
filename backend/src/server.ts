@@ -14,7 +14,9 @@ import { setupSocketIO } from './sockets/index.js';
 
 import { scheduleLeaderboardJobs, cleanupLeaderboardWorker } from './jobs/leaderboard.job.js';
 import { startChatCleanupJob } from './jobs/chatCleanup.js';
-import { initializeWorkers, scheduleRecurringJobs } from './jobs/queue.js';
+import { initializeWorkers, scheduleRecurringJobs, scheduleNotificationJobs } from './jobs/queue.js';
+import { setIOInstance } from './services/notification-engine.service.js';
+import { setBatchJobIOInstance } from './jobs/notification-batch.job.js';
 
 // Initialize Sentry first
 initSentry();
@@ -97,6 +99,7 @@ async function start() {
         // Initialize BullMQ workers and schedule recurring jobs
         initializeWorkers();
         await scheduleRecurringJobs();
+        await scheduleNotificationJobs();
 
         // Build and start server
         const app = await buildServer();
@@ -104,6 +107,10 @@ async function start() {
         // Setup Socket.io and attach to fastify
         const io = setupSocketIO(app.server);
         app.io = io;
+
+        // Set IO instance for notification engine and batch job
+        setIOInstance(io);
+        setBatchJobIOInstance(io);
 
         // Graceful shutdown handler
         const shutdown = async (signal: string) => {
