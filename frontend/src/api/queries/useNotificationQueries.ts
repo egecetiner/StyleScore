@@ -27,6 +27,7 @@ export const useUnreadNotificationCount = () => {
     return useQuery({
         queryKey: queryKeys.notifications.unread(),
         queryFn: getUnreadNotificationCount,
+        refetchOnWindowFocus: true,
     });
 };
 

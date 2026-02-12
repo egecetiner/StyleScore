@@ -15,9 +15,7 @@ import { setupSocketIO } from './sockets/index.js';
 import { scheduleLeaderboardJobs, cleanupLeaderboardWorker } from './jobs/leaderboard.job.js';
 import { startChatCleanupJob } from './jobs/chatCleanup.js';
 import { initializeWorkers, scheduleRecurringJobs, scheduleNotificationJobs } from './jobs/queue.js';
-import { setIOInstance } from './services/notification-engine.service.js';
-import { setBatchJobIOInstance } from './jobs/notification-batch.job.js';
-import { setNotificationServiceIO } from './services/notification.service.js';
+
 
 // Initialize Sentry first
 initSentry();
@@ -109,10 +107,7 @@ async function start() {
         const io = setupSocketIO(app.server);
         app.io = io;
 
-        // Set IO instance for notification engine, batch job, and notification service
-        setIOInstance(io);
-        setBatchJobIOInstance(io);
-        setNotificationServiceIO(io);
+
 
         // Graceful shutdown handler
         const shutdown = async (signal: string) => {

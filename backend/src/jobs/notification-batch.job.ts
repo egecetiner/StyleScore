@@ -1,19 +1,11 @@
 import { redis, RedisKeys } from '../config/redis.js';
 import { prisma } from '../config/database.js';
 import { sendPushNotification } from '../services/push.service.js';
-import { emitToUser } from '../sockets/index.js';
 import { flushQueueToDB } from '../services/notification-engine.service.js';
 import { getNotificationText } from '../utils/notification-i18n.js';
 import { logger } from '../utils/logger.js';
-import type { Server } from 'socket.io';
 
 const MAX_DAILY_PUSHES = 6;
-
-let ioRef: Server | null = null;
-
-export function setBatchJobIOInstance(io: Server): void {
-    ioRef = io;
-}
 
 // ─── Scenario 4: Cron Job (15 min timer expired) ─────────────────────
 
@@ -74,12 +66,6 @@ export async function processUserBatchQueue(userId: string): Promise<void> {
 
         // Clean up cron flag
         await redis.del(RedisKeys.cronScheduled(userId));
-
-        // Set badge
-        await redis.set(RedisKeys.hasUnreadBadge(userId), '1');
-        if (ioRef) {
-            await emitToUser(ioRef, userId, 'notifications:badge', { hasUnread: true });
-        }
     } catch (error) {
         logger.error({ err: error, userId }, 'Failed to process user batch queue');
         await redis.del(RedisKeys.cronScheduled(userId)).catch(() => { });

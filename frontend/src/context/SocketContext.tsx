@@ -151,6 +151,11 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                 queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
             });
 
+            // Handle notification unread count updates (real-time badge)
+            newSocket.on('notification:count', (data: { count: number }) => {
+                queryClient.setQueryData(queryKeys.notifications.unread(), data.count);
+            });
+
         } catch (error) {
             console.error('Failed to initialize socket:', error);
             isConnectingRef.current = false;
@@ -174,7 +179,10 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         const auth = getAuth();
 
         const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
-            if (!user) {
+            if (user) {
+                // User logged in - auto-init socket for notification badges
+                initSocket(user);
+            } else {
                 // User logged out - cleanup socket
                 cleanupSocket();
                 isInitializedRef.current = false;
@@ -185,7 +193,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
             unsubscribeAuth();
             cleanupSocket();
         };
-    }, [cleanupSocket]); // Minimal effect - no socket init on mount
+    }, [initSocket, cleanupSocket]);
 
     // Send message via socket
     const sendMessage = useCallback((receiverId: string, content: string, tempId?: string) => {

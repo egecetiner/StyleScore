@@ -72,5 +72,4 @@ export const RedisKeys = {
     offlineBatchQueue: (userId: string) => `offline_batch:${userId}`,
     cronScheduled: (userId: string) => `cron_scheduled:${userId}`,
     dailyPush: (userId: string) => `daily_push:${userId}`,
-    hasUnreadBadge: (userId: string) => `has_unread_badge:${userId}`,
 } as const;

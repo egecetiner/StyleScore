@@ -7,9 +7,15 @@ import { prisma } from '../config/database.js';
 import { logger } from '../utils/logger.js';
 import { config } from '../config/index.js';
 import { chatHandler } from './chat.handler.js';
-import { notificationHandler } from './notification.handler.js';
 import { flushQueueToDB } from '../services/notification-engine.service.js';
+import { getUnreadCount } from '../services/notification.service.js';
 import Redis from 'ioredis';
+
+let ioInstance: Server | null = null;
+
+export function getIoInstance(): Server | null {
+    return ioInstance;
+}
 
 export interface AuthenticatedSocket extends Socket {
     userId: string;
@@ -17,6 +23,7 @@ export interface AuthenticatedSocket extends Socket {
 
 export function setupSocketIO(server: HttpServer): Server {
     const io = new Server(server, {
+
         cors: {
             origin: config.SOCKET_CORS_ORIGINS.split(','),
             credentials: true,
@@ -30,6 +37,9 @@ export function setupSocketIO(server: HttpServer): Server {
     const subClient = pubClient.duplicate();
 
     io.adapter(createAdapter(pubClient, subClient));
+
+    // Store singleton reference
+    ioInstance = io;
 
     // Authentication middleware
     io.use(async (socket, next) => {
@@ -71,7 +81,6 @@ export function setupSocketIO(server: HttpServer): Server {
 
         // Register event handlers
         chatHandler(io, authSocket);
-        notificationHandler(io, authSocket);
 
         // ─── Scenario 3: Flush offline queue on connect ──────────
         try {
@@ -85,20 +94,18 @@ export function setupSocketIO(server: HttpServer): Server {
                 // Clear cron timer
                 await redis.del(RedisKeys.cronScheduled(userId));
 
-                // Set badge + emit
-                await redis.set(RedisKeys.hasUnreadBadge(userId), '1');
-                await emitToUser(io, userId, 'notifications:badge', { hasUnread: true });
-
                 logger.debug({ userId, count: offlineEvents.length }, 'Flushed offline queue on connect (Scenario 3)');
             }
         } catch (err) {
             logger.error({ err, userId }, 'Failed to flush offline queue on connect');
         }
 
-        // Send current badge status on connect
-        const hasBadge = await redis.get(RedisKeys.hasUnreadBadge(userId));
-        if (hasBadge) {
-            await emitToUser(io, userId, 'notifications:badge', { hasUnread: true });
+        // Emit initial notification unread count on connect
+        try {
+            const unreadCount = await getUnreadCount(userId);
+            io.to(`user:${userId}`).emit('notification:count', { count: unreadCount });
+        } catch (err) {
+            logger.error({ err, userId }, 'Failed to emit initial notification count');
         }
 
         // Refresh online status on native ping packets (every 30 min)

@@ -4,6 +4,8 @@ import { router } from 'expo-router';
 import { useToast } from '@/context/ToastContext';
 import { getChatScreenState } from '@/utils/chatScreenState';
 import { DeviceEventEmitter } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
+import { queryKeys } from '@/api/queries/queryKeys';
 
 /**
  * Handles OneSignal foreground notifications as in-app toasts.
@@ -20,6 +22,7 @@ import { DeviceEventEmitter } from 'react-native';
  */
 export default function NotificationHandler() {
     const { showToast } = useToast();
+    const queryClient = useQueryClient();
 
     useEffect(() => {
         const handleForegroundNotification = (event: {
@@ -105,6 +108,8 @@ export default function NotificationHandler() {
                     placement: data?.placement ? Number(data.placement) : undefined,
                     badgeType: data?.badgeType,
                 });
+                // Refresh notification badge count
+                queryClient.invalidateQueries({ queryKey: queryKeys.notifications.unread() });
                 return; // Don't show toast if we show the modal
             }
 
@@ -133,6 +138,9 @@ export default function NotificationHandler() {
                     }
                 },
             });
+
+            // Refresh notification badge count for all non-chat notifications
+            queryClient.invalidateQueries({ queryKey: queryKeys.notifications.unread() });
         };
 
         OneSignal.Notifications.addEventListener('foregroundWillDisplay', handleForegroundNotification);
@@ -140,7 +148,7 @@ export default function NotificationHandler() {
         return () => {
             OneSignal.Notifications.removeEventListener('foregroundWillDisplay', handleForegroundNotification);
         };
-    }, [showToast]);
+    }, [showToast, queryClient]);
 
     return null;
 }

@@ -52,7 +52,7 @@ export default function ProfileComponent() {
   const { user, userData } = useAuthContext();
   const { profileViewMode, setProfileViewMode } = useProfileContext();
   const posthog = usePostHog();
-  const { data: unreadCount = 0, refetch: refetchUnreadCount } = useUnreadNotificationCount();
+  const { data: unreadCount = 0 } = useUnreadNotificationCount();
 
   // Use context viewMode
   const viewMode = profileViewMode;
@@ -75,16 +75,12 @@ export default function ProfileComponent() {
     isLoading: false
   });
 
-  // Reset tab to outfits (index 0) and grid view when entering profile screen
   useFocusEffect(
     useCallback(() => {
       // On focus (entering profile): reset to outfits tab and grid view
       setIndex(0);
       setViewMode("grid");
-
-      // Refetch unread notification count
-      refetchUnreadCount();
-    }, [refetchUnreadCount])
+    }, [])
   );
 
   // Callback when GridPoll loads/updates polls

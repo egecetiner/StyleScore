@@ -1,10 +1,10 @@
 import { prisma } from '../config/database.js';
 import { redis, RedisKeys } from '../config/redis.js';
 import { sendPushNotification } from './push.service.js';
-import { emitToUser } from '../sockets/index.js';
 import { getNotificationText } from '../utils/notification-i18n.js';
 import { logger } from '../utils/logger.js';
-import type { Server } from 'socket.io';
+import { getIoInstance } from '../sockets/index.js';
+import { getUnreadCount } from './notification.service.js';
 import type { NotificationType } from '@prisma/client';
 
 // ─── Types ───────────────────────────────────────────────────────────
@@ -43,17 +43,23 @@ const INSTANT_TYPES: Set<NotificationType> = new Set([
 // Milestone thresholds
 export const VOTE_MILESTONES = [25, 50, 100, 250, 500];
 
-// Store io reference (set during server startup)
-let ioInstance: Server | null = null;
-
-export function setIOInstance(io: Server): void {
-    ioInstance = io;
-}
-
 // ─── Event Classification ────────────────────────────────────────────
 
 export function classifyEvent(type: NotificationType): 'instant' | 'batch' {
     return INSTANT_TYPES.has(type) ? 'instant' : 'batch';
+}
+
+// ─── Socket Emission Helper ─────────────────────────────────────────
+
+async function emitUnreadCount(userId: string): Promise<void> {
+    try {
+        const io = getIoInstance();
+        if (!io) return;
+        const count = await getUnreadCount(userId);
+        io.to(`user:${userId}`).emit('notification:count', { count });
+    } catch (err) {
+        logger.error({ err, userId }, 'Failed to emit notification:count');
+    }
 }
 
 // ─── Main Entry Point ────────────────────────────────────────────────
@@ -139,11 +145,8 @@ async function processInstantNotification(event: NotificationEvent): Promise<voi
 
     logger.debug({ userId: event.targetUserId, type: event.type }, 'Instant notification: push sent');
 
-    // Set badge + emit via socket
-    await redis.set(RedisKeys.hasUnreadBadge(event.targetUserId), '1');
-    if (ioInstance) {
-        await emitToUser(ioInstance, event.targetUserId, 'notifications:badge', { hasUnread: true });
-    }
+    // Emit updated unread count via socket
+    await emitUnreadCount(event.targetUserId);
 }
 
 // ─── Tier 2: Batch Processing (Online/Offline Split) ─────────────────
@@ -176,13 +179,12 @@ async function addToBatch(event: NotificationEvent): Promise<void> {
         await redis.rpush(RedisKeys.onlineBatchQueue(userId), payload);
         await redis.expire(RedisKeys.onlineBatchQueue(userId), 86400); // 24h TTL
 
-        // Set badge flag + emit via socket
-        await redis.set(RedisKeys.hasUnreadBadge(userId), '1');
-        if (ioInstance) {
-            await emitToUser(ioInstance, userId, 'notifications:badge', { hasUnread: true });
-        }
+
 
         logger.debug({ userId, type: event.type }, 'Batch event: user online → Redis only');
+
+        // Emit updated unread count via socket
+        await emitUnreadCount(userId);
     } else {
         // ── OFFLINE PATH ──
         // Add to offline batch queue
