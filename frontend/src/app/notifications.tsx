@@ -66,7 +66,7 @@ export default function NotificationsScreen() {
         useCallback(() => {
             setTimeout(() => {
                 flashListRef.current?.scrollToOffset({ offset: 0, animated: true });
-            }, 100);
+            }, 300);
             return () => {
                 markAllReadRef.current.mutate();
             };
