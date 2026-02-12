@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Image,
   Keyboard,
+  ImageSourcePropType,
 } from "react-native";
 import { BottomSheetSettingsType, CommentItem, Poll } from "@/utils/types";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -25,12 +26,57 @@ import { formatRank } from "@/utils/scripts/basicScripts";
 import { router } from "expo-router";
 import { routerPathnames } from "@/utils/constants/routes";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import React from "react";
 
 import { usePollComments, useCreateComment, transformCommentResponse, useDeleteComment, useToggleCommentLike, queryKeys } from "@/api/queries";
 import { ActivityIndicator, FlatList } from "react-native";
 import { useAuthContext } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { useQueryClient } from "@tanstack/react-query";
+
+// Deterministic color from string
+const AVATAR_COLORS = [
+  "#4A90E2", "#7B68EE", "#E57373", "#4DB6AC",
+  "#FFB74D", "#9575CD", "#4DD0E1", "#AED581",
+  "#F06292", "#FF8A65", "#A1887F", "#90A4AE",
+];
+
+const getColorForName = (name: string) => {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+};
+
+/** Flicker-free avatar: shows initials immediately, image overlays once loaded */
+const Avatar = React.memo(({ uri, name, size = 32 }: { uri?: string | null; name: string; size?: number }) => {
+  const [loaded, setLoaded] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
+  const borderRadius = size / 2;
+  const initial = name ? name.charAt(0).toUpperCase() : "?";
+  const bgColor = getColorForName(name || "?");
+
+  const showImage = !!uri && !failed;
+
+  return (
+    <View style={{ width: size, height: size, borderRadius, backgroundColor: bgColor, justifyContent: "center", alignItems: "center", overflow: "hidden" }}>
+      {/* Initials always rendered underneath */}
+      <Text style={{ fontFamily: "sen-bold", fontSize: size * 0.4, color: "#FFFFFF", position: "absolute" }}>
+        {initial}
+      </Text>
+      {/* Image overlays on top, opacity controlled by load state */}
+      {showImage && (
+        <Image
+          source={{ uri }}
+          style={{ width: size, height: size, borderRadius, opacity: loaded ? 1 : 0 }}
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+        />
+      )}
+    </View>
+  );
+});
 
 const CommentContent = ({
   bottomSheetPollItem,
@@ -176,10 +222,6 @@ const CommentContent = ({
   };
 
   const commentsRenderItem = ({ item }: { item: CommentItem }) => {
-    // Get initials from username for fallback avatar
-    const getInitials = (username: string) => {
-      return username ? username.charAt(0).toUpperCase() : "?";
-    };
 
     const goToProfile = async () => {
       // Prevent navigation if clicking on own profile
@@ -207,9 +249,10 @@ const CommentContent = ({
         {/* Profile Photo */}
         <TouchableOpacity onPress={goToProfile}>
           <View style={[styles.avatarContainer, { borderColor }]}>
-            <Image
-              source={item.commentorAvatar ?? require("@/assets/images/blank-profile.webp")}
-              style={{ width: "100%", height: "100%", borderRadius: 16 }}
+            <Avatar
+              uri={item.commentorAvatar?.uri}
+              name={item.commentorUsername}
+              size={32}
             />
           </View>
         </TouchableOpacity>
@@ -335,9 +378,10 @@ const CommentContent = ({
           >
             {/* User Avatar */}
             <View style={styles.inputAvatar}>
-              <Image
-                source={userData?.avatarUrl ? { uri: userData.avatarUrl } : require("@/assets/images/blank-profile.webp")}
-                style={{ width: "100%", height: "100%", borderRadius: 16 }}
+              <Avatar
+                uri={userData?.avatarUrl}
+                name={userData?.username || userData?.name || "?"}
+                size={32}
               />
             </View>
             <BottomSheetTextInput
