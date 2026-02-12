@@ -343,7 +343,6 @@ enum BadgePeriod {
 
 enum NotificationType {
   NEW_FOLLOWER
-  NEW_VOTE
   NEW_COMMENT
 
   BADGE_EARNED

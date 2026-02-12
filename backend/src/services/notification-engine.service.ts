@@ -323,16 +323,21 @@ export function buildAggregatedText(
 
     if (types.length === 0) return { title: 'StyleScore', body: '' };
 
-    // Multiple types → mixed batch
+    // Multiple types → mixed batch with proper conjunction
     if (types.length > 1) {
         const parts: string[] = [];
         for (const type of types) {
             const group = content[type];
             parts.push(buildGroupLine(type, group, lang));
         }
+        const joiner = getNotificationText(lang, 'mixedBatchJoiner');
+        const body =
+            parts.length === 2
+                ? parts.join(` ${joiner} `)
+                : parts.slice(0, -1).join(', ') + ` ${joiner} ` + parts[parts.length - 1];
         return {
             title: getNotificationText(lang, 'mixedBatchTitle'),
-            body: parts.join(' '),
+            body,
         };
     }
 
@@ -351,26 +356,22 @@ function buildGroupLine(
     lang: string
 ): string {
     const firstUser = group.users[0] || getNotificationText(lang, 'someone');
-    const othersCount = group.count - 1;
+    const uniqueUsers = group.users.length;
 
     switch (type) {
         case 'NEW_FOLLOWER':
-            if (othersCount === 0) {
+            if (uniqueUsers <= 1) {
                 return getNotificationText(lang, 'newFollowerBody', { actor: firstUser });
             }
-            return getNotificationText(lang, 'batchFollowers', { actor: firstUser, count: othersCount });
+            // Multiple distinct followers → count-only
+            return getNotificationText(lang, 'batchFollowersSimple', { count: group.count });
 
         case 'NEW_COMMENT':
-            if (othersCount === 0) {
+            if (uniqueUsers <= 1) {
                 return getNotificationText(lang, 'newCommentBody', { actor: firstUser });
             }
-            return getNotificationText(lang, 'batchComments', { actor: firstUser, count: othersCount });
-
-        case 'NEW_VOTE':
-            if (othersCount === 0) {
-                return getNotificationText(lang, 'newFollowerBody', { actor: firstUser }); // reuse follower text shape
-            }
-            return getNotificationText(lang, 'batchFollowersSimple', { count: group.count });
+            // Multiple distinct commenters → count-only
+            return getNotificationText(lang, 'batchCommentsSimple', { count: group.count });
 
         case 'VOTE_MILESTONE':
             return getNotificationText(lang, 'voteMilestone', {
@@ -378,7 +379,7 @@ function buildGroupLine(
             });
 
         default:
-            return `${group.count} new notifications`;
+            return getNotificationText(lang, 'batchToastSummary', { count: group.count });
     }
 }
 

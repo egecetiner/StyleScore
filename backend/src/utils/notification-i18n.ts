@@ -25,14 +25,13 @@ type TranslationKey =
     | 'vipCommentTitle'
     | 'vipCommentBody'
     | 'newFollowerBody'
-    | 'batchFollowers'
     | 'batchFollowersSimple'
     | 'newCommentBody'
-    | 'batchComments'
     | 'batchCommentsSimple'
     | 'voteMilestone'
     | 'mixedBatchTitle'
     | 'mixedBatchBody'
+    | 'mixedBatchJoiner'
     // Evening digest
     | 'eveningDigestTitle'
     | 'eveningDigestBody'
@@ -49,43 +48,42 @@ const translations: Record<string, Record<TranslationKey, string>> = {
         chatMultiple: 'sent you {{count}} messages',
         newMessages: 'New Messages',
         twoSenders: '{{a}} and {{b}} sent messages',
-        manySenders: '{{count}} new messages ✉️',
+        manySenders: '{{count}} new messages  ✉️',
         someone: 'Someone',
 
         // Tier 1: Firsts
-        firstFollowerTitle: '🎉 Your First Follower!',
+        firstFollowerTitle: '🎉  Your First Follower!',
         firstFollowerBody: '{{actor}} is now following you!',
-        firstCommentTitle: '💬 First Comment!',
+        firstCommentTitle: '💬  First Comment!',
         firstCommentBody: '{{actor}} left the first comment on your poll!',
-        firstVoteTitle: '🗳️ First Vote!',
+        firstVoteTitle: '🗳️  First Vote!',
         firstVoteBody: '{{actor}} cast the first vote on your poll!',
-        competitionReadyTitle: '🏆 Competition Started!',
+        competitionReadyTitle: '🏆  Competition Started!',
         competitionReadyBody: 'Your room is full — the competition is starting!',
-        badgeEarnedTitle: '🏅 Badge Earned!',
+        badgeEarnedTitle: '🏅  Badge Earned!',
         badgeEarnedBody: 'You earned a new badge!',
-        vipCommentTitle: '⭐ VIP Comment',
+        vipCommentTitle: '⭐  Your friend commented!',
         vipCommentBody: '{{actor}} commented on your poll',
 
         // Tier 2: Batch
-        newFollowerBody: '{{actor}} started following you. 👤',
-        batchFollowers: '{{actor}} and {{count}} others followed you. 👥',
-        batchFollowersSimple: '{{count}} new followers 👥',
-        newCommentBody: '{{actor}} commented on your poll. 💬',
-        batchComments: '{{actor}} and {{count}} others commented on your poll. 🗣️',
-        batchCommentsSimple: '{{count}} new comments 💬',
-        voteMilestone: '🚀 You are on fire! Your poll received {{count}} votes!',
+        newFollowerBody: '{{actor}} started following you.  👤',
+        batchFollowersSimple: '{{count}} new followers  👥',
+        newCommentBody: '{{actor}} commented on your poll.  💬',
+        batchCommentsSimple: '{{count}} new comments  💬',
+        voteMilestone: '🚀  You are on fire! Your poll received {{count}} votes!',
 
         // Mixed batch
-        mixedBatchTitle: '🔥 Something cool is happening!',
+        mixedBatchTitle: '🔥  Something cool is happening!',
         mixedBatchBody: 'Notifications are piling up, come check it out!',
+        mixedBatchJoiner: 'and',
 
         // Evening digest
-        eveningDigestTitle: '📬 Daily Summary',
+        eveningDigestTitle: '📬  Daily Summary',
         eveningDigestBody: 'You missed {{count}}+ notifications today. See what happened!',
 
         // Re-engagement
-        weMissedYouTitle: 'We missed you! 🥹',
-        weMissedYouBody: 'The community needs you to roast everyone! 🔥',
+        weMissedYouTitle: 'We missed you!  🥹',
+        weMissedYouBody: 'The community needs you to roast everyone!  🔥',
 
         // In-app toast summary
         batchToastSummary: '{{count}} new notifications',
@@ -96,43 +94,42 @@ const translations: Record<string, Record<TranslationKey, string>> = {
         chatMultiple: 'size {{count}} mesaj gönderdi',
         newMessages: 'Yeni Mesajlar',
         twoSenders: '{{a}} ve {{b}} mesaj gönderdi',
-        manySenders: '{{count}} kişiden yeni mesaj ✉️',
+        manySenders: '{{count}} kişiden yeni mesaj  ✉️',
         someone: 'Birisi',
 
         // Tier 1: Firsts
-        firstFollowerTitle: '🎉 İlk Takipçin!',
+        firstFollowerTitle: '🎉  İlk Takipçin!',
         firstFollowerBody: '{{actor}} seni takip etmeye başladı!',
-        firstCommentTitle: '💬 İlk Yorum!',
+        firstCommentTitle: '💬  İlk Yorum!',
         firstCommentBody: '{{actor}} anketine ilk yorumu yaptı!',
-        firstVoteTitle: '🗳️ İlk Oy!',
+        firstVoteTitle: '🗳️  İlk Oy!',
         firstVoteBody: '{{actor}} anketine ilk oyu verdi!',
-        competitionReadyTitle: '🏆 Yarışma Başlıyor!',
+        competitionReadyTitle: '🏆  Yarışma Başlıyor!',
         competitionReadyBody: 'Odanız doldu, yarışma başlıyor!',
-        badgeEarnedTitle: '🏅 Rozet Kazandın!',
+        badgeEarnedTitle: '🏅  Rozet Kazandın!',
         badgeEarnedBody: 'Yeni bir rozet kazandın!',
-        vipCommentTitle: '⭐ VIP Yorum',
+        vipCommentTitle: '⭐  Tanıdık biri!',
         vipCommentBody: '{{actor}} anketine yorum yaptı',
 
         // Tier 2: Batch
-        newFollowerBody: '{{actor}} seni takip etti. 👤',
-        batchFollowers: '{{actor}} ve {{count}} diğer kişi seni takip etti. 👥',
-        batchFollowersSimple: '{{count}} yeni takipçi 👥',
-        newCommentBody: '{{actor}} sana yorum yaptı. 💬',
-        batchComments: '{{actor}} ve {{count}} diğer kişi sana yorum yaptı. 🗣️',
-        batchCommentsSimple: '{{count}} yeni yorum 💬',
-        voteMilestone: '🚀 Olaysın! Anketin {{count}} oy aldı.',
+        newFollowerBody: '{{actor}}  seni takip etti. 👤',
+        batchFollowersSimple: '{{count}} yeni takipçi  👥',
+        newCommentBody: '{{actor}} sana yorum yaptı.  💬',
+        batchCommentsSimple: '{{count}} yeni yorum  💬',
+        voteMilestone: '🚀  Olaysın! Anketin {{count}} oy aldı.',
 
         // Mixed batch
-        mixedBatchTitle: '🔥 Havalı bir şeyler oluyor!',
+        mixedBatchTitle: '🔥  Havalı bir şeyler oluyor!',
         mixedBatchBody: 'Bildirimler çok ağırlaştı, neler olduğunu gör!',
+        mixedBatchJoiner: 've',
 
         // Evening digest
-        eveningDigestTitle: '📬 Günlük Özet',
+        eveningDigestTitle: '📬  Günlük Özet',
         eveningDigestBody: 'Bugün {{count}}+ bildirimi kaçırdın. Neler olduğunu gör!',
 
         // Re-engagement
-        weMissedYouTitle: 'Seni özledik! 🥹',
-        weMissedYouBody: 'Topluluğun yargı dağıtmana ihtiyacı var! 🔥',
+        weMissedYouTitle: 'Seni özledik!  🥹',
+        weMissedYouBody: 'Topluluğun yargı dağıtmana ihtiyacı var!  🔥',
 
         // In-app toast summary
         batchToastSummary: '{{count}} yeni bildirim',

@@ -21,7 +21,6 @@ const getNotificationIcon = (type: string): keyof typeof Ionicons.glyphMap => {
     switch (type) {
         case "NEW_FOLLOWER":
         case "FIRST_FOLLOWER":
-        case "NEW_VOTE":
         case "FIRST_VOTE":
         case "VOTE_MILESTONE":
             return "thumbs-up-outline";

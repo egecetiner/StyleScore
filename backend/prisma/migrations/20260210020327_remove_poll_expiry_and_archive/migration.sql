@@ -9,7 +9,7 @@
 */
 -- AlterEnum
 BEGIN;
-CREATE TYPE "NotificationType_new" AS ENUM ('NEW_FOLLOWER', 'NEW_VOTE', 'NEW_COMMENT', 'BADGE_EARNED', 'COMPETITION_READY', 'NEW_MESSAGE');
+CREATE TYPE "NotificationType_new" AS ENUM ('NEW_FOLLOWER','NEW_COMMENT', 'BADGE_EARNED', 'COMPETITION_READY', 'NEW_MESSAGE');
 ALTER TABLE "Notification" ALTER COLUMN "type" TYPE "NotificationType_new" USING ("type"::text::"NotificationType_new");
 ALTER TYPE "NotificationType" RENAME TO "NotificationType_old";
 ALTER TYPE "NotificationType_new" RENAME TO "NotificationType";
