@@ -6,6 +6,7 @@ import {
     View,
     Text,
     ActivityIndicator,
+    useWindowDimensions,
 } from "react-native";
 import { useNavigation } from "expo-router";
 import { useAuthContext } from "@/context/AuthContext";
@@ -22,12 +23,42 @@ export default function LastStepComponent() {
     const { t } = useTranslation();
     const buttonDisabledText = useThemeColor("buttonDisabledText");
     const textColor = useThemeColor("text");
-
     const [isSubmitting, setIsSubmitting] = useState(false);
-
     const fetchGenders = useGenderSingularLabels();
     const navigation = useNavigation();
     const { updateUserStatus } = useAuthContext();
+    const { height } = useWindowDimensions();
+
+    // Cihaz yüksekliğine göre dinamik değerler
+    const getResponsiveValues = () => {
+        if (height < 700) {
+            // Küçük ekranlar (iPhone SE, iPhone 8, vb.)
+            return {
+                marginTop: -40,
+                titleSize: 32,
+                descriptionMarginTop: 16,
+                descriptionMarginBottom: 24,
+            };
+        } else if (height < 850) {
+            // Orta boy ekranlar (iPhone 13, iPhone 14, vb.)
+            return {
+                marginTop: -60,
+                titleSize: 40,
+                descriptionMarginTop: 20,
+                descriptionMarginBottom: 32,
+            };
+        } else {
+            // Büyük ekranlar (iPhone 14 Pro Max, iPhone 15 Pro Max, vb.)
+            return {
+                marginTop: -20,
+                titleSize: 44,
+                descriptionMarginTop: 24,
+                descriptionMarginBottom: 40,
+            };
+        }
+    };
+
+    const responsiveValues = getResponsiveValues();
 
     const handleGenderSelect = async (gender: string) => {
         if (isSubmitting) return;
@@ -60,11 +91,20 @@ export default function LastStepComponent() {
 
     return (
         <ScrollWrapper>
-            <View style={styles.container}>
-                <Text style={[styles.title, { color: textColor }]}>
+            <View style={[styles.container, { marginTop: responsiveValues.marginTop }]}>
+                <Text style={[styles.title, { color: textColor, fontSize: responsiveValues.titleSize }]}>
                     {t("auth.lastStepTitle")}
                 </Text>
-                <Text style={[styles.description, { color: buttonDisabledText }]}>
+                <Text
+                    style={[
+                        styles.description,
+                        {
+                            color: buttonDisabledText,
+                            marginTop: responsiveValues.descriptionMarginTop,
+                            marginBottom: responsiveValues.descriptionMarginBottom,
+                        }
+                    ]}
+                >
                     {t("auth.lastStepDescriptionGender")}
                 </Text>
 
@@ -92,18 +132,14 @@ const styles = StyleSheet.create({
     },
     container: {
         flex: 1,
-        marginTop: -60,
     },
     title: {
         fontFamily: "sen-bold",
-        fontSize: 40,
         textAlign: "center",
     },
     description: {
         fontFamily: "sen-regular",
         fontSize: 16,
-        marginTop: 20,
-        marginBottom: 32,
         marginHorizontal: 40,
         textAlign: "justify",
     },
