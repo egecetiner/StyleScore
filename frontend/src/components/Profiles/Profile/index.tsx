@@ -43,7 +43,6 @@ export default function ProfileComponent() {
   const layout = useWindowDimensions();
 
   const [index, setIndex] = useState(0);
-  const [tabKey, setTabKey] = useState(0);
   const [routes] = useState<ProfileRoute[]>([
     { key: "outfits", iconComponent: GridIcon, activeIconComponent: GridFilledIcon },
     { key: "badges", iconComponent: TrophyIcon, activeIconComponent: TrophyFilledIcon },
@@ -76,14 +75,12 @@ export default function ProfileComponent() {
     isLoading: false
   });
 
-  // Reset tab to outfits (index 0) when entering profile screen
-  // Increment tabKey to force TabView remount without animation
+  // Reset tab to outfits (index 0) and grid view when entering profile screen
   useFocusEffect(
     useCallback(() => {
-      // On focus (entering profile): reset to outfits tab instantly
+      // On focus (entering profile): reset to outfits tab and grid view
       setIndex(0);
       setViewMode("grid");
-      setTabKey(prev => prev + 1); // Force remount for instant switch
 
       // Refetch unread notification count
       refetchUnreadCount();
@@ -207,7 +204,6 @@ export default function ProfileComponent() {
         </Text>
 
         <TabView<ProfileRoute>
-          key={tabKey}
           lazy
           swipeEnabled
           removeClippedSubviews={Platform.OS === 'ios'}
@@ -278,5 +274,4 @@ const styles = StyleSheet.create({
     backgroundColor: "#E74C4C",
   },
 });
-
 

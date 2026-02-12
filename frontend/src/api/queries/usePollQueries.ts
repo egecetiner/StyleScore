@@ -128,9 +128,9 @@ export function useUserPolls(userId: string | undefined, pageSize = 12) {
         initialPageParam: undefined as string | undefined,
         getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.nextCursor : undefined,
         enabled: !!userId,
-        staleTime: 0, // Always refetch - ensures vote status and statistics are fresh
+        staleTime: 5 * 60 * 1000, // 5 minutes - balance freshness with avoiding unnecessary refetches
         gcTime: 3 * 60 * 1000, // 3 minutes - aggressive cleanup for memory optimization
-        maxPages: 5, // Limit memory: keep only 5 pages (~60 polls)
+        maxPages: 3, // Limit memory: keep only 5 pages (~60 polls)
     });
 }
 

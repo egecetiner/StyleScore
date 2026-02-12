@@ -64,7 +64,6 @@ export default function GridPoll({ onItemPress, onPollsLoaded, refreshTrigger, u
         hasNextPage,
         fetchNextPage,
         refetch,
-        isRefetching,
     } = useUserPolls(queryUserId, PAGE_SIZE);
 
     // Transform data to Poll array
@@ -124,9 +123,8 @@ export default function GridPoll({ onItemPress, onPollsLoaded, refreshTrigger, u
         );
     }, [isFetchingNextPage, textColor]);
 
-    // Show skeleton on initial load AND any subsequent refetch (except pagination)
-    // This allows the skeleton to show "every time it opens" or updates, masking stale data.
-    if (isLoading || (isRefetching && !isFetchingNextPage)) {
+    // Show skeleton only on initial load - background refetches keep showing cached data
+    if (isLoading) {
         return (
             <PollsGridSkeleton />
         );
