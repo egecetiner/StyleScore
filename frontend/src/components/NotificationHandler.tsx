@@ -141,6 +141,11 @@ export default function NotificationHandler() {
 
             // Refresh notification badge count for all non-chat notifications
             queryClient.invalidateQueries({ queryKey: queryKeys.notifications.unread() });
+
+            // COMPETITION_READY → refresh user polls so competition shows as ready
+            if (notificationType === 'COMPETITION_READY') {
+                queryClient.invalidateQueries({ queryKey: queryKeys.polls.all });
+            }
         };
 
         OneSignal.Notifications.addEventListener('foregroundWillDisplay', handleForegroundNotification);
