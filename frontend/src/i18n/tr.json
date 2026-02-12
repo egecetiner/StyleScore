@@ -337,7 +337,9 @@
   "notifications": {
     "title": "Bildirimler",
     "empty": "Henüz bildirim yok",
-    "markAllRead": "Tümünü okundu olarak işaretle"
+    "markAllRead": "Tümünü okundu olarak işaretle",
+    "badgeEarnedTitle": "🎉 Tebrikler! 🎉",
+    "badgeEarnedBody": "Yeni bir rozet kazandın!"
   },
   "tryAgain": "Tekrar Dene",
   "profilePage": {
@@ -368,7 +370,8 @@
     "dayShort": "g",
     "hourShort": "sa",
     "minuteShort": "dk",
-    "secondShort": "sn"
+    "secondShort": "sn",
+    "awesome": "Harika!"
   },
   "leaderboard": {
     "remainingTime": "Kalan Zaman",

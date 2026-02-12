@@ -3,6 +3,7 @@ import { OneSignal } from 'react-native-onesignal';
 import { router } from 'expo-router';
 import { useToast } from '@/context/ToastContext';
 import { getChatScreenState } from '@/utils/chatScreenState';
+import { DeviceEventEmitter } from 'react-native';
 
 /**
  * Handles OneSignal foreground notifications as in-app toasts.
@@ -45,6 +46,11 @@ export default function NotificationHandler() {
                 notificationId?: string;
                 pollId?: string;
                 commentId?: string;
+                // Badge notification fields
+                category?: string;
+                period?: string;
+                placement?: number;
+                badgeType?: string;
             } | undefined;
 
             const notificationType = data?.type || '';
@@ -91,6 +97,17 @@ export default function NotificationHandler() {
             }
 
             // ─── Non-Chat Notifications (follow, comment, vote, competition, badge) ───
+            // Special handling for BADGE_EARNED -> Show celebration modal instead of toast
+            if (notificationType === 'BADGE_EARNED') {
+                DeviceEventEmitter.emit('badge:celebration', {
+                    category: data?.category,
+                    period: data?.period,
+                    placement: data?.placement ? Number(data.placement) : undefined,
+                    badgeType: data?.badgeType,
+                });
+                return; // Don't show toast if we show the modal
+            }
+
             const title = event.notification.title || '';
             const body = event.notification.body || '';
 

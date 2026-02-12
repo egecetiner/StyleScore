@@ -151,6 +151,12 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                 queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
             });
 
+            // Handle badge earned (Celebration Modal)
+            newSocket.on('badge:earned', (data: any) => {
+                console.log('🏆 Badge earned event received:', data);
+                DeviceEventEmitter.emit('badge:celebration', data);
+            });
+
         } catch (error) {
             console.error('Failed to initialize socket:', error);
             isConnectingRef.current = false;

@@ -337,7 +337,9 @@
   "notifications": {
     "title": "Notifications",
     "empty": "No notifications yet",
-    "markAllRead": "Mark all as read"
+    "markAllRead": "Mark all as read",
+    "badgeEarnedTitle": "🎉 Congratulations! 🎉",
+    "badgeEarnedBody": "You earned a new badge!"
   },
   "tryAgain": "Try Again",
   "profilePage": {
@@ -368,7 +370,8 @@
     "dayShort": "d",
     "hourShort": "h",
     "minuteShort": "m",
-    "secondShort": "s"
+    "secondShort": "s",
+    "awesome": "Awesome!"
   },
   "leaderboard": {
     "remainingTime": "Time Remaining",
