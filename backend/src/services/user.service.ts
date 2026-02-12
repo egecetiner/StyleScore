@@ -115,7 +115,7 @@ export async function createUser(input: CreateUserInput & { id: string; firebase
             email: input.email,
             username: normalizedUsername,
             gender: input.gender || 'OTHER',
-            avatarUrl: input.avatarUrl || null,  // Avatar will be generated after gender selection
+            avatarUrl: getRandomAvatar(input.gender || 'OTHER', normalizedUsername),
             language: input.language || 'en',
             // If returning user (DB was reset), skip onboarding
             lastStepDone: isReturningUser ? true : false,
