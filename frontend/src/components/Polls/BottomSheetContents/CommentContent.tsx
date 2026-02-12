@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   Image,
   Keyboard,
-  ImageSourcePropType,
 } from "react-native";
 import { BottomSheetSettingsType, CommentItem, Poll } from "@/utils/types";
 import { useCallback, useEffect, useRef, useState } from "react";
