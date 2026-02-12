@@ -321,9 +321,7 @@ export default function MessagesComponent() {
                 onSuccess: () => {
                     setMessage("");
                     // Scroll to bottom after sending message
-                    setTimeout(() => {
-                        flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
-                    }, 100);
+
                 },
                 onError: (error: any) => {
                     // Check if it's a 404 (user not found) or 403 (blocked) error
@@ -379,7 +377,7 @@ export default function MessagesComponent() {
             keyboardVerticalOffset={-20}
             style={{ flex: 1, backgroundColor: backgroundColor, paddingBottom: buttonContainerPadding }}
         >
-            <FlatList
+            <View style={{ flex: 1 }}>   <FlatList
                 ref={flatListRef}
                 inverted={true}
                 contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 12, flexGrow: 1 }}
@@ -454,7 +452,8 @@ export default function MessagesComponent() {
                         </View>
                     );
                 }}
-            />
+            /></View>
+
 
             {newMessageCount > 0 && (
                 <Pressable
