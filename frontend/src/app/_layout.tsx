@@ -160,7 +160,6 @@ function RootLayoutContent() {
                 />
               </Stack>
               <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
-              {__DEV__ && <DevBatchJobButton />}
             </NavigationThemeProvider>
           </BottomSheetModalProvider>
         </CombinedProvider>
