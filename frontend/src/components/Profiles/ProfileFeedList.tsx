@@ -93,6 +93,7 @@ function ProfileFeedListInner({
     >(undefined);
     const [bottomSheetPollItemIsVoted, setBottomSheetPollItemIsVoted] =
         useState(false);
+    const [hasBeenOpened, setHasBeenOpened] = useState(false);
 
     const bottomSheetModalRef = useRef<BottomSheetModal>(null);
     const isSheetOpenRef = useRef(false);
@@ -203,6 +204,7 @@ function ProfileFeedListInner({
             }
 
             isSheetOpenRef.current = true;
+            setHasBeenOpened(true);
             setBottomSheetPollItem(pollItem);
             setBottomSheetPollItemIsVoted(isVoted);
             setBottomSheetType(type);
@@ -324,12 +326,14 @@ function ProfileFeedListInner({
                 containerStyle={styles.contentContainer}
                 onDismiss={onSheetDismiss}
             >
-                <PollsBottomSheetContent
-                    bottomSheetType={bottomSheetType}
-                    bottomSheetPollItem={bottomSheetPollItem}
-                    bottomSheetPollItemIsVoted={bottomSheetPollItemIsVoted}
-                    handleDismiss={handleDismiss}
-                />
+                {hasBeenOpened && (
+                    <PollsBottomSheetContent
+                        bottomSheetType={bottomSheetType}
+                        bottomSheetPollItem={bottomSheetPollItem}
+                        bottomSheetPollItemIsVoted={bottomSheetPollItemIsVoted}
+                        handleDismiss={handleDismiss}
+                    />
+                )}
             </CustomBottomSheet>
         </View>
     );

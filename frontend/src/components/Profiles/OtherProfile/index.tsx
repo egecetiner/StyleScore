@@ -89,6 +89,7 @@ export default function OtherProfileComponent({ userId }: Props) {
     const pendingOpenRef = useRef<null | { type: BottomSheetType }>(null);
     const [bottomSheetType, setBottomSheetType] =
         useState<BottomSheetType | undefined>(undefined);
+    const [hasBeenOpened, setHasBeenOpened] = useState(false);
 
     const openSheet = useCallback((type: BottomSheetType) => {
         if (isSheetOpenRef.current) {
@@ -98,6 +99,7 @@ export default function OtherProfileComponent({ userId }: Props) {
         }
 
         isSheetOpenRef.current = true;
+        setHasBeenOpened(true);
         setBottomSheetType(type);
         bottomSheetModalRef.current?.present();
     }, []);
@@ -278,7 +280,7 @@ export default function OtherProfileComponent({ userId }: Props) {
                     containerStyle={styles.contentContainer}
                     onDismiss={onSheetDismiss}
                 >
-                    <BottomSheetContent />
+                    {hasBeenOpened && <BottomSheetContent />}
                 </CustomBottomSheet>
             </View>
 

@@ -109,6 +109,7 @@ function TabContentInner({ type, isActive }: { type: "daily" | "weekly" | "month
   const [bottomSheetType, setBottomSheetType] = useState<BottomSheetType | "">("");
   const [bottomSheetPollItem, setBottomSheetPollItem] = useState<Poll | undefined>(undefined);
   const [bottomSheetPollItemIsVoted, setBottomSheetPollItemIsVoted] = useState(false);
+  const [hasBeenOpened, setHasBeenOpened] = useState(false);
 
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const isSheetOpenRef = useRef(false);
@@ -188,6 +189,7 @@ function TabContentInner({ type, isActive }: { type: "daily" | "weekly" | "month
     }
 
     isSheetOpenRef.current = true;
+    setHasBeenOpened(true);
     setBottomSheetPollItem(pollItem);
     setBottomSheetPollItemIsVoted(isVoted);
     setBottomSheetType(type);
@@ -290,13 +292,15 @@ function TabContentInner({ type, isActive }: { type: "daily" | "weekly" | "month
         containerStyle={localStyles.contentContainer}
         onDismiss={onSheetDismiss}
       >
-        <PollsBottomSheetContent
-          bottomSheetType={bottomSheetType}
-          bottomSheetPollItem={bottomSheetPollItem}
-          bottomSheetPollItemIsVoted={bottomSheetPollItemIsVoted}
-          handleDismiss={handleDismiss}
-          pathname={pathname}
-        />
+        {hasBeenOpened && (
+          <PollsBottomSheetContent
+            bottomSheetType={bottomSheetType}
+            bottomSheetPollItem={bottomSheetPollItem}
+            bottomSheetPollItemIsVoted={bottomSheetPollItemIsVoted}
+            handleDismiss={handleDismiss}
+            pathname={pathname}
+          />
+        )}
       </CustomBottomSheet>
     </View>
   );

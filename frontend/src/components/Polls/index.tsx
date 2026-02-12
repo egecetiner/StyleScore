@@ -106,6 +106,7 @@ function PollsComponentInner() {
     pollItem: undefined,
     isVoted: false,
   });
+  const [hasBeenOpened, setHasBeenOpened] = useState(false);
 
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const isSheetOpenRef = useRef(false);
@@ -233,6 +234,7 @@ function PollsComponentInner() {
     }
 
     isSheetOpenRef.current = true;
+    setHasBeenOpened(true);
     setBottomSheetState({ type, pollItem, isVoted });
     bottomSheetModalRef.current?.present();
   }, []);
@@ -269,6 +271,7 @@ function PollsComponentInner() {
     }
 
     isSheetOpenRef.current = true;
+    setHasBeenOpened(true);
     setBottomSheetState(prev => ({ ...prev, type: BottomSheetType.Filter }));
     bottomSheetModalRef.current?.present();
   }, []);
@@ -429,16 +432,18 @@ function PollsComponentInner() {
         containerStyle={styles.contentContainer}
         onDismiss={onSheetDismiss}
       >
-        <PollsBottomSheetContent
-          bottomSheetType={bottomSheetState.type}
-          bottomSheetPollItem={bottomSheetState.pollItem}
-          bottomSheetPollItemIsVoted={bottomSheetState.isVoted}
-          handleDismiss={handleDismiss}
-          pathname={pathname}
-          setFilters={handleFilterChange}
-          filters={filters}
-          onPollUpdate={handlePollUpdate}
-        />
+        {hasBeenOpened && (
+          <PollsBottomSheetContent
+            bottomSheetType={bottomSheetState.type}
+            bottomSheetPollItem={bottomSheetState.pollItem}
+            bottomSheetPollItemIsVoted={bottomSheetState.isVoted}
+            handleDismiss={handleDismiss}
+            pathname={pathname}
+            setFilters={handleFilterChange}
+            filters={filters}
+            onPollUpdate={handlePollUpdate}
+          />
+        )}
       </CustomBottomSheet>
     </View>
   );
