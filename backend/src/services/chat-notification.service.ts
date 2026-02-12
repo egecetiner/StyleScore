@@ -8,238 +8,261 @@ import { getNotificationText } from '../utils/notification-i18n.js';
 const BATCH_WINDOW_SECONDS = 10;
 
 export async function queueChatNotification(
-    receiverId: string,
-    senderId: string,
-    conversationId?: string
+  receiverId: string,
+  senderId: string,
+  conversationId?: string
 ): Promise<void> {
-    try {
-        const [sender, receiver, conversation] = await Promise.all([
-            prisma.user.findUnique({
-                where: { id: senderId },
-                select: { username: true, avatarUrl: true },
-            }),
-            prisma.user.findUnique({
-                where: { id: receiverId },
-                select: { language: true },
-            }),
-            conversationId ? prisma.conversation.findUnique({
-                where: { id: conversationId },
-                select: { participantA: true, participantB: true, mutedA: true, mutedB: true },
-            }) as Promise<{ participantA: string; participantB: string; mutedA: boolean; mutedB: boolean } | null> : Promise.resolve(null),
-        ]);
+  try {
+    const [sender, receiver, conversation] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: senderId },
+        select: { username: true, avatarUrl: true },
+      }),
+      prisma.user.findUnique({
+        where: { id: receiverId },
+        select: { language: true },
+      }),
+      conversationId
+        ? (prisma.conversation.findUnique({
+            where: { id: conversationId },
+            select: { participantA: true, participantB: true, mutedA: true, mutedB: true },
+          }) as Promise<{
+            participantA: string;
+            participantB: string;
+            mutedA: boolean;
+            mutedB: boolean;
+          } | null>)
+        : Promise.resolve(null),
+    ]);
 
-        // Check if conversation is muted for the receiver
-        if (conversation) {
-            const isMuted = (conversation.participantA === receiverId && conversation.mutedA) ||
-                (conversation.participantB === receiverId && conversation.mutedB);
+    // Check if conversation is muted for the receiver
+    if (conversation) {
+      const isMuted =
+        (conversation.participantA === receiverId && conversation.mutedA) ||
+        (conversation.participantB === receiverId && conversation.mutedB);
 
-            if (isMuted) {
-                logger.debug({ receiverId, senderId, conversationId }, 'Chat notification suppressed (muted)');
-                return;
-            }
-        }
-
-        const lang = receiver?.language || 'en';
-        const senderName = sender?.username || getNotificationText(lang, 'someone');
-        const senderAvatar = sender?.avatarUrl;
-
-        const batchActiveKey = RedisKeys.chatBatchActive(receiverId);
-        const sendersKey = RedisKeys.chatBatchSenders(receiverId);
-
-        // Check if batch window is already active
-        const isActive = await redis.exists(batchActiveKey);
-
-        // Store/increment sender info in Redis hash
-        const existingData = await redis.hget(sendersKey, senderId);
-        if (existingData) {
-            const parsed = JSON.parse(existingData) as { name: string; avatar?: string | null; count: number };
-            parsed.count += 1;
-            // Update avatar if not present (or just keep existing)
-            if (!parsed.avatar && senderAvatar) parsed.avatar = senderAvatar;
-            await redis.hset(sendersKey, senderId, JSON.stringify(parsed));
-        } else {
-            await redis.hset(sendersKey, senderId, JSON.stringify({ name: senderName, avatar: senderAvatar, count: 1 }));
-        }
-        // Safety TTL on senders hash (auto-cleanup)
-        await redis.expire(sendersKey, BATCH_WINDOW_SECONDS + 10);
-
-        // Store conversation metadata for batch processor routing
-        if (conversationId) {
-            await redis.hset(sendersKey, '__meta__', JSON.stringify({ conversationId }));
-        }
-
-        const lastPushKey = RedisKeys.chatLastPush(receiverId, senderId);
-        const wasThrottled = await redis.exists(lastPushKey);
-
-        if (!isActive && !wasThrottled) {
-            // ── First message (and not throttled): send immediate push ──
-            await sendPushNotification({
-                userId: receiverId,
-                title: senderName,
-                body: getNotificationText(lang, 'chatSingle'),
-                data: {
-                    type: 'single_chat',
-                    senderId,
-                    senderUsername: senderName,
-                    senderAvatarUrl: senderAvatar,
-                    conversationId: conversationId || ''
-                },
-                collapseId: `chat:${receiverId}`,
-            });
-
-            // Set throttle key for this sender (13s to overlap with batch window)
-            await redis.set(lastPushKey, '1', 'EX', BATCH_WINDOW_SECONDS + 3);
-
-            // Start 30s batch window
-            await redis.set(batchActiveKey, '1', 'EX', BATCH_WINDOW_SECONDS);
-
-            // Schedule batch job (deduplicates by jobId)
-            await chatNotificationQueue.add(
-                'process-chat-batch',
-                { receiverId },
-                {
-                    delay: BATCH_WINDOW_SECONDS * 1000,
-                    jobId: `chat-batch-${receiverId}`,
-                    removeOnComplete: true,
-                    removeOnFail: true,
-                }
-            );
-
-            logger.debug({ receiverId, senderId }, 'Immediate push sent, batch window started');
-        } else {
-            // If throttled but no active batch window, we must start one!
-            if (!isActive && wasThrottled) {
-                await redis.set(batchActiveKey, '1', 'EX', BATCH_WINDOW_SECONDS);
-                await chatNotificationQueue.add(
-                    'process-chat-batch',
-                    { receiverId },
-                    {
-                        delay: BATCH_WINDOW_SECONDS * 1000,
-                        jobId: `chat-batch-${receiverId}`,
-                        removeOnComplete: true,
-                        removeOnFail: true,
-                    }
-                );
-                logger.debug({ receiverId, senderId }, 'Immediate push throttled, batch window started');
-            } else {
-                logger.debug({ receiverId, senderId }, 'Message added to active batch window');
-            }
-        }
-    } catch (error) {
-        logger.error({ err: error, receiverId, senderId }, 'Failed to queue chat notification');
+      if (isMuted) {
+        logger.debug(
+          { receiverId, senderId, conversationId },
+          'Chat notification suppressed (muted)'
+        );
+        return;
+      }
     }
+
+    const lang = receiver?.language || 'en';
+    const senderName = sender?.username || getNotificationText(lang, 'someone');
+    const senderAvatar = sender?.avatarUrl;
+
+    const batchActiveKey = RedisKeys.chatBatchActive(receiverId);
+    const sendersKey = RedisKeys.chatBatchSenders(receiverId);
+
+    // Check if batch window is already active
+    const isActive = await redis.exists(batchActiveKey);
+
+    // Store/increment sender info in Redis hash
+    const existingData = await redis.hget(sendersKey, senderId);
+    if (existingData) {
+      const parsed = JSON.parse(existingData) as {
+        name: string;
+        avatar?: string | null;
+        count: number;
+      };
+      parsed.count += 1;
+      // Update avatar if not present (or just keep existing)
+      if (!parsed.avatar && senderAvatar) parsed.avatar = senderAvatar;
+      await redis.hset(sendersKey, senderId, JSON.stringify(parsed));
+    } else {
+      await redis.hset(
+        sendersKey,
+        senderId,
+        JSON.stringify({ name: senderName, avatar: senderAvatar, count: 1 })
+      );
+    }
+    // Safety TTL on senders hash (auto-cleanup)
+    await redis.expire(sendersKey, BATCH_WINDOW_SECONDS + 10);
+
+    // Store conversation metadata for batch processor routing
+    if (conversationId) {
+      await redis.hset(sendersKey, '__meta__', JSON.stringify({ conversationId }));
+    }
+
+    const lastPushKey = RedisKeys.chatLastPush(receiverId, senderId);
+    const wasThrottled = await redis.exists(lastPushKey);
+
+    if (!isActive && !wasThrottled) {
+      // ── First message (and not throttled): send immediate push ──
+      await sendPushNotification({
+        userId: receiverId,
+        title: senderName,
+        body: getNotificationText(lang, 'chatSingle'),
+        data: {
+          type: 'single_chat',
+          senderId,
+          senderUsername: senderName,
+          senderAvatarUrl: senderAvatar,
+          conversationId: conversationId || '',
+        },
+        collapseId: `chat:${receiverId}`,
+      });
+
+      // Set throttle key for this sender (13s to overlap with batch window)
+      await redis.set(lastPushKey, '1', 'EX', BATCH_WINDOW_SECONDS + 3);
+
+      // Start 30s batch window
+      await redis.set(batchActiveKey, '1', 'EX', BATCH_WINDOW_SECONDS);
+
+      // Schedule batch job (deduplicates by jobId)
+      await chatNotificationQueue.add(
+        'process-chat-batch',
+        { receiverId },
+        {
+          delay: BATCH_WINDOW_SECONDS * 1000,
+          jobId: `chat-batch-${receiverId}`,
+          removeOnComplete: true,
+          removeOnFail: true,
+        }
+      );
+
+      logger.debug({ receiverId, senderId }, 'Immediate push sent, batch window started');
+    } else {
+      // If throttled but no active batch window, we must start one!
+      if (!isActive && wasThrottled) {
+        await redis.set(batchActiveKey, '1', 'EX', BATCH_WINDOW_SECONDS);
+        await chatNotificationQueue.add(
+          'process-chat-batch',
+          { receiverId },
+          {
+            delay: BATCH_WINDOW_SECONDS * 1000,
+            jobId: `chat-batch-${receiverId}`,
+            removeOnComplete: true,
+            removeOnFail: true,
+          }
+        );
+        logger.debug({ receiverId, senderId }, 'Immediate push throttled, batch window started');
+      } else {
+        logger.debug({ receiverId, senderId }, 'Message added to active batch window');
+      }
+    }
+  } catch (error) {
+    logger.error({ err: error, receiverId, senderId }, 'Failed to queue chat notification');
+  }
 }
 
 export async function processChatNotificationBatch(receiverId: string): Promise<void> {
-    try {
-        const sendersKey = RedisKeys.chatBatchSenders(receiverId);
+  try {
+    const sendersKey = RedisKeys.chatBatchSenders(receiverId);
 
-        // Get receiver language preference and sender data in parallel
-        const [sendersData, receiverUser] = await Promise.all([
-            redis.hgetall(sendersKey),
-            prisma.user.findUnique({
-                where: { id: receiverId },
-                select: { language: true },
-            }),
-        ]);
-        const lang = receiverUser?.language || 'en';
+    // Get receiver language preference and sender data in parallel
+    const [sendersData, receiverUser] = await Promise.all([
+      redis.hgetall(sendersKey),
+      prisma.user.findUnique({
+        where: { id: receiverId },
+        select: { language: true },
+      }),
+    ]);
+    const lang = receiverUser?.language || 'en';
 
-        if (!sendersData || Object.keys(sendersData).length === 0) {
-            return;
-        }
-
-        const senders = Object.entries(sendersData)
-            .filter(([id]) => id !== '__meta__')
-            .map(([id, data]) => ({
-                id,
-                ...(JSON.parse(data) as { name: string; avatar?: string | null; count: number }),
-            }));
-
-        const activeSenders = [];
-        for (const sender of senders) {
-            const unreadCount = await prisma.message.count({
-                where: {
-                    senderId: sender.id,
-                    receiverId,
-                    isRead: false,
-                },
-            });
-            if (unreadCount > 0) {
-                sender.count = Math.min(sender.count, unreadCount);
-                activeSenders.push(sender);
-            }
-        }
-
-        if (activeSenders.length === 0) {
-            await redis.del(sendersKey);
-            return;
-        }
-        const metaRaw = sendersData['__meta__'];
-        const meta = metaRaw ? JSON.parse(metaRaw) as { conversationId?: string } : {};
-
-        const totalMessages = activeSenders.reduce((sum, s) => sum + s.count, 0);
-
-        if (activeSenders.length === 1 && activeSenders[0].count === 1 && senders.length === 1) {
-            await redis.del(sendersKey);
-            return;
-        }
-
-        const uniqueSenderCount = activeSenders.length;
-
-        let title: string;
-        let body: string;
-        let data: Record<string, unknown>;
-
-        if (uniqueSenderCount === 1) {
-            // Single sender, multiple messages
-            title = activeSenders[0].name;
-            const cnt = activeSenders[0].count; // Used filtered count
-            body = cnt === 1
-                ? getNotificationText(lang, 'chatSingle')
-                : getNotificationText(lang, 'chatMultiple', { count: cnt });
-
-            data = {
-                type: 'single_chat',
-                senderId: activeSenders[0].id,
-                senderUsername: activeSenders[0].name,
-                senderAvatarUrl: activeSenders[0].avatar,
-                conversationId: meta.conversationId || ''
-            };
-        } else if (uniqueSenderCount === 2) {
-            title = getNotificationText(lang, 'newMessages');
-            body = getNotificationText(lang, 'twoSenders', { a: activeSenders[0].name, b: activeSenders[1].name });
-            data = { type: 'multi_chat' };
-        } else if (uniqueSenderCount <= 5) {
-            title = getNotificationText(lang, 'newMessages');
-            body = getNotificationText(lang, 'twoSenders', { a: activeSenders[0].name, b: activeSenders[1].name }) +
-                ` +${uniqueSenderCount - 2}`;
-            data = { type: 'multi_chat' };
-        } else {
-            title = getNotificationText(lang, 'newMessages');
-            body = getNotificationText(lang, 'manySenders', { count: uniqueSenderCount });
-            data = { type: 'multi_chat' };
-        }
-
-        await sendPushNotification({
-            userId: receiverId,
-            title,
-            body,
-            data,
-            collapseId: `chat:${receiverId}`,
-        });
-
-        for (const sender of activeSenders) {
-            const throttleKey = RedisKeys.chatLastPush(receiverId, sender.id);
-            await redis.set(throttleKey, '1', 'EX', BATCH_WINDOW_SECONDS + 3);
-        }
-
-        await redis.del(sendersKey);
-
-        logger.info(
-            { receiverId, uniqueSenderCount, totalMessages },
-            'Batched chat notification sent'
-        );
-    } catch (error) {
-        logger.error({ err: error, receiverId }, 'Failed to process chat notification batch');
+    if (!sendersData || Object.keys(sendersData).length === 0) {
+      return;
     }
+
+    const senders = Object.entries(sendersData)
+      .filter(([id]) => id !== '__meta__')
+      .map(([id, data]) => ({
+        id,
+        ...(JSON.parse(data) as { name: string; avatar?: string | null; count: number }),
+      }));
+
+    const activeSenders = [];
+    for (const sender of senders) {
+      const unreadCount = await prisma.message.count({
+        where: {
+          senderId: sender.id,
+          receiverId,
+          isRead: false,
+        },
+      });
+      if (unreadCount > 0) {
+        sender.count = Math.min(sender.count, unreadCount);
+        activeSenders.push(sender);
+      }
+    }
+
+    if (activeSenders.length === 0) {
+      await redis.del(sendersKey);
+      return;
+    }
+    const metaRaw = sendersData['__meta__'];
+    const meta = metaRaw ? (JSON.parse(metaRaw) as { conversationId?: string }) : {};
+
+    const totalMessages = activeSenders.reduce((sum, s) => sum + s.count, 0);
+
+    if (activeSenders.length === 1 && activeSenders[0].count === 1 && senders.length === 1) {
+      await redis.del(sendersKey);
+      return;
+    }
+
+    const uniqueSenderCount = activeSenders.length;
+
+    let title: string;
+    let body: string;
+    let data: Record<string, unknown>;
+
+    if (uniqueSenderCount === 1) {
+      // Single sender, multiple messages
+      title = activeSenders[0].name;
+      const cnt = activeSenders[0].count; // Used filtered count
+      body =
+        cnt === 1
+          ? getNotificationText(lang, 'chatSingle')
+          : getNotificationText(lang, 'chatMultiple', { count: cnt });
+
+      data = {
+        type: 'single_chat',
+        senderId: activeSenders[0].id,
+        senderUsername: activeSenders[0].name,
+        senderAvatarUrl: activeSenders[0].avatar,
+        conversationId: meta.conversationId || '',
+      };
+    } else if (uniqueSenderCount === 2) {
+      title = getNotificationText(lang, 'newMessages');
+      body = getNotificationText(lang, 'twoSenders', {
+        a: activeSenders[0].name,
+        b: activeSenders[1].name,
+      });
+      data = { type: 'multi_chat' };
+    } else if (uniqueSenderCount <= 5) {
+      title = getNotificationText(lang, 'newMessages');
+      body =
+        getNotificationText(lang, 'twoSenders', {
+          a: activeSenders[0].name,
+          b: activeSenders[1].name,
+        }) + ` +${uniqueSenderCount - 2}`;
+      data = { type: 'multi_chat' };
+    } else {
+      title = getNotificationText(lang, 'newMessages');
+      body = getNotificationText(lang, 'manySenders', { count: uniqueSenderCount });
+      data = { type: 'multi_chat' };
+    }
+
+    await sendPushNotification({
+      userId: receiverId,
+      title,
+      body,
+      data,
+      collapseId: `chat:${receiverId}`,
+    });
+
+    for (const sender of activeSenders) {
+      const throttleKey = RedisKeys.chatLastPush(receiverId, sender.id);
+      await redis.set(throttleKey, '1', 'EX', BATCH_WINDOW_SECONDS + 3);
+    }
+
+    await redis.del(sendersKey);
+
+    logger.info({ receiverId, uniqueSenderCount, totalMessages }, 'Batched chat notification sent');
+  } catch (error) {
+    logger.error({ err: error, receiverId }, 'Failed to process chat notification batch');
+  }
 }

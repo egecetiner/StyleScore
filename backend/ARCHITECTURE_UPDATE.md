@@ -43,6 +43,7 @@ StyleScore is a social polling application with 4 poll types, real-time chat, le
 Handles the complex logic for matching users into competition polls:
 
 **Key Features:**
+
 - Gender-based matching queues (men, women, nonbinary, other)
 - Men and women CANNOT be in the same competition
 - Nonbinary/other can compete with anyone
@@ -51,6 +52,7 @@ Handles the complex logic for matching users into competition polls:
 - Withdrawal support for accumulating polls
 
 **API:**
+
 ```typescript
 joinCompetition(userId: string, mediaUrl: string, caption?: string)
 withdrawFromCompetition(userId: string, pollId: string)
@@ -61,11 +63,13 @@ withdrawFromCompetition(userId: string, pollId: string)
 Calculates and caches leaderboards across three categories:
 
 **Categories:**
+
 1. **Best Styles** - Top 10 Rate It polls with highest average ratings
 2. **Competition Championship** - Top 10 users by competition points
 3. **Best Stylist** - Top 10 users by stylist points earned
 
 **Features:**
+
 - Minimum 50 votes required for eligibility
 - Separate calculations for DAILY, WEEKLY, MONTHLY periods
 - Automatic badge awarding to top 3
@@ -73,6 +77,7 @@ Calculates and caches leaderboards across three categories:
 - SQL aggregation for performance
 
 **API:**
+
 ```typescript
 calculateLeaderboards(period: 'DAILY' | 'WEEKLY' | 'MONTHLY')
 getLeaderboard(category: string, period: string)
@@ -83,6 +88,7 @@ getLeaderboard(category: string, period: string)
 BullMQ-based job scheduler for automatic leaderboard calculations:
 
 **Schedule:**
+
 - Daily: Every day at midnight UTC (`0 0 * * *`)
 - Weekly: Every Monday at midnight UTC (`0 0 * * 1`)
 - Monthly: 1st of month at midnight UTC (`0 0 1 * *`)
@@ -92,6 +98,7 @@ BullMQ-based job scheduler for automatic leaderboard calculations:
 ### Stylist Points System
 
 **Core Rules:**
+
 1. Points ONLY earned from polls accessed via home feed (`source: "home_feed"`)
 2. Poll must have 20+ existing votes
 3. 2x multiplier applied after user has cast 10 votes
@@ -99,14 +106,15 @@ BullMQ-based job scheduler for automatic leaderboard calculations:
 
 **Points by Poll Type:**
 
-| Poll Type | Condition | Points |
-|-----------|-----------|--------|
-| Hot or Not | Vote with majority | 2 |
-| Best Piece | Vote with majority | # of options (2-4) |
-| Rate It | Within ±0.5 of average | 5 |
-| Competition | Per correct placement | 2 each |
+| Poll Type   | Condition              | Points             |
+| ----------- | ---------------------- | ------------------ |
+| Hot or Not  | Vote with majority     | 2                  |
+| Best Piece  | Vote with majority     | # of options (2-4) |
+| Rate It     | Within ±0.5 of average | 5                  |
+| Competition | Per correct placement  | 2 each             |
 
 **Example Flow:**
+
 ```typescript
 // Frontend sends:
 {
@@ -139,6 +147,7 @@ Aggregated in real-time and stored in `Poll.resultsByGender` (JSONB):
 ```
 
 **Benefits:**
+
 - No additional API calls for gender-filtered results
 - Frontend can filter results in real-time
 - Efficient storage and retrieval
@@ -157,6 +166,7 @@ const score = (poll.voteCount * 2 + poll.commentCount) / decayFactor;
 ```
 
 **Characteristics:**
+
 - Votes count 2x more than comments
 - Exponential time decay (power of 1.5)
 - Newer polls naturally rank higher
@@ -165,18 +175,21 @@ const score = (poll.voteCount * 2 + poll.commentCount) / decayFactor;
 ### Feed Filters
 
 **Type 1: Creator Gender Filter**
+
 - Filters polls by creator's gender
 - Array-based: `[MEN, NONBINARY, OTHER]` excludes `WOMEN`
 - Competition polls EXEMPT (contain multiple users)
 - Requires new API call when changed
 
 **Type 2: Results Gender Filter**
+
 - Frontend-only filtering using `resultsByGender`
 - No API call needed
 - Works in bottom sheets and results views
 - Real-time calculations
 
 **Type 3: Poll Type Filter**
+
 - Filter by HOT_OR_NOT, BEST_PIECE, RATE_IT, COMPETITION
 - Requires new API call when changed
 
@@ -201,6 +214,7 @@ Poll activated! 4 participants: A (MEN), C (NONBINARY), D (MEN), E (OTHER)
 ### Voting & Scoring
 
 Users rank participants 1st-4th:
+
 - 1st place → 10 points
 - 2nd place → 6 points
 - 3rd place → 3 points
@@ -213,18 +227,22 @@ Points accumulate in `CompetitionEntry.totalPoints` for leaderboard rankings.
 Critical indexes for performance:
 
 **User Table:**
+
 - `stylistPoints DESC` - Best Stylist leaderboard
 - `lastActiveAt` - Activity tracking
 
 **Poll Table:**
+
 - `voteCount DESC` - Top polls
 - `ratingAverage DESC` - Best Styles leaderboard
 - `lastVoteAt` - Archive job
 
 **Vote Table:**
+
 - `createdAt` - Time-based queries
 
 **CompetitionEntry Table:**
+
 - `totalPoints DESC` - Competition Championship leaderboard
 
 ## 🔐 Security Notes
@@ -235,6 +253,7 @@ Critical indexes for performance:
    - Prevents leaderboard → profile → vote exploitation
 
 2. **Vote Source Validation:**
+
    ```typescript
    if (source === 'home_feed' && poll.voteCount >= 20) {
      // Calculate points
@@ -268,6 +287,7 @@ Critical indexes for performance:
 ## 📝 API Changes
 
 ### Vote Endpoint
+
 ```typescript
 POST /api/polls/:pollId/vote
 
@@ -286,6 +306,7 @@ Response:
 ```
 
 ### Competition Endpoint (NEW)
+
 ```typescript
 POST /api/competitions/join
 
@@ -303,6 +324,7 @@ Response:
 ```
 
 ### Leaderboard Endpoints (NEW)
+
 ```typescript
 GET /api/leaderboards/best-styles?period=daily
 GET /api/leaderboards/competition?period=weekly
@@ -312,6 +334,7 @@ GET /api/leaderboards/best-stylist?period=monthly
 ## 🔧 Environment Variables
 
 Add to `.env`:
+
 ```bash
 # Redis for BullMQ
 REDIS_HOST=localhost
@@ -355,13 +378,13 @@ To migrate existing data:
 
 ```sql
 -- Set default values for new fields
-UPDATE users SET 
+UPDATE users SET
   "stylistPoints" = 0,
   "votesCount" = 0,
   "lastActiveAt" = CURRENT_TIMESTAMP;
 
 -- Initialize resultsByGender
-UPDATE polls SET 
+UPDATE polls SET
   "resultsByGender" = '{"all": {}, "men": {}, "women": {}, "nonbinary": {}, "other": {}}'::jsonb
 WHERE "resultsByGender" IS NULL;
 ```
@@ -376,6 +399,7 @@ WHERE "resultsByGender" IS NULL;
 ## 📞 Support
 
 For questions or issues with the new architecture:
+
 1. Check this README
 2. Review the technical specification document
 3. Check Prisma schema comments

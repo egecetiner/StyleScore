@@ -10,14 +10,16 @@
 ### 1. Database Schema Overhaul ✅
 
 **User Model:**
+
 - ✅ Added `stylistPoints` (INT) - tracks voting accuracy rewards
-- ✅ Added `votesCount` (INT) - enables 2x multiplier after 10 votes  
+- ✅ Added `votesCount` (INT) - enables 2x multiplier after 10 votes
 - ✅ Added `isBlocked`, `blockedAt` - user blocking system
 - ✅ Added `lastActiveAt` - activity tracking
 - ✅ Added foreign key relations for Block model
 - ✅ Added `CompetitionEntry` relation
 
 **Poll Model:**
+
 - ✅ Added `lastVoteAt` (DateTime) - archive system support
 - ✅ Added `ratingAverage`, `ratingSum` - Rate It poll analytics
 - ✅ Added `resultsByGender` (JSONB) - aggregated results by gender
@@ -26,11 +28,13 @@
 - ✅ Removed `participants` array (replaced with CompetitionEntry model)
 
 **Vote Model:**
+
 - ✅ Added `source` (String) - tracks "home_feed" origin for stylist points
 - ✅ Added `pointsEarned` (INT) - stylist points from this specific vote
 - ✅ Added `createdAt` index for time-based queries
 
 **NEW: CompetitionEntry Model:**
+
 - ✅ Links users to competition polls
 - ✅ Tracks `totalPoints` accumulated from rankings
 - ✅ Stores `placement` (1-4) for final results
@@ -38,6 +42,7 @@
 - ✅ Indexed on `totalPoints` DESC for leaderboards
 
 **Badge Model Restructure:**
+
 - ✅ Added `BadgeType` enum (FIRST_PLACE, SECOND_PLACE, THIRD_PLACE)
 - ✅ Changed `BadgeCategory` to BEST_STYLES, COMPETITION_CHAMPIONSHIP, BEST_STYLIST
 - ✅ Changed `BadgeTimeframe` → `BadgePeriod` (DAILY, WEEKLY, MONTHLY)
@@ -47,6 +52,7 @@
 - ✅ Added unique constraint on (userId, category, period, periodStart)
 
 **Indexes Added:**
+
 - ✅ `User.stylistPoints DESC` - Best Stylist leaderboard queries
 - ✅ `User.lastActiveAt` - activity-based queries
 - ✅ `Poll.voteCount DESC` - top polls
@@ -58,6 +64,7 @@
 ### 2. New Services Created ✅
 
 **Competition Matching Service** (`competition-matching.service.ts`)
+
 - ✅ Redis queue-based matching system
 - ✅ Separate queues: men, women, nonbinary, other
 - ✅ Gender compatibility validation (men + women cannot compete)
@@ -66,12 +73,14 @@
 - ✅ Notification creation on poll activation
 
 **Functions:**
+
 ```typescript
 joinCompetition(userId, mediaUrl, caption?) → { pollId, status }
 withdrawFromCompetition(userId, pollId) → void
 ```
 
 **Leaderboard Service** (`leaderboard.service.ts`)
+
 - ✅ Three categories implemented:
   - Best Styles (top 10 Rate It polls)
   - Competition Championship (top 10 by competition points)
@@ -83,12 +92,14 @@ withdrawFromCompetition(userId, pollId) → void
 - ✅ Efficient SQL aggregation queries
 
 **Functions:**
+
 ```typescript
 calculateLeaderboards(period) → void
 getLeaderboard(category, period) → LeaderboardEntry[]
 ```
 
 **Leaderboard Job Scheduler** (`leaderboard.job.ts`)
+
 - ✅ BullMQ integration
 - ✅ Scheduled cron jobs:
   - Daily: `0 0 * * *` (midnight UTC)
@@ -101,6 +112,7 @@ getLeaderboard(category, period) → LeaderboardEntry[]
 ### 3. Enhanced Vote Service ✅
 
 **Stylist Points System:**
+
 - ✅ Source validation (`home_feed` only)
 - ✅ Minimum 20 votes required
 - ✅ 2x multiplier after 10 user votes
@@ -113,22 +125,26 @@ getLeaderboard(category, period) → LeaderboardEntry[]
 - ✅ Vote count tracking in `User.votesCount`
 
 **Results Aggregation:**
+
 - ✅ Real-time results by gender update
 - ✅ Stored in `Poll.resultsByGender` JSONB field
 - ✅ Structure: `{ all: {}, men: {}, women: {}, nonbinary: {}, other: {} }`
 - ✅ Frontend-friendly format (no additional API calls needed)
 
 **Competition Scoring:**
+
 - ✅ Ranking validation (1st→10pts, 2nd→6pts, 3rd→3pts, 4th→0pts)
 - ✅ Real-time point accumulation in `CompetitionEntry.totalPoints`
 - ✅ Support for final placement calculation
 
 **Popularity Score:**
+
 - ✅ Time-decay algorithm: `(votes*2 + comments) / (age^1.5)`
 - ✅ Updated on every vote
 - ✅ Used for feed ranking
 
 **Enhanced Response:**
+
 ```typescript
 {
   vote: Vote,
@@ -140,6 +156,7 @@ getLeaderboard(category, period) → LeaderboardEntry[]
 ### 4. Database Migration ✅
 
 **Migration File:** `20260123145307_add_stylist_points_and_leaderboard_features`
+
 - ✅ Created successfully
 - ✅ Applied to database
 - ✅ All enum changes handled properly
@@ -157,6 +174,7 @@ getLeaderboard(category, period) → LeaderboardEntry[]
 ### 6. Documentation Created ✅
 
 **Three comprehensive guides:**
+
 1. **ARCHITECTURE_UPDATE.md** - Technical deep-dive
 2. **IMPLEMENTATION_STATUS.md** - Progress tracking & next steps
 3. **DEVELOPER_GUIDE.md** - Quick reference for developers
@@ -166,11 +184,12 @@ getLeaderboard(category, period) → LeaderboardEntry[]
 ## 🔧 Technical Highlights
 
 ### Stylist Points Anti-Gaming
+
 ```typescript
 // ✅ Backend validates source
 if (source === 'home_feed' && poll.voteCount >= 20) {
   pointsEarned = calculateStylistPoints(...)
-  
+
   if (user.votesCount >= 10) {
     pointsEarned *= 2  // Multiplier
   }
@@ -179,17 +198,17 @@ if (source === 'home_feed' && poll.voteCount >= 20) {
 ```
 
 ### Competition Gender Rules
+
 ```typescript
 // ✅ Valid combinations:
-[MEN, MEN, MEN, NONBINARY]
-[WOMEN, WOMEN, NONBINARY, OTHER]
-[NONBINARY, NONBINARY, OTHER, OTHER]
-
-// ❌ Invalid (automatically prevented):
-[MEN, WOMEN, NONBINARY, OTHER]
+[MEN, MEN, MEN, NONBINARY][(WOMEN, WOMEN, NONBINARY, OTHER)][(NONBINARY, NONBINARY, OTHER, OTHER)][
+  // ❌ Invalid (automatically prevented):
+  (MEN, WOMEN, NONBINARY, OTHER)
+];
 ```
 
 ### Results by Gender Structure
+
 ```json
 {
   "all": { "HOT": 45, "NOT": 25 },
@@ -201,6 +220,7 @@ if (source === 'home_feed' && poll.voteCount >= 20) {
 ```
 
 ### Popularity Score Formula
+
 ```typescript
 const ageInHours = (now - createdAt) / (1000 * 60 * 60);
 const decay = Math.pow(ageInHours + 2, 1.5);
@@ -212,18 +232,21 @@ const score = (voteCount * 2 + commentCount) / decay;
 ## 🚨 Important Notes
 
 ### What Changed in the Schema
+
 1. **Poll.participants removed** - Use `CompetitionEntry` model instead
 2. **Poll.status.ENDED removed** - Use `ARCHIVED` instead
 3. **Badge structure completely redesigned** - Check new fields
 4. **Block model has foreign keys now** - Cascade deletes enabled
 
 ### Breaking Changes
+
 1. **Vote endpoint requires `source` for stylist points**
 2. **Badge queries need to use new enum values**
 3. **Competition polls must use CompetitionEntry model**
 4. **Poll status checks need updating (ENDED → ARCHIVED)**
 
 ### New Capabilities
+
 1. **Stylist points reward accurate voting**
 2. **Competition matching handles gender rules**
 3. **Leaderboards auto-calculate and award badges**
@@ -251,9 +274,10 @@ npx prisma studio
 ```
 
 **SQL Verification:**
+
 ```sql
 -- Check new columns exist
-SELECT column_name FROM information_schema.columns 
+SELECT column_name FROM information_schema.columns
 WHERE table_name = 'users' AND column_name IN ('stylistPoints', 'votesCount');
 
 -- Check CompetitionEntry table exists
@@ -268,6 +292,7 @@ SELECT indexname FROM pg_indexes WHERE tablename = 'polls';
 ## 📋 Still TODO (Next Phase)
 
 ### Critical
+
 - [ ] Update Feed Service with new filtering logic
 - [ ] Create competition API routes
 - [ ] Create leaderboard API routes
@@ -275,12 +300,14 @@ SELECT indexname FROM pg_indexes WHERE tablename = 'polls';
 - [ ] Implement archive cron job
 
 ### Important
+
 - [ ] Add Zod validation schemas for new endpoints
 - [ ] Create Socket.io handlers for competition notifications
 - [ ] Update existing routes to handle new vote response format
 - [ ] Add comprehensive tests
 
 ### Nice to Have
+
 - [ ] Admin endpoint for manual leaderboard calculation
 - [ ] Performance monitoring for leaderboard jobs
 - [ ] Competition queue management interface
@@ -301,6 +328,7 @@ SELECT indexname FROM pg_indexes WHERE tablename = 'polls';
 ## 🚀 Next Steps for Developer
 
 1. **Test the migration:**
+
    ```bash
    npm run dev
    # Check for any TypeScript errors
@@ -328,12 +356,14 @@ SELECT indexname FROM pg_indexes WHERE tablename = 'polls';
 ## 📞 Support
 
 **Documentation:**
+
 - `ARCHITECTURE_UPDATE.md` - Full technical specification
 - `DEVELOPER_GUIDE.md` - Quick reference and examples
 - `IMPLEMENTATION_STATUS.md` - Progress and next steps
 - `prisma/schema.prisma` - Source of truth for database
 
 **Quick Commands:**
+
 ```bash
 # Regenerate Prisma after schema changes
 npx prisma generate
@@ -356,5 +386,5 @@ The foundation is solid. All major services are implemented and documented. The 
 
 ---
 
-*Generated: January 23, 2026*  
-*Backend Version: 2.0 (Stylist Points & Leaderboard Update)*
+_Generated: January 23, 2026_  
+_Backend Version: 2.0 (Stylist Points & Leaderboard Update)_

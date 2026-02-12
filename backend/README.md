@@ -56,11 +56,13 @@ yarn dev
 ## API Endpoints
 
 ### Health Check
+
 ```
 GET /health
 ```
 
 ### Users
+
 ```
 POST   /api/v1/users/sync          # Sync user after Firebase auth
 GET    /api/v1/users/me            # Get current user profile
@@ -71,6 +73,7 @@ GET    /api/v1/users/search?q=     # Search users
 ```
 
 ### Polls
+
 ```
 POST   /api/v1/polls               # Create poll
 GET    /api/v1/polls/:id           # Get poll by ID
@@ -81,12 +84,14 @@ DELETE /api/v1/polls/:id           # Delete poll
 ```
 
 ### Feed
+
 ```
 GET    /api/v1/feed/following      # Following feed (requires auth)
 GET    /api/v1/feed/discover       # Discover feed (public)
 ```
 
 ### Follow
+
 ```
 POST   /api/v1/users/:id/follow    # Follow user
 DELETE /api/v1/users/:id/follow    # Unfollow user
@@ -95,6 +100,7 @@ GET    /api/v1/users/:id/following # Get following
 ```
 
 ### Notifications
+
 ```
 GET    /api/v1/notifications       # Get notifications
 GET    /api/v1/notifications/unread-count
@@ -106,20 +112,22 @@ DELETE /api/v1/notifications/:id
 ## Socket.io Events
 
 ### Connection
+
 ```javascript
 // Client
 const socket = io('http://localhost:3000', {
-  auth: { token: 'firebase-id-token' }
+  auth: { token: 'firebase-id-token' },
 });
 ```
 
 ### Chat
+
 ```javascript
 // Send message
 socket.emit('chat:send', { receiverId, content, tempId }, ack);
 
 // Receive message
-socket.on('chat:message', (message) => {});
+socket.on('chat:message', message => {});
 
 // Typing indicator
 socket.emit('chat:typing', { receiverId, isTyping });
@@ -132,18 +140,19 @@ socket.emit('chat:history', { partnerId, cursor, limit }, ack);
 ```
 
 ### Notifications
+
 ```javascript
-socket.on('notifications:new', (notification) => {});
+socket.on('notifications:new', notification => {});
 socket.on('notifications:count', ({ count }) => {});
 ```
 
 ## Background Jobs
 
-| Job | Schedule | Description |
-|-----|----------|-------------|
+| Job               | Schedule     | Description                     |
+| ----------------- | ------------ | ------------------------------- |
 | Badge Calculation | Daily/Weekly | Awards top voter/creator badges |
-| Poll Expiry | Every 5 min | Closes expired polls |
-| Feed Refresh | Hourly | Recalculates popularity scores |
+| Poll Expiry       | Every 5 min  | Closes expired polls            |
+| Feed Refresh      | Hourly       | Recalculates popularity scores  |
 
 ## Project Structure
 
@@ -163,11 +172,13 @@ src/
 ## Production Deployment
 
 ### Build
+
 ```bash
 yarn build
 ```
 
 ### Docker
+
 ```bash
 docker build -t stylescore-backend .
 docker run -p 3000:3000 --env-file .env stylescore-backend
@@ -176,6 +187,7 @@ docker run -p 3000:3000 --env-file .env stylescore-backend
 ### Environment Variables
 
 See `.env.example` for all required variables:
+
 - `DATABASE_URL` - PostgreSQL connection string
 - `REDIS_URL` - Redis connection string
 - `FIREBASE_*` - Firebase Admin SDK credentials

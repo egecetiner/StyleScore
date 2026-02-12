@@ -12,48 +12,51 @@ import { reportRoutes } from './report.routes.js';
 import { authRoutes } from './auth.routes.js';
 
 export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
-    // Health check endpoint
-    fastify.get('/health', async (_request, reply) => {
-        return reply.send({
-            status: 'ok',
-            timestamp: new Date().toISOString(),
-            uptime: process.uptime(),
-        });
+  // Health check endpoint
+  fastify.get('/health', async (_request, reply) => {
+    return reply.send({
+      status: 'ok',
+      timestamp: new Date().toISOString(),
+      uptime: process.uptime(),
     });
+  });
 
-    // API v1 routes
-    fastify.register(async (api) => {
-        // User routes
-        api.register(userRoutes, { prefix: '/users' });
+  // API v1 routes
+  fastify.register(
+    async api => {
+      // User routes
+      api.register(userRoutes, { prefix: '/users' });
 
-        // Poll routes
-        api.register(pollRoutes, { prefix: '/polls' });
+      // Poll routes
+      api.register(pollRoutes, { prefix: '/polls' });
 
-        // Feed routes
-        api.register(feedRoutes, { prefix: '/feed' });
+      // Feed routes
+      api.register(feedRoutes, { prefix: '/feed' });
 
-        // Follow routes (nested under users)
-        api.register(followRoutes, { prefix: '/users' });
+      // Follow routes (nested under users)
+      api.register(followRoutes, { prefix: '/users' });
 
-        // Notification routes
-        api.register(notificationRoutes, { prefix: '/notifications' });
+      // Notification routes
+      api.register(notificationRoutes, { prefix: '/notifications' });
 
-        // Upload routes
-        api.register(uploadRoutes, { prefix: '/upload' });
+      // Upload routes
+      api.register(uploadRoutes, { prefix: '/upload' });
 
-        // Leaderboard routes
-        api.register(leaderboardRoutes, { prefix: '/leaderboards' });
+      // Leaderboard routes
+      api.register(leaderboardRoutes, { prefix: '/leaderboards' });
 
-        // Competition routes
-        api.register(competitionRoutes, { prefix: '/competitions' });
+      // Competition routes
+      api.register(competitionRoutes, { prefix: '/competitions' });
 
-        // Chat routes
-        api.register(chatRoutes, { prefix: '/chat' });
+      // Chat routes
+      api.register(chatRoutes, { prefix: '/chat' });
 
-        // Report routes
-        api.register(reportRoutes, { prefix: '/reports' });
+      // Report routes
+      api.register(reportRoutes, { prefix: '/reports' });
 
-        // Auth routes (GitHub OAuth, etc.)
-        api.register(authRoutes, { prefix: '/auth' });
-    }, { prefix: '/api/v1' });
+      // Auth routes (GitHub OAuth, etc.)
+      api.register(authRoutes, { prefix: '/auth' });
+    },
+    { prefix: '/api/v1' }
+  );
 }

@@ -6,29 +6,29 @@ import { logger } from '../utils/logger.js';
  * 1. Hard deletes conversations inactive for > 3 months
  */
 export async function runChatCleanup() {
-    try {
-        const threeMonthsAgo = new Date();
-        threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
+  try {
+    const threeMonthsAgo = new Date();
+    threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
 
-        logger.info('Starting chat cleanup job...');
+    logger.info('Starting chat cleanup job...');
 
-        // Find and delete inactive conversations
-        const { count } = await prisma.conversation.deleteMany({
-            where: {
-                lastMessageAt: {
-                    lt: threeMonthsAgo,
-                },
-            },
-        });
+    // Find and delete inactive conversations
+    const { count } = await prisma.conversation.deleteMany({
+      where: {
+        lastMessageAt: {
+          lt: threeMonthsAgo,
+        },
+      },
+    });
 
-        if (count > 0) {
-            logger.info({ count }, 'Deleted inactive conversations');
-        } else {
-            logger.info('No inactive conversations found to delete');
-        }
-    } catch (error) {
-        logger.error({ err: error }, 'Error running chat cleanup job');
+    if (count > 0) {
+      logger.info({ count }, 'Deleted inactive conversations');
+    } else {
+      logger.info('No inactive conversations found to delete');
     }
+  } catch (error) {
+    logger.error({ err: error }, 'Error running chat cleanup job');
+  }
 }
 
 /**
@@ -36,13 +36,13 @@ export async function runChatCleanup() {
  * Runs once immediately, then every 24 hours
  */
 export function startChatCleanupJob() {
-    // Run immediately on startup
+  // Run immediately on startup
+  void runChatCleanup();
+
+  // Schedule every 24 hours (24 * 60 * 60 * 1000)
+  setInterval(() => {
     void runChatCleanup();
+  }, 86400000);
 
-    // Schedule every 24 hours (24 * 60 * 60 * 1000)
-    setInterval(() => {
-        void runChatCleanup();
-    }, 86400000);
-
-    logger.info('Chat cleanup job scheduled (daily)');
+  logger.info('Chat cleanup job scheduled (daily)');
 }

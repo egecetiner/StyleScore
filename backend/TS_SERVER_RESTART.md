@@ -7,17 +7,20 @@ After schema changes and Prisma client regeneration, VSCode's TypeScript languag
 ## Solution
 
 ### Option 1: Restart TypeScript Server (Recommended)
+
 1. Open Command Palette: `Cmd + Shift + P` (Mac) or `Ctrl + Shift + P` (Windows/Linux)
 2. Type: `TypeScript: Restart TS Server`
 3. Press Enter
 4. Wait for the server to restart
 
 ### Option 2: Reload VSCode Window
+
 1. Open Command Palette: `Cmd + Shift + P` (Mac) or `Ctrl + Shift + P` (Windows/Linux)
 2. Type: `Developer: Reload Window`
 3. Press Enter
 
 ### Option 3: Close and Reopen VSCode
+
 - Completely quit VSCode
 - Reopen the workspace
 
@@ -28,36 +31,39 @@ After restarting, these errors should disappear:
 ```typescript
 // ✅ Should work without errors:
 await prisma.user.update({
-  data: { stylistPoints: { increment: 5 } }
-})
+  data: { stylistPoints: { increment: 5 } },
+});
 
 await prisma.poll.update({
-  data: { lastVoteAt: new Date() }
-})
+  data: { lastVoteAt: new Date() },
+});
 
 await prisma.vote.create({
-  data: { source: "home_feed", pointsEarned: 4 }
-})
+  data: { source: 'home_feed', pointsEarned: 4 },
+});
 
 await prisma.competitionEntry.findMany({
-  where: { pollId: "abc123" }
-})
+  where: { pollId: 'abc123' },
+});
 ```
 
 ## If Errors Persist
 
 1. **Double-check migration was applied:**
+
    ```bash
    npx prisma migrate status
    ```
 
 2. **Regenerate Prisma client:**
+
    ```bash
    rm -rf node_modules/@prisma node_modules/.prisma
    npx prisma generate
    ```
 
 3. **Check schema file:**
+
    ```bash
    npx prisma validate
    ```
@@ -89,11 +95,13 @@ After restarting TS server, all these should resolve.
 Whenever you change `prisma/schema.prisma`:
 
 1. Run migration:
+
    ```bash
    npx prisma migrate dev
    ```
 
 2. Generate client:
+
    ```bash
    npx prisma generate
    ```

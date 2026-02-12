@@ -6,9 +6,12 @@ import { trackEvent } from '../utils/analytics.js';
 import { getErrorText, getUserLanguage } from '../utils/error-i18n.js';
 import { calculateVotes, isBlocked } from './feed.service.js';
 import { processNotificationEvent } from './notification-engine.service.js';
-import type { Poll, Media, PollType, PollStatus, Gender, Prisma } from '@prisma/client';
+import type { Poll, Media, PollStatus, Gender } from '@prisma/client';
 
-type PollWithMedia = Poll & { media: Media[]; creator: { id: string; username: string; avatarUrl: string | null } };
+type PollWithMedia = Poll & {
+    media: Media[];
+    creator: { id: string; username: string; avatarUrl: string | null };
+};
 
 // Competition requires exactly 4 participants
 const COMPETITION_REQUIRED_PARTICIPANTS = 4;
@@ -27,7 +30,7 @@ export async function createPoll(
     }
 
     // Regular poll creation
-    const poll = await prisma.$transaction(async (tx) => {
+    const poll = await prisma.$transaction(async tx => {
         const newPoll = await tx.poll.create({
             data: {
                 creatorId,
@@ -64,11 +67,7 @@ export async function createPoll(
     });
 
     // Add to discover feed for non-competition polls
-    await redis.zadd(
-        RedisKeys.discoverFeed(),
-        poll.createdAt.getTime(),
-        poll.id
-    );
+    await redis.zadd(RedisKeys.discoverFeed(), poll.createdAt.getTime(), poll.id);
 
     trackEvent(creatorId, 'poll_created', { pollType: poll.type });
 
@@ -117,10 +116,7 @@ async function createOrJoinCompetition(
 /**
  * Find a matching competition for the user to join
  */
-async function findMatchingCompetition(
-    userId: string,
-    userGender: Gender
-): Promise<Poll | null> {
+async function findMatchingCompetition(userId: string, userGender: Gender): Promise<Poll | null> {
     // Get waiting competitions where user is not already a participant
     const waitingCompetitions = await prisma.poll.findMany({
         where: {
@@ -148,7 +144,9 @@ async function findMatchingCompetition(
     // Filter by gender compatibility
     // Rule: MEN and WOMEN cannot be in the same competition
     for (const competition of waitingCompetitions) {
-        const participantIds = competition.competitionEntries.map(e => e.userId).filter((id): id is string => id !== null);
+        const participantIds = competition.competitionEntries
+            .map(e => e.userId)
+            .filter((id): id is string => id !== null);
 
         if (participantIds.length >= COMPETITION_REQUIRED_PARTICIPANTS) {
             continue;
@@ -197,20 +195,6 @@ async function canUserJoinCompetition(
 }
 
 /**
- * Check if two genders are compatible for same competition
- * Rule: MEN and WOMEN cannot be in the same competition
- * NONBINARY and OTHER can be with anyone
- */
-function isGenderCompatible(userGender: Gender, competitionGender: Gender): boolean {
-    // MEN and WOMEN cannot be together
-    if (userGender === 'MEN' && competitionGender === 'WOMEN') return false;
-    if (userGender === 'WOMEN' && competitionGender === 'MEN') return false;
-
-    // All other combinations are allowed
-    return true;
-}
-
-/**
  * Join an existing competition
  */
 async function joinCompetition(
@@ -218,7 +202,7 @@ async function joinCompetition(
     competitionId: string,
     input: CreatePollInput
 ): Promise<PollWithMedia> {
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async tx => {
         // Get current competition with entries
         const competition = await tx.poll.findUnique({
             where: { id: competitionId },
@@ -309,11 +293,7 @@ async function joinCompetition(
 
     // If competition is now full and active, add to discover feed
     if (result.isNowFull) {
-        await redis.zadd(
-            RedisKeys.discoverFeed(),
-            Date.now(),
-            competitionId
-        );
+        await redis.zadd(RedisKeys.discoverFeed(), Date.now(), competitionId);
 
         trackEvent(userId, 'competition_activated', { pollId: competitionId });
 
@@ -322,7 +302,6 @@ async function joinCompetition(
             where: { pollId: competitionId, hasLeft: false },
             select: { userId: true },
         });
-
 
         const now = new Date();
         for (const entry of entries) {
@@ -350,7 +329,7 @@ async function createNewCompetition(
     creatorId: string,
     input: CreatePollInput
 ): Promise<PollWithMedia> {
-    const poll = await prisma.$transaction(async (tx) => {
+    const poll = await prisma.$transaction(async tx => {
         const newPoll = await tx.poll.create({
             data: {
                 creatorId,
@@ -360,14 +339,16 @@ async function createNewCompetition(
                 goProfileAllowed: input.goProfileAllowed ?? true,
                 status: 'ACCUMULATING', // Waiting for more participants
                 media: {
-                    create: [{
-                        url: input.media[0].url,
-                        type: input.media[0].type,
-                        order: 0,
-                        userId: creatorId,
-                        goProfileAllowed: input.media[0].goProfileAllowed ?? input.goProfileAllowed ?? true,
-                        thumbnailUrl: input.media[0].thumbnail,
-                    }],
+                    create: [
+                        {
+                            url: input.media[0].url,
+                            type: input.media[0].type,
+                            order: 0,
+                            userId: creatorId,
+                            goProfileAllowed: input.media[0].goProfileAllowed ?? input.goProfileAllowed ?? true,
+                            thumbnailUrl: input.media[0].thumbnail,
+                        },
+                    ],
                 },
             },
             include: {
@@ -407,9 +388,7 @@ async function createNewCompetition(
 /**
  * Get competitions a user is participating in
  */
-export async function getUserCompetitions(
-    userId: string
-): Promise<PollWithMedia[]> {
+export async function getUserCompetitions(userId: string): Promise<PollWithMedia[]> {
     return prisma.poll.findMany({
         where: {
             type: 'COMPETITION',
@@ -435,10 +414,7 @@ export async function getUserCompetitions(
  * For ACCUMULATING: Removes user's media and entry, deletes poll if no participants left
  * For ACTIVE: Removes user's media and marks entry as left, poll continues for remaining participants
  */
-export async function leaveCompetition(
-    userId: string,
-    competitionId: string
-): Promise<void> {
+export async function leaveCompetition(userId: string, competitionId: string): Promise<void> {
     const competition = await prisma.poll.findUnique({
         where: { id: competitionId },
         include: {
@@ -454,10 +430,8 @@ export async function leaveCompetition(
     }
 
     if (competition.type !== 'COMPETITION') {
-        if (competition.type !== 'COMPETITION') {
-            const lang = await getUserLanguage(userId);
-            throw new Error(getErrorText(lang, 'notCompetitionPoll'));
-        }
+        const lang = await getUserLanguage(userId);
+        throw new Error(getErrorText(lang, 'notCompetitionPoll'));
     }
 
     // Check if user is in this competition
@@ -472,7 +446,7 @@ export async function leaveCompetition(
     const remainingParticipants = competition.competitionEntries.filter(e => e.userId !== userId);
     const isActiveCompetition = competition.status === 'ACTIVE';
 
-    await prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async tx => {
         if (isActiveCompetition) {
             // ACTIVE competition: Mark media as left (keep for placeholder display)
             await tx.media.updateMany({
@@ -612,7 +586,9 @@ export async function getPollsByUser(
     });
 
     // Combine and sort: own polls by createdAt, competition polls by join date
-    type PollWithSortDate = (typeof ownPolls[number] | typeof competitionPolls[number]) & { _sortDate: Date };
+    type PollWithSortDate = ((typeof ownPolls)[number] | (typeof competitionPolls)[number]) & {
+        _sortDate: Date;
+    };
 
     const allPolls: PollWithSortDate[] = [
         ...ownPolls.map(p => ({ ...p, _sortDate: p.createdAt })),
@@ -651,10 +627,7 @@ export async function getPollsByUser(
 /**
  * Update poll status
  */
-export async function updatePollStatus(
-    pollId: string,
-    status: PollStatus
-): Promise<Poll> {
+export async function updatePollStatus(pollId: string, status: PollStatus): Promise<Poll> {
     return prisma.poll.update({
         where: { id: pollId },
         data: { status },
@@ -696,7 +669,7 @@ export async function deletePoll(pollId: string, userId: string): Promise<void> 
         throw new Error(getErrorText(lang, 'notAuthorized'));
     }
 
-    await prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async tx => {
         await tx.poll.delete({ where: { id: pollId } });
         await tx.user.update({
             where: { id: userId },
@@ -707,37 +680,6 @@ export async function deletePoll(pollId: string, userId: string): Promise<void> 
     // Remove from discover feed
     await redis.zrem(RedisKeys.discoverFeed(), pollId);
 }
-
-/**
- * Fan out poll to followers' feeds
- */
-async function fanOutPollToFollowers(
-    pollId: string,
-    creatorId: string,
-    createdAt: Date
-): Promise<void> {
-    // Get all followers
-    const followers = await prisma.follow.findMany({
-        where: { followingId: creatorId },
-        select: { followerId: true },
-    });
-
-    if (followers.length === 0) return;
-
-    const pipeline = redis.pipeline();
-    const timestamp = createdAt.getTime();
-
-    for (const { followerId } of followers) {
-        const feedKey = RedisKeys.userFollowingFeed(followerId);
-        pipeline.zadd(feedKey, timestamp, pollId);
-        // Keep only last 500 items
-        pipeline.zremrangebyrank(feedKey, 0, -501);
-    }
-
-    await pipeline.exec();
-}
-
-
 
 /**
  * Get waiting competitions count (for analytics)

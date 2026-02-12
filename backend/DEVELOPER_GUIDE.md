@@ -54,18 +54,21 @@ backend/
 ## 🎯 Key Concepts
 
 ### Stylist Points
+
 - **Earned:** Only from home feed votes (`source: "home_feed"`)
 - **Requirement:** Poll must have 20+ votes
 - **Multiplier:** 2x after user has cast 10 votes
 - **Storage:** `User.stylistPoints`, `Vote.pointsEarned`
 
 ### Competition Matching
+
 - **Queues:** Redis-based (men, women, nonbinary, other)
 - **Rule:** Men and women cannot compete together
 - **Activation:** Automatic when 4 participants join
 - **Model:** `CompetitionEntry` tracks participants
 
 ### Leaderboards
+
 - **Categories:** Best Styles, Competition Championship, Best Stylist
 - **Periods:** Daily, Weekly, Monthly
 - **Minimum:** 50 votes required
@@ -75,65 +78,70 @@ backend/
 ## 📊 Database Models
 
 ### User (Enhanced)
+
 ```typescript
 {
-  id: string              // Firebase UID
-  stylistPoints: number   // NEW - voting accuracy points
-  votesCount: number      // NEW - for 2x multiplier
-  isBlocked: boolean      // NEW
-  lastActiveAt: DateTime  // NEW
+  id: string; // Firebase UID
+  stylistPoints: number; // NEW - voting accuracy points
+  votesCount: number; // NEW - for 2x multiplier
+  isBlocked: boolean; // NEW
+  lastActiveAt: DateTime; // NEW
   // ... existing fields
 }
 ```
 
 ### Poll (Enhanced)
+
 ```typescript
 {
-  id: string
-  lastVoteAt: DateTime        // NEW - for archive
-  ratingAverage: number       // NEW - for Rate It
-  resultsByGender: JSON       // NEW - aggregated results
+  id: string;
+  lastVoteAt: DateTime; // NEW - for archive
+  ratingAverage: number; // NEW - for Rate It
+  resultsByGender: JSON; // NEW - aggregated results
 
-  status: ACCUMULATING | ACTIVE | ARCHIVED  // UPDATED
+  status: ACCUMULATING | ACTIVE | ARCHIVED; // UPDATED
   // ... existing fields
 }
 ```
 
 ### Vote (Enhanced)
+
 ```typescript
 {
-  id: string
-  source: string          // NEW - "home_feed" for points
-  pointsEarned: number    // NEW - stylist points from vote
-  voterGender: Gender     // For results aggregation
+  id: string;
+  source: string; // NEW - "home_feed" for points
+  pointsEarned: number; // NEW - stylist points from vote
+  voterGender: Gender; // For results aggregation
   // ... existing fields
 }
 ```
 
 ### CompetitionEntry (New)
+
 ```typescript
 {
-  id: string
-  pollId: string
-  userId: string
-  mediaUrl: string
-  totalPoints: number     // Accumulated from rankings
-  placement: number       // Final placement (1-4)
-  hasLeft: boolean        // Withdrawal status
-  joinedAt: DateTime
+  id: string;
+  pollId: string;
+  userId: string;
+  mediaUrl: string;
+  totalPoints: number; // Accumulated from rankings
+  placement: number; // Final placement (1-4)
+  hasLeft: boolean; // Withdrawal status
+  joinedAt: DateTime;
 }
 ```
 
 ### Badge (Restructured)
+
 ```typescript
 {
-  id: string
-  type: FIRST_PLACE | SECOND_PLACE | THIRD_PLACE  // NEW
-  category: BEST_STYLES | COMPETITION_CHAMPIONSHIP | BEST_STYLIST  // UPDATED
-  period: DAILY | WEEKLY | MONTHLY  // UPDATED from timeframe
-  placement: number       // NEW - 1, 2, or 3
-  score: number           // NEW - winning score
-  pollId: string          // NEW - for Best Styles
+  id: string;
+  type: FIRST_PLACE | SECOND_PLACE | THIRD_PLACE; // NEW
+  category: BEST_STYLES | COMPETITION_CHAMPIONSHIP | BEST_STYLIST; // UPDATED
+  period: DAILY | WEEKLY | MONTHLY; // UPDATED from timeframe
+  placement: number; // NEW - 1, 2, or 3
+  score: number; // NEW - winning score
+  pollId: string; // NEW - for Best Styles
   // ... existing fields
 }
 ```
@@ -141,53 +149,49 @@ backend/
 ## 🔄 Common Workflows
 
 ### Creating a Vote with Stylist Points
+
 ```typescript
 // In route handler
-const { vote, pointsEarned, multiplierApplied } = await castVote(
-  userId,
-  userGender,
-  {
-    pollId,
-    choice: { choice: "HOT" },
-    source: "home_feed"  // REQUIRED for stylist points
-  }
-);
+const { vote, pointsEarned, multiplierApplied } = await castVote(userId, userGender, {
+  pollId,
+  choice: { choice: 'HOT' },
+  source: 'home_feed', // REQUIRED for stylist points
+});
 
 // Response
 return {
   vote,
-  pointsEarned,         // 0, 2, 4, 5, etc.
-  multiplierApplied     // true if user has 10+ votes
+  pointsEarned, // 0, 2, 4, 5, etc.
+  multiplierApplied, // true if user has 10+ votes
 };
 ```
 
 ### Joining a Competition
+
 ```typescript
 import { joinCompetition } from '../services/competition-matching.service.js';
 
-const result = await joinCompetition(
-  userId,
-  mediaUrl,
-  caption
-);
+const result = await joinCompetition(userId, mediaUrl, caption);
 
 // result.status = "waiting" | "joined"
 // result.pollId = created or joined poll ID
 ```
 
 ### Getting Leaderboard Data
+
 ```typescript
 import { getLeaderboard } from '../services/leaderboard.service.js';
 
 const topUsers = await getLeaderboard(
-  'best-stylist',  // or 'best-styles', 'competition'
-  'DAILY'          // or 'WEEKLY', 'MONTHLY'
+  'best-stylist', // or 'best-styles', 'competition'
+  'DAILY' // or 'WEEKLY', 'MONTHLY'
 );
 
 // Returns cached array of top 10 entries
 ```
 
 ### Calculating Leaderboards Manually
+
 ```typescript
 import { calculateLeaderboards } from '../services/leaderboard.service.js';
 
@@ -198,27 +202,30 @@ await calculateLeaderboards('DAILY');
 ## 🎮 Stylist Points Algorithm
 
 ### Hot or Not
+
 ```typescript
 // 2 points if voting with majority
 const hotVotes = poll.resultsByGender.all.HOT;
 const notVotes = poll.resultsByGender.all.NOT;
-const majority = hotVotes > notVotes ? "HOT" : "NOT";
+const majority = hotVotes > notVotes ? 'HOT' : 'NOT';
 const points = userVote === majority ? 2 : 0;
 ```
 
 ### Best Piece
+
 ```typescript
 // Points = # of options if voting with majority
 const votes = {
   choice0: 30,
-  choice1: 50,  // Majority
+  choice1: 50, // Majority
   choice2: 15,
-  choice3: 5
+  choice3: 5,
 };
 const points = userVotedForChoice1 ? 4 : 0; // 4 options
 ```
 
 ### Rate It
+
 ```typescript
 // 5 points if within ±0.5 of average
 const average = poll.ratingAverage; // e.g., 6.8
@@ -227,10 +234,11 @@ const points = Math.abs(userRating - average) <= 0.5 ? 5 : 0;
 ```
 
 ### Competition
+
 ```typescript
 // 2 points per correctly placed participant
-const actualRanking = [A, B, C, D];  // Final results
-const userRanking = [A, C, B, D];    // User's vote
+const actualRanking = [A, B, C, D]; // Final results
+const userRanking = [A, C, B, D]; // User's vote
 // A in correct place: 2 points
 // C in wrong place: 0 points
 // B in wrong place: 0 points
@@ -241,6 +249,7 @@ const userRanking = [A, C, B, D];    // User's vote
 ## 🏆 Leaderboard Calculations
 
 ### Best Styles
+
 ```sql
 SELECT polls.*
 FROM polls
@@ -254,8 +263,9 @@ LIMIT 10
 ```
 
 ### Competition Championship
+
 ```sql
-SELECT 
+SELECT
   user_id,
   SUM(total_points) as score
 FROM competition_entries
@@ -269,6 +279,7 @@ LIMIT 10
 ```
 
 ### Best Stylist
+
 ```sql
 SELECT *
 FROM users
@@ -286,9 +297,10 @@ LIMIT 10
 ## 🔍 Debugging Tips
 
 ### Check Stylist Points
+
 ```sql
 -- View user's stylist points history
-SELECT 
+SELECT
   v.created_at,
   v.source,
   v.points_earned,
@@ -302,6 +314,7 @@ ORDER BY v.created_at DESC;
 ```
 
 ### Check Competition Queues
+
 ```bash
 # Redis CLI
 redis-cli
@@ -314,6 +327,7 @@ LRANGE competition:queue:other 0 -1
 ```
 
 ### Check BullMQ Jobs
+
 ```bash
 # View all jobs
 redis-cli KEYS bull:leaderboards:*
@@ -323,9 +337,10 @@ redis-cli SMEMBERS bull:leaderboards:repeat
 ```
 
 ### Check Results by Gender
+
 ```sql
 -- View aggregated results
-SELECT 
+SELECT
   id,
   type,
   vote_count,
@@ -339,34 +354,38 @@ LIMIT 5;
 ## ⚠️ Common Pitfalls
 
 1. **Forgetting to regenerate Prisma**
+
    ```bash
    # After schema changes, always run:
    npx prisma generate
    ```
 
 2. **Not setting vote source**
+
    ```typescript
    // ❌ Wrong - no stylist points earned
    { pollId, choice: {...} }
-   
+
    // ✅ Correct
    { pollId, choice: {...}, source: "home_feed" }
    ```
 
 3. **Competition matching gender rules**
+
    ```typescript
    // ❌ Wrong - will fail
-   joinCompetition(MEN_USER) + joinCompetition(WOMEN_USER) // Same poll
-   
+   joinCompetition(MEN_USER) + joinCompetition(WOMEN_USER); // Same poll
+
    // ✅ Correct - separate polls
-   joinCompetition(MEN_USER) + joinCompetition(NONBINARY_USER) // Same poll OK
+   joinCompetition(MEN_USER) + joinCompetition(NONBINARY_USER); // Same poll OK
    ```
 
 4. **Leaderboard minimum votes**
+
    ```typescript
    // ❌ Won't appear in leaderboard
    Poll with 40 votes (< 50 minimum)
-   
+
    // ✅ Will appear
    Poll with 50+ votes
    ```
@@ -403,6 +422,7 @@ LIMIT 5;
 ---
 
 **Quick Help:**
+
 - Schema issues? Run `npx prisma generate`
 - Type errors? Check if Prisma client is up to date
 - Jobs not running? Check BullMQ worker is started

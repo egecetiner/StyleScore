@@ -1,75 +1,77 @@
 import Redis from 'ioredis';
 import { config } from './index.js';
+import { logger } from '../utils/logger.js';
 
 export const redis = new Redis(config.REDIS_URL, {
-    maxRetriesPerRequest: 3,
-    retryStrategy: (times) => {
-        // Retry with exponential backoff, max 30 seconds
-        return Math.min(times * 100, 30000);
-    },
-    lazyConnect: true,
+  maxRetriesPerRequest: 3,
+  retryStrategy: times => {
+    // Retry with exponential backoff, max 30 seconds
+    return Math.min(times * 100, 30000);
+  },
+  lazyConnect: true,
 });
 
 redis.on('connect', () => {
-    console.info('✅ Redis connected successfully');
+  logger.info('✅ Redis connected successfully');
 });
 
-redis.on('error', (error) => {
-    console.error('❌ Redis connection error:', error);
+redis.on('error', error => {
+  logger.error({ err: error }, '❌ Redis connection error');
 });
 
 redis.on('close', () => {
-    console.info('📤 Redis connection closed');
+  logger.info('📤 Redis connection closed');
 });
 
 export async function connectRedis(): Promise<void> {
-    try {
-        await redis.connect();
-    } catch (error) {
-        // If already connected, ignore
-        if ((error as Error).message?.includes('already')) {
-            return;
-        }
-        throw error;
+  try {
+    await redis.connect();
+  } catch (error) {
+    // If already connected, ignore
+    if ((error as Error).message?.includes('already')) {
+      return;
     }
+    throw error;
+  }
 }
 
 export async function disconnectRedis(): Promise<void> {
-    await redis.quit();
+  await redis.quit();
 }
 
 // Redis key patterns
 export const RedisKeys = {
-    // Feed keys
-    userFollowingFeed: (userId: string) => `feed:following:${userId}`,
-    discoverFeed: () => 'feed:discover',
+  // Feed keys
+  userFollowingFeed: (userId: string) => `feed:following:${userId}`,
+  discoverFeed: () => 'feed:discover',
 
-    // Rate limiting
-    rateLimit: (identifier: string) => `ratelimit:${identifier}`,
+  // Rate limiting
+  rateLimit: (identifier: string) => `ratelimit:${identifier}`,
 
-    // Socket sessions
-    userSockets: (userId: string) => `sockets:user:${userId}`,
+  // Socket sessions
+  userSockets: (userId: string) => `sockets:user:${userId}`,
 
-    // Poll vote aggregation (real-time)
-    pollVotes: (pollId: string) => `poll:${pollId}:votes`,
+  // Poll vote aggregation (real-time)
+  pollVotes: (pollId: string) => `poll:${pollId}:votes`,
 
-    // User online status
-    userOnline: (userId: string) => `online:${userId}`,
+  // User online status
+  userOnline: (userId: string) => `online:${userId}`,
 
-    // Typing indicators
-    typing: (conversationId: string) => `typing:${conversationId}`,
+  // Typing indicators
+  typing: (conversationId: string) => `typing:${conversationId}`,
 
-    // Chat notification batching
-    chatBatchActive: (receiverId: string) => `chat:batch:${receiverId}:active`,
-    chatBatchSenders: (receiverId: string) => `chat:batch:${receiverId}:senders`,
-    chatLastPush: (receiverId: string, senderId: string) => `chat:last_push:${receiverId}:${senderId}`,
+  // Chat notification batching
+  chatBatchActive: (receiverId: string) => `chat:batch:${receiverId}:active`,
+  chatBatchSenders: (receiverId: string) => `chat:batch:${receiverId}:senders`,
+  chatLastPush: (receiverId: string, senderId: string) =>
+    `chat:last_push:${receiverId}:${senderId}`,
 
-    // User language preference
-    userLanguage: (userId: string) => `user:${userId}:language`,
+  // User language preference
+  userLanguage: (userId: string) => `user:${userId}:language`,
 
-    // Batch notification queues
-    onlineBatchQueue: (userId: string) => `online_batch:${userId}`,
-    offlineBatchQueue: (userId: string) => `offline_batch:${userId}`,
-    cronScheduled: (userId: string) => `cron_scheduled:${userId}`,
-    dailyPush: (userId: string) => `daily_push:${userId}`,
+  // Batch notification queues
+  onlineBatchQueue: (userId: string) => `online_batch:${userId}`,
+  offlineBatchQueue: (userId: string) => `offline_batch:${userId}`,
+  cronScheduled: (userId: string) => `cron_scheduled:${userId}`,
+  dailyPush: (userId: string) => `daily_push:${userId}`,
 } as const;

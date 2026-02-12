@@ -15,6 +15,7 @@
 ## ✨ What's New (January 2026)
 
 ### Major Features Implemented ✅
+
 - **Stylist Points System** - Reward users for accurate voting (2x multiplier)
 - **Competition Matching** - Gender-based matchmaking with Redis queues
 - **Leaderboards** - Auto-calculated daily/weekly/monthly rankings
@@ -22,17 +23,20 @@
 - **Popularity Scoring** - Time-decay algorithm for intelligent feed ranking
 
 ### Database Changes ✅
+
 - Added 15+ new fields (stylistPoints, votesCount, etc.)
 - Created CompetitionEntry model for proper competition tracking
 - Restructured Badge system with new categories and types
 - Added 10+ performance indexes
 
 ### Services Created ✅
+
 - `competition-matching.service.ts` - Queue-based matchmaking
 - `leaderboard.service.ts` - Auto-calculate rankings & award badges
 - `leaderboard.job.ts` - BullMQ cron scheduler
 
 ### Still TODO 🚧
+
 - [ ] Update Feed Service with new filtering logic
 - [ ] Create competition & leaderboard API routes
 - [ ] Add Socket.io notifications for competitions
@@ -68,6 +72,7 @@ npm run worker
 ```
 
 **⚠️ Important:** After running `npx prisma generate`, restart TypeScript server in VSCode:
+
 - `Cmd+Shift+P` → "TypeScript: Restart TS Server"
 
 See [TS_SERVER_RESTART.md](./TS_SERVER_RESTART.md) if you encounter TypeScript errors.
@@ -77,11 +82,13 @@ See [TS_SERVER_RESTART.md](./TS_SERVER_RESTART.md) if you encounter TypeScript e
 ## 📚 Documentation Structure
 
 ### For Developers
+
 1. **Start here:** [SUMMARY.md](./SUMMARY.md) - Complete overview
 2. **What to build:** [CHECKLIST.md](./CHECKLIST.md) - Task list
 3. **How to build:** [DEVELOPER_GUIDE.md](./DEVELOPER_GUIDE.md) - Code examples
 
 ### For Technical Details
+
 4. **Architecture:** [ARCHITECTURE_UPDATE.md](./ARCHITECTURE_UPDATE.md) - Full specification
 5. **Progress:** [IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md) - Status tracker
 
@@ -90,24 +97,27 @@ See [TS_SERVER_RESTART.md](./TS_SERVER_RESTART.md) if you encounter TypeScript e
 ## 🎮 Key Features
 
 ### Stylist Points System
+
 Reward users for voting with the majority:
 
-| Poll Type | Condition | Points | Multiplier |
-|-----------|-----------|--------|------------|
-| Hot or Not | Vote with majority | 2 | After 10 votes: 2x |
-| Best Piece | Vote with majority | 2-4 (# of options) | After 10 votes: 2x |
-| Rate It | Within ±0.5 of average | 5 | After 10 votes: 2x |
-| Competition | Per correct placement | 2 each | After 10 votes: 2x |
+| Poll Type   | Condition              | Points             | Multiplier         |
+| ----------- | ---------------------- | ------------------ | ------------------ |
+| Hot or Not  | Vote with majority     | 2                  | After 10 votes: 2x |
+| Best Piece  | Vote with majority     | 2-4 (# of options) | After 10 votes: 2x |
+| Rate It     | Within ±0.5 of average | 5                  | After 10 votes: 2x |
+| Competition | Per correct placement  | 2 each             | After 10 votes: 2x |
 
 **Anti-Gaming Protection:** Points only earned from home feed (`source: "home_feed"`)
 
 ### Competition Matching
+
 - Gender-based Redis queues (men, women, nonbinary, other)
 - **Rule:** Men and women cannot compete in the same poll
 - Automatic activation when 4 compatible participants join
 - Indefinite waiting (no timeout)
 
 ### Leaderboards
+
 Three categories, calculated via cron jobs:
 
 1. **Best Styles** - Top 10 Rate It polls by average rating
@@ -140,12 +150,14 @@ Top 3 receive badges automatically!
 ## 📊 Database Models
 
 ### Enhanced Models
+
 - **User:** + stylistPoints, votesCount, lastActiveAt, isBlocked
 - **Poll:** + lastVoteAt, ratingAverage, resultsByGender (JSONB)
 - **Vote:** + source, pointsEarned
 - **Badge:** Restructured with type, category, period, score
 
 ### New Models
+
 - **CompetitionEntry:** Links users to competition polls with points tracking
 
 See [prisma/schema.prisma](./prisma/schema.prisma) for full schema.
@@ -155,6 +167,7 @@ See [prisma/schema.prisma](./prisma/schema.prisma) for full schema.
 ## 🎯 API Endpoints
 
 ### Existing (Updated)
+
 ```http
 POST /api/polls/:pollId/vote
 {
@@ -171,6 +184,7 @@ Response:
 ```
 
 ### New (To Be Implemented)
+
 ```http
 POST /api/competitions/join
 GET /api/leaderboards/best-styles?period=daily
@@ -194,6 +208,7 @@ npm test -- --watch
 ```
 
 ### Priority Test Areas
+
 1. Stylist points calculation accuracy
 2. Competition gender rules enforcement
 3. Leaderboard calculation correctness
@@ -205,7 +220,9 @@ npm test -- --watch
 ## 🐛 Troubleshooting
 
 ### TypeScript Errors After Schema Changes
+
 **Solution:** Restart TypeScript server in VSCode
+
 1. `Cmd+Shift+P` (Mac) or `Ctrl+Shift+P` (Windows/Linux)
 2. Type: "TypeScript: Restart TS Server"
 3. Press Enter
@@ -213,6 +230,7 @@ npm test -- --watch
 See [TS_SERVER_RESTART.md](./TS_SERVER_RESTART.md) for details.
 
 ### Common Issues
+
 - **"Property 'stylistPoints' does not exist"** → Restart TS server
 - **"Module has no exported member 'BadgePeriod'"** → Run `npx prisma generate`
 - **BullMQ jobs not running** → Check Redis: `redis-cli ping`
@@ -283,12 +301,14 @@ POSTHOG_API_KEY="..."
 ## 🚀 Deployment
 
 ### Docker
+
 ```bash
 docker build -t stylescore-backend .
 docker run -p 3000:3000 --env-file .env stylescore-backend
 ```
 
 ### Docker Compose
+
 ```bash
 docker-compose up -d
 ```
@@ -298,11 +318,13 @@ docker-compose up -d
 ## 📈 Performance
 
 ### Critical Indexes
+
 - `User.stylistPoints DESC` - Best Stylist leaderboard
 - `CompetitionEntry.totalPoints DESC` - Competition Championship
 - `Poll.ratingAverage DESC` - Best Styles leaderboard
 
 ### Caching Strategy
+
 - Global feed: 5-minute TTL
 - Leaderboards: 24-hour TTL (updated by cron)
 - Results by gender: Stored in JSONB (no cache needed)

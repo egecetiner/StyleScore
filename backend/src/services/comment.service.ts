@@ -35,7 +35,7 @@ export async function createComment(
     // Check if poll exists and comments are allowed
     const poll = await prisma.poll.findUnique({
         where: { id: input.pollId },
-        select: { commentsAllowed: true, creatorId: true, type: true }
+        select: { commentsAllowed: true, creatorId: true, type: true },
     });
 
     if (!poll) {
@@ -52,16 +52,16 @@ export async function createComment(
         where: {
             OR: [
                 { blockerId: poll.creatorId, blockedId: userId },
-                { blockerId: userId, blockedId: poll.creatorId }
-            ]
-        }
+                { blockerId: userId, blockedId: poll.creatorId },
+            ],
+        },
     });
 
     if (isBlocked) {
         throw NotFoundError('Poll');
     }
 
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async tx => {
         const newComment = await tx.comment.create({
             data: {
                 pollId: input.pollId,
@@ -70,15 +70,15 @@ export async function createComment(
             },
             include: {
                 commentor: {
-                    select: { id: true, username: true, avatarUrl: true, gender: true }
-                }
-            }
+                    select: { id: true, username: true, avatarUrl: true, gender: true },
+                },
+            },
         });
 
         // Increment poll comment count
         const updatedPoll = await tx.poll.update({
             where: { id: input.pollId },
-            data: { commentCount: { increment: 1 } }
+            data: { commentCount: { increment: 1 } },
         });
 
         return { comment: newComment, commentCount: updatedPoll.commentCount };
@@ -153,7 +153,7 @@ export async function createComment(
 
     return {
         ...result.comment,
-        isLiked: false
+        isLiked: false,
     };
 }
 
@@ -183,18 +183,16 @@ export async function getPollComments(
         skip: cursorId ? 1 : 0,
         include: {
             commentor: {
-                select: { id: true, username: true, avatarUrl: true, gender: true }
+                select: { id: true, username: true, avatarUrl: true, gender: true },
             },
-            likes: userId ? {
-                where: { userId },
-                select: { id: true }
-            } : false
+            likes: userId
+                ? {
+                    where: { userId },
+                    select: { id: true },
+                }
+                : false,
         },
-        orderBy: [
-            { likeCount: 'desc' },
-            { createdAt: 'asc' },
-            { id: 'asc' }
-        ],
+        orderBy: [{ likeCount: 'desc' }, { createdAt: 'asc' }, { id: 'asc' }],
         take: limit + 1,
     });
 
@@ -204,10 +202,10 @@ export async function getPollComments(
     const mappedComments = items.map(c => {
         const isLiked = userId && (c as any).likes ? (c as any).likes.length > 0 : false;
         // Remove likes array from response
-        const { likes, ...rest } = c as any;
+        const { likes: _likes, ...rest } = c as any;
         return {
             ...rest,
-            isLiked
+            isLiked,
         };
     });
 
@@ -218,20 +216,17 @@ export async function getPollComments(
 
     return {
         comments: mappedComments,
-        nextCursor
+        nextCursor,
     };
 }
 
 /**
  * Delete a comment
  */
-export async function deleteComment(
-    commentId: string,
-    userId: string
-): Promise<void> {
+export async function deleteComment(commentId: string, userId: string): Promise<void> {
     const comment = await prisma.comment.findUnique({
         where: { id: commentId },
-        select: { commentorId: true, pollId: true }
+        select: { commentorId: true, pollId: true },
     });
 
     if (!comment) {
@@ -245,13 +240,13 @@ export async function deleteComment(
         throw new Error(getErrorText(lang, 'notAuthorized'));
     }
 
-    await prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async tx => {
         await tx.comment.delete({ where: { id: commentId } });
 
         // Decrement poll comment count
         await tx.poll.update({
             where: { id: comment.pollId },
-            data: { commentCount: { decrement: 1 } }
+            data: { commentCount: { decrement: 1 } },
         });
     });
 }
@@ -259,10 +254,7 @@ export async function deleteComment(
 /**
  * Like a comment
  */
-export async function likeComment(
-    commentId: string,
-    userId: string
-): Promise<void> {
+export async function likeComment(commentId: string, userId: string): Promise<void> {
     const comment = await prisma.comment.findUnique({
         where: { id: commentId },
     });
@@ -276,39 +268,34 @@ export async function likeComment(
         where: {
             commentId_userId: {
                 commentId,
-                userId
-            }
-        }
+                userId,
+            },
+        },
     });
 
     if (existingLike) {
         return; // Already liked
     }
 
-    await prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async tx => {
         await tx.commentLike.create({
             data: {
                 commentId,
-                userId
-            }
+                userId,
+            },
         });
 
         await tx.comment.update({
             where: { id: commentId },
-            data: { likeCount: { increment: 1 } }
+            data: { likeCount: { increment: 1 } },
         });
     });
-
-
 }
 
 /**
  * Unlike a comment
  */
-export async function unlikeComment(
-    commentId: string,
-    userId: string
-): Promise<void> {
+export async function unlikeComment(commentId: string, userId: string): Promise<void> {
     const comment = await prisma.comment.findUnique({
         where: { id: commentId },
     });
@@ -322,28 +309,28 @@ export async function unlikeComment(
         where: {
             commentId_userId: {
                 commentId,
-                userId
-            }
-        }
+                userId,
+            },
+        },
     });
 
     if (!existingLike) {
         return; // Not liked
     }
 
-    await prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async tx => {
         await tx.commentLike.delete({
             where: {
                 commentId_userId: {
                     commentId,
-                    userId
-                }
-            }
+                    userId,
+                },
+            },
         });
 
         await tx.comment.update({
             where: { id: commentId },
-            data: { likeCount: { decrement: 1 } }
+            data: { likeCount: { decrement: 1 } },
         });
     });
 }
