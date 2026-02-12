@@ -59,7 +59,7 @@ export default function NotificationsScreen() {
     const markAllReadRef = useRef(markAllReadMutation);
     markAllReadRef.current = markAllReadMutation;
 
-    // Mark all notifications as read when leaving the page
+    // Scroll to top on focus & mark all as read when leaving
     useFocusEffect(
         useCallback(() => {
             return () => {
@@ -166,33 +166,38 @@ export default function NotificationsScreen() {
                 title={t("notifications.title")}
             />
 
-            {isLoading ? (
-                <View style={styles.loadingContainer}>
-                    <ActivityIndicator size="large" color={textColor} />
-                </View>
-            ) : (
-                <FlashList
-                    data={notifications}
-                    keyExtractor={(item) => item.id}
-                    renderItem={renderItem}
-                    ListFooterComponent={renderFooter}
-                    ListEmptyComponent={renderEmpty}
-                    onEndReached={() => {
-                        if (hasNextPage && !isFetchingNextPage) {
-                            fetchNextPage();
-                        }
-                    }}
-                    onEndReachedThreshold={0.3}
-                    estimatedItemSize={70}
-                    contentContainerStyle={notifications.length === 0 ? styles.emptyListContainer : undefined}
-                />
-            )}
+            <View style={styles.listContainer}>
+                {isLoading ? (
+                    <View style={styles.loadingContainer}>
+                        <ActivityIndicator size="large" color={textColor} />
+                    </View>
+                ) : (
+                    <FlashList
+                        data={notifications}
+                        keyExtractor={(item) => item.id}
+                        renderItem={renderItem}
+                        ListFooterComponent={renderFooter}
+                        ListEmptyComponent={renderEmpty}
+                        onEndReached={() => {
+                            if (hasNextPage && !isFetchingNextPage) {
+                                fetchNextPage();
+                            }
+                        }}
+                        onEndReachedThreshold={0.3}
+                        estimatedItemSize={70}
+                        contentContainerStyle={notifications.length === 0 ? styles.emptyListContainer : undefined}
+                    />
+                )}
+            </View>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
     container: {
+        flex: 1,
+    },
+    listContainer: {
         flex: 1,
     },
     notificationItem: {

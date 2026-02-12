@@ -159,10 +159,7 @@ const CommentContent = ({
 
       await createCommentMutation.mutateAsync(commentText);
 
-      // Scroll to top to show the new comment
-      setTimeout(() => {
-        listRef.current?.scrollToOffset({ offset: 0 });
-      }, 200);
+
 
     } catch (error: any) {
       console.error("Failed to post comment:", error);
@@ -334,7 +331,7 @@ const CommentContent = ({
         <Text style={[styles.headerText, { color: textColor }]}>{t("comments")}</Text>
       </View>
       {isVoted ? (
-        <View>
+        <View style={{ flex: 1 }}>
           {isLoading && comments.length === 0 ? (
             <View style={{ height: 300, justifyContent: "center", alignItems: "center" }}>
               <ActivityIndicator size="small" color={textColor} />
