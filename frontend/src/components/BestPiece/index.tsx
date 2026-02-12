@@ -403,7 +403,7 @@ const BestPiece = memo(
             </Text>
           </TouchableOpacity>}
 
-          {item.goProfileAllowed && <TouchableOpacity
+          {item.goProfileAllowed && !isOtherProfile && <TouchableOpacity
             activeOpacity={1}
             style={styles.iconButtonWithMargin}
             onPress={() => router.navigate({

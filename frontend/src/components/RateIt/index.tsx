@@ -380,7 +380,7 @@ const RateIt = memo(
                   </Text>
                 </TouchableOpacity>
               )}
-              {item.goProfileAllowed && (
+              {item.goProfileAllowed && !isOtherProfile && (
                 <TouchableOpacity
                   activeOpacity={1}
                   style={styles.iconButtonWithMargin}
