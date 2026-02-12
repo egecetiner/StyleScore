@@ -164,7 +164,23 @@ export async function castVote(
     });
 
     // ── Notification Engine Integration (outside transaction) ──
-    if (poll.creatorId !== voterId) {
+    // For competitions, notify ALL participants (not just creator)
+    const notifyUserIds: string[] = [];
+    if (poll.type === 'COMPETITION') {
+        const entries = await prisma.competitionEntry.findMany({
+            where: { pollId, hasLeft: false },
+            select: { userId: true },
+        });
+        for (const entry of entries) {
+            if (entry.userId && entry.userId !== voterId) {
+                notifyUserIds.push(entry.userId);
+            }
+        }
+    } else if (poll.creatorId !== voterId) {
+        notifyUserIds.push(poll.creatorId);
+    }
+
+    for (const targetUserId of notifyUserIds) {
         const now = new Date();
         const newVoteCount = poll.voteCount + voteWeight;
 
@@ -173,7 +189,7 @@ export async function castVote(
             await processNotificationEvent({
                 type: 'FIRST_VOTE',
                 actorId: voterId,
-                targetUserId: poll.creatorId,
+                targetUserId,
                 pollId,
                 createdAt: now,
             });
@@ -185,7 +201,7 @@ export async function castVote(
                 await processNotificationEvent({
                     type: 'VOTE_MILESTONE',
                     actorId: voterId,
-                    targetUserId: poll.creatorId,
+                    targetUserId,
                     pollId,
                     data: { milestoneCount: milestone },
                     createdAt: now,

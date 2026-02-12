@@ -35,7 +35,7 @@ export async function createComment(
     // Check if poll exists and comments are allowed
     const poll = await prisma.poll.findUnique({
         where: { id: input.pollId },
-        select: { commentsAllowed: true, creatorId: true }
+        select: { commentsAllowed: true, creatorId: true, type: true }
     });
 
     if (!poll) {
@@ -85,7 +85,23 @@ export async function createComment(
     });
 
     // ── Notification Engine Integration (outside transaction) ──
-    if (poll.creatorId !== userId) {
+    // For competitions, notify ALL participants (not just creator)
+    const notifyUserIds: string[] = [];
+    if (poll.type === 'COMPETITION') {
+        const entries = await prisma.competitionEntry.findMany({
+            where: { pollId: input.pollId, hasLeft: false },
+            select: { userId: true },
+        });
+        for (const entry of entries) {
+            if (entry.userId && entry.userId !== userId) {
+                notifyUserIds.push(entry.userId);
+            }
+        }
+    } else if (poll.creatorId !== userId) {
+        notifyUserIds.push(poll.creatorId);
+    }
+
+    for (const targetUserId of notifyUserIds) {
         const now = new Date();
         const commentCount = result.commentCount;
 
@@ -94,17 +110,17 @@ export async function createComment(
             await processNotificationEvent({
                 type: 'FIRST_COMMENT',
                 actorId: userId,
-                targetUserId: poll.creatorId,
+                targetUserId,
                 pollId: input.pollId,
                 commentId: result.comment.id,
                 createdAt: now,
             });
         } else {
-            // Check if commentor is followed by poll creator → VIP comment (Tier 1)
+            // Check if commentor is followed by target user → VIP comment (Tier 1)
             const isFollowed = await prisma.follow.findUnique({
                 where: {
                     followerId_followingId: {
-                        followerId: poll.creatorId,
+                        followerId: targetUserId,
                         followingId: userId,
                     },
                 },
@@ -114,7 +130,7 @@ export async function createComment(
                 await processNotificationEvent({
                     type: 'VIP_COMMENT',
                     actorId: userId,
-                    targetUserId: poll.creatorId,
+                    targetUserId,
                     pollId: input.pollId,
                     commentId: result.comment.id,
                     createdAt: now,
@@ -124,7 +140,7 @@ export async function createComment(
                 await processNotificationEvent({
                     type: 'NEW_COMMENT',
                     actorId: userId,
-                    targetUserId: poll.creatorId,
+                    targetUserId,
                     pollId: input.pollId,
                     commentId: result.comment.id,
                     createdAt: now,
