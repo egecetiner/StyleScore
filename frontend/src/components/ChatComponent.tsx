@@ -238,6 +238,17 @@ export default function ChatComponent() {
         }
     }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
+    const flashListRef = useRef<any>(null);
+    const previousConversationsLengthRef = useRef(conversations.length);
+
+    // Scroll to top when a new conversation is added
+    useEffect(() => {
+        if (conversations.length > previousConversationsLengthRef.current) {
+            flashListRef.current?.scrollToOffset({ offset: 0, animated: true });
+        }
+        previousConversationsLengthRef.current = conversations.length;
+    }, [conversations.length]);
+
 
     if (isLoading) {
         return (
@@ -251,6 +262,7 @@ export default function ChatComponent() {
         <View style={[styles.container, { backgroundColor }]}>
             {/* @ts-ignore */}
             <FlashList
+                ref={flashListRef as any}
                 ItemSeparatorComponent={() => (
                     <View style={[styles.divider, { backgroundColor: borderColor }]} />
                 )}

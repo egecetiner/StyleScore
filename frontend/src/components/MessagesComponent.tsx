@@ -321,7 +321,9 @@ export default function MessagesComponent() {
                 onSuccess: () => {
                     setMessage("");
                     // Scroll to bottom after sending message
-
+                    setTimeout(() => {
+                        flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+                    }, 100);
                 },
                 onError: (error: any) => {
                     // Check if it's a 404 (user not found) or 403 (blocked) error
@@ -377,84 +379,82 @@ export default function MessagesComponent() {
             keyboardVerticalOffset={-20}
             style={{ flex: 1, backgroundColor: backgroundColor, paddingBottom: buttonContainerPadding }}
         >
-            <View style={{ flex: 1 }}>
-                <FlatList
-                    ref={flatListRef}
-                    inverted={true}
-                    contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 12, flexGrow: 1 }}
-                    data={messages}
-                    keyExtractor={(item) => item.id}
-                    onEndReached={handleLoadMore}
-                    onEndReachedThreshold={0.5}
-                    onScroll={handleScroll}
-                    scrollEventThrottle={100}
-                    refreshControl={undefined} // Ensure no refresh control is active
-                    ListEmptyComponent={() => (
-                        <View style={styles.emptyContainer}>
-                            <Text style={[styles.emptyText, { color: textColor }]}>
-                                {t("chat.noMessages")}
-                            </Text>
-                        </View>
-                    )}
-                    ListFooterComponent={() => (
-                        isFetchingNextPage ? <ActivityIndicator size="small" color={textColor} style={{ marginVertical: 10 }} /> : null
-                    )}
-                    renderItem={({ item, index }) => {
-                        // In inverted list [Newest, ..., Oldest], the item visually ABOVE (older) is at index + 1
-                        const showDateHeader = shouldShowDateHeader(item, messages[index + 1]);
-                        const dateHeader = showDateHeader ? formatDateHeader(item.createdAt) : null;
-                        const isMyMessage = item.senderId === userData?.id;
-                        const isSameSenderAsPrevious = messages[index + 1]?.senderId === item.senderId;
-                        const isSameDayAsPrevious = messages[index + 1]
-                            ? isSameDay(new Date(item.createdAt), new Date(messages[index + 1].createdAt))
-                            : false;
+            <FlatList
+                ref={flatListRef}
+                inverted={true}
+                contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 12, flexGrow: 1 }}
+                data={messages}
+                keyExtractor={(item) => item.id}
+                onEndReached={handleLoadMore}
+                onEndReachedThreshold={0.5}
+                onScroll={handleScroll}
+                scrollEventThrottle={100}
+                refreshControl={undefined} // Ensure no refresh control is active
+                ListEmptyComponent={() => (
+                    <View style={styles.emptyContainer}>
+                        <Text style={[styles.emptyText, { color: textColor }]}>
+                            {t("chat.noMessages")}
+                        </Text>
+                    </View>
+                )}
+                ListFooterComponent={() => (
+                    isFetchingNextPage ? <ActivityIndicator size="small" color={textColor} style={{ marginVertical: 10 }} /> : null
+                )}
+                renderItem={({ item, index }) => {
+                    // In inverted list [Newest, ..., Oldest], the item visually ABOVE (older) is at index + 1
+                    const showDateHeader = shouldShowDateHeader(item, messages[index + 1]);
+                    const dateHeader = showDateHeader ? formatDateHeader(item.createdAt) : null;
+                    const isMyMessage = item.senderId === userData?.id;
+                    const isSameSenderAsPrevious = messages[index + 1]?.senderId === item.senderId;
+                    const isSameDayAsPrevious = messages[index + 1]
+                        ? isSameDay(new Date(item.createdAt), new Date(messages[index + 1].createdAt))
+                        : false;
 
-                        return (
-                            <View>
-                                {dateHeader && (
-                                    <View style={styles.dateHeaderContainer}>
-                                        <Text style={[styles.dateHeader, { color: textColor }]}>
-                                            {dateHeader}
-                                        </Text>
-                                    </View>
-                                )}
-
-                                <Pressable
-                                    onLongPress={() => {
-                                        if (Platform.OS === "ios") {
-                                            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                                        }
-                                        setMessageSettings(item);
-                                        messageRef.current?.present();
-                                    }}
-                                    style={[
-                                        styles.messageContainer,
-                                        {
-                                            backgroundColor: isMyMessage ? userChatMessages : senderChatMessages,
-                                            alignSelf: isMyMessage ? "flex-end" : "flex-start",
-                                            marginTop: (isSameSenderAsPrevious && isSameDayAsPrevious) ? 1 : 6,
-                                            borderTopLeftRadius: 16,
-                                            borderTopRightRadius: 16,
-                                            borderBottomLeftRadius: 16,
-                                            borderBottomRightRadius: 16,
-                                        },
-                                    ]}
-                                >
-                                    <Text style={[styles.messageText, { color: textColor }]}>
-                                        {item.content}
+                    return (
+                        <View>
+                            {dateHeader && (
+                                <View style={styles.dateHeaderContainer}>
+                                    <Text style={[styles.dateHeader, { color: textColor }]}>
+                                        {dateHeader}
                                     </Text>
-                                    <View style={styles.messageFooter}>
-                                        <Text style={[styles.timestampInBubble, { color: textColor }]}>
-                                            {formatTime(item.createdAt)}
-                                        </Text>
-                                        {renderStatusIcon(item as MessageWithStatus, isMyMessage)}
-                                    </View>
-                                </Pressable>
-                            </View>
-                        );
-                    }}
-                /></View>
+                                </View>
+                            )}
 
+                            <Pressable
+                                onLongPress={() => {
+                                    if (Platform.OS === "ios") {
+                                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                                    }
+                                    setMessageSettings(item);
+                                    messageRef.current?.present();
+                                }}
+                                style={[
+                                    styles.messageContainer,
+                                    {
+                                        backgroundColor: isMyMessage ? userChatMessages : senderChatMessages,
+                                        alignSelf: isMyMessage ? "flex-end" : "flex-start",
+                                        marginTop: (isSameSenderAsPrevious && isSameDayAsPrevious) ? 1 : 6,
+                                        borderTopLeftRadius: 16,
+                                        borderTopRightRadius: 16,
+                                        borderBottomLeftRadius: 16,
+                                        borderBottomRightRadius: 16,
+                                    },
+                                ]}
+                            >
+                                <Text style={[styles.messageText, { color: textColor }]}>
+                                    {item.content}
+                                </Text>
+                                <View style={styles.messageFooter}>
+                                    <Text style={[styles.timestampInBubble, { color: textColor }]}>
+                                        {formatTime(item.createdAt)}
+                                    </Text>
+                                    {renderStatusIcon(item as MessageWithStatus, isMyMessage)}
+                                </View>
+                            </Pressable>
+                        </View>
+                    );
+                }}
+            />
 
             {newMessageCount > 0 && (
                 <Pressable

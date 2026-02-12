@@ -59,9 +59,14 @@ export default function NotificationsScreen() {
     const markAllReadRef = useRef(markAllReadMutation);
     markAllReadRef.current = markAllReadMutation;
 
+    const flashListRef = useRef<any>(null);
+
     // Scroll to top on focus & mark all as read when leaving
     useFocusEffect(
         useCallback(() => {
+            setTimeout(() => {
+                flashListRef.current?.scrollToOffset({ offset: 0, animated: true });
+            }, 100);
             return () => {
                 markAllReadRef.current.mutate();
             };
@@ -173,6 +178,7 @@ export default function NotificationsScreen() {
                     </View>
                 ) : (
                     <FlashList
+                        ref={flashListRef}
                         data={notifications}
                         keyExtractor={(item) => item.id}
                         renderItem={renderItem}
