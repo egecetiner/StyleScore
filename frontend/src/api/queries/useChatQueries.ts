@@ -58,9 +58,13 @@ export function useUnreadChatCount() {
     return useQuery({
         queryKey: queryKeys.chat.unreadCount(),
         queryFn: getUnreadChatCount,
-        staleTime: 30 * 1000, // 30 seconds
+        staleTime: 5 * 60 * 1000, // 5 minutes - socket events invalidate this when needed
         gcTime: 5 * 60 * 1000, // 5 minutes
-        refetchInterval: 60 * 1000, // Refetch every minute
+        // No refetchInterval - unread count is updated via:
+        // 1. Socket events: chat:message, chat:blocked → invalidate in SocketContext
+        // 2. User actions: markAsRead → invalidate in SocketContext
+        // 3. App foreground: AppState listener in NotificationHandler → invalidate
+        // 4. Screen focus: ChatComponent/MessagesComponent → invalidateUnreadCount
         refetchOnMount: 'always', // Always refetch when component mounts (returning to home)
         refetchOnWindowFocus: true, // Refetch when app comes to foreground
     });
