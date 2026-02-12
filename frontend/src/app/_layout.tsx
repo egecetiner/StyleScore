@@ -1,7 +1,9 @@
 import { initI18n } from "@/i18n";
 import { initExternalServices, POSTHOG_CONFIG } from "@/utils/helpers/initServices";
 import { OneSignal, LogLevel } from 'react-native-onesignal';
-import { setPendingNotification } from '@/utils/pendingNotification';
+import { setPendingNotification, consumePendingNotification, isAppReady } from '@/utils/pendingNotification';
+import { isOnRoute, setNavigationState } from '@/utils/navigationState';
+import { routerPathnames, hookPathnames } from '@/utils/constants/routes';
 import { QueryClient, QueryClientProvider, QueryCache, MutationCache } from "@tanstack/react-query";
 import { Image } from "expo-image";
 
@@ -32,7 +34,7 @@ import { useTranslation } from "react-i18next";
 import { DarkTheme } from "@/utils/constants/Colors";
 import { DefaultTheme, ThemeProvider as NavigationThemeProvider } from "@react-navigation/native";
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { Stack, usePathname, useGlobalSearchParams } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo, useState, useCallback, memo } from "react";
@@ -45,6 +47,8 @@ import { CombinedProvider } from "@/context/CombinedProvider";
 import PostHogTracker from "@/components/PostHogTracker";
 import DetailsHeader from "@/components/Headers/DetailsHeader";
 import NotificationHandler from "@/components/NotificationHandler";
+import DevBatchJobButton from "@/components/DevBatchJobButton";
+import BadgeCelebrationModal from "@/components/BadgeCelebrationModal";
 
 SplashScreen.preventAutoHideAsync().catch((e) => {
   console.warn('Error preventing auto hide splash screen', e);
@@ -54,6 +58,13 @@ SplashScreen.preventAutoHideAsync().catch((e) => {
 // Inner component that uses hooks requiring i18n to be initialized
 function RootLayoutContent() {
   const colorScheme = useColorScheme();
+  const pathname = usePathname();
+  const searchParams = useGlobalSearchParams<Record<string, string>>();
+
+  // Track current navigation state globally for notification click handlers
+  useEffect(() => {
+    setNavigationState(pathname, searchParams as Record<string, string>);
+  }, [pathname, searchParams]);
   const { t } = useTranslation();
 
   // PERIYODIK CACHE TEMIZLEME (opsiyonel)
@@ -101,6 +112,7 @@ function RootLayoutContent() {
               <PostHogTracker />
               {/* Handle foreground notifications as in-app toasts */}
               <NotificationHandler />
+              <BadgeCelebrationModal />
 
               <Stack>
                 <Stack.Screen name="index" options={{ headerShown: false }} />
@@ -148,6 +160,7 @@ function RootLayoutContent() {
                 />
               </Stack>
               <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
+              {__DEV__ && <DevBatchJobButton />}
             </NavigationThemeProvider>
           </BottomSheetModalProvider>
         </CombinedProvider>
@@ -192,46 +205,89 @@ export default function RootLayout() {
     // Request push notification permission
     OneSignal.Notifications.requestPermission(false);
 
-    // Handle notification click → navigate to correct chat
+    // Handle notification click → navigate to correct screen
     OneSignal.Notifications.addEventListener('click', (event) => {
       const data = event.notification.additionalData as {
         type?: string;
         senderId?: string;
         senderUsername?: string;
         conversationId?: string;
+        actorId?: string;
+        actorUsername?: string;
+        pollId?: string;
       } | undefined;
 
       if (!data) return;
 
-      const isWarmStart = AppState.currentState === 'active' || AppState.currentState === 'background';
+      const notificationType = data.type || '';
+      const isWarmStart = isAppReady();
 
       if (isWarmStart) {
-        // App is already running → navigate immediately
+        // App is already running (background) → navigate immediately
+        // Clear any pending notification so index.tsx doesn't double-navigate
+        consumePendingNotification();
+
         setTimeout(() => {
           const { router } = require('expo-router');
-          if (data.type === 'single_chat' && data.senderId) {
-            router.push({
-              pathname: '/(chats)/messages',
-              params: {
-                conversationId: data.conversationId || '',
-                username: data.senderUsername || '',
-                userId: data.senderId,
-              },
-            });
-          } else if (data.type === 'multi_chat') {
-            router.push('/(chats)/chat');
+
+          // ─── Chat Notifications ───
+          // Note: isOnRoute uses hookPathnames (usePathname() format, no group prefixes)
+          if (notificationType === 'single_chat' && data.senderId) {
+            // Eğer aynı conversation'daysa push yapma
+            if (!isOnRoute(hookPathnames.messages, {
+              userId: data.senderId,
+              conversationId: data.conversationId || '',
+            })) {
+              router.push({
+                pathname: routerPathnames.messages,
+                params: {
+                  conversationId: data.conversationId || '',
+                  username: data.senderUsername || '',
+                  userId: data.senderId,
+                },
+              });
+            }
+          } else if (notificationType === 'multi_chat') {
+            // Eğer zaten chat sayfasındaysa push yapma
+            if (!isOnRoute(hookPathnames.chat)) {
+              router.navigate(routerPathnames.chat);
+            }
+
+          } else if (notificationType === 'FIRST_FOLLOWER' && data.actorId) {
+            if (!isOnRoute(hookPathnames.profile)) {
+              router.navigate(routerPathnames.profile);
+            }
+
+          } else if (['FIRST_COMMENT', 'FIRST_VOTE', 'VIP_COMMENT', 'COMPETITION_READY'].includes(notificationType)) {
+            if (!isOnRoute(hookPathnames.profile)) {
+              router.navigate(routerPathnames.profile);
+            }
+
+          } else if (notificationType === 'BADGE_EARNED' || notificationType === 're_engagement') {
+            if (!isOnRoute(hookPathnames.home)) {
+              router.navigate(routerPathnames.home);
+            }
+
+          } else if (notificationType === 'batch_notification' || notificationType === 'evening_digest') {
+            if (!isOnRoute(hookPathnames.profile)) {
+              router.navigate(routerPathnames.profile);
+            }
+
+          } else {
+            // Eğer zaten notifications sayfasındaysa push yapma
+            if (!isOnRoute(hookPathnames.notifications)) {
+              router.navigate(routerPathnames.notifications);
+            }
           }
         }, 300);
       } else {
         // Cold start → store for index.tsx to consume after routing
-        if (data.type === 'single_chat' || data.type === 'multi_chat') {
-          setPendingNotification({
-            type: data.type,
-            senderId: data.senderId,
-            senderUsername: data.senderUsername,
-            conversationId: data.conversationId,
-          });
-        }
+        setPendingNotification({
+          type: notificationType,
+          senderId: data.senderId,
+          senderUsername: data.senderUsername,
+          conversationId: data.conversationId,
+        });
       }
     });
 

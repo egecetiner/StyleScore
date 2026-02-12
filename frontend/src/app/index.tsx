@@ -7,7 +7,7 @@ import { useAuthContext } from "@/context/AuthContext";
 import { routerPathnames } from "@/utils/constants/routes";
 import { resetToPath } from "@/utils/helpers/navigationDispatch";
 import { CustomLoader } from "@/components/CustomLoader";
-import { consumePendingNotification } from "@/utils/pendingNotification";
+import { consumePendingNotification, setAppReady } from "@/utils/pendingNotification";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -20,6 +20,7 @@ export default function Index() {
   const { user, userData, authLoading, logout } = useAuthContext();
   const navigation = useNavigation();
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hasRoutedRef = useRef(false);
 
   // Set up timeout for userData loading
   useEffect(() => {
@@ -87,6 +88,10 @@ export default function Index() {
         // Check if email is verified - moved to Welcome screen logic by earlier request, 
         // but routing logic remains same: lastStep -> welcome -> home
 
+        // Guard: only route once to prevent re-runs from wiping notification navigation
+        if (hasRoutedRef.current) return;
+        hasRoutedRef.current = true;
+
         if (!userData.lastStepDone) {
           resetToPath(navigation, routerPathnames.lastStep);
         } else if (!userData.welcomeDone) {
@@ -95,12 +100,12 @@ export default function Index() {
           resetToPath(navigation, routerPathnames.home);
 
           // After routing to home, check if app was opened from a notification tap.
-          // Navigate to the correct chat screen after navigation stack settles.
+          // Navigate to the correct screen after navigation stack settles.
           const pending = consumePendingNotification();
           if (pending) {
             setTimeout(() => {
               if (pending.type === 'single_chat' && pending.senderId) {
-                router.push({
+                router.navigate({
                   pathname: '/(chats)/messages',
                   params: {
                     conversationId: pending.conversationId || '',
@@ -109,7 +114,23 @@ export default function Index() {
                   },
                 });
               } else if (pending.type === 'multi_chat') {
-                router.push('/(chats)/chat');
+                router.navigate('/(chats)/chat');
+
+                // First follower → actor's profile
+              } else if (pending.type === 'FIRST_FOLLOWER') {
+                router.navigate('/(tabs)/(profile)/profile');
+
+                // Poll-based notifications → go to own profile (poll is there)
+              } else if (['FIRST_COMMENT', 'FIRST_VOTE', 'VIP_COMMENT', 'COMPETITION_READY'].includes(pending.type)) {
+                router.navigate('/(tabs)/(profile)/profile');
+
+                // Badge & re-engagement → already on home, no-op
+              } else if (pending.type === 'BADGE_EARNED' || pending.type === 're_engagement') {
+                // Already navigated to home, no additional navigation needed
+
+                // Batch, evening digest → notifications page
+              } else if (pending.type) {
+                router.navigate('/notifications');
               }
             }, 300);
           }
@@ -118,6 +139,10 @@ export default function Index() {
         // If we reached here, we have redirected. We can hide splash screen logic via ready state?
         // Actually, resetToPath changes navigation state. We should hide splash screen after a small delay or let the next screen handle it?
         // Standard practice: Hide splash screen when we tell state is ready.
+        // Mark app as ready so _layout.tsx click handler knows
+        // it's a warm start from now on.
+        setAppReady();
+
         setIsReady(true);
         SplashScreen.hideAsync();
 

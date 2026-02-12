@@ -13,6 +13,7 @@ export const hookPathnames = {
   favorites: "/favorites",
   profile: "/profile",
   settings: "/settings",
+  notifications: "/notifications",
 };
 
 export const routerPathnames = {

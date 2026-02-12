@@ -118,7 +118,19 @@ export default function NotificationHandler() {
                 category: 'notification',
                 image: data?.actorAvatarUrl,
                 onPress: () => {
-                    router.navigate('/notifications');
+                    // FIRST_FOLLOWER → go to actor's profile
+                    if (notificationType === 'FIRST_FOLLOWER' && data?.actorId) {
+                        router.navigate('/(tabs)/(profile)/profile');
+                        // Poll-based instant notifications → own profile (poll is there)
+                    } else if (['FIRST_COMMENT', 'FIRST_VOTE', 'VIP_COMMENT', 'COMPETITION_READY'].includes(notificationType)) {
+                        router.navigate('/(tabs)/(profile)/profile');
+                        // Badge & re-engagement → home
+                    } else if (notificationType === 're_engagement') {
+                        router.navigate('/(tabs)/(profile)/profile');
+                        // Batch & evening digest → notifications
+                    } else {
+                        router.navigate('/notifications');
+                    }
                 },
             });
         };
