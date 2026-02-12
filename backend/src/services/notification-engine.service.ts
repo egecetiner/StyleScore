@@ -143,16 +143,6 @@ async function processInstantNotification(event: NotificationEvent): Promise<voi
     await redis.set(RedisKeys.hasUnreadBadge(event.targetUserId), '1');
     if (ioInstance) {
         await emitToUser(ioInstance, event.targetUserId, 'notifications:badge', { hasUnread: true });
-
-        // For BADGE_EARNED, emit detailed event for celebration modal
-        if (event.type === 'BADGE_EARNED') {
-            await emitToUser(ioInstance, event.targetUserId, 'badge:earned', {
-                category: event.data?.category,
-                period: event.data?.period,
-                placement: event.data?.placement,
-                badgeType: event.data?.badgeType,
-            });
-        }
     }
 }
 
