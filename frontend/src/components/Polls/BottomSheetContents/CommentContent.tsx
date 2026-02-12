@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Image,
   Keyboard,
+  Animated,
 } from "react-native";
 import { BottomSheetSettingsType, CommentItem, Poll } from "@/utils/types";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -33,43 +34,52 @@ import { useAuthContext } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { useQueryClient } from "@tanstack/react-query";
 
-// Deterministic color from string
-const AVATAR_COLORS = [
-  "#4A90E2", "#7B68EE", "#E57373", "#4DB6AC",
-  "#FFB74D", "#9575CD", "#4DD0E1", "#AED581",
-  "#F06292", "#FF8A65", "#A1887F", "#90A4AE",
-];
+import BlankProfile from "@/assets/images/blank-profile.webp";
 
-const getColorForName = (name: string) => {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
-};
-
-/** Flicker-free avatar: shows initials immediately, image overlays once loaded */
-const Avatar = React.memo(({ uri, name, size = 32 }: { uri?: string | null; name: string; size?: number }) => {
-  const [loaded, setLoaded] = React.useState(false);
+/** Flicker-free avatar: shows blank-profile immediately, real photo fades in smoothly once loaded */
+const Avatar = React.memo(({ uri, size = 32 }: { uri?: string | null; size?: number }) => {
   const [failed, setFailed] = React.useState(false);
+  const fadeAnim = React.useRef(new Animated.Value(0)).current;
   const borderRadius = size / 2;
-  const initial = name ? name.charAt(0).toUpperCase() : "?";
-  const bgColor = getColorForName(name || "?");
 
-  const showImage = !!uri && !failed;
+  // Convert existing DiceBear SVG URLs to PNG for React Native compatibility
+  const resolvedUri = React.useMemo(() => {
+    if (!uri) return null;
+    if (uri.includes('dicebear.com') && uri.includes('/svg')) {
+      return uri.replace('/svg', '/png');
+    }
+    return uri;
+  }, [uri]);
+
+  const showImage = !!resolvedUri && !failed;
+
+  const handleLoad = React.useCallback(() => {
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 200,
+      useNativeDriver: true,
+    }).start();
+  }, [fadeAnim]);
+
+  // Reset animation when URI changes
+  React.useEffect(() => {
+    fadeAnim.setValue(0);
+    setFailed(false);
+  }, [uri]);
 
   return (
-    <View style={{ width: size, height: size, borderRadius, backgroundColor: bgColor, justifyContent: "center", alignItems: "center", overflow: "hidden" }}>
-      {/* Initials always rendered underneath */}
-      <Text style={{ fontFamily: "sen-bold", fontSize: size * 0.4, color: "#FFFFFF", position: "absolute" }}>
-        {initial}
-      </Text>
-      {/* Image overlays on top, opacity controlled by load state */}
+    <View style={{ width: size, height: size, borderRadius, overflow: "hidden" }}>
+      {/* Blank profile always rendered underneath as placeholder */}
+      <Image
+        source={BlankProfile}
+        style={{ width: size, height: size, borderRadius, position: "absolute" }}
+      />
+      {/* Real photo overlays on top with smooth fade-in */}
       {showImage && (
-        <Image
-          source={{ uri }}
-          style={{ width: size, height: size, borderRadius, opacity: loaded ? 1 : 0 }}
-          onLoad={() => setLoaded(true)}
+        <Animated.Image
+          source={{ uri: resolvedUri! }}
+          style={{ width: size, height: size, borderRadius, opacity: fadeAnim, position: "absolute" }}
+          onLoad={handleLoad}
           onError={() => setFailed(true)}
         />
       )}
@@ -115,6 +125,19 @@ const CommentContent = ({
 
   // Flatten comments from pages
   const comments = data?.pages.flatMap(page => page.data.map(transformCommentResponse)) || [];
+
+  // Prefetch avatar images so they appear instantly from cache
+  useEffect(() => {
+    if (!comments.length) return;
+    const urls = comments
+      .map(c => c.commentorAvatar?.uri)
+      .filter((u): u is string => !!u);
+    // Also prefetch current user's avatar
+    if (userData?.avatarUrl) urls.push(userData.avatarUrl);
+    // Deduplicate
+    const unique = [...new Set(urls)];
+    unique.forEach(url => Image.prefetch(url).catch(() => { }));
+  }, [data]); // re-run when new pages load
 
   // Create comment mutation
   const createCommentMutation = useCreateComment(bottomSheetPollItem?.id?.toString() || "");
@@ -250,7 +273,6 @@ const CommentContent = ({
           <View style={[styles.avatarContainer, { borderColor }]}>
             <Avatar
               uri={item.commentorAvatar?.uri}
-              name={item.commentorUsername}
               size={32}
             />
           </View>
@@ -379,7 +401,6 @@ const CommentContent = ({
             <View style={styles.inputAvatar}>
               <Avatar
                 uri={userData?.avatarUrl}
-                name={userData?.username || userData?.name || "?"}
                 size={32}
               />
             </View>

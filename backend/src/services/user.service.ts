@@ -19,7 +19,7 @@ function getRandomAvatar(gender: Gender, seed?: string): string {
 
     // DiceBear Avataaars style options based on gender
     // Using v9 API: https://api.dicebear.com/9.x/avataaars/svg
-    const baseUrl = 'https://api.dicebear.com/9.x/avataaars/svg';
+    const baseUrl = 'https://api.dicebear.com/9.x/avataaars/png';
 
     let options: string[] = [`seed=${randomSeed}`];
 
