@@ -16,9 +16,12 @@
       "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "This app needs access to your photo library to upload media.",
+        "NSCameraUsageDescription": "This app needs access to your camera to take photos and videos.",
+        "NSLocationWhenInUseUsageDescription": "This app needs access to your location to provide location-based features.",
         "UIBackgroundModes": [
           "remote-notification"
-        ]
+        ],
+        "CFBundleIconName": "AppIcon"
       },
       "entitlements": {
         "aps-environment": "development",
