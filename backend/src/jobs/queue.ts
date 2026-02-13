@@ -1,6 +1,9 @@
 import { Queue, Worker, Job } from 'bullmq';
-import { config } from '../config/index.js';
 import { logger } from '../utils/logger.js';
+
+logger.info('📂 Loading queue.ts...');
+import { config } from '../config/index.js';
+
 import { feedRefreshProcessor } from './feed-refresh.job.js';
 import { processChatNotificationBatch } from '../services/chat-notification.service.js';
 import { runEveningDigest, processUserBatchQueue } from './notification-batch.job.js';

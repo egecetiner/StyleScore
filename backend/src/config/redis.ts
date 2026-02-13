@@ -2,6 +2,8 @@ import Redis from 'ioredis';
 import { config } from './index.js';
 import { logger } from '../utils/logger.js';
 
+logger.info({ redisUrl: config.REDIS_URL }, '🔌 Initializing Redis client');
+
 export const redis = new Redis(config.REDIS_URL, {
   maxRetriesPerRequest: 3,
   retryStrategy: times => {

@@ -1,16 +1,25 @@
 import { Queue, Worker } from 'bullmq';
+import { logger } from '../utils/logger.js';
+
+logger.info('📂 Loading leaderboard.job.ts...');
 import {
   refreshAllLeaderboards,
   calculateLeaderboardsWithBadges,
 } from '../services/leaderboard.service.js';
-import { logger } from '../utils/logger.js';
+
+
+logger.info('📂 Loading leaderboard.job.ts...');
+
+import { config } from '../config/index.js';
 
 const queueName = 'leaderboards';
 
 // BullMQ connection config
+const redisUrl = new URL(config.REDIS_URL);
 const connection = {
-  host: process.env.REDIS_HOST || 'localhost',
-  port: parseInt(process.env.REDIS_PORT || '6379'),
+  host: redisUrl.hostname,
+  port: parseInt(redisUrl.port || '6379'),
+  password: redisUrl.password || undefined,
 };
 
 // Create queue

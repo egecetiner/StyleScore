@@ -8,6 +8,7 @@ dist/
 .env
 .env.local
 .env.*.local
+deploy/.env.production
 
 # Prisma
 prisma/migrations/*_migration_lock.toml

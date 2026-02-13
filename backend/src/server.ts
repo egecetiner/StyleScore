@@ -13,7 +13,7 @@ import { registerRoutes } from './routes/index.js';
 import { setupSocketIO } from './sockets/index.js';
 
 import { scheduleLeaderboardJobs, cleanupLeaderboardWorker } from './jobs/leaderboard.job.js';
-import { startChatCleanupJob } from './jobs/chatCleanup.js';
+
 import {
   initializeWorkers,
   scheduleRecurringJobs,
@@ -27,14 +27,14 @@ initSentry();
 const fastify = Fastify({
   logger: isDev
     ? {
-        transport: {
-          target: 'pino-pretty',
-          options: {
-            translateTime: 'HH:MM:ss Z',
-            ignore: 'pid,hostname',
-          },
+      transport: {
+        target: 'pino-pretty',
+        options: {
+          translateTime: 'HH:MM:ss Z',
+          ignore: 'pid,hostname',
         },
-      }
+      },
+    }
     : true,
   bodyLimit: 104857600, // 100MB limit to support 50MB videos (base64 overhead)
 });
@@ -82,26 +82,35 @@ async function buildServer() {
 async function start() {
   try {
     // Connect to databases
-    await Promise.all([connectDatabase(), connectRedis()]);
+    logger.info('⏳ Connecting to Database...');
+    await connectDatabase();
+    logger.info('✅ Database connected');
+
+    logger.info('⏳ Connecting to Redis...');
+    await connectRedis();
+    logger.info('✅ Redis connected');
 
     // Initialize analytics
     initAnalytics();
 
     // Schedule leaderboard calculation jobs
+    logger.info('⏳ Scheduling leaderboard jobs...');
     await scheduleLeaderboardJobs();
 
-    // Schedule chat cleanup job
-    startChatCleanupJob();
+
 
     // Initialize BullMQ workers and schedule recurring jobs
+    logger.info('⏳ Initializing workers...');
     initializeWorkers();
     await scheduleRecurringJobs();
     await scheduleNotificationJobs();
 
     // Build and start server
+    logger.info('⏳ Building server...');
     const app = await buildServer();
 
     // Setup Socket.io and attach to fastify
+    logger.info('⏳ Setting up Socket.IO...');
     const io = setupSocketIO(app.server);
     app.io = io;
 
@@ -145,6 +154,7 @@ async function start() {
     });
 
     // Start listening
+    logger.info('⏳ Starting server listen...');
     await app.listen({
       port: config.PORT,
       host: config.HOST,

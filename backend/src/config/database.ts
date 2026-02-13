@@ -1,14 +1,19 @@
 import { PrismaClient } from '@prisma/client';
-import { isDev } from './index.js';
 import { logger } from '../utils/logger.js';
+
+logger.info('📂 Loading database.ts...');
+import { isDev } from './index.js';
+
 
 const globalForPrisma = global as unknown as { prisma: PrismaClient };
 
+console.log('📂 Initializing PrismaClient...');
 export const prisma =
   globalForPrisma.prisma ||
   new PrismaClient({
     log: isDev ? ['query', 'info', 'warn', 'error'] : ['error'],
   });
+console.log('✅ PrismaClient initialized');
 
 if (isDev) globalForPrisma.prisma = prisma;
 
