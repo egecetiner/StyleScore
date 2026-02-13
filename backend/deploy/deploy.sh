@@ -92,7 +92,7 @@ gcloud compute ssh "$VM_NAME" --zone="$ZONE" --command="
     --health-retries 5 \\
     --log-driver json-file --log-opt max-size=10m --log-opt max-file=3 \\
     redis:7-alpine \\
-    redis-server --appendonly yes --maxmemory 128mb --maxmemory-policy allkeys-lru
+    redis-server --appendonly yes --maxmemory 128mb --maxmemory-policy noeviction
 
   # Wait for Redis to be ready
   echo 'Waiting for Redis...'
@@ -146,8 +146,9 @@ gcloud compute ssh "$VM_NAME" --zone="$ZONE" --command="
     --restart unless-stopped \\
     -v certbot_data:/etc/letsencrypt \\
     -v certbot_webroot:/var/www/certbot \\
+    --entrypoint sh \\
     certbot/certbot \\
-    sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h \& wait \$\$; done'
+    -c "trap exit TERM; while :; do certbot renew; sleep 12h & wait; done"
 
   # Cleanup old images
   docker image prune -f
