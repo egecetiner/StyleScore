@@ -4,7 +4,7 @@
 
 | Faz | Maliyet | Kapasite | Ne var? |
 |-----|---------|----------|---------|
-| **Phase 1** (şimdi) | ~$10/ay | 100-200 kullanıcı | 1x e2-micro + Cloud SQL |
+| **Phase 1** (şimdi) | ~$25/ay | 200-500 kullanıcı | 1x e2-small + Cloud SQL |
 | **Phase 2** (kullanıcı gelince) | ~$87/ay | 1-2K kullanıcı | e2-medium + Memorystore + LB |
 | **Phase 3** (5K+) | ~$200/ay | 5-7K kullanıcı | MIG auto-scale + db-g1-small |
 

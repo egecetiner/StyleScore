@@ -3,7 +3,7 @@ set -euo pipefail
 
 # ============================================================
 # StyleScore — Phase 1: Tek VM Oluşturma
-# e2-micro (free tier), Container-Optimized OS
+# e2-small (2 vCPU, 2GB RAM), Container-Optimized OS
 # Redis Docker container olarak VM üzerinde çalışır
 # ============================================================
 
@@ -15,7 +15,7 @@ VM_NAME="${1:-stylescore-vm}"
 
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "  Creating VM: $VM_NAME"
-echo "  Machine: e2-micro (free tier eligible)"
+echo "  Machine: e2-small (2 vCPU, 2GB RAM)"
 echo "  Zone: $ZONE"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
@@ -36,7 +36,7 @@ echo "▶ Creating VM..."
 gcloud compute instances create "$VM_NAME" \
   --project="$PROJECT_ID" \
   --zone="$ZONE" \
-  --machine-type=e2-micro \
+  --machine-type=e2-small \
   --tags=stylescore-backend \
   --image-family=cos-stable \
   --image-project=cos-cloud \
