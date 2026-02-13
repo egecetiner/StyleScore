@@ -4,3 +4,7 @@
 
 expo-env.d.ts
 # @end expo-cli
+
+# Sentry (contains auth token)
+ios/sentry.properties
+android/sentry.properties
