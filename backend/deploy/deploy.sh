@@ -148,7 +148,7 @@ gcloud compute ssh "$VM_NAME" --zone="$ZONE" --command="
     -v certbot_webroot:/var/www/certbot \\
     --entrypoint sh \\
     certbot/certbot \\
-    -c 'trap exit TERM; while :; do certbot renew; sleep 12h \& wait; done'
+    -c 'while :; do certbot renew; sleep 43200; done'
 
   # Cleanup old images
   docker image prune -f
