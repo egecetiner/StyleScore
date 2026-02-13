@@ -26,8 +26,8 @@ FROM node:20-alpine AS production
 
 WORKDIR /app
 
-# Install dumb-init and openssl (required for Prisma)
-RUN apk add --no-cache dumb-init openssl
+# Install dumb-init, openssl (required for Prisma), and ffmpeg (for media processing)
+RUN apk add --no-cache dumb-init openssl ffmpeg
 
 # Create non-root user
 RUN addgroup -g 1001 -S nodejs && \
