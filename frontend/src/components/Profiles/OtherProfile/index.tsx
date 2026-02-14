@@ -187,12 +187,19 @@ export default function OtherProfileComponent({ userId }: Props) {
 
     // Handle profile not found (deleted account) - show toast and navigate back
     // Check after loading completes and userProfile is null
+    const [isNotFound, setIsNotFound] = useState(false);
+
     useEffect(() => {
-        if (!isProfileLoading && !userProfile && userId) {
+        if (!isProfileLoading && !userProfile && userId && !isNotFound) {
+            setIsNotFound(true);
             showToast(t("profileNotFound"), { variant: "error" });
-            router.back();
+
+            // Delay navigation slightly to prevent crash
+            setTimeout(() => {
+                router.back();
+            }, 300);
         }
-    }, [isProfileLoading, userProfile, userId, t, showToast]);
+    }, [isProfileLoading, userProfile, userId, t, showToast, isNotFound]);
 
     // Handle blocked profile - show toast and navigate back
     useEffect(() => {
@@ -212,7 +219,7 @@ export default function OtherProfileComponent({ userId }: Props) {
     }
 
     // Profile not found - show loading while redirecting
-    if (!userProfile) {
+    if (!userProfile || isNotFound) {
         return (
             <View style={[styles.container, { backgroundColor: background, justifyContent: 'center', alignItems: 'center' }]}>
                 <ActivityIndicator size="large" color={textColor} />

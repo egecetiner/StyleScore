@@ -159,7 +159,7 @@ export async function castVote(
 
     // Update competition scores if applicable
     if (poll.type === 'COMPETITION') {
-      await updateCompetitionScores(pollId, choice as CompetitionChoice, tx);
+      await updateCompetitionScores(pollId, choice as CompetitionChoice, tx, voteWeight);
     }
 
     // Update results by gender
@@ -573,8 +573,14 @@ function calculateCompetitionPoints(choice: CompetitionChoice, poll: any): numbe
 async function updateCompetitionScores(
   pollId: string,
   choice: CompetitionChoice,
-  tx: any
+  tx: any,
+  voteWeight: number
 ): Promise<void> {
+  // Only count votes with weight > 0
+  if (voteWeight <= 0) {
+    return;
+  }
+
   const { rankings } = choice;
 
   // Rankings is an array of indices [0, 2, 1, 3] representing 1st, 2nd, 3rd, 4th

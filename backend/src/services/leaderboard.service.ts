@@ -286,7 +286,14 @@ async function calculateCompetitionChampionship(
   const allUsers = await prisma.$queryRaw<
     { id: string; username: string; avatarUrl: string | null; score: bigint }[]
   >`
-        WITH ranked_entries AS (
+        WITH valid_polls AS (
+            SELECT "pollId"
+            FROM "Vote"
+            WHERE weight > 0
+            GROUP BY "pollId"
+            HAVING COUNT(*) >= 3
+        ),
+        ranked_entries AS (
             SELECT 
                 ce."userId",
                 ce."pollId",
@@ -294,6 +301,7 @@ async function calculateCompetitionChampionship(
                 ROW_NUMBER() OVER (PARTITION BY ce."pollId" ORDER BY ce."totalPoints" DESC) as rank_in_poll
             FROM "CompetitionEntry" ce
             JOIN "Poll" p ON ce."pollId" = p.id
+            JOIN valid_polls vp ON p.id = vp."pollId"
             WHERE p."createdAt" >= ${start}
                 AND p."createdAt" <= ${end}
                 AND p.status = 'ACTIVE'
