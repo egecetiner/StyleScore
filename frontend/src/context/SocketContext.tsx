@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, ReactNode, useCallback, useRef } from 'react';
-import { DeviceEventEmitter } from 'react-native';
+import { DeviceEventEmitter, AppState, AppStateStatus } from 'react-native';
 import { io, Socket } from 'socket.io-client';
 import { getAuth, getIdToken, onAuthStateChanged } from '@react-native-firebase/auth';
 import { useQueryClient } from '@tanstack/react-query';
@@ -194,6 +194,27 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
             cleanupSocket();
         };
     }, [initSocket, cleanupSocket]);
+
+    // Handle app state changes (background/foreground)
+    useEffect(() => {
+        const subscription = AppState.addEventListener('change', (nextAppState: AppStateStatus) => {
+            if (nextAppState === 'active') {
+                console.log('App has come to the foreground!');
+                const auth = getAuth();
+                const user = auth.currentUser;
+
+                // If user is logged in but socket is disconnected, try to reconnect
+                if (user && !socketRef.current?.connected) {
+                    console.log('Socket disconnected in background, reconnecting...');
+                    initSocket(user);
+                }
+            }
+        });
+
+        return () => {
+            subscription.remove();
+        };
+    }, [initSocket]);
 
     // Send message via socket
     const sendMessage = useCallback((receiverId: string, content: string, tempId?: string) => {
