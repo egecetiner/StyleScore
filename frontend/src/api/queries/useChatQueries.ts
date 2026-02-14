@@ -133,6 +133,53 @@ export function useSendMessage() {
 
             return { previousMessages, conversationId };
         },
+        onSuccess: (newMessage, { conversationId }, context) => {
+            // Manually update the cache with the real message from backend
+            queryClient.setQueryData(queryKeys.chat.messages(conversationId), (old: any) => {
+                if (!old?.pages) return old;
+
+                // Find the temporary message we added in onMutate
+                // It will be the last one in the newest page (page 0)
+                const newPages = [...old.pages];
+                const newestPage = { ...newPages[0] };
+                const messages = [...newestPage.data];
+
+
+                const filteredData = messages.filter(m => !m.id.startsWith('temp-') && (m as any).status !== 'sending');
+
+                // Add the confirmed message
+                newestPage.data = [...filteredData, newMessage];
+                newPages[0] = newestPage;
+
+                return {
+                    ...old,
+                    pages: newPages,
+                };
+            });
+
+            // Also update the conversation last message
+            queryClient.setQueryData(queryKeys.chat.conversations(), (old: any) => {
+                if (!old?.pages) return old;
+
+                return {
+                    ...old,
+                    pages: old.pages.map((page: any) => ({
+                        ...page,
+                        data: page.data.map((conv: any) =>
+                            conv.id === conversationId
+                                ? {
+                                    ...conv,
+                                    lastMessage: newMessage.content,
+                                    lastMessageAt: newMessage.createdAt,
+                                    // Move to top? (would require reordering, but let's just update content for now)
+                                }
+                                : conv
+                        ),
+                    })),
+                };
+            });
+
+        },
         onError: (err, { conversationId }, context) => {
             // Rollback on error
             if (context?.previousMessages) {
@@ -141,12 +188,6 @@ export function useSendMessage() {
                     context.previousMessages
                 );
             }
-        },
-        onSettled: (_, __, { conversationId }) => {
-            // Refetch messages to get correct data
-            queryClient.invalidateQueries({ queryKey: queryKeys.chat.messages(conversationId) });
-            // Also invalidate conversations to update lastMessage
-            queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations() });
         },
     });
 }
