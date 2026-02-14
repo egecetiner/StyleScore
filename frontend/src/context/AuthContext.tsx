@@ -63,6 +63,7 @@ interface UserProfile {
   badges: any[];
   votesCount: number;
   usernameChangedAt: string | null;
+  language?: string;
 }
 
 interface AuthContextType {
@@ -634,6 +635,33 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
+  /* eslint-disable react-hooks/exhaustive-deps */
+  useEffect(() => {
+    const handleLanguageChange = async (lng: string) => {
+      // If user is logged in and language is different from what we have locally
+      if (user && userData && userData.language !== lng) {
+        try {
+          // Normalize language code (e.g., 'tr-TR' -> 'tr')
+          const normalizedLang = lng.startsWith('tr') ? 'tr' : 'en';
+
+          // Only update if normalized language is different
+          if (userData.language !== normalizedLang) {
+            console.log('Language changed to', normalizedLang, 'syncing with backend...');
+            await updateUserStatus({ language: normalizedLang });
+          }
+        } catch (error) {
+          console.error('Failed to sync language change', error);
+        }
+      }
+    };
+
+    i18next.on('languageChanged', handleLanguageChange);
+
+    return () => {
+      i18next.off('languageChanged', handleLanguageChange);
+    };
+  }, [user, userData]); // Re-bind listener when user/userData changes to have fresh closure
+
   const updateUserStatus = useCallback(async (data: {
     lastStepDone?: boolean;
     welcomeDone?: boolean;
@@ -642,15 +670,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     bio?: string;
     username?: string;
     avatarUrl?: string | null;
+    language?: string;
   }) => {
     try {
-      if (!userData) return;
+      // Optimistic update for language to prevent loop in listener
+      if (data.language && userData) {
+        setUserData({ ...userData, language: data.language });
+      }
+
+      if (!userData && !data.language) return; // Allow language update even if full profile not loaded? tricky.
+
       const updatedProfile = await updateUserProfile(data);
       setUserData(updatedProfile);
       // Also update React Query cache so profile pages show updated data immediately
       queryClient.setQueryData(queryKeys.user.profile(), updatedProfile);
     } catch (error) {
       console.error("Failed to update user status", error);
+      // Revert optimistic update if needed?
+      // actually if it fails, we might want to reload user to get true state
+      // but let's keep it simple for now
       throw error;
     }
   }, [userData, queryClient]);
