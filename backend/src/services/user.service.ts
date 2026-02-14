@@ -110,19 +110,35 @@ export async function createUser(
         input.firebaseCreatedAt && Date.now() - new Date(input.firebaseCreatedAt).getTime() > 60 * 1000;
 
     // Create new user
-    const user = await prisma.user.create({
-        data: {
-            id: input.id,
-            email: input.email,
-            username: normalizedUsername,
-            gender: input.gender || 'OTHER',
-            avatarUrl: getRandomAvatar(input.gender || 'OTHER', normalizedUsername),
-            language: input.language || 'en',
-            // If returning user (DB was reset), skip onboarding
-            lastStepDone: isReturningUser ? true : false,
-            welcomeDone: isReturningUser ? true : false,
-        },
-    });
+    // Create new user
+    let user;
+    try {
+        user = await prisma.user.create({
+            data: {
+                id: input.id,
+                email: input.email,
+                username: normalizedUsername,
+                gender: input.gender || 'OTHER',
+                avatarUrl: getRandomAvatar(input.gender || 'OTHER', normalizedUsername),
+                language: input.language || 'en',
+                // If returning user (DB was reset), skip onboarding
+                lastStepDone: isReturningUser ? true : false,
+                welcomeDone: isReturningUser ? true : false,
+            },
+        });
+    } catch (error: any) {
+        // Handle race condition where user was created by another request concurrently
+        if (error.code === 'P2002' && (error.meta?.target?.includes('id') || error.meta?.target === 'User_pkey')) {
+            const existingUser = await prisma.user.findUnique({
+                where: { id: input.id },
+                include: { badges: true },
+            });
+            if (existingUser) {
+                return mapToUserProfile(existingUser);
+            }
+        }
+        throw error;
+    }
 
     // Track signup event for new users only
     if (!isReturningUser) {
