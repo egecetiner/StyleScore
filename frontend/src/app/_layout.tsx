@@ -254,21 +254,22 @@ export default function RootLayout() {
           } else if (notificationType === 'FIRST_FOLLOWER' && data.actorId) {
             if (!isOnRoute(hookPathnames.profile)) {
               router.navigate(routerPathnames.profile);
+            } else {
+              router.navigate(routerPathnames.notifications);
             }
 
           } else if (['FIRST_COMMENT', 'FIRST_VOTE', 'VIP_COMMENT', 'COMPETITION_READY'].includes(notificationType)) {
             if (!isOnRoute(hookPathnames.profile)) {
               router.navigate(routerPathnames.profile);
-            }
-
-          } else if (notificationType === 'BADGE_EARNED' || notificationType === 're_engagement') {
-            if (!isOnRoute(hookPathnames.home)) {
-              router.navigate(routerPathnames.home);
+            } else {
+              router.navigate(routerPathnames.notifications);
             }
 
           } else if (notificationType === 'batch_notification' || notificationType === 'evening_digest') {
             if (!isOnRoute(hookPathnames.profile)) {
               router.navigate(routerPathnames.profile);
+            } else {
+              router.navigate(routerPathnames.notifications);
             }
 
           } else {
