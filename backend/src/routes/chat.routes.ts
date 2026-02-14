@@ -333,7 +333,7 @@ export async function chatRoutes(fastify: FastifyInstance): Promise<void> {
       }
 
       // Always send push notification — frontend handles in-app suppression
-      queueChatNotification(receiverId, userId, id).catch(err => {
+      queueChatNotification(receiverId, userId, content, id).catch(err => {
         logger.error({ err, receiverId, senderId: userId }, 'Failed to queue push notification');
       });
 

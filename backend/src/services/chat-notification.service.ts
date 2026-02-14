@@ -10,6 +10,7 @@ const BATCH_WINDOW_SECONDS = 10;
 export async function queueChatNotification(
   receiverId: string,
   senderId: string,
+  content: string,
   conversationId?: string
 ): Promise<void> {
   try {
@@ -24,14 +25,14 @@ export async function queueChatNotification(
       }),
       conversationId
         ? (prisma.conversation.findUnique({
-            where: { id: conversationId },
-            select: { participantA: true, participantB: true, mutedA: true, mutedB: true },
-          }) as Promise<{
-            participantA: string;
-            participantB: string;
-            mutedA: boolean;
-            mutedB: boolean;
-          } | null>)
+          where: { id: conversationId },
+          select: { participantA: true, participantB: true, mutedA: true, mutedB: true },
+        }) as Promise<{
+          participantA: string;
+          participantB: string;
+          mutedA: boolean;
+          mutedB: boolean;
+        } | null>)
         : Promise.resolve(null),
     ]);
 
@@ -67,16 +68,19 @@ export async function queueChatNotification(
         name: string;
         avatar?: string | null;
         count: number;
+        content?: string;
       };
       parsed.count += 1;
       // Update avatar if not present (or just keep existing)
       if (!parsed.avatar && senderAvatar) parsed.avatar = senderAvatar;
+      // Update content to latest message
+      parsed.content = content;
       await redis.hset(sendersKey, senderId, JSON.stringify(parsed));
     } else {
       await redis.hset(
         sendersKey,
         senderId,
-        JSON.stringify({ name: senderName, avatar: senderAvatar, count: 1 })
+        JSON.stringify({ name: senderName, avatar: senderAvatar, count: 1, content })
       );
     }
     // Safety TTL on senders hash (auto-cleanup)
@@ -95,7 +99,7 @@ export async function queueChatNotification(
       await sendPushNotification({
         userId: receiverId,
         title: senderName,
-        body: getNotificationText(lang, 'chatSingle'),
+        body: getNotificationText(lang, 'chatBody', { content }),
         data: {
           type: 'single_chat',
           senderId,
@@ -124,7 +128,7 @@ export async function queueChatNotification(
         }
       );
 
-      logger.debug({ receiverId, senderId }, 'Immediate push sent, batch window started');
+      logger.debug({ receiverId, senderId, content }, 'Immediate push sent, batch window started');
     } else {
       // If throttled but no active batch window, we must start one!
       if (!isActive && wasThrottled) {
@@ -171,7 +175,12 @@ export async function processChatNotificationBatch(receiverId: string): Promise<
       .filter(([id]) => id !== '__meta__')
       .map(([id, data]) => ({
         id,
-        ...(JSON.parse(data) as { name: string; avatar?: string | null; count: number }),
+        ...(JSON.parse(data) as {
+          name: string;
+          avatar?: string | null;
+          count: number;
+          content?: string;
+        }),
       }));
 
     const activeSenders = [];
@@ -213,9 +222,11 @@ export async function processChatNotificationBatch(receiverId: string): Promise<
       // Single sender, multiple messages
       title = activeSenders[0].name;
       const cnt = activeSenders[0].count; // Used filtered count
+      const content = activeSenders[0].content || '';
+
       body =
         cnt === 1
-          ? getNotificationText(lang, 'chatSingle')
+          ? getNotificationText(lang, 'chatBody', { content })
           : getNotificationText(lang, 'chatMultiple', { count: cnt });
 
       data = {

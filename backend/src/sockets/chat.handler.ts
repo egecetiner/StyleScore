@@ -80,7 +80,7 @@ export function chatHandler(io: Server, socket: AuthenticatedSocket): void {
 
       // Always send push notification — frontend handles in-app suppression
       const conversationId = getConversationId(userId, receiverId);
-      queueChatNotification(receiverId, userId, conversationId).catch(err => {
+      queueChatNotification(receiverId, userId, content, conversationId).catch(err => {
         logger.error({ err, receiverId, senderId: userId }, 'Failed to queue push notification');
       });
 

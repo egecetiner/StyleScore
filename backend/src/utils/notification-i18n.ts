@@ -6,6 +6,7 @@
 type TranslationKey =
   // Chat keys
   | 'chatSingle'
+  | 'chatBody'
   | 'chatMultiple'
   | 'newMessages'
   | 'twoSenders'
@@ -45,6 +46,7 @@ const translations: Record<string, Record<TranslationKey, string>> = {
     // ... (previous keys preserved via context, but safer to just append to specific blocks)
     // Chat
     chatSingle: 'sent you a message',
+    chatBody: '{{content}}',
     chatMultiple: 'sent you {{count}} messages',
     newMessages: 'New Messages',
     twoSenders: '{{a}} and {{b}} sent messages',
@@ -91,6 +93,7 @@ const translations: Record<string, Record<TranslationKey, string>> = {
   tr: {
     // Chat
     chatSingle: 'size mesaj gönderdi',
+    chatBody: '{{content}}',
     chatMultiple: 'size {{count}} mesaj gönderdi',
     newMessages: 'Yeni Mesajlar',
     twoSenders: '{{a}} ve {{b}} mesaj gönderdi',
