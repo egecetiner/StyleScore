@@ -39,12 +39,15 @@ const ResultCompetition = ({
 
   const calculateVotes = useCallback(
     (gender: string[]) => {
-      // New structure: choice0-3, each with { all, men, women, nonbinary, others } points
-      const choiceKeys = ['choice0', 'choice1', 'choice2', 'choice3'] as const;
+      // New structure: Iterate over displayed medias (which might be shuffled)
+      // and get the correct vote count for each media using its 'order' property
+      const scores = item.medias?.map((media: any) => {
+        // Use 'order' if available, otherwise index (though index is unreliable if shuffled)
+        const mediaOrder = typeof media.order === 'number' ? media.order : item.medias.indexOf(media);
 
-      // Calculate total points for each media based on selected genders
-      const scores = choiceKeys.map((choiceKey) => {
+        const choiceKey = `choice${mediaOrder}` as keyof typeof item.votes;
         const choiceVotes = item.votes?.[choiceKey];
+
         if (!choiceVotes) return '0';
 
         // Sum points from selected genders
@@ -53,7 +56,7 @@ const ResultCompetition = ({
         }, 0);
 
         return totalPoints.toString();
-      });
+      }) || Array(4).fill('0');
 
       setVoteData(scores);
     },

@@ -166,9 +166,15 @@ const Competition = memo(
           }
 
           // For filled slots (user voted), find which media index this corresponds to
-          const mediaIndex = item.medias.findIndex((m: any) =>
-            m.uri === media.uri || (m.userId && media.userId && m.userId === media.userId)
-          );
+          // Use 'order' property from backend if available, otherwise fallback to findIndex
+          let mediaIndex = -1;
+          if (typeof media.order === 'number') {
+            mediaIndex = media.order;
+          } else {
+            mediaIndex = item.medias.findIndex((m: any) =>
+              m.uri === media.uri || (m.userId && media.userId && m.userId === media.userId)
+            );
+          }
 
           if (mediaIndex >= 0 && mediaIndex <= 3) {
             const choiceKey = `choice${mediaIndex}` as keyof typeof localVotes;
