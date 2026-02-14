@@ -1,6 +1,7 @@
 import { prisma } from '../config/database.js';
 import { redis, RedisKeys } from '../config/redis.js';
 import { flushQueueToDB } from './notification-engine.service.js';
+import { getIoInstance, emitToUser } from '../sockets/index.js';
 import type { Notification, NotificationType } from '@prisma/client';
 
 /**
@@ -97,6 +98,8 @@ export async function markNotificationRead(notificationId: string, userId: strin
   });
 }
 
+
+
 /**
  * Mark all notifications as read for a user
  * Also clears the online batch queue since user has seen everything
@@ -106,6 +109,17 @@ export async function markAllNotificationsRead(userId: string): Promise<void> {
     where: { userId, isRead: false },
     data: { isRead: true },
   });
+
+  // Emit 0 unread count to user's devices
+  const io = getIoInstance();
+  if (io) {
+    try {
+      await emitToUser(io, userId, 'notification:count', { count: 0 });
+    } catch (error) {
+      // Log error but don't fail the request
+      console.error('Failed to emit notification count:', error);
+    }
+  }
 }
 
 /**

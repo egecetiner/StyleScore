@@ -39,7 +39,26 @@ export const useMarkAllNotificationsRead = () => {
 
     return useMutation({
         mutationFn: markAllNotificationsRead,
-        onSuccess: () => {
+        onMutate: async () => {
+            // Cancel any outgoing refetches
+            await queryClient.cancelQueries({ queryKey: queryKeys.notifications.unread() });
+
+            // Snapshot the previous value
+            const previousUnreadCount = queryClient.getQueryData(queryKeys.notifications.unread());
+
+            // Optimistically update to 0
+            queryClient.setQueryData(queryKeys.notifications.unread(), 0);
+
+            // Return a context object with the snapshotted value
+            return { previousUnreadCount };
+        },
+        onError: (err, newTodo, context) => {
+            queryClient.setQueryData(
+                queryKeys.notifications.unread(),
+                context?.previousUnreadCount
+            );
+        },
+        onSettled: () => {
             queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all });
             queryClient.invalidateQueries({ queryKey: queryKeys.notifications.unread() });
         },
