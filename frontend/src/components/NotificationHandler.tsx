@@ -125,6 +125,8 @@ export default function NotificationHandler() {
                 });
                 // Refresh notification badge count
                 queryClient.invalidateQueries({ queryKey: queryKeys.notifications.unread() });
+                // Refresh user profile to show new badge
+                queryClient.invalidateQueries({ queryKey: queryKeys.user.profile() });
                 return; // Don't show toast if we show the modal
             }
 
@@ -157,8 +159,9 @@ export default function NotificationHandler() {
             // Refresh notification badge count for all non-chat notifications
             queryClient.invalidateQueries({ queryKey: queryKeys.notifications.unread() });
 
-            // COMPETITION_READY → refresh user polls so competition shows as ready
-            if (notificationType === 'COMPETITION_READY') {
+            // COMPETITION_READY, FIRST_COMMENT, VIP_COMMENT, FIRST_VOTE, BATCH, EVENING_DIGEST → refresh polls
+            // This ensures potential updated vote/comment counts or competition status are shown immediately
+            if (['COMPETITION_READY', 'FIRST_COMMENT', 'VIP_COMMENT', 'FIRST_VOTE', 'BATCH', 'EVENING_DIGEST'].includes(notificationType)) {
                 queryClient.invalidateQueries({ queryKey: queryKeys.polls.all });
             }
         };
