@@ -46,7 +46,7 @@ export default function EditProfileComponent() {
     const bgColor = useThemeColor("background");
     const textColor = useThemeColor("text");
     const borderColor = useThemeColor("borderColor");
-    const buttonBg = useThemeColor("rateColor");
+    const buttonBg = useThemeColor("rateButtonColor");
     const errorColor = "#E74C4C";
     const disabledColor = useThemeColor("buttonDisabledText");
 
