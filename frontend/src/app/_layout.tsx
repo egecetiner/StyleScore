@@ -37,8 +37,8 @@ import { useFonts } from "expo-font";
 import { Stack, usePathname, useGlobalSearchParams } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useMemo, useState, useCallback, memo } from "react";
-import { useColorScheme, StyleSheet, AppState } from "react-native";
+import { useEffect, useMemo, useState, useCallback } from "react";
+import { useColorScheme, StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
@@ -47,7 +47,6 @@ import { CombinedProvider } from "@/context/CombinedProvider";
 import PostHogTracker from "@/components/PostHogTracker";
 import DetailsHeader from "@/components/Headers/DetailsHeader";
 import NotificationHandler from "@/components/NotificationHandler";
-import DevBatchJobButton from "@/components/DevBatchJobButton";
 import BadgeCelebrationModal from "@/components/BadgeCelebrationModal";
 
 SplashScreen.preventAutoHideAsync().catch((e) => {

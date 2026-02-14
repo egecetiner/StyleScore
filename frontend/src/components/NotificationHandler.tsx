@@ -3,7 +3,7 @@ import { OneSignal } from 'react-native-onesignal';
 import { router } from 'expo-router';
 import { useToast } from '@/context/ToastContext';
 import { getChatScreenState } from '@/utils/chatScreenState';
-import { DeviceEventEmitter } from 'react-native';
+import { DeviceEventEmitter, AppState } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/api/queries/queryKeys';
 
@@ -23,6 +23,21 @@ import { queryKeys } from '@/api/queries/queryKeys';
 export default function NotificationHandler() {
     const { showToast } = useToast();
     const queryClient = useQueryClient();
+
+    // Refresh badges when app comes to foreground
+    useEffect(() => {
+        const subscription = AppState.addEventListener('change', (nextAppState) => {
+            if (nextAppState === 'active') {
+                console.log('App active - refreshing badges');
+                queryClient.invalidateQueries({ queryKey: queryKeys.notifications.unread() });
+                queryClient.invalidateQueries({ queryKey: queryKeys.chat.unreadCount() });
+            }
+        });
+
+        return () => {
+            subscription.remove();
+        };
+    }, [queryClient]);
 
     useEffect(() => {
         const handleForegroundNotification = (event: {
