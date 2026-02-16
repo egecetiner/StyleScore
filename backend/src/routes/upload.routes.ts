@@ -6,6 +6,9 @@ import { parseBuffer } from 'music-metadata';
 import { logger } from '../utils/logger.js';
 import { videoProcessingQueue } from '../jobs/queue.js';
 import { prisma } from '../config/database.js';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import * as os from 'node:os';
 
 export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
   /**
@@ -149,19 +152,31 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
           });
         }
 
-        // 2. Upload raw video to temp GCS location immediately
-        const tempResult = await uploadMediaFromBuffer(buffer, mimetype, 'polls/temp');
-
-        // 3. Generate a mediaId for tracking
+        // 2. Generate a mediaId for tracking
         const mediaId = `temp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
-        // 4. Add to BullMQ job queue
+        // 3. Save raw video to local temp file (avoid Redis memory explosion & GCS roundtrip)
+        const tempDir = os.tmpdir();
+        const extension = mimetype.split('/')[1] === 'quicktime' ? 'mov' : (mimetype.split('/')[1] || 'mp4');
+        const tempFilePath = path.join(tempDir, `${mediaId}.${extension}`);
+
+        try {
+          fs.writeFileSync(tempFilePath, buffer);
+        } catch (writeErr) {
+          logger.error({ err: writeErr, mediaId }, 'Failed to write temp file');
+          return reply.status(500).send({
+            success: false,
+            error: 'Failed to process media upload',
+          });
+        }
+
+        // 4. Add to BullMQ job queue (pass path, NOT buffer)
         await videoProcessingQueue.add(
           'process-video',
           {
             mediaId,
             userId: request.user!.uid,
-            videoBuffer: buffer.toString('base64'),
+            filePath: tempFilePath,
             mimetype,
           },
           {
@@ -171,15 +186,15 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
           }
         );
 
-        logger.info({ mediaId }, 'Video processing job queued');
+        logger.info({ mediaId, tempFilePath }, 'Video processing job queued (local file)');
 
         // 5. Return immediately with processing status
+        // Note: tempUrl is omitted because we are skipping the initial GCS upload
         return reply.send({
           success: true,
           data: {
             mediaId,
             status: 'processing',
-            tempUrl: tempResult.url,
             resourceType: 'video' as const,
           },
         });

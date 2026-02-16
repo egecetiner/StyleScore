@@ -10,15 +10,22 @@ import { randomUUID } from 'node:crypto';
  * @param inputBuffer - Video buffer
  * @returns Video buffer without audio
  */
-export async function removeAudio(inputBuffer: Buffer): Promise<Buffer> {
+export async function removeAudio(input: Buffer | string): Promise<Buffer> {
   const tempDir = os.tmpdir();
-  const inputPath = path.join(tempDir, `input_${randomUUID()}.mp4`);
   const outputPath = path.join(tempDir, `output_${randomUUID()}.mp4`);
 
-  try {
-    // Write input buffer to temp file
-    fs.writeFileSync(inputPath, inputBuffer);
+  let inputPath: string;
+  let shouldCleanupInput = false;
 
+  if (Buffer.isBuffer(input)) {
+    inputPath = path.join(tempDir, `input_${randomUUID()}.mp4`);
+    fs.writeFileSync(inputPath, input);
+    shouldCleanupInput = true;
+  } else {
+    inputPath = input;
+  }
+
+  try {
     // Execute ffmpeg - stream copy video, remove audio
     await new Promise<void>((resolve, reject) => {
       ffmpeg(inputPath)
@@ -40,7 +47,7 @@ export async function removeAudio(inputBuffer: Buffer): Promise<Buffer> {
   } finally {
     // Cleanup temp files
     try {
-      if (fs.existsSync(inputPath)) fs.unlinkSync(inputPath);
+      if (shouldCleanupInput && fs.existsSync(inputPath)) fs.unlinkSync(inputPath);
       if (fs.existsSync(outputPath)) fs.unlinkSync(outputPath);
     } catch {
       // Ignore cleanup errors

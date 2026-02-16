@@ -7,21 +7,20 @@ import { getIoInstance } from '../sockets/index.js';
 export interface VideoProcessingJobData {
     mediaId: string;
     userId: string; // needed to emit socket event to the right user
-    videoBuffer: string; // base64 encoded buffer
+    filePath: string; // Local path to the video file
     mimetype: string;
 }
 
 
 export async function videoProcessingProcessor(job: Job<VideoProcessingJobData>): Promise<any> {
-    const { mediaId, userId, videoBuffer: videoBufferBase64, mimetype } = job.data;
+    const { mediaId, userId, filePath, mimetype } = job.data;
 
-    logger.info({ mediaId, userId, jobId: job.id }, 'Starting video processing job');
+    logger.info({ mediaId, userId, jobId: job.id, filePath }, 'Starting video processing job');
 
     try {
-        const videoBuffer = Buffer.from(videoBufferBase64, 'base64');
-
         // Step 1: Remove audio (stream copy = very fast)
-        const processedBuffer = await removeAudio(videoBuffer);
+        // Now removeAudio accepts a file path directly
+        const processedBuffer = await removeAudio(filePath);
 
         // Step 2: Extract thumbnail
         let thumbnailUrl: string | undefined;
@@ -70,5 +69,16 @@ export async function videoProcessingProcessor(job: Job<VideoProcessingJobData>)
         }
 
         throw error; // Re-throw so BullMQ can retry
+    } finally {
+        // Cleanup the temporary input file
+        try {
+            const fs = await import('node:fs');
+            if (fs.existsSync(filePath)) {
+                fs.unlinkSync(filePath);
+                logger.info({ mediaId, filePath }, 'Cleaned up temporary input file');
+            }
+        } catch (cleanupError) {
+            logger.warn({ err: cleanupError, filePath }, 'Failed to cleanup temporary input file');
+        }
     }
 }
