@@ -11,6 +11,8 @@ interface PushNotificationOptions {
   data?: Record<string, unknown>;
   /** Collapse ID to replace previous notification with same ID on device */
   collapseId?: string;
+  ios_badgeType?: 'None' | 'SetTo' | 'Increase';
+  ios_badgeCount?: number;
 }
 
 /**
@@ -18,7 +20,7 @@ interface PushNotificationOptions {
  * Uses external_id targeting (Firebase UID) — no need to store subscription IDs.
  */
 export async function sendPushNotification(options: PushNotificationOptions): Promise<void> {
-  const { userId, title, body, data, collapseId } = options;
+  const { userId, title, body, data, collapseId, ios_badgeType, ios_badgeCount } = options;
 
   try {
     const payload: Record<string, unknown> = {
@@ -28,6 +30,8 @@ export async function sendPushNotification(options: PushNotificationOptions): Pr
       headings: { en: title },
       contents: { en: body },
       data: data || {},
+      ios_badgeType: ios_badgeType || 'Increase',
+      ios_badgeCount: ios_badgeCount !== undefined ? ios_badgeCount : 1,
     };
 
     // Grouping/collapsing: replaces previous notification with same ID

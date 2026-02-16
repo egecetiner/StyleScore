@@ -65,6 +65,8 @@ export const RedisKeys = {
   // Chat notification batching
   chatBatchActive: (receiverId: string) => `chat:batch:${receiverId}:active`,
   chatBatchSenders: (receiverId: string) => `chat:batch:${receiverId}:senders`,
+  chatBadgeIncremented: (receiverId: string, senderId: string) =>
+    `chat:badge-incremented:${receiverId}:${senderId}`,
   chatLastPush: (receiverId: string, senderId: string) =>
     `chat:last_push:${receiverId}:${senderId}`,
 

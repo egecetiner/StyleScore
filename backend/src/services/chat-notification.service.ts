@@ -96,6 +96,27 @@ export async function queueChatNotification(
 
     if (!isActive && !wasThrottled) {
       // ── First message (and not throttled): send immediate push ──
+
+      // Determine badge increment: Only increment if this is the FIRST unread message involved (i.e., total unread == 1)
+      // This mirrors the logic in chat.routes.ts (GET /unread-count), which counts unique senders (conversations) with unread messages.
+      // If totalUnreadCount === 1, it means we entered a new "unread conversation" state for this sender.
+      const totalUnreadCount = await prisma.message.count({
+        where: {
+          senderId,
+          receiverId,
+          isRead: false,
+        },
+      });
+
+      // If total unread is 1 (just this message), increment badge.
+      // If > 1, it means there are previous unread messages, so badge was already incremented (or should have been).
+      const shouldIncrementBadge = totalUnreadCount === 1;
+
+      if (shouldIncrementBadge) {
+        const badgeIncrementedKey = RedisKeys.chatBadgeIncremented(receiverId, senderId);
+        await redis.set(badgeIncrementedKey, '1', 'EX', BATCH_WINDOW_SECONDS + 3);
+      }
+
       await sendPushNotification({
         userId: receiverId,
         title: senderName,
@@ -108,6 +129,8 @@ export async function queueChatNotification(
           conversationId: conversationId || '',
         },
         collapseId: `chat:${receiverId}`,
+        ios_badgeType: shouldIncrementBadge ? 'Increase' : 'None',
+        ios_badgeCount: shouldIncrementBadge ? 1 : 0,
       });
 
       // Set throttle key for this sender (13s to overlap with batch window)
@@ -184,16 +207,20 @@ export async function processChatNotificationBatch(receiverId: string): Promise<
       }));
 
     const activeSenders = [];
+    let shouldIncrementBadge = false;
+
+    // Check actual unread counts for each sender to validate and determine badge logic
     for (const sender of senders) {
-      const unreadCount = await prisma.message.count({
+      const dbUnreadCount = await prisma.message.count({
         where: {
           senderId: sender.id,
           receiverId,
           isRead: false,
         },
       });
-      if (unreadCount > 0) {
-        sender.count = Math.min(sender.count, unreadCount);
+
+      if (dbUnreadCount > 0) {
+        sender.count = Math.min(sender.count, dbUnreadCount);
         activeSenders.push(sender);
       }
     }
@@ -202,12 +229,45 @@ export async function processChatNotificationBatch(receiverId: string): Promise<
       await redis.del(sendersKey);
       return;
     }
+
+    // Calculate total badge increment needed
+    let badgeIncrementAmount = 0;
+    for (const sender of activeSenders) {
+      const dbUnreadCount = await prisma.message.count({
+        where: {
+          senderId: sender.id,
+          receiverId,
+          isRead: false,
+        },
+      });
+
+      const badgeIncrementedKey = RedisKeys.chatBadgeIncremented(receiverId, sender.id);
+      const wasAlreadyIncremented = await redis.exists(badgeIncrementedKey);
+
+      if (!wasAlreadyIncremented) {
+        // If all unread messages from this sender are captured in this batch (meaning valid new notifications),
+        // we assume we need to increment for this conversation.
+        if (dbUnreadCount === sender.count) {
+          badgeIncrementAmount += 1;
+        }
+      }
+    }
+
     const metaRaw = sendersData['__meta__'];
     const meta = metaRaw ? (JSON.parse(metaRaw) as { conversationId?: string }) : {};
 
     const totalMessages = activeSenders.reduce((sum, s) => sum + s.count, 0);
 
+    // If single message was already handled by immediate push (and not throttled), we might have returned early.
+    // But if we are here, we are processing the batch.
+    // Original logic:
     if (activeSenders.length === 1 && activeSenders[0].count === 1 && senders.length === 1) {
+      // Since the "immediate push" sends 1 message, if we find only 1 message in batch, 
+      // it usually means it was already sent.
+      // However, if immediate push was throttled, we added to batch.
+      // We need to know if we should send.
+      // The original code returned here to avoid duplicate notifications.
+      // We'll keep it as is, assuming immediate push works for single messages.
       await redis.del(sendersKey);
       return;
     }
@@ -263,6 +323,8 @@ export async function processChatNotificationBatch(receiverId: string): Promise<
       body,
       data,
       collapseId: `chat:${receiverId}`,
+      ios_badgeType: badgeIncrementAmount > 0 ? 'Increase' : 'None',
+      ios_badgeCount: badgeIncrementAmount, // Pass calculated increment
     });
 
     for (const sender of activeSenders) {

@@ -3,41 +3,47 @@ import { OneSignal } from 'react-native-onesignal';
 import { router } from 'expo-router';
 import { useToast } from '@/context/ToastContext';
 import { getChatScreenState } from '@/utils/chatScreenState';
-import { DeviceEventEmitter, AppState } from 'react-native';
+import { DeviceEventEmitter } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/api/queries/queryKeys';
+import * as Notifications from 'expo-notifications';
+import { useUnreadNotificationCount } from '@/api/queries/useNotificationQueries';
+import { useUnreadChatCount } from '@/api/queries/useChatQueries';
 
 /**
  * Handles OneSignal foreground notifications as in-app toasts.
  * Must be rendered inside ToastProvider.
  *
- * Rules:
- * - Always suppress the OS push banner when app is in foreground
- * - Chat notifications:
- *   - On chats list screen → no toast
- *   - On messages screen with sender X → no toast from X, but toast from others
- *   - On any other screen → show toast
- * - Non-chat notifications (follow, comment, vote, competition, badge):
- *   - Always show toast → tap navigates to notifications screen
+ * Badge Logic:
+ * - App in background: OneSignal auto-increments badge (managed via native payload)
+ * - App in foreground: We sync badge with actual unread count (messages + notifications)
  */
 export default function NotificationHandler() {
     const { showToast } = useToast();
     const queryClient = useQueryClient();
 
-    // Refresh badges when app comes to foreground
-    useEffect(() => {
-        const subscription = AppState.addEventListener('change', (nextAppState) => {
-            if (nextAppState === 'active') {
-                console.log('App active - refreshing badges');
-                queryClient.invalidateQueries({ queryKey: queryKeys.notifications.unread() });
-                queryClient.invalidateQueries({ queryKey: queryKeys.chat.unreadCount() });
-            }
-        });
+    // 1. Fetch unread counts using standard hooks
+    const { data: unreadNotifications, isLoading: isNotifLoading } = useUnreadNotificationCount();
+    const { data: unreadChats, isLoading: isChatsLoading } = useUnreadChatCount();
 
-        return () => {
-            subscription.remove();
+    // 2. Sync badge count whenever unread counts change
+    useEffect(() => {
+        // Prevent setting badge to 0 while loading
+        if (isNotifLoading || isChatsLoading || unreadNotifications === undefined || unreadChats === undefined) {
+            return;
+        }
+
+        const setBadge = async () => {
+            const total = (unreadNotifications || 0) + (unreadChats || 0);
+            console.log('Syncing badge count:', total);
+            try {
+                await Notifications.setBadgeCountAsync(total);
+            } catch (err) {
+                console.warn('Failed to set badge count:', err);
+            }
         };
-    }, [queryClient]);
+        setBadge();
+    }, [unreadNotifications, unreadChats, isNotifLoading, isChatsLoading]);
 
     useEffect(() => {
         const handleForegroundNotification = (event: {
@@ -111,6 +117,9 @@ export default function NotificationHandler() {
                         }
                     },
                 });
+
+                // Refresh chat unread count
+                queryClient.invalidateQueries({ queryKey: queryKeys.chat.unreadCount() });
                 return;
             }
 

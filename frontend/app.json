@@ -21,7 +21,8 @@
         "UIBackgroundModes": [
           "remote-notification"
         ],
-        "CFBundleIconName": "AppIcon"
+        "CFBundleIconName": "AppIcon",
+        "OneSignal_disable_badge_clearing": true
       },
       "entitlements": {
         "aps-environment": "development",

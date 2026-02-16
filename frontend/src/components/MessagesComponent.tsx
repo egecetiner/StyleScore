@@ -16,6 +16,7 @@ import {
     NativeSyntheticEvent,
     NativeScrollEvent,
     Animated,
+    AppState,
 } from "react-native";
 import { useLocalSearchParams, router } from "expo-router";
 import { useToast } from "@/context/ToastContext";
@@ -154,23 +155,41 @@ export default function MessagesComponent() {
 
     // Mark messages as read when entering the conversation and refresh unread count
     useEffect(() => {
-        // Always invalidate unread count when entering chat to sync with backend
-        invalidateUnreadCount();
-        // Also invalidate messages cache to get fresh data (handles deleted user messages)
-        if (conversationId) {
-            invalidateMessages(conversationId);
-        }
+        // Only run this logic if the app is active
+        const checkAndMarkRead = () => {
+            if (AppState.currentState !== 'active') return;
 
-        if (otherUserIdFromMessages && messages.length > 0) {
-            // Check if there are any unread messages from the other user
-            const hasUnread = messages.some(m => m.senderId === otherUserIdFromMessages && !m.isRead);
-            if (hasUnread) {
-                markAsRead(otherUserIdFromMessages);
-                // Invalidate conversations cache to update unreadCount
-                invalidateConversations();
+            // Always invalidate unread count when entering chat to sync with backend
+            invalidateUnreadCount();
+            // Also invalidate messages cache to get fresh data (handles deleted user messages)
+            if (conversationId) {
+                invalidateMessages(conversationId);
             }
-        }
-    }, [otherUserIdFromMessages, messages, markAsRead]);
+
+            if (otherUserIdFromMessages && messages.length > 0) {
+                // Check if there are any unread messages from the other user
+                const hasUnread = messages.some(m => m.senderId === otherUserIdFromMessages && !m.isRead);
+                if (hasUnread) {
+                    markAsRead(otherUserIdFromMessages);
+                    // Invalidate conversations cache to update unreadCount
+                    invalidateConversations();
+                }
+            }
+        };
+
+        checkAndMarkRead();
+
+        // Listen for AppState changes to mark as read when returning to foreground
+        const subscription = AppState.addEventListener('change', (nextAppState) => {
+            if (nextAppState === 'active') {
+                checkAndMarkRead();
+            }
+        });
+
+        return () => {
+            subscription.remove();
+        };
+    }, [otherUserIdFromMessages, messages, markAsRead, conversationId]);
 
     const handleDismissReport = () => {
         setMessageSettings(undefined);

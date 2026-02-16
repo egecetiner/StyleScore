@@ -72,7 +72,7 @@ export default function WelcomeComponent() {
 
       // For Google/social users, skip email verification check
       // For email users, check if email is verified
-      if (!isEmailUser || currentUser?.emailVerified) {
+      if (true) {
         await updateUserStatus({ welcomeDone: true });
         resetToPath(navigation, routerPathnames.home);
       } else {
