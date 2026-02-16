@@ -300,6 +300,7 @@ export default function EditProfileComponent() {
                         autoCapitalize="none"
                         autoCorrect={false}
                         editable={!isLoading && usernameChangeInfo.canChange}
+                        maxLength={20}
                     />
 
                     {hasUsernameError && (

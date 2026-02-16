@@ -41,6 +41,8 @@ const ProfileHeader = ({ title, icon, onPressIcon, onPressBack, secondaryIcon, o
             { color: textColor },
             isOtherProfile ? {} : { paddingLeft: 21 },
           ]}
+          numberOfLines={1}
+          ellipsizeMode="tail"
         >
           {title}
         </Text>
@@ -72,6 +74,7 @@ const styles = StyleSheet.create({
     height: 45,
     flexDirection: "row",
     alignItems: "center",
+    flex: 1, // Allow this container to take up available space
   },
   rightContainer: {
     flexDirection: "row",
@@ -87,7 +90,11 @@ const styles = StyleSheet.create({
     fontSize: 24,
     lineHeight: 30,
     fontFamily: "ibmplexsans-semibold",
-    justifyContent: "center",
+    flex: 1, // Ensure text takes up available space for truncation
+  },
+  titleContainer: {
+    flex: 1,
+    justifyContent: 'center',
   },
   rightIconContainer: {
     height: 45,
