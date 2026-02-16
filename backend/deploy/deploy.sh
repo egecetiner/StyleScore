@@ -110,6 +110,7 @@ gcloud compute ssh "$VM_NAME" --zone="$ZONE" --command="
     gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.14.3 \\
     --address 0.0.0.0 \\
     --port 5432 \\
+    --private-ip \\
     project-8ab02653-9295-4106-88a:europe-west1:stylescore-db
 
   # Wait for Cloud SQL Proxy to be ready

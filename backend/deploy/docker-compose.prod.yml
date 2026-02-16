@@ -61,6 +61,7 @@ services:
   certbot:
     image: certbot/certbot
     container_name: stylescore-certbot
+    restart: "no"
     volumes:
       - certbot_data:/etc/letsencrypt
       - certbot_webroot:/var/www/certbot
