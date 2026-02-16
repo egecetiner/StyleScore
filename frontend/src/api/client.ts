@@ -9,33 +9,28 @@ import Constants from "expo-constants";
 // Dynamically determine the backend URL based on the Expo host URI
 // This allows the app to work on both simulators (localhost) and physical devices (LAN IP)
 const getApiUrl = () => {
-    // If we're in specific environments (like production), we might want a fixed URL
-    // For now, focusing on development flexibility
-
-    // Check for manual override via environment variable
+    // Check for manual override via environment variable (production mode)
     if (process.env.EXPO_PUBLIC_API_URL) {
+        console.log('🔗 Using configured API URL (production):', process.env.EXPO_PUBLIC_API_URL);
         return process.env.EXPO_PUBLIC_API_URL;
     }
 
-    // Get the host URI (e.g., "192.168.1.102:8081")
+    // Auto-detect from Expo host (development mode)
     const debuggerHost = Constants.expoConfig?.hostUri;
-    const localhost = "localhost";
 
     if (!debuggerHost) {
-        // Fallback for simulators if hostUri is missing
-        // Android emulator sees localhost as 10.0.2.2
-        return "http://localhost:3000/api/v1";
+        console.log('⚠️ Debugger host not found, falling back to local IP');
+        return "http://192.168.1.11:3000/api/v1";
     }
 
     // Extract IP address from the host URI
     const ip = debuggerHost.split(":")[0];
-
-    // Construct the backend URL using the same IP but port 3000
-    return `http://${ip}:3000/api/v1`;
+    const url = `http://${ip}:3000/api/v1`;
+    console.log('🔗 Using auto-detected API URL (development):', url);
+    return url;
 };
 
 export const API_URL = getApiUrl();
-console.log('API URL set to:', API_URL);
 
 /**
  * Check backend connectivity
@@ -288,6 +283,25 @@ export interface UploadAvatarResult {
     thumbnailUrl?: string;
 }
 
+/** Response when video is being processed asynchronously */
+export interface UploadMediaProcessingResult {
+    mediaId: string;
+    status: 'processing';
+    tempUrl: string;
+    resourceType: 'video';
+}
+
+export type UploadMediaResult = UploadAvatarResult | UploadMediaProcessingResult;
+
+/** Status response from polling endpoint */
+export interface MediaStatusResult {
+    status: 'processing' | 'ready' | 'failed';
+    url?: string;
+    thumbnailUrl?: string;
+    publicId?: string;
+    resourceType?: 'video';
+}
+
 /**
  * Upload avatar image to server via multipart/form-data
  * @param fileUri - Local file URI (e.g. file:///path/to/image.jpg)
@@ -344,7 +358,7 @@ export const uploadMedia = (
     fileUri: string,
     mimeType: string,
     onProgress?: (progress: number) => void
-): Promise<UploadAvatarResult> => {
+): Promise<UploadMediaResult> => {
     return new Promise(async (resolve, reject) => {
         try {
             const headers = await getHeaders();
@@ -428,7 +442,26 @@ export const uploadMedia = (
     });
 };
 
-// ============ POLL API ============
+/**
+ * Recovery: check video processing status via HTTP.
+ * Used as fallback when socket event was missed (app backgrounded, socket disconnected).
+ * NOT intended for polling — Socket.IO is the primary mechanism.
+ */
+export const checkMediaStatus = async (mediaId: string): Promise<MediaStatusResult> => {
+    const headers = await getHeaders();
+    const response = await fetch(`${API_URL}/upload/media/${mediaId}/status`, {
+        method: 'GET',
+        headers,
+    });
+
+    if (!response.ok) {
+        throw new Error('Failed to check media status');
+    }
+
+    const json = await response.json();
+    return json.data;
+};
+
 
 export interface CreatePollMedia {
     url: string;

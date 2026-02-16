@@ -93,17 +93,18 @@ model Poll {
 }
 
 model Media {
-  id               String    @id @default(cuid())
+  id               String                @id @default(cuid())
   pollId           String
   url              String
   type             MediaType
-  order            Int       @default(0)
+  order            Int                   @default(0)
   userId           String?
   thumbnailUrl     String?
-  goProfileAllowed Boolean   @default(true)
-  hasLeft          Boolean   @default(false)
-  createdAt        DateTime  @default(now())
-  poll             Poll      @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  goProfileAllowed Boolean               @default(true)
+  hasLeft          Boolean               @default(false)
+  processingStatus MediaProcessingStatus @default(READY)
+  createdAt        DateTime              @default(now())
+  poll             Poll                  @relation(fields: [pollId], references: [id], onDelete: Cascade)
 
   @@index([pollId])
 }
@@ -324,6 +325,12 @@ enum PollStatus {
 enum MediaType {
   IMAGE
   VIDEO
+}
+
+enum MediaProcessingStatus {
+  PROCESSING
+  READY
+  FAILED
 }
 
 enum BadgeType {

@@ -67,13 +67,14 @@ gcloud compute ssh "$VM_NAME" --zone="$ZONE" --command="
   # Pull latest images
   docker pull $LATEST_IMAGE
   docker pull redis:7-alpine
+  docker pull gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.14.3
   docker pull nginx:alpine
   docker pull certbot/certbot
 
   # Stop & remove existing containers
   echo 'Stopping existing containers...'
-  docker stop stylescore-app stylescore-redis stylescore-nginx stylescore-certbot 2>/dev/null || true
-  docker rm   stylescore-app stylescore-redis stylescore-nginx stylescore-certbot 2>/dev/null || true
+  docker stop stylescore-app stylescore-cloud-sql-proxy stylescore-redis stylescore-nginx stylescore-certbot 2>/dev/null || true
+  docker rm   stylescore-app stylescore-cloud-sql-proxy stylescore-redis stylescore-nginx stylescore-certbot 2>/dev/null || true
 
   # Create network if not exists
   docker network inspect \$NETWORK >/dev/null 2>&1 || docker network create \$NETWORK
@@ -96,6 +97,23 @@ gcloud compute ssh "$VM_NAME" --zone="$ZONE" --command="
 
   # Wait for Redis to be ready
   echo 'Waiting for Redis...'
+  sleep 3
+
+  # ── Cloud SQL Auth Proxy ──
+  echo 'Starting Cloud SQL Auth Proxy...'
+  docker run -d \\
+    --name stylescore-cloud-sql-proxy \\
+    --network \$NETWORK \\
+    --network-alias cloud-sql-proxy \\
+    --restart unless-stopped \\
+    --log-driver json-file --log-opt max-size=10m --log-opt max-file=3 \\
+    gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.14.3 \\
+    --address 0.0.0.0 \\
+    --port 5432 \\
+    project-8ab02653-9295-4106-88a:europe-west1:stylescore-db
+
+  # Wait for Cloud SQL Proxy to be ready
+  echo 'Waiting for Cloud SQL Proxy...'
   sleep 3
 
   # ── App ──

@@ -1,7 +1,18 @@
 import dotenv from 'dotenv';
+import path from 'path';
 import { z } from 'zod';
 
-dotenv.config();
+// Load environment-specific .env file based on NODE_ENV
+// Usage: NODE_ENV=production tsx watch src/server.ts  (for prod db)
+//        NODE_ENV=development tsx watch src/server.ts  (for local db, default)
+const envFile = process.env.NODE_ENV === 'production'
+  ? '.env.production'
+  : '.env.development';
+
+const envPath = path.resolve(__dirname, '../../', envFile);
+dotenv.config({ path: envPath });
+
+console.log(`📋 Environment: ${process.env.NODE_ENV || 'development'} (loaded ${envFile})`);
 
 const envSchema = z.object({
   // Server

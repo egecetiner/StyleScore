@@ -34,6 +34,7 @@
   "goToSettings": "Ayarlara Git",
   "mediaExistError": "Medya zaten mevcut.",
   "uploadTimeoutError": "İstek zaman aşımına uğradı. Lütfen tekrar deneyin.",
+  "videoProcessingError": "Video işleme başarısız oldu. Lütfen tekrar deneyin.",
   "uploadError": "Medya yüklenemedi. Lütfen tekrar deneyin.",
   "myPolls": "Anketlerim",
   "changeLanguage": "Dili Değiştir",

@@ -3,8 +3,9 @@ import { authMiddleware } from '../middleware/auth.js';
 import { uploadImageFromBuffer, uploadMediaFromBuffer } from '../config/storage.js';
 import { RateLimits } from '../middleware/rateLimiter.js';
 import { parseBuffer } from 'music-metadata';
-import { centerCropTo4x5, extractThumbnail } from '../utils/videoProcessor.js';
 import { logger } from '../utils/logger.js';
+import { videoProcessingQueue } from '../jobs/queue.js';
+import { prisma } from '../config/database.js';
 
 export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
   /**
@@ -62,8 +63,8 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
   /**
    * Upload poll media (multipart/form-data)
    * Media constraints:
-   * - Video: max 20 seconds, max 35MB
-   * - Image: max 10MB
+   * - Video: max 20 seconds, max 35MB → async processing (remove audio + thumbnail)
+   * - Image: max 10MB → sync upload
    */
   fastify.post(
     '/media',
@@ -122,45 +123,64 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
       }
 
       try {
-        let processedBuffer = buffer;
-        let thumbnailUrl: string | undefined;
+        // ───── IMAGE: Sync upload (same as before) ─────
+        if (isImage) {
+          const result = await uploadMediaFromBuffer(buffer, mimetype, 'polls');
 
-        // Check video duration and apply center crop
-        if (isVideo) {
-          const metadata = await parseBuffer(buffer);
-
-          if (metadata.format.duration && metadata.format.duration > VIDEO_DURATION_LIMIT) {
-            return reply.status(400).send({
-              success: false,
-              error: 'The video cannot be longer than 20 seconds.',
-              errorCode: 'VIDEO_TOO_LONG',
-            });
-          }
-
-          // Apply 4:5 center crop using ffmpeg
-          const croppedBuffer = await centerCropTo4x5(buffer);
-          processedBuffer = croppedBuffer;
-
-          // Extract and upload thumbnail
-          try {
-            const thumbnailBuffer = await extractThumbnail(croppedBuffer);
-            const thumbnailResult = await uploadMediaFromBuffer(thumbnailBuffer, 'image/webp', 'polls/thumbnails');
-            thumbnailUrl = thumbnailResult.url;
-          } catch (thumbError) {
-            logger.error({ err: thumbError }, 'Thumbnail extraction failed');
-            // Continue without thumbnail - not critical
-          }
+          return reply.send({
+            success: true,
+            data: {
+              url: result.url,
+              publicId: result.publicId,
+              resourceType: result.resourceType,
+            },
+          });
         }
 
-        const result = await uploadMediaFromBuffer(processedBuffer, mimetype, 'polls');
+        // ───── VIDEO: Async processing ─────
+        // 1. Check video duration
+        const metadata = await parseBuffer(buffer);
 
+        if (metadata.format.duration && metadata.format.duration > VIDEO_DURATION_LIMIT) {
+          return reply.status(400).send({
+            success: false,
+            error: 'The video cannot be longer than 20 seconds.',
+            errorCode: 'VIDEO_TOO_LONG',
+          });
+        }
+
+        // 2. Upload raw video to temp GCS location immediately
+        const tempResult = await uploadMediaFromBuffer(buffer, mimetype, 'polls/temp');
+
+        // 3. Generate a mediaId for tracking
+        const mediaId = `temp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+
+        // 4. Add to BullMQ job queue
+        await videoProcessingQueue.add(
+          'process-video',
+          {
+            mediaId,
+            userId: request.user!.uid,
+            videoBuffer: buffer.toString('base64'),
+            mimetype,
+          },
+          {
+            jobId: mediaId,
+            removeOnComplete: 50,
+            removeOnFail: 100,
+          }
+        );
+
+        logger.info({ mediaId }, 'Video processing job queued');
+
+        // 5. Return immediately with processing status
         return reply.send({
           success: true,
           data: {
-            url: result.url,
-            publicId: result.publicId,
-            resourceType: result.resourceType,
-            thumbnailUrl,
+            mediaId,
+            status: 'processing',
+            tempUrl: tempResult.url,
+            resourceType: 'video' as const,
           },
         });
       } catch (error) {
@@ -171,6 +191,58 @@ export async function uploadRoutes(fastify: FastifyInstance): Promise<void> {
           errorCode: 'UPLOAD_FAILED',
         });
       }
+    }
+  );
+
+  /**
+   * Recovery endpoint for video processing status.
+   * Used as fallback when socket misses the event (app backgrounded, socket disconnected).
+   * NOT intended for polling — frontend uses Socket.IO as primary mechanism.
+   */
+  fastify.get(
+    '/media/:mediaId/status',
+    {
+      preHandler: [authMiddleware],
+      ...RateLimits.auth,
+    },
+    async (request, reply) => {
+      const { mediaId } = request.params as { mediaId: string };
+
+      // Check BullMQ job status first
+      const job = await videoProcessingQueue.getJob(mediaId);
+
+      if (!job) {
+        return reply.status(404).send({
+          success: false,
+          error: 'Processing job not found',
+        });
+      }
+
+      const state = await job.getState();
+
+      if (state === 'completed') {
+        // Job completed — return the result from returnvalue or reconstruct
+        return reply.send({
+          success: true,
+          data: {
+            status: 'ready',
+            ...(job.returnvalue || {}),
+          },
+        });
+      }
+
+      if (state === 'failed') {
+        return reply.send({
+          success: true,
+          data: { status: 'failed' },
+        });
+      }
+
+      // Still processing (active, waiting, delayed)
+      return reply.send({
+        success: true,
+        data: { status: 'processing' },
+      });
     }
   );
 }

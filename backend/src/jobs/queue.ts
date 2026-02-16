@@ -7,12 +7,14 @@ import { config } from '../config/index.js';
 import { feedRefreshProcessor } from './feed-refresh.job.js';
 import { processChatNotificationBatch } from '../services/chat-notification.service.js';
 import { runEveningDigest, processUserBatchQueue } from './notification-batch.job.js';
+import { videoProcessingProcessor, VideoProcessingJobData } from './video-processing.job.js';
 
 // Queue names
 export const QueueNames = {
   FEED_REFRESH: 'feed-refresh',
   CHAT_NOTIFICATION: 'chat-notification',
   NOTIFICATION_BATCH: 'notification-batch',
+  VIDEO_PROCESSING: 'video-processing',
 } as const;
 
 // Parse Redis URL for BullMQ connection options
@@ -43,6 +45,7 @@ const defaultQueueOptions = {
 export const feedRefreshQueue = new Queue(QueueNames.FEED_REFRESH, defaultQueueOptions);
 export const chatNotificationQueue = new Queue(QueueNames.CHAT_NOTIFICATION, defaultQueueOptions);
 export const notificationBatchQueue = new Queue(QueueNames.NOTIFICATION_BATCH, defaultQueueOptions);
+export const videoProcessingQueue = new Queue<VideoProcessingJobData>(QueueNames.VIDEO_PROCESSING, defaultQueueOptions);
 
 // Worker options - Workers require maxRetriesPerRequest: null
 const workerOptions = {
@@ -113,6 +116,24 @@ export function initializeWorkers(): void {
   });
 
   logger.info('BullMQ workers initialized');
+
+  // Video processing worker (low concurrency to avoid ffmpeg overload)
+  const videoProcessingWorker = new Worker<VideoProcessingJobData>(
+    QueueNames.VIDEO_PROCESSING,
+    videoProcessingProcessor,
+    {
+      ...workerOptions,
+      concurrency: 2, // Limit concurrent ffmpeg processes
+    }
+  );
+
+  videoProcessingWorker.on('completed', (job: Job) => {
+    logger.info({ jobId: job.id }, 'Video processing job completed');
+  });
+
+  videoProcessingWorker.on('failed', (job: Job | undefined, err: Error) => {
+    logger.error({ jobId: job?.id, err }, 'Video processing job failed');
+  });
 }
 
 // Schedule recurring jobs (Note: Badge calculation is handled by leaderboard.job.ts)

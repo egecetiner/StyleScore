@@ -33,6 +33,7 @@
   "goToSettings": "Go to Settings",
   "mediaExistError": "The media already exists.",
   "uploadTimeoutError": "Request timed out. Please try again.",
+  "videoProcessingError": "Video processing failed. Please try again.",
   "uploadError": "Failed to upload media. Please try again.",
   "myPolls": "My Polls",
   "changeLanguage": "Change Language",
