@@ -10,22 +10,6 @@ import {
     getUserProfileById,
 } from '../client';
 
-// Types
-interface UserProfile {
-    id: string;
-    username: string;
-    bio: string | null;
-    avatarUrl: string | null;
-    gender: string;
-    isVerified: boolean;
-    followersCount: number;
-    followingCount: number;
-    pollsCount: number;
-    createdAt: string;
-    lastStepDone: boolean;
-    welcomeDone: boolean;
-}
-
 interface UpdateUserParams {
     username?: string;
     bio?: string;
@@ -49,14 +33,6 @@ export function useUserProfile(enabled = true) {
     });
 }
 
-/**
- * Hook to fetch a user profile by ID
- * Cache is invalidated when:
- * - User creates/deletes a poll (pollsCount changes)
- * - User follows/unfollows someone (followingCount changes)
- * - User gains/loses a follower (followersCount changes)
- * - User edits their profile (bio, avatar, username)
- */
 export function useUserProfileById(userId?: string) {
     return useQuery({
         queryKey: queryKeys.user.byId(userId || ''),
@@ -70,9 +46,6 @@ export function useUserProfileById(userId?: string) {
     });
 }
 
-/**
- * Hook to update user profile
- */
 export function useUpdateUserProfile() {
     const queryClient = useQueryClient();
 
@@ -142,21 +115,13 @@ export function useCheckUsername() {
  * Hook to upload avatar
  */
 export function useUploadAvatar() {
-    const queryClient = useQueryClient();
-
     return useMutation({
         mutationFn: ({ fileUri, mimeType }: { fileUri: string; mimeType: string }) => uploadAvatar(fileUri, mimeType),
         onSuccess: (result) => {
-            // Optionally update the profile with new avatar URL
-            // This will be handled by the component calling updateUserProfile
         },
     });
 }
 
-/**
- * Custom hook to invalidate user profile cache
- * Useful after actions that change user data
- */
 export function useInvalidateUserProfile() {
     const queryClient = useQueryClient();
 
@@ -165,10 +130,6 @@ export function useInvalidateUserProfile() {
     };
 }
 
-/**
- * Hook to invalidate a specific user's profile cache
- * Use this when user data changes (poll count, followers, following, profile edit)
- */
 export function useInvalidateUserProfileById() {
     const queryClient = useQueryClient();
 
