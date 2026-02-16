@@ -4,7 +4,7 @@ import { useState, useRef, useMemo } from "react";
 import { Image } from "expo-image";
 import ImageCropPicker from 'react-native-image-crop-picker';
 import { convertAvatarToWebP } from '@/utils/imageUtils';
-import * as FileSystem from "expo-file-system/legacy";
+
 import { router, Stack } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -167,20 +167,13 @@ export default function EditProfileComponent() {
 
             // If user selected a new avatar, upload it first
             if (newAvatarUri) {
-                // Convert image to base64
-                const base64 = await FileSystem.readAsStringAsync(newAvatarUri, {
-                    encoding: FileSystem.EncodingType.Base64,
-                });
-
-                // Get mime type from uri
                 const extension = newAvatarUri.split('.').pop()?.toLowerCase() || 'jpeg';
-                const mimeType = extension === 'png' ? 'image/png' : 'image/jpeg';
-                const base64Image = `data:${mimeType};base64,${base64}`;
+                const mimeType = extension === 'webp' ? 'image/webp' : (extension === 'png' ? 'image/png' : 'image/jpeg');
 
-                console.log('Uploading avatar, base64 length:', base64Image.length);
+                console.log('Uploading avatar via multipart, mimeType:', mimeType);
 
-                // Upload to server
-                const uploadResult = await uploadAvatar(base64Image);
+                // Upload file URI directly — no Base64 conversion needed
+                const uploadResult = await uploadAvatar(newAvatarUri, mimeType);
                 avatarUrl = uploadResult.url;
                 console.log('Avatar uploaded successfully:', avatarUrl);
             }

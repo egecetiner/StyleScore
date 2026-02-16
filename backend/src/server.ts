@@ -1,5 +1,6 @@
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
+import multipart from '@fastify/multipart';
 import helmet from '@fastify/helmet';
 import { config, isDev } from './config/index.js';
 import { connectDatabase, disconnectDatabase, prisma } from './config/database.js';
@@ -36,7 +37,7 @@ const fastify = Fastify({
       },
     }
     : true,
-  bodyLimit: 104857600, // 100MB limit to support 50MB videos (base64 overhead)
+  bodyLimit: 10485760, // 10MB for JSON-only endpoints (uploads use multipart)
 });
 
 // Decorate fastify with prisma for route access
@@ -58,6 +59,14 @@ async function buildServer() {
   await fastify.register(cors, {
     origin: config.CORS_ORIGINS.split(','),
     credentials: true,
+  });
+
+  // Multipart support for file uploads (stream-based, no Base64)
+  await fastify.register(multipart, {
+    limits: {
+      fileSize: 50 * 1024 * 1024, // 50MB max file size
+      files: 1,                   // 1 file per request
+    },
   });
 
   await fastify.register(helmet, {

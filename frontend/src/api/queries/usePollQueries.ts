@@ -289,8 +289,8 @@ export function useUpdatePoll() {
  */
 export function useUploadMedia() {
     return useMutation({
-        mutationFn: ({ base64Image, onProgress }: { base64Image: string; onProgress?: (progress: number) => void }) =>
-            uploadMedia(base64Image, onProgress),
+        mutationFn: ({ fileUri, mimeType, onProgress }: { fileUri: string; mimeType: string; onProgress?: (progress: number) => void }) =>
+            uploadMedia(fileUri, mimeType, onProgress),
     });
 }
 

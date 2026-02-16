@@ -289,15 +289,26 @@ export interface UploadAvatarResult {
 }
 
 /**
- * Upload avatar image to server
- * @param base64Image - Base64 encoded image string (including data:image/... prefix)
+ * Upload avatar image to server via multipart/form-data
+ * @param fileUri - Local file URI (e.g. file:///path/to/image.jpg)
+ * @param mimeType - MIME type of the file (e.g. 'image/jpeg')
  */
-export const uploadAvatar = async (base64Image: string): Promise<UploadAvatarResult> => {
+export const uploadAvatar = async (fileUri: string, mimeType: string = 'image/jpeg'): Promise<UploadAvatarResult> => {
     const headers = await getHeaders();
+    // Remove Content-Type — fetch will set multipart boundary automatically
+    delete (headers as any)['Content-Type'];
+
+    const formData = new FormData();
+    formData.append('file', {
+        uri: fileUri,
+        type: mimeType,
+        name: `avatar.${mimeType.split('/')[1] || 'jpg'}`,
+    } as any);
+
     const response = await fetch(`${API_URL}/upload/avatar`, {
         method: 'POST',
         headers,
-        body: JSON.stringify({ image: base64Image }),
+        body: formData,
     });
 
     if (!response.ok) {
@@ -323,19 +334,15 @@ export class UploadError extends Error {
     }
 }
 
-
-
 /**
- * Upload poll media to server
- * @param base64Image - Base64 encoded image string
- */
-/**
- * Upload poll media to server with progress tracking
- * @param base64Image - Base64 encoded image string
+ * Upload poll media to server with progress tracking via multipart/form-data
+ * @param fileUri - Local file URI
+ * @param mimeType - MIME type of the file
  * @param onProgress - Callback for upload progress (0-100)
  */
 export const uploadMedia = (
-    base64Image: string,
+    fileUri: string,
+    mimeType: string,
     onProgress?: (progress: number) => void
 ): Promise<UploadAvatarResult> => {
     return new Promise(async (resolve, reject) => {
@@ -348,10 +355,8 @@ export const uploadMedia = (
             // Set timeout to 3 minutes (180000ms)
             xhr.timeout = 180000;
 
-            // Set headers
-            Object.keys(headers).forEach(key => {
-                xhr.setRequestHeader(key, (headers as any)[key]);
-            });
+            // Set Authorization header only — don't set Content-Type for multipart
+            xhr.setRequestHeader('Authorization', (headers as any)['Authorization']);
 
             // Upload progress listener
             if (xhr.upload && onProgress) {
@@ -407,7 +412,15 @@ export const uploadMedia = (
                 reject(new Error(i18next.t('apiErrors.networkError')));
             };
 
-            xhr.send(JSON.stringify({ image: base64Image }));
+            // Build FormData with file URI
+            const formData = new FormData();
+            formData.append('file', {
+                uri: fileUri,
+                type: mimeType,
+                name: `media.${mimeType.split('/')[1] || 'bin'}`,
+            } as any);
+
+            xhr.send(formData);
 
         } catch (error) {
             reject(error);

@@ -35,20 +35,7 @@ const pollTypeToBackend = (type: PollType): CreatePollParams['type'] => {
   }
 };
 
-// Convert file URI to base64
-const uriToBase64 = async (uri: string, mimeType: string): Promise<string> => {
-  try {
-    // Read file as base64 using expo-file-system
-    const base64 = await FileSystem.readAsStringAsync(uri, {
-      encoding: FileSystem.EncodingType.Base64,
-    });
-    // Return with data URI prefix
-    return `data:${mimeType};base64,${base64}`;
-  } catch (error) {
-    console.error('Error reading file:', uri, error);
-    throw error;
-  }
-};
+
 
 // Cleanup temporary files to release memory
 const cleanupTempFiles = async (filePaths: string[]): Promise<void> => {
@@ -163,10 +150,9 @@ export default function PreviewComponent({ params }: any) {
               }
             }
 
-            const base64WithPrefix = await uriToBase64(processedUri, mimeType);
-
             const uploadResult = await uploadMediaMutation.mutateAsync({
-              base64Image: base64WithPrefix,
+              fileUri: processedUri,
+              mimeType,
               onProgress: (progress) => {
                 fileProgressRef[index] = progress;
                 updateAggregateProgress();

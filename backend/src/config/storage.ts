@@ -168,6 +168,82 @@ export async function uploadMedia(
 }
 
 /**
+ * Upload image from Buffer (for multipart uploads - no Base64 decoding needed)
+ * Profile images are stored as JPEG for compatibility
+ */
+export async function uploadImageFromBuffer(
+  buffer: Buffer,
+  folder: string = 'avatars',
+  publicId?: string
+): Promise<UploadResult> {
+  const processedImage = sharp(buffer)
+    .resize(800, 800, { fit: 'cover', position: 'centre' })
+    .jpeg({ quality: 90 });
+
+  const processedBuffer = await processedImage.toBuffer();
+  const metadata = await processedImage.metadata();
+
+  const filePath = generateFilename(folder, 'jpg', publicId);
+  const url = await uploadBuffer(processedBuffer, filePath, 'image/jpeg');
+
+  return {
+    url,
+    publicId: filePath,
+    width: metadata.width || 800,
+    height: metadata.height || 800,
+  };
+}
+
+/**
+ * Upload media (image or video) from Buffer (for multipart uploads)
+ */
+export async function uploadMediaFromBuffer(
+  buffer: Buffer,
+  contentType: string,
+  folder: string = 'polls',
+  publicId?: string
+): Promise<UploadResult & { resourceType: 'image' | 'video'; duration?: number }> {
+  const isVideo = contentType.startsWith('video/');
+  const resourceType = isVideo ? 'video' : 'image';
+
+  let url: string;
+  let width = 0;
+  let height = 0;
+  let filePath: string;
+
+  if (isVideo) {
+    const extension = contentType.split('/')[1] === 'quicktime' ? 'mov' : (contentType.split('/')[1] || 'mp4');
+    filePath = generateFilename(folder, extension, publicId);
+    url = await uploadBuffer(
+      buffer,
+      filePath,
+      contentType
+    );
+  } else {
+    const processedImage = sharp(buffer)
+      .resize(1080, undefined, { fit: 'inside', withoutEnlargement: true })
+      .webp({ quality: 85 });
+
+    const processedBuffer = await processedImage.toBuffer();
+    const metadata = await processedImage.metadata();
+
+    width = metadata.width || 0;
+    height = metadata.height || 0;
+
+    filePath = generateFilename(folder, 'webp', publicId);
+    url = await uploadBuffer(processedBuffer, filePath, 'image/webp');
+  }
+
+  return {
+    url,
+    publicId: filePath,
+    width,
+    height,
+    resourceType,
+  };
+}
+
+/**
  * Delete a file from GCS
  */
 export async function deleteImage(publicId: string): Promise<void> {

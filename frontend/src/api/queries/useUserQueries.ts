@@ -145,7 +145,7 @@ export function useUploadAvatar() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: (base64Image: string) => uploadAvatar(base64Image),
+        mutationFn: ({ fileUri, mimeType }: { fileUri: string; mimeType: string }) => uploadAvatar(fileUri, mimeType),
         onSuccess: (result) => {
             // Optionally update the profile with new avatar URL
             // This will be handled by the component calling updateUserProfile
