@@ -69,6 +69,8 @@ export interface UserProfile {
     badges: any[];
     votesCount: number;
     isFollowing?: boolean;
+    usernameChangedAt: string | null;
+    language?: string;
 }
 
 interface UpdateUserParams {

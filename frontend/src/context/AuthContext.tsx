@@ -45,26 +45,8 @@ import React, {
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../api/queries/queryKeys";
 
-import { getUserProfile, updateUserProfile, syncUserWithBackend, deleteUser, checkBackendHealth, exchangeFacebookCode } from "../api/client";
+import { getUserProfile, updateUserProfile, syncUserWithBackend, deleteUser, checkBackendHealth, exchangeFacebookCode, UserProfile } from "../api/client";
 
-interface UserProfile {
-  id: string;
-  username: string;
-  bio: string | null;
-  avatarUrl: string | null;
-  gender: string;
-  isVerified: boolean;
-  followersCount: number;
-  followingCount: number;
-  pollsCount: number;
-  createdAt: string;
-  lastStepDone: boolean;
-  welcomeDone: boolean;
-  badges: any[];
-  votesCount: number;
-  usernameChangedAt: string | null;
-  language?: string;
-}
 
 interface AuthContextType {
   user: FirebaseAuthTypes.User | null;
