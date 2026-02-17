@@ -9,25 +9,43 @@ import Constants from "expo-constants";
 // Dynamically determine the backend URL based on the Expo host URI
 // This allows the app to work on both simulators (localhost) and physical devices (LAN IP)
 const getApiUrl = () => {
-    // Check for manual override via environment variable (production mode)
+    // Priority 1: Manual override via environment variable (e.g. from .env.production or EAS variables)
     if (process.env.EXPO_PUBLIC_API_URL) {
-        console.log('🔗 Using configured API URL (production):', process.env.EXPO_PUBLIC_API_URL);
+        console.log('🔗 Using configured API URL:', process.env.EXPO_PUBLIC_API_URL);
         return process.env.EXPO_PUBLIC_API_URL;
     }
 
-    // Auto-detect from Expo host (development mode)
-    const debuggerHost = Constants.expoConfig?.hostUri;
+    // Priority 2: Development Mode (Auto-detection)
+    if (__DEV__) {
+        const debuggerHost = Constants.expoConfig?.hostUri;
+        console.log('🔍 Debugger Host:', debuggerHost);
 
-    if (!debuggerHost) {
-        console.log('⚠️ Debugger host not found, falling back to local IP');
-        return "http://192.168.1.11:3000/api/v1";
+        if (debuggerHost) {
+            // Extract IP address from the host URI
+            const ip = debuggerHost.split(":")[0];
+            const url = `http://${ip}:3000/api/v1`;
+            console.log('🔗 Using auto-detected API URL (development):', url);
+            return url;
+        } else {
+            // Fallback for simulators or if hostUri is missing
+            console.log('⚠️ Debugger host not found, checking for explicit local override...');
+
+            // Allow manual override for physical devices if auto-detection fails
+            if (process.env.EXPO_PUBLIC_LOCAL_API_URL) {
+                console.log('🔗 Using configured LOCAL API URL:', process.env.EXPO_PUBLIC_LOCAL_API_URL);
+                return process.env.EXPO_PUBLIC_LOCAL_API_URL;
+            }
+
+            console.log('⚠️ Falling back to localhost');
+            return "http://localhost:3000/api/v1";
+        }
     }
 
-    // Extract IP address from the host URI
-    const ip = debuggerHost.split(":")[0];
-    const url = `http://${ip}:3000/api/v1`;
-    console.log('🔗 Using auto-detected API URL (development):', url);
-    return url;
+    // Priority 3: Production Fallback (Safety Net)
+    // If not in Dev and no env var is set, assume production.
+    const prodUrl = "https://api.stylescore.app/api/v1";
+    console.log('🔗 Using production API URL (fallback):', prodUrl);
+    return prodUrl;
 };
 
 export const API_URL = getApiUrl();
