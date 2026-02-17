@@ -63,7 +63,9 @@ const BestStylists = () => {
                 },
               ]}
             >
-              <Text style={styles.stylistName}>{stylist.username}</Text>
+              <Text style={styles.stylistName}>
+                {stylist.username.length > 15 ? `${stylist.username.substring(0, 15)}...` : stylist.username}
+              </Text>
               <Text style={styles.stylistName}>{stylist.score} {t("pts")}</Text>
             </View>
           ))

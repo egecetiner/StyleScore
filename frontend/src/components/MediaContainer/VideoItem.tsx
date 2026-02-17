@@ -215,7 +215,7 @@ function VideoItemComponent({
   const isLocalVideo = typeof uri === 'string' && !uri.startsWith('http');
   const bypassRegistry = isLocalVideo;
   const isFocused = useIsFocused();
-  const [isAppActive, setIsAppActive] = useState(true);
+
 
   // Thumbnail fade-out animation for smooth video transition
   const thumbnailOpacity = useSharedValue(1);
@@ -223,7 +223,7 @@ function VideoItemComponent({
 
   // Derived values - no state needed
   const isCarouselActive = itemIndex === currentIndex;
-  const baseMountCondition = !isStop && isAppActive;
+  const baseMountCondition = !isStop;
   // Only mount if: 1) Base conditions met, 2) FIRST mount requires isCarouselActive
   const initialMountCondition = baseMountCondition && isCarouselActive;
   const [shouldMount, setShouldMount] = useState(initialMountCondition);
@@ -247,15 +247,7 @@ function VideoItemComponent({
     }
   }, [currentVideoId, isCarouselActive, baseMountCondition, thumbnailOpacity]);
 
-  // AppState listener - optimized with ref to avoid state updates when unchanged
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (nextAppState) => {
-      const isActive = nextAppState === 'active';
-      setIsAppActive(prev => prev !== isActive ? isActive : prev);
-    });
 
-    return () => subscription.remove();
-  }, []);
 
   // shouldPlay controls playback, isCarouselActive controls mounting
   const shouldPlay = isFocused && baseMountCondition && isCarouselActive

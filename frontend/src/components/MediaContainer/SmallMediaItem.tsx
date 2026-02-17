@@ -93,7 +93,7 @@ function SmallMediaItem({ media, size, width, height }: MediaItemProps) {
     }
 
     // Local video (preview) - play it (isSmall automatically bypasses MAX_PLAYERS limit)
-    return <VideoItem uri={media.uri} isSmall={true} size={itemWidth} smallStyle={{ width: itemWidth, height: itemHeight, borderRadius: 10 }} />;
+    return <VideoItem uri={media.uri} isSmall={true} size={itemWidth} videoId={media.uri} smallStyle={{ width: itemWidth, height: itemHeight, borderRadius: 10 }} />;
   }
 
   return (

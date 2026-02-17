@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useRef, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useRef, useCallback, useMemo, useEffect } from 'react';
+import { AppState } from 'react-native';
 import type { VideoPlayer } from 'expo-video';
 
 /**
@@ -52,6 +53,41 @@ export const VideoPlayerRefsProvider = ({ children }: { children: React.ReactNod
     const pendingPlayRef = useRef<string | number | null>(null);
     // Subscribers for re-registration notifications
     const reRegisterSubscribersRef = useRef<Map<string | number, () => void>>(new Map());
+
+    // AppState for global pause/resume
+    useEffect(() => {
+        const subscription = AppState.addEventListener('change', (nextAppState) => {
+            if (nextAppState === 'active') {
+                // Resume playback if we have a current video
+                const currentId = currentPlayingIdRef.current;
+                if (currentId) {
+                    const player = playersRef.current.get(currentId);
+                    if (player) {
+                        try {
+                            player.play();
+                            isPausedRef.current = false;
+                        } catch (e) {
+                            // Player might be error state
+                        }
+                    }
+                }
+            } else if (nextAppState === 'background' || nextAppState === 'inactive') {
+                // Pause all videos but remember current playing ID
+                playersRef.current.forEach((player) => {
+                    try {
+                        player.pause();
+                    } catch (e) {
+                        // Player might be released
+                    }
+                });
+                isPausedRef.current = true;
+            }
+        });
+
+        return () => {
+            subscription.remove();
+        };
+    }, []);
 
     const registerPlayer = useCallback((id: string | number, player: VideoPlayer) => {
 
